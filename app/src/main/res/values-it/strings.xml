@@ -451,4 +451,12 @@
     <string name="astronomy_alert_exact_enable">Consenti allarmi esatti per ricevere gli avvisi in orario</string>
     <string name="astronomy_alert_exact_allowed">Allarmi esatti consentiti</string>
     <string name="astronomy_open_now_details">Visibile ora. Apri dettagli</string>
+    <string name="background_alerts">Avvisi in background</string>
+    <string name="background_unrestricted">Senza restrizioni</string>
+    <string name="background_optimized">Batteria ottimizzata</string>
+    <string name="battery_optimization_turn_off">Disattiva l’ottimizzazione batteria</string>
+    <string name="battery_optimization_off">Ottimizzazione batteria disattivata</string>
+    <string name="background_autostart">Avvio automatico</string>
+    <string name="background_app_settings">Impostazioni app</string>
+    <string name="background_alerts_note">Gli avvisi per passaggi ISS, eclissi e aurore partono in background. Alcuni telefoni (Xiaomi, Huawei, OnePlus, Samsung) li trattengono mentre SkyHere non è aperta, e arrivano a evento concluso. Disattiva l’ottimizzazione batteria; su quei telefoni consenti anche l’avvio automatico e imposta il risparmio batteria su “Nessuna restrizione” nelle impostazioni dell’app.</string>
 </resources>

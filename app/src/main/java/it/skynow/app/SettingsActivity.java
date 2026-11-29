@@ -56,6 +56,8 @@ public final class SettingsActivity extends Activity {
     private int overviewOffset;
     private boolean inSubpage;
     private TextView exactAlarmStatus;
+    private TextView backgroundSummary;
+    private TextView backgroundStatus;
     private static final int ISS_PERMISSION = 1;
 
     @Override protected void attachBaseContext(Context base) {
@@ -75,6 +77,7 @@ public final class SettingsActivity extends Activity {
     private void showOverview() {
         inSubpage = false;
         exactAlarmStatus = null;
+        backgroundStatus = null;
         LinearLayout screen = views.column();
         screen.setBackgroundColor(getColor(R.color.sky_background));
         screen.addView(header(R.string.settings));
@@ -152,6 +155,9 @@ public final class SettingsActivity extends Activity {
                     EarthquakeAlerts.setEnabled(this, index != 0);
                     if (index != 0) allowAstronomyNotifications();
                 });
+        subpage(notifications, R.string.background_alerts, "", this::addBackgroundSettings);
+        backgroundSummary = (TextView) ((LinearLayout) notifications.getChildAt(notifications.getChildCount() - 1)).getChildAt(1);
+        updateBackgroundStatus();
         LinearLayout about = section(content, R.string.app_name);
         subpage(about, R.string.settings_about, null, this::showAbout);
         subpage(about, R.string.credits, null, this::addCredits);
@@ -180,9 +186,70 @@ public final class SettingsActivity extends Activity {
         addRow(panel, exact);
     }
 
+    /** Battery optimisation and vendor power managers can hold back alarms until an event is over. */
+    private void addBackgroundSettings(LinearLayout panel) {
+        TextView note = text(getString(R.string.background_alerts_note), 14, R.color.sky_muted);
+        note.setPaddingRelative(views.dp(3), views.dp(4), views.dp(3), views.dp(12));
+        panel.addView(note);
+        LinearLayout section = views.column();
+        GradientDrawable fill = new GradientDrawable();
+        fill.setCornerRadius(views.dp(14));
+        fill.setColor(getColor(R.color.sky_card));
+        fill.setStroke(views.dp(1), getColor(R.color.sky_card_outline));
+        section.setBackground(fill);
+        section.setClipToOutline(true);
+        panel.addView(section, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout battery = settingRow("");
+        backgroundStatus = (TextView) battery.getChildAt(0);
+        battery.setOnClickListener(view -> {
+            if (ignoresBatteryOptimizations()) {
+                startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+            } else {
+                startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        Uri.parse("package:" + getPackageName())));
+            }
+        });
+        addRow(section, battery);
+        // Xiaomi (MIUI and HyperOS) keeps autostart in its own security app, not in the app info page.
+        Intent autostart = new Intent().setComponent(new android.content.ComponentName("com.miui.securitycenter",
+                "com.miui.permcenter.autostart.AutoStartManagementActivity"));
+        if (autostart.resolveActivity(getPackageManager()) != null) {
+            LinearLayout row = settingRow(getString(R.string.background_autostart));
+            row.setOnClickListener(view -> {
+                try {
+                    startActivity(autostart);
+                } catch (RuntimeException error) {
+                    startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:" + getPackageName())));
+                }
+            });
+            addRow(section, row);
+        }
+        LinearLayout app = settingRow(getString(R.string.background_app_settings));
+        app.setOnClickListener(view -> startActivity(new Intent(
+                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))));
+        addRow(section, app);
+        updateBackgroundStatus();
+    }
+
+    private boolean ignoresBatteryOptimizations() {
+        return getSystemService(android.os.PowerManager.class).isIgnoringBatteryOptimizations(getPackageName());
+    }
+
+    private void updateBackgroundStatus() {
+        boolean unrestricted = ignoresBatteryOptimizations();
+        if (backgroundSummary != null) {
+            backgroundSummary.setText(unrestricted ? R.string.background_unrestricted : R.string.background_optimized);
+        }
+        if (backgroundStatus != null) {
+            backgroundStatus.setText(unrestricted ? R.string.battery_optimization_off : R.string.battery_optimization_turn_off);
+        }
+    }
+
     @Override protected void onResume() {
         super.onResume();
         updateExactAlarmStatus();
+        updateBackgroundStatus();
     }
 
     private void updateExactAlarmStatus() {

@@ -457,4 +457,12 @@
     <string name="astronomy_alert_exact_enable">Allow exact alarms for timely alerts</string>
     <string name="astronomy_alert_exact_allowed">Exact alarms allowed</string>
     <string name="astronomy_open_now_details">Visible now. Open details</string>
+    <string name="background_alerts">Background alerts</string>
+    <string name="background_unrestricted">Unrestricted</string>
+    <string name="background_optimized">Battery optimized</string>
+    <string name="battery_optimization_turn_off">Turn off battery optimization</string>
+    <string name="battery_optimization_off">Battery optimization off</string>
+    <string name="background_autostart">Autostart</string>
+    <string name="background_app_settings">App settings</string>
+    <string name="background_alerts_note">Alerts for ISS passes, eclipses and aurora are timed in the background. Some phones (Xiaomi, Huawei, OnePlus, Samsung) hold them back while SkyHere is not open, so they arrive after the event. Turn off battery optimization; on those phones also allow autostart and set battery use to “No restrictions” in the app settings.</string>
 </resources>
