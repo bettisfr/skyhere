@@ -1,6 +1,7 @@
 package it.skynow.app;
 
 import it.skynow.app.update.GitHubUpdates;
+import it.skynow.app.notifications.AstronomyEventAlerts;
 import it.skynow.app.notifications.IssAlerts;
 import it.skynow.app.notifications.AuroraAlerts;
 import it.skynow.app.notifications.EarthquakeAlerts;
@@ -171,7 +172,7 @@ public final class MainActivity extends Activity {
             }
             load();
         } else {
-            astronomy.setPendingEventSection(getIntent().getStringExtra(IssAlerts.OPEN_EVENT_SECTION));
+            astronomy.setPendingEventSection(getIntent().getStringExtra(AstronomyEventAlerts.OPEN_EVENT_SECTION));
             if (astronomy.hasPendingEventSection() || getIntent().getBooleanExtra("openIssAlerts", false)
                     || getIntent().getBooleanExtra(AuroraAlerts.OPEN_ASTRONOMY, false)) {
                 dashboardTab = DashboardTab.ASTRONOMY;
@@ -187,7 +188,7 @@ public final class MainActivity extends Activity {
     }
 
     private void openAstronomyNotification(Intent intent) {
-        String section = intent.getStringExtra(IssAlerts.OPEN_EVENT_SECTION);
+        String section = intent.getStringExtra(AstronomyEventAlerts.OPEN_EVENT_SECTION);
         if (section == null) {
             openIssNotification(intent);
             return;

@@ -2,7 +2,6 @@ package it.skynow.app.dashboard;
 
 import it.skynow.app.net.Background;
 import android.app.Activity;
-import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -27,7 +26,6 @@ import it.skynow.app.ui.Formats;
 import it.skynow.app.ui.SignalColors;
 import it.skynow.app.ui.SkyViews;
 import it.skynow.app.weather.ForecastSeries;
-import it.skynow.app.weather.OpenMeteo;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -36,7 +34,6 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -58,6 +55,7 @@ public final class AstronomyTab {
     private final AuroraSection auroraSection;
     private final EventsSection events;
     private final SkyTrackDialog skyTrack;
+    private final UpcomingTimesTable upcomingTimes;
     private final Handler main = new Handler(Looper.getMainLooper());
     private boolean resumed;
 
@@ -75,15 +73,13 @@ public final class AstronomyTab {
     private final LiveDistance moonDistance = new LiveDistance(HorizonsDistance.Body.MOON);
     private LinearLayout sunTrackHeading, moonTrackHeading;
     private SkyPath sunPath, moonPath;
-    private String astronomyTailKey;
-    private CompletableFuture<JSONObject> astronomyTail;
     private final List<PlanetRow> planetRows = new ArrayList<>();
     private boolean observablePlanetsOnly;
     private TextView noObservablePlanets;
     private LocalDate planetWindowDate;
     private final List<VisibilityBadge> visibilityBadges = new ArrayList<>();
     private final Runnable updateAstronomyVisibility = this::refreshAstronomyVisibility;
-    private static final int[] MOON_PHASE_NAMES = {R.string.moon_new, R.string.moon_waxing_crescent, R.string.moon_first_quarter,
+    static final int[] MOON_PHASE_NAMES = {R.string.moon_new, R.string.moon_waxing_crescent, R.string.moon_first_quarter,
             R.string.moon_waxing_gibbous, R.string.moon_full, R.string.moon_waning_gibbous,
             R.string.moon_last_quarter, R.string.moon_waning_crescent};
     static final int ASTRONOMY_PAGE_SIZE = 4;
@@ -98,6 +94,7 @@ public final class AstronomyTab {
         auroraSection = new AuroraSection(activity, views, host, widgets);
         skyTrack = new SkyTrackDialog(activity, views, host, widgets, this::refreshAstronomyVisibility);
         events = new EventsSection(activity, views, host, widgets, visibilityBadges, this::refreshAstronomyVisibility);
+        upcomingTimes = new UpcomingTimesTable(activity, views, this::formats, main);
     }
 
     private Formats formats() {
@@ -339,14 +336,20 @@ public final class AstronomyTab {
         setSkyCoordinates(sunCoordinates, Instant.now(), false);
         sunDistance.bind(tile.findViewById(R.id.sun_distance));
         addOrbitalApsides(tile, zone, false);
-        addUpcomingTimes(tile, daily, index, false, Double.NaN);
+        upcomingTimes.add(page, tile, daily, index, false, Double.NaN, zone, latitude, longitude);
         page.addView(tile);
     }
 
     private String solarMaximumElevation(LocalDate date, ZoneId zone, long seconds) {
+        return solarMaximumElevation(date, zone, seconds, latitude, longitude, formats());
+    }
+
+    /** The Sun's greatest height on {@code date}, never below 0° on a day the Sun rises. */
+    static String solarMaximumElevation(LocalDate date, ZoneId zone, long seconds, double latitude, double longitude,
+                                        Formats formats) {
         double maximum = SkyPosition.maximumSolarElevation(date, zone, latitude, longitude);
         if (seconds > 0) maximum = Math.max(0, maximum);
-        return maximum < 0 && Math.round(maximum) == 0 ? "<0°" : formats().number(maximum, "%.0f") + "°";
+        return maximum < 0 && Math.round(maximum) == 0 ? "<0°" : formats.number(maximum, "%.0f") + "°";
     }
 
     private void moon(JSONObject daily, int index) {
@@ -401,7 +404,7 @@ public final class AstronomyTab {
             ((TextView) tile.findViewById(R.id.moon_new_title)).setMinLines(2);
         }
         addOrbitalApsides(tile, zone, true);
-        addUpcomingTimes(tile, daily, index, true, phase);
+        upcomingTimes.add(page, tile, daily, index, true, phase, zone, latitude, longitude);
         page.addView(tile);
     }
 
@@ -464,7 +467,7 @@ public final class AstronomyTab {
         }
     }
 
-    private LocalDateTime nextLunarEvent(JSONObject daily, String field, int index, LocalDateTime after) {
+    static LocalDateTime nextLunarEvent(JSONObject daily, String field, int index, LocalDateTime after) {
         for (int day = index; day < length(daily); day++) {
             String timestamp = at(daily, field, day);
             if (timestamp.length() < 16) continue;
@@ -913,7 +916,7 @@ public final class AstronomyTab {
         return interpolated - Math.floor(interpolated);
     }
 
-    private static int moonPhaseIndex(double phase, LocalDate date, ZoneId zone) {
+    static int moonPhaseIndex(double phase, LocalDate date, ZoneId zone) {
         for (int quarter = 0; quarter < 4; quarter++) {
             if (LunarPhases.nextDate(date, zone, quarter).equals(date)) return quarter * 2;
         }
@@ -943,289 +946,4 @@ public final class AstronomyTab {
         return activity.getString(R.string.daylight_duration, duration);
     }
 
-    private void addUpcomingTimes(LinearLayout tile, JSONObject daily, int index, boolean moon, double currentMoonPhase) {
-        int count = OpenMeteo.UPCOMING_ASTRONOMY_DAYS;
-        int end = Math.min(length(daily), index + count);
-        LocalDate date = LocalDate.parse(at(daily, "time", index));
-        int upcomingDays = count - 1;
-        LocalDate last = date.plusDays(upcomingDays);
-        LocalDate firstMissing = date.plusDays(end - index);
-        LocalDate tailEnd = last;
-        if (moon) {
-            for (int i = end - 1; i >= index; i--) {
-                String rise = at(daily, "moonrise", i);
-                if (rise.length() < 16) continue;
-                if (nextLunarEvent(daily, "moonset", i, LocalDateTime.parse(rise)) == null) {
-                    tailEnd = last.plusDays(1);
-                }
-                break;
-            }
-            if (!firstMissing.isAfter(last)) tailEnd = last.plusDays(1);
-        }
-        LocalDate fetchThrough = tailEnd;
-        ZoneId zone = ZoneId.of(data.optString("timezone", "UTC"));
-        String title = activity.getString(R.string.next_days, upcomingDays);
-        LinearLayout collapsible = views.column();
-        LinearLayout table = views.column();
-        collapsible.addView(table);
-        TextView status = views.styled(R.style.SkyText_Footnote_Muted, "");
-        views.addSpaced(collapsible, status, 6);
-        status.setVisibility(View.GONE);
-        boolean[] loading = {false};
-        boolean[] complete = {firstMissing.isAfter(fetchThrough)};
-        collapsible.setVisibility(View.GONE);
-        Button toggle = views.accordionButton(title);
-        toggle.setOnClickListener(v -> {
-            boolean open = collapsible.getVisibility() != View.VISIBLE;
-            collapsible.setVisibility(open ? View.VISIBLE : View.GONE);
-            views.updateAccordion(toggle, open);
-            if (!open || complete[0] || loading[0]) return;
-            loading[0] = true;
-            status.setText(R.string.upcoming_astronomy_loading);
-            status.setVisibility(View.VISIBLE);
-            loadAstronomyTail(firstMissing, fetchThrough).thenAccept(extra -> main.post(() -> {
-                if (activity.isDestroyed() || !table.isAttachedToWindow()) return;
-                loading[0] = false;
-                int remaining = index + count - end;
-                if (extra == null || length(extra) < remaining) {
-                    if (remaining > 0) status.setText(R.string.upcoming_astronomy_unavailable);
-                    else status.setVisibility(View.GONE);
-                    return;
-                }
-                if (moon) {
-                    table.removeViews(1, table.getChildCount() - 1);
-                    appendUpcomingTimeRows(table, daily, index, end, true, zone, extra, currentMoonPhase);
-                }
-                appendUpcomingTimeRows(table, extra, 0, remaining, moon, zone, moon ? daily : null, Double.NaN);
-                if (!moon) sizeSolarColumns(table, tile);
-                complete[0] = true;
-                status.setVisibility(View.GONE);
-            }));
-        });
-        LinearLayout.LayoutParams toggleSize = new LinearLayout.LayoutParams(-1, -2);
-        toggleSize.topMargin = views.dp(8);
-        tile.addView(toggle, toggleSize);
-        tile.addView(collapsible);
-        if (moon) {
-            addEventTableRow(table, activity.getString(R.string.date), views.styled(R.style.SkyText_Footnote_Muted, activity.getString(R.string.phase)), views.muted,
-                    activity.getString(R.string.moonrise_column), activity.getString(R.string.moonset_column));
-        } else {
-            addEventTableRow(table, activity.getString(R.string.date), null, views.muted, activity.getString(R.string.sunrise),
-                    activity.getString(R.string.sunset), activity.getString(R.string.daylight_column), activity.getString(R.string.max_elevation));
-        }
-        appendUpcomingTimeRows(table, daily, index, end, moon, zone, null, currentMoonPhase);
-        if (!moon) sizeSolarColumns(table, tile);
-    }
-
-    private CompletableFuture<JSONObject> loadAstronomyTail(LocalDate start, LocalDate end) {
-        double lat = latitude;
-        double lon = longitude;
-        String key = lat + "," + lon + ":" + start + ":" + end;
-        if (!key.equals(astronomyTailKey) || astronomyTail == null
-                || (astronomyTail.isDone() && astronomyTail.getNow(null) == null)) {
-            astronomyTailKey = key;
-            astronomyTail = CompletableFuture.supplyAsync(() -> {
-                try {
-                    return OpenMeteo.astronomyDays(lat, lon, start, end);
-                } catch (Exception error) {
-                    android.util.Log.w("SkyHere", "Additional Sun and Moon dates unavailable", error);
-                    return null;
-                }
-            }, Background.IO);
-        }
-        return astronomyTail;
-    }
-
-    private void appendUpcomingTimeRows(LinearLayout table, JSONObject daily, int from, int end, boolean moon,
-                                        ZoneId zone, JSONObject lunarNeighbor, double currentMoonPhase) {
-        String rise = moon ? "moonrise" : "sunrise";
-        String set = moon ? "moonset" : "sunset";
-        DateTimeFormatter dateFormat = formats().shortDate(false);
-        for (int i = from; i < end; i++) {
-            LocalDate day = LocalDate.parse(at(daily, "time", i));
-            String date = day.format(dateFormat);
-            if (!moon) {
-                long seconds = daylightSeconds(daily, i);
-                String duration = seconds <= 0 ? "-" : String.format(formats().appLocale(), "%d:%02d:%02d",
-                        seconds / 3600, seconds / 60 % 60, seconds % 60);
-                boolean polar = isPolarDaylight(seconds);
-                LinearLayout line = addEventTableRow(table, date, null, views.ink, polar ? "—" : formats().eventClock(at(daily, rise, i)),
-                        polar ? "—" : formats().eventClock(at(daily, set, i)),
-                        duration, solarMaximumElevation(day, zone, seconds));
-                if (!polar) {
-                    highlightSolarExtremum((TextView) line.getChildAt(1), position -> solarTableTime(daily, rise, position), i, end);
-                    highlightSolarExtremum((TextView) line.getChildAt(2), position -> solarTableTime(daily, set, position), i, end);
-                }
-                if (seconds > 0) {
-                    highlightSolarExtremum((TextView) line.getChildAt(3), position -> daylightSeconds(daily, position), i, end);
-                }
-                continue;
-            }
-            View phaseIcon;
-            double phase = i == from && Double.isFinite(currentMoonPhase) ? currentMoonPhase : value(daily, "moon_phase", i);
-            if (Double.isFinite(phase)) {
-                LinearLayout phaseCell = views.largeText() ? views.column() : views.row();
-                phaseCell.setGravity(Gravity.CENTER);
-                MoonPhaseView glyph = new MoonPhaseView(activity, phase, latitude < 0);
-                glyph.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                phaseCell.addView(glyph, new LinearLayout.LayoutParams(views.dp(21), views.dp(21)));
-                String amount = formats().percent(100 * MoonPhaseView.illumination(phase));
-                TextView illumination = views.styled(R.style.SkyText_Micro_Muted, amount);
-                if (!views.largeText()) illumination.setPadding(views.dp(4), 0, 0, 0);
-                illumination.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                phaseCell.addView(illumination);
-                String phaseName = activity.getString(MOON_PHASE_NAMES[moonPhaseIndex(phase, day, zone)]);
-                phaseCell.setContentDescription(phaseName + ", " + activity.getString(R.string.moon_illuminated, amount));
-                phaseIcon = phaseCell;
-            } else {
-                phaseIcon = views.styled(R.style.SkyText_Caption_Muted, "—");
-                ((TextView) phaseIcon).setGravity(Gravity.CENTER);
-                phaseIcon.setContentDescription(activity.getString(R.string.phase_unavailable));
-            }
-            String riseTime = at(daily, rise, i);
-            LocalDateTime moonrise = riseTime.length() >= 16 ? LocalDateTime.parse(riseTime) : null;
-            LocalDateTime moonset = null;
-            if (moonrise != null) {
-                moonset = nextLunarEvent(daily, set, i, moonrise);
-                if (moonset == null && lunarNeighbor != null) moonset = nextLunarEvent(lunarNeighbor, set, 0, moonrise);
-            } else {
-                String timestamp = at(daily, set, i);
-                if (timestamp.length() >= 16) {
-                    moonset = LocalDateTime.parse(timestamp);
-                    moonrise = previousMoonrise(daily, moonset);
-                    if (moonrise == null && lunarNeighbor != null) moonrise = previousMoonrise(lunarNeighbor, moonset);
-                }
-            }
-            DateTimeFormatter timeFormat = formats().secondsClockFormat();
-            String rising = moonrise == null ? "—" : moonrise.format(timeFormat);
-            String setTime = moonset == null ? "—" : moonset.format(timeFormat);
-            LinearLayout line = addEventTableRow(table, date, phaseIcon, views.ink, rising, setTime);
-            addLunarDateOffset((TextView) line.getChildAt(2), rising, day, moonrise, dateFormat);
-            addLunarDateOffset((TextView) line.getChildAt(3), setTime, day, moonset, dateFormat);
-        }
-    }
-
-    private LocalDateTime previousMoonrise(JSONObject daily, LocalDateTime moonset) {
-        for (int i = length(daily) - 1; i >= 0; i--) {
-            String timestamp = at(daily, "moonrise", i);
-            if (timestamp.length() < 16) continue;
-            LocalDateTime moonrise = LocalDateTime.parse(timestamp);
-            if (moonrise.isBefore(moonset)) return moonrise;
-        }
-        return null;
-    }
-
-    private void addLunarDateOffset(TextView cell, String time, LocalDate day, LocalDateTime event,
-                                    DateTimeFormatter dateFormat) {
-        if (event == null) return;
-        long offset = ChronoUnit.DAYS.between(day, event.toLocalDate());
-        if (offset == 0) return;
-        String suffix = (offset < 0 ? "−" : "+") + Math.abs(offset);
-        android.text.SpannableString reading = new android.text.SpannableString(time + suffix);
-        int flags = android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
-        reading.setSpan(new android.text.style.SuperscriptSpan(), time.length(), reading.length(), flags);
-        reading.setSpan(new android.text.style.RelativeSizeSpan(0.7f), time.length(), reading.length(), flags);
-        cell.setText(reading);
-        cell.setContentDescription(time + " · " + event.toLocalDate().format(dateFormat));
-    }
-
-    private void highlightSolarExtremum(TextView cell, java.util.function.IntToLongFunction reading, int index, int end) {
-        long value = reading.applyAsLong(index);
-        if (value < 0 || index == 0) return;
-        long previous = reading.applyAsLong(index - 1);
-        if (previous < 0 || previous == value) return;
-        int after = index + 1;
-        while (after < end && reading.applyAsLong(after) == value) after++;
-        if (after >= end) return;
-        long next = reading.applyAsLong(after);
-        if (next < 0) return;
-        if (value < previous && value < next) {
-            cell.setTextColor(activity.getColor(R.color.sky_solar_minimum));
-            cell.setTypeface(cell.getTypeface(), Typeface.BOLD);
-        } else if (value > previous && value > next) {
-            cell.setTextColor(activity.getColor(R.color.sky_solar_maximum));
-            cell.setTypeface(cell.getTypeface(), Typeface.BOLD);
-        }
-    }
-
-    private long solarTableTime(JSONObject daily, String event, int index) {
-        String timestamp = at(daily, event, index);
-        if (timestamp.length() < 16 || isPolarDaylight(daylightSeconds(daily, index))) return -1;
-        return LocalDateTime.parse(timestamp).toLocalTime().toSecondOfDay();
-    }
-
-    private void sizeSolarColumns(LinearLayout table, LinearLayout tile) {
-        LinearLayout heading = (LinearLayout) table.getChildAt(0);
-        int[] widths = new int[heading.getChildCount()];
-        int available = views.dp(activity.getResources().getConfiguration().screenWidthDp)
-                - page.getPaddingLeft() - page.getPaddingRight() - tile.getPaddingLeft() - tile.getPaddingRight();
-        int minimumDateWidth = 0;
-        for (int row = 1; row < table.getChildCount(); row++) {
-            LinearLayout line = (LinearLayout) table.getChildAt(row);
-            for (int col = 0; col < widths.length; col++) {
-                TextView cell = (TextView) line.getChildAt(col);
-                String value = cell.getText().toString();
-                widths[col] = Math.max(widths[col], views.textWidth(cell, value) + cell.getPaddingLeft() + views.dp(1));
-                if (col == 0) {
-                    for (String word : value.split(" ")) {
-                        minimumDateWidth = Math.max(minimumDateWidth, views.textWidth(cell, word) + views.dp(1));
-                    }
-                }
-            }
-        }
-        for (int col = 0; col < widths.length; col++) {
-            TextView cell = (TextView) heading.getChildAt(col);
-            for (String word : cell.getText().toString().split(" ")) {
-                widths[col] = Math.max(widths[col], views.textWidth(cell, word) + cell.getPaddingLeft() + views.dp(1));
-            }
-        }
-        int total = 0;
-        for (int width : widths) total += width;
-        widths[0] -= Math.max(0, total - available);
-        if (widths[0] < minimumDateWidth) {
-            table.removeViewAt(0);
-            for (int row = 0; row < table.getChildCount(); row++) {
-                LinearLayout line = (LinearLayout) table.getChildAt(row);
-                line.setOrientation(LinearLayout.VERTICAL);
-                line.setGravity(Gravity.START);
-                TextView date = (TextView) line.getChildAt(0);
-                date.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
-                date.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-                for (int col = 1; col < widths.length; col++) {
-                    TextView value = (TextView) line.getChildAt(col);
-                    TextView key = (TextView) heading.getChildAt(col);
-                    value.setText(key.getText() + "  " + value.getText());
-                    value.setGravity(Gravity.START);
-                    value.setPadding(0, views.dp(3), 0, 0);
-                    value.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
-                }
-            }
-            return;
-        }
-        for (int row = 0; row < table.getChildCount(); row++) {
-            LinearLayout line = (LinearLayout) table.getChildAt(row);
-            for (int col = 0; col < widths.length; col++) {
-                line.getChildAt(col).setLayoutParams(new LinearLayout.LayoutParams(widths[col], -2, 1));
-            }
-        }
-    }
-
-    private LinearLayout addEventTableRow(LinearLayout table, String date, View phase, int color, String... readings) {
-        LinearLayout line = views.row();
-        line.setPadding(0, views.dp(5), 0, views.dp(5));
-        TextView dateLabel = views.label(date, 13, color);
-        line.addView(dateLabel, new LinearLayout.LayoutParams(0, -2, 1.3f));
-        if (phase != null) {
-            if (phase instanceof TextView) ((TextView) phase).setGravity(Gravity.CENTER);
-            line.addView(phase, new LinearLayout.LayoutParams(views.dp(72), -2));
-        }
-        for (String time : readings) {
-            TextView value = views.label(time, 13, color);
-            value.setGravity(Gravity.END);
-            if (phase == null) value.setPadding(views.dp(6), 0, 0, 0);
-            line.addView(value, new LinearLayout.LayoutParams(0, -2, 1));
-        }
-        table.addView(line);
-        return line;
-    }
 }

@@ -31,6 +31,7 @@ import it.skynow.app.astronomy.AuroraForecast;
 import it.skynow.app.astronomy.HorizonsDistance;
 import it.skynow.app.astronomy.OrbitalApsides;
 import it.skynow.app.maps.SatelliteImagery;
+import it.skynow.app.notifications.AstronomyEventAlerts;
 import it.skynow.app.notifications.IssAlerts;
 import it.skynow.app.notifications.AuroraAlerts;
 import it.skynow.app.notifications.EarthquakeAlerts;
@@ -119,11 +120,11 @@ public final class SettingsActivity extends Activity {
         String[] eventOptions = {options[0], getString(R.string.astronomy_alert_at_start), getString(R.string.iss_alert_lead, 15),
                 getString(R.string.astronomy_alert_hour_before), getString(R.string.astronomy_alert_day_before)};
         int[] eventRows = {R.id.setting_solar_eclipse, R.id.setting_lunar_eclipse, R.id.setting_transit};
-        for (IssAlerts.Kind kind : IssAlerts.Kind.values()) {
-            subpage(screen, eventRows[kind.ordinal()], eventOptions[IssAlerts.option(this, kind)], panel -> {
+        for (AstronomyEventAlerts.Kind kind : AstronomyEventAlerts.Kind.values()) {
+            subpage(screen, eventRows[kind.ordinal()], eventOptions[AstronomyEventAlerts.option(this, kind)], panel -> {
                 addExactAlarmSetting(panel);
-                addChoices(panel, eventOptions, () -> IssAlerts.option(this, kind), index -> {
-                    IssAlerts.setOption(this, kind, index);
+                addChoices(panel, eventOptions, () -> AstronomyEventAlerts.option(this, kind), index -> {
+                    AstronomyEventAlerts.setOption(this, kind, index);
                     if (index != 0) allowAstronomyNotifications();
                 });
             });
