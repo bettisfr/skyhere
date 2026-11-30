@@ -10,7 +10,6 @@ import android.os.Bundle;
 import android.webkit.WebView;
 import android.widget.Button;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -21,7 +20,7 @@ import it.skynow.app.R;
 import it.skynow.app.SkyTheme;
 
 public final class SeismogramActivity extends Activity {
-    private static final String SOURCE = "https://www.iesn.it/drum-sismogrammi-in-diretta/";
+    public static final String SOURCE = "https://www.iesn.it/drum-sismogrammi-in-diretta/";
     private static final Station[] STATIONS = {
         new Station("Perugia", 43.112, 12.389,
                 "https://www.osservatoriometeoesismicoperugia.it/elf/drum_UPRP_EHN.gif"),
@@ -73,25 +72,8 @@ public final class SeismogramActivity extends Activity {
         page.setOrientation(LinearLayout.VERTICAL);
         page.setBackgroundColor(getColor(R.color.sky_background));
 
-        LinearLayout header = new LinearLayout(this);
-        header.setBackgroundColor(getColor(R.color.sky_card));
-        Button back = new Button(this, null, android.R.attr.borderlessButtonStyle);
-        back.setText("‹");
-        back.setTextSize(24);
-        back.setMinWidth(0);
-        back.setMinimumWidth(0);
-        back.setContentDescription(getString(R.string.settings_back));
-        back.setOnClickListener(view -> finish());
-        header.addView(back);
-
         Station station = STATIONS[getIntent().getIntExtra("station", 0)];
-        TextView stationName = new TextView(this);
-        stationName.setText(station.name);
-        stationName.setTextColor(getColor(R.color.sky_text));
-        stationName.setTextSize(18);
-        stationName.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        header.addView(stationName, new LinearLayout.LayoutParams(0, -1, 1));
-        page.addView(header);
+        page.addView(new it.skynow.app.ui.SkyViews(this).detailHeader(station.name, R.string.settings_back, this::finish));
 
         chart = new WebView(this);
         chart.setBackgroundColor(getColor(R.color.sky_background));

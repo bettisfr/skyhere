@@ -119,7 +119,7 @@ public final class EarthquakeTab {
         double lat = host.deviceLatitude();
         double lon = host.deviceLongitude();
         if (!"IT".equalsIgnoreCase(host.deviceCountry()) || !Double.isFinite(lat) || !Double.isFinite(lon)) {
-            panel.addView(views.label(activity.getString(R.string.earthquake_location_required), 13, views.muted));
+            panel.addView(views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.earthquake_location_required)));
             return;
         }
         int radius = radiusKm;
@@ -137,8 +137,8 @@ public final class EarthquakeTab {
         String magnitudeFilter = magnitude == 0 ? activity.getString(R.string.earthquake_all_magnitudes)
                 : activity.getString(R.string.earthquake_minimum_magnitude_value, magnitude);
         String scope = activity.getString(R.string.earthquake_scope, radius) + "\n" + magnitudeFilter;
-        views.addSpaced(panel, views.label(scope, 13, views.muted), 8);
-        TextView status = views.label(activity.getString(R.string.earthquake_loading), 13, views.muted);
+        views.addSpaced(panel, views.styled(R.style.SkyText_Caption_Muted, scope), 8);
+        TextView status = views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.earthquake_loading));
         panel.addView(status);
         CompletableFuture.supplyAsync(() -> {
             try {
@@ -172,7 +172,7 @@ public final class EarthquakeTab {
     }
 
     private TextView panelTitle(int text) {
-        TextView view = views.label(activity.getString(text), 16, views.ink);
+        TextView view = views.styled(R.style.SkyText_Subhead, activity.getString(text));
         Drawable icon = activity.getDrawable(R.drawable.ic_seismic_wave).mutate();
         icon.setTint(views.ink);
         view.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, null, null);
@@ -245,11 +245,11 @@ public final class EarthquakeTab {
             entry.setBackground(views.background(views.surfaceColor, 12));
             LinearLayout heading = views.row();
             heading.setGravity(Gravity.TOP);
-            TextView magnitude = views.label(event.magnitudeType + " " + formats.number(event.magnitude, "%.1f"), 13, views.ink);
+            TextView magnitude = views.styled(R.style.SkyText_Caption, event.magnitudeType + " " + formats.number(event.magnitude, "%.1f"));
             magnitude.setPadding(views.dp(5), views.dp(2), views.dp(5), views.dp(2));
             magnitude.setBackground(views.background(SignalColors.tint(EarthquakeFeed.magnitudeColor(event.magnitude)), 6));
             heading.addView(magnitude);
-            TextView zone = views.label(event.zone, 15, views.ink);
+            TextView zone = views.styled(R.style.SkyText_Callout, event.zone);
             zone.setSingleLine(true);
             zone.setEllipsize(TextUtils.TruncateAt.END);
             LinearLayout.LayoutParams zoneSize = new LinearLayout.LayoutParams(0, -2, 1);
@@ -257,8 +257,8 @@ public final class EarthquakeTab {
             heading.addView(zone, zoneSize);
             heading.addView(views.chevron());
             entry.addView(heading);
-            TextView details = views.label(activity.getString(R.string.earthquake_details, date.format(event.time),
-                    Math.round(distance[0] / 1000), formats.number(event.depth, "%.1f")), 13, views.muted);
+            TextView details = views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.earthquake_details, date.format(event.time),
+                    Math.round(distance[0] / 1000), formats.number(event.depth, "%.1f")));
             details.setPadding(0, views.dp(2), 0, 0);
             entry.addView(details);
             views.cardAction(entry, () -> open(event));

@@ -117,7 +117,7 @@ final class EventsSection {
                 expanded -> transitsExpanded = expanded, content -> {
             content.setPadding(0, views.dp(10), 0, 0);
             List<TransitCatalog.Event> transits = TransitCatalog.upcoming(lat, lon, Instant.now());
-            if (transits.isEmpty()) content.addView(views.label(activity.getString(R.string.no_transits), 14, views.muted));
+            if (transits.isEmpty()) content.addView(views.styled(R.style.SkyText_Body_Muted, activity.getString(R.string.no_transits)));
             else appendTransits(content, transits, zone, 0);
         });
         views.addSpaced(page, transitsCard, 9);
@@ -194,7 +194,7 @@ final class EventsSection {
             }
             if (shown == 0) {
                 int lastYear = Math.min(year - 1, catalogLastYear);
-                footer.addView(views.label(activity.getString(R.string.no_eclipses_until, lastYear), 14, views.muted));
+                footer.addView(views.styled(R.style.SkyText_Body_Muted, activity.getString(R.string.no_eclipses_until, lastYear)));
             }
             if (!hasMoreYears && shown >= items.size()) return;
             Button more = views.moreButton();
@@ -217,7 +217,7 @@ final class EventsSection {
                 if (activity.isDestroyed() || !footer.isAttachedToWindow()) return;
                 if (results == null) {
                     footer.removeAllViews();
-                    footer.addView(views.label(activity.getString(R.string.eclipse_data_unavailable), 14, views.muted));
+                    footer.addView(views.styled(R.style.SkyText_Body_Muted, activity.getString(R.string.eclipse_data_unavailable)));
                     footer.addView(views.button(activity.getString(R.string.retry), () -> fill(requestsLeft)));
                     return;
                 }
@@ -240,7 +240,7 @@ final class EventsSection {
         iconSize.rightMargin = views.dp(9);
         heading.addView(icon, iconSize);
         LinearLayout title = views.column();
-        title.addView(views.label(EclipseCatalog.typeLabel(activity, event.type), 15, views.ink));
+        title.addView(views.styled(R.style.SkyText_Callout, EclipseCatalog.typeLabel(activity, event.type)));
         heading.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
         TextView live = widgets.nowActionBadge(entry::performClick);
         live.setVisibility(View.GONE);
@@ -254,13 +254,13 @@ final class EventsSection {
         ZonedDateTime start = event.start.atZone(zone);
         ZonedDateTime end = event.end.atZone(zone);
         DateTimeFormatter date = formats().shortDate(true);
-        TextView when = views.label(start.format(date), 13, views.muted);
+        TextView when = views.styled(R.style.SkyText_Caption_Muted, start.format(date));
         localDetails.add(EclipseCatalog.typeLabel(activity, event.type) + " · " + when.getText());
         when.setPadding(0, views.dp(3), 0, 0);
         title.addView(when);
         String range = start.format(formats().clockFormat()) + " – " + end.format(formats().clockFormat());
         if (!start.toLocalDate().equals(end.toLocalDate())) range += activity.getString(R.string.next_day_suffix);
-        TextView visible = views.label(activity.getString(R.string.visible_range, range), 14, views.ink);
+        TextView visible = views.styled(R.style.SkyText_Body, activity.getString(R.string.visible_range, range));
         localDetails.add(visible.getText().toString());
         visible.setPadding(0, views.dp(7), 0, 0);
         entry.addView(visible);
@@ -270,13 +270,13 @@ final class EventsSection {
         String durationLabel = activity.getString(event.horizonLimited ? R.string.estimated_duration : R.string.duration_value, durationText);
         durationLabel += " · " + activity.getString(event.estimatedPeak ? R.string.best_visible : R.string.peak_time,
                 event.maximum.atZone(zone).format(formats().clockFormat()));
-        TextView details = views.label(durationLabel, 13, views.muted);
+        TextView details = views.styled(R.style.SkyText_Caption_Muted, durationLabel);
         localDetails.add(durationLabel);
         details.setPadding(0, views.dp(3), 0, 0);
         entry.addView(details);
         String centralDuration = EclipseCatalog.centralPhaseDuration(activity, event);
         if (centralDuration != null) {
-            TextView centralLabel = views.label(centralDuration, 13, views.accent);
+            TextView centralLabel = views.styled(R.style.SkyText_Caption_Accent, centralDuration);
             localDetails.add(centralDuration);
             centralLabel.setPadding(0, views.dp(3), 0, 0);
             entry.addView(centralLabel);
@@ -285,7 +285,7 @@ final class EventsSection {
             int disk = event.lunar ? (event.penumbral ? R.string.moon_penumbra : R.string.moon_shadow) : R.string.sun_covered;
             String coverageText = activity.getString(disk, event.formattedObscuration(formats().appLocale()));
             if (event.estimatedPeak) coverageText = activity.getString(R.string.approximate_value, coverageText);
-            TextView coverage = views.label(coverageText, 13, views.accent);
+            TextView coverage = views.styled(R.style.SkyText_Caption_Accent, coverageText);
             localDetails.add(coverageText);
             coverage.setPadding(0, views.dp(3), 0, 0);
             entry.addView(coverage);
@@ -344,9 +344,9 @@ final class EventsSection {
         iconSize.rightMargin = views.dp(9);
         header.addView(icon, iconSize);
         LinearLayout title = views.column();
-        title.addView(views.label(transitName, 15, views.ink));
+        title.addView(views.styled(R.style.SkyText_Callout, transitName));
         ZonedDateTime date = event.visibleStart.atZone(zone);
-        TextView when = views.label(date.format(formats().shortDate(true)), 13, views.muted);
+        TextView when = views.styled(R.style.SkyText_Caption_Muted, date.format(formats().shortDate(true)));
         when.setPadding(0, views.dp(3), 0, 0);
         title.addView(when);
         header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
@@ -365,12 +365,12 @@ final class EventsSection {
         ZonedDateTime end = event.visibleEnd.atZone(zone);
         String range = start.format(formats().clockFormat()) + " – " + end.format(formats().clockFormat());
         if (!start.toLocalDate().equals(end.toLocalDate())) range += activity.getString(R.string.next_day_suffix);
-        TextView visible = views.label(activity.getString(R.string.estimated_visible_range, range), 14, views.ink);
+        TextView visible = views.styled(R.style.SkyText_Body, activity.getString(R.string.estimated_visible_range, range));
         visible.setPadding(0, views.dp(7), 0, 0);
         entry.addView(visible);
         long minutes = Math.max(1, Math.round(Duration.between(event.visibleStart, event.visibleEnd).getSeconds() / 60.0));
         String duration = formats().durationText(minutes);
-        TextView details = views.label(activity.getString(R.string.estimated_duration, duration), 13, views.muted);
+        TextView details = views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.estimated_duration, duration));
         details.setPadding(0, views.dp(3), 0, 0);
         entry.addView(details);
         ArrayList<String> localDetails = new ArrayList<>();

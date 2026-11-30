@@ -15,6 +15,7 @@ import it.skynow.app.dashboard.AstronomyTab;
 import it.skynow.app.maps.RadarActivity;
 import it.skynow.app.ui.Formats;
 import it.skynow.app.ui.SignalColors;
+import it.skynow.app.ui.GaugeTile;
 import it.skynow.app.ui.SkyViews;
 import it.skynow.app.weather.AirQualityBand;
 import it.skynow.app.weather.DailyWeather;
@@ -138,13 +139,13 @@ public final class WeatherTab {
         }
         if (day < 0) {
             String locationNotice = host.locationNotice();
-            if (locationNotice != null) page.addView(views.label(locationNotice, 13, views.muted));
+            if (locationNotice != null) page.addView(views.styled(R.style.SkyText_Caption_Muted, locationNotice));
             Instant cachedForecastAt = host.cachedForecastAt();
             if (cachedForecastAt != null) {
                 ZoneId zone = ZoneId.of(data.optString("timezone", "UTC"));
                 ZonedDateTime updated = cachedForecastAt.atZone(zone);
                 String timestamp = updated.format(formats().shortDate(true)) + " · " + updated.format(formats().clockFormat());
-                views.addSpaced(page, views.label(activity.getString(R.string.cached_forecast, timestamp), 13, views.muted), 4);
+                views.addSpaced(page, views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.cached_forecast, timestamp)), 4);
             }
             title(activity.getString(R.string.now));
             LinearLayout hero = views.row();
@@ -163,7 +164,7 @@ public final class WeatherTab {
             condition.setTypeface(condition.getTypeface(), Typeface.BOLD);
             condition.setGravity(Gravity.END);
             summary.addView(condition);
-            TextView feelsLike = views.label(activity.getString(R.string.feels_like_value, formats().temp(current.optDouble("apparent_temperature"))), 14, views.muted);
+            TextView feelsLike = views.styled(R.style.SkyText_Body_Muted, activity.getString(R.string.feels_like_value, formats().temp(current.optDouble("apparent_temperature"))));
             feelsLike.setPadding(0, views.dp(6), 0, 0);
             feelsLike.setGravity(Gravity.END);
             summary.addView(feelsLike);
@@ -178,8 +179,8 @@ public final class WeatherTab {
                 hero.addView(summary, new LinearLayout.LayoutParams(0, -2, 1));
                 page.addView(hero);
             }
-            TextView extremes = views.label(activity.getString(R.string.high_low, formats().temp(value(daily, "temperature_2m_max", 0)),
-                    formats().temp(value(daily, "temperature_2m_min", 0))), 15, views.muted);
+            TextView extremes = views.styled(R.style.SkyText_Callout_Muted, activity.getString(R.string.high_low, formats().temp(value(daily, "temperature_2m_max", 0)),
+                    formats().temp(value(daily, "temperature_2m_min", 0))));
             views.addSpaced(page, extremes, 10);
             regionalWarnings = views.column();
             page.addView(regionalWarnings);
@@ -195,7 +196,7 @@ public final class WeatherTab {
                 LinearLayout tile = roomy ? views.column() : views.row();
                 tile.setBackground(views.cardBackground(12));
                 tile.setPadding(views.dp(14), views.dp(11), views.dp(14), views.dp(11));
-                TextView dateLabel = views.label(date(daily, index), 16, views.ink);
+                TextView dateLabel = views.styled(R.style.SkyText_Subhead, date(daily, index));
                 LinearLayout values = tile;
                 if (roomy) {
                     tile.addView(dateLabel);
@@ -207,7 +208,7 @@ public final class WeatherTab {
                 }
                 double probability = index == 0 ? rainRemaining : value(daily, "precipitation_probability_max", index);
                 double displayedProbability = Math.floor(Math.min(probability, 100) / 10) * 10;
-                TextView chance = views.label(displayedProbability > 0 ? formats().percent(displayedProbability) : "", 14, views.accent);
+                TextView chance = views.styled(R.style.SkyText_Body_Accent, displayedProbability > 0 ? formats().percent(displayedProbability) : "");
                 chance.setGravity(roomy ? Gravity.START : Gravity.END);
                 chance.setSingleLine(true);
                 int chanceWidth = Math.max(views.dp(40), Math.max(views.textWidth(chance, formats().percent(100)),
@@ -218,7 +219,7 @@ public final class WeatherTab {
                 dayIcon.setGravity(Gravity.CENTER);
                 int iconWidth = Math.max(views.dp(38), dayIcon.getLineHeight() + views.dp(6));
                 values.addView(dayIcon, new LinearLayout.LayoutParams(iconWidth, -2));
-                TextView temperatures = views.label(range(daily, index), 16, views.ink);
+                TextView temperatures = views.styled(R.style.SkyText_Subhead, range(daily, index));
                 temperatures.setGravity(Gravity.END);
                 int temperatureWidth = Math.max(views.dp(formats().temperatureUnit == 0 ? 70 : 83), views.textWidth(temperatures, range(daily, index)) + views.dp(6));
                 values.addView(temperatures, new LinearLayout.LayoutParams(temperatureWidth, -2));
@@ -266,7 +267,7 @@ public final class WeatherTab {
             dailyTemperature.setContentDescription(temperatureRange);
             page.addView(dailyTemperature);
             page.addView(views.label(description(weather), 17, views.muted));
-            if (summary.eventTime != null) page.addView(views.label(weatherNote(summary), 14, views.muted));
+            if (summary.eventTime != null) page.addView(views.styled(R.style.SkyText_Body_Muted, weatherNote(summary)));
             String date = at(daily, "time", day);
             int start = 0;
             while (start < length(hourly) && !at(hourly, "time", start).startsWith(date)) start++;
@@ -334,11 +335,11 @@ public final class WeatherTab {
             cell.setGravity(Gravity.CENTER_HORIZONTAL);
             cell.setPadding(0, views.dp(9), 0, views.dp(7));
             String time = now && i == start ? activity.getString(R.string.now) : formats().clock(at(hourly, "time", i));
-            TextView timeLabel = views.label(time, 13, views.muted);
+            TextView timeLabel = views.styled(R.style.SkyText_Caption_Muted, time);
             int hourWidth = Math.max(views.dp(67), views.textWidth(timeLabel, formats().clock24 ? "23:00" : "12:00 PM") + views.dp(12));
             hours.addView(cell, new LinearLayout.LayoutParams(hourWidth, -2));
             cell.addView(views.label(formats().temp(value(hourly, "temperature_2m", i)), 21, views.ink), new LinearLayout.LayoutParams(-2, -2));
-            TextView chance = views.label(rainChance(hourly, "precipitation_probability", i), 13, views.accent);
+            TextView chance = views.styled(R.style.SkyText_Caption_Accent, rainChance(hourly, "precipitation_probability", i));
             chance.setGravity(Gravity.CENTER);
             chance.setMinHeight(views.dp(24));
             cell.addView(chance, new LinearLayout.LayoutParams(-1, -2));
@@ -396,7 +397,7 @@ public final class WeatherTab {
             int color = event.startsWith("red ") ? SignalColors.RED
                     : event.startsWith("orange ") ? SignalColors.ORANGE : SignalColors.YELLOW;
             banner.setBackground(views.background(SignalColors.tint(color), 12));
-            TextView heading = views.label(WarningTitles.title(activity, warning.event), 16, views.ink);
+            TextView heading = views.styled(R.style.SkyText_Subhead, WarningTitles.title(activity, warning.event));
             heading.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
             LinearLayout titleRow = views.row();
             titleRow.setGravity(Gravity.TOP);
@@ -407,8 +408,8 @@ public final class WeatherTab {
                 titleRow.addView(views.nowBadge(), badgeSize);
             }
             banner.addView(titleRow);
-            TextView details = views.label(activity.getString(R.string.regional_warning_validity, warning.area,
-                    validity.format(warning.start), validity.format(warning.expires)), 13, views.ink);
+            TextView details = views.styled(R.style.SkyText_Caption, activity.getString(R.string.regional_warning_validity, warning.area,
+                    validity.format(warning.start), validity.format(warning.expires)));
             details.setPadding(0, views.dp(4), 0, 0);
             banner.addView(details);
             banner.setOnClickListener(v -> activity.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -455,11 +456,8 @@ public final class WeatherTab {
         };
         for (int i = 0; i < titles.length; i++) {
             final int tab = i;
-            buttons[i] = views.button(titles[i], () -> select.accept(tab));
-            buttons[i].setTextSize(12);
-            buttons[i].setGravity(Gravity.CENTER);
-            buttons[i].setMinHeight(views.dp(36));
-            buttons[i].setPadding(views.dp(4), views.dp(5), views.dp(4), views.dp(5));
+            buttons[i] = views.styled(R.style.SkyText_Segment, titles[i]);
+            buttons[i].setOnClickListener(v -> select.accept(tab));
             LinearLayout destination = i >= 2 ? lowerTabs : tabs;
             LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(0, -2,
                     lowerTabs != tabs ? 1f : i == 0 || i == 3 ? 1.25f : 1f);
@@ -473,7 +471,7 @@ public final class WeatherTab {
 
     private void detailSummary(LinearLayout parent, String heading, String value) {
         LinearLayout summary = views.column();
-        summary.addView(views.label(heading, 13, views.muted));
+        summary.addView(views.styled(R.style.SkyText_Caption_Muted, heading));
         summary.addView(views.label(value, 25, views.ink));
         parent.addView(summary, new LinearLayout.LayoutParams(0, -2, 1));
     }
@@ -485,9 +483,9 @@ public final class WeatherTab {
         boolean humidity = tab == 2;
         LinearLayout chart = views.column();
         int topGap = views.dp(8);
-        int legendHeight = Math.max(views.dp(19), views.label("", 11, views.muted).getLineHeight() * (views.largeText() ? 2 : 1));
+        int legendHeight = Math.max(views.dp(19), views.styled(R.style.SkyText_Micro_Muted, "").getLineHeight() * (views.largeText() ? 2 : 1));
         int legendGap = views.dp(5);
-        TextView axisLabel = views.label("", 11, views.muted);
+        TextView axisLabel = views.styled(R.style.SkyText_Micro_Muted, "");
         int timeHeight = Math.max(views.dp(20), axisLabel.getLineHeight() + views.dp(5));
         int directionHeight = views.dp(25);
         chart.setPadding(0, topGap, 0, 0);
@@ -506,7 +504,7 @@ public final class WeatherTab {
             else legend.addView(secondKey);
         }
         String unit = new String[]{"mm", formats().windUnitLabel(), "%", Formats.TEMPERATURE_UNITS[formats().temperatureUnit]}[tab];
-        TextView units = views.label(precipitation ? "mm / %" : unit, 11, views.muted);
+        TextView units = views.styled(R.style.SkyText_Micro_Muted, precipitation ? "mm / %" : unit);
         units.setGravity(Gravity.END);
         legend.addView(units, views.largeText() ? new LinearLayout.LayoutParams(-2, -2)
                 : new LinearLayout.LayoutParams(0, -2, 1));
@@ -573,7 +571,7 @@ public final class WeatherTab {
             String hour = index == start && now ? activity.getString(R.string.now) : Formats.formatTime(Formats.localTime(at(hourly, "time", index)), formats().hourClockFormat());
             LinearLayout cell = views.column();
             cell.setGravity(Gravity.CENTER_HORIZONTAL);
-            TextView time = views.label(hour, 11, views.muted);
+            TextView time = views.styled(R.style.SkyText_Micro_Muted, hour);
             time.setGravity(Gravity.CENTER);
             String description = hour + ", " + lineReading(firstName, first[i], unit);
             if (!humidity) description += ", " + lineReading(secondName, second[i], precipitation ? "%" : unit);
@@ -591,29 +589,21 @@ public final class WeatherTab {
 
 
     private void airQuality() {
-        LinearLayout tile = views.card();
-        LinearLayout heading = views.row();
-        heading.addView(views.label(activity.getString(R.string.air_quality), 14, views.muted),
-                new LinearLayout.LayoutParams(0, -2, 1));
+        GaugeTile air = new GaugeTile(activity, activity.getString(R.string.air_quality))
+                .reading("—").detail(activity.getString(R.string.air_quality_loading));
+        LinearLayout tile = air.root;
         airQualityMapButton = views.mapButton(R.string.aurora_map_short, () -> openItalianMap(RadarActivity.Layer.AIR_QUALITY));
         airQualityMapButton.setContentDescription(activity.getString(R.string.air_quality_map));
-        heading.addView(airQualityMapButton, new LinearLayout.LayoutParams(-2, -2));
-        tile.addView(heading);
+        air.heading.addView(airQualityMapButton, new LinearLayout.LayoutParams(-2, -2));
 
-        // The same layout as the wind, humidity, UV and pressure tiles, as wide as one of them so the
-        // gauge lines up under the UV gauge: large reading, detail, gauge.
-        LinearLayout content = views.row();
-        LinearLayout text = views.column();
-        content.addView(text, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView reading = views.label("—", 25, views.ink);
-        text.addView(reading);
-        TextView detail = views.label(activity.getString(R.string.air_quality_loading), 13, views.muted);
-        detail.setPadding(0, views.dp(3), 0, 0);
-        text.addView(detail);
+        // As wide as the wind, humidity, UV and pressure tiles, so the gauge lines up under the UV gauge.
         AqiGauge gauge = new AqiGauge(activity, Double.NaN);
-        content.addView(gauge, new LinearLayout.LayoutParams(views.dp(38), views.dp(58)));
+        air.gauge(gauge, views.dp(38), views.dp(58));
         int contentWidth = views.stackedCards() ? -1 : gridTileWidth() - tile.getPaddingLeft() - tile.getPaddingRight();
-        tile.addView(content, new LinearLayout.LayoutParams(contentWidth, -2));
+        air.content.getLayoutParams().width = contentWidth;
+        TextView reading = air.reading;
+        TextView detail = air.detail;
+        LinearLayout content = air.content;
 
         LinearLayout pollutants = views.column();
         pollutants.setVisibility(View.GONE);
@@ -665,7 +655,7 @@ public final class WeatherTab {
             int end = Math.min(start + columns, fields.length);
             for (int i = start; i < end; i++) {
                 LinearLayout cell = views.column();
-                cell.addView(views.label(symbols[i], 12, views.muted));
+                cell.addView(views.styled(R.style.SkyText_Footnote_Muted, symbols[i]));
                 double concentration = result.optDouble(fields[i]);
                 String value = formats().number(concentration, "%.1f");
                 android.text.SpannableString valueWithUnit = new android.text.SpannableString(
@@ -687,7 +677,7 @@ public final class WeatherTab {
                     readingRow.addView(dot, dotSize);
                     description += " · " + activity.getString(band.label);
                 }
-                TextView reading = views.label("", 15, views.ink);
+                TextView reading = views.styled(R.style.SkyText_Callout, "");
                 reading.setText(valueWithUnit);
                 readingRow.addView(reading);
                 LinearLayout.LayoutParams readingSize = new LinearLayout.LayoutParams(-2, -2);
@@ -729,22 +719,17 @@ public final class WeatherTab {
 
 
     private LinearLayout windTile(String title, String speed, double direction) {
-        LinearLayout wind = views.card();
-        wind.addView(views.label(title, 14, views.muted));
-        LinearLayout readings = views.row();
-        wind.addView(readings);
-        LinearLayout text = views.column();
-        readings.addView(text, new LinearLayout.LayoutParams(0, -2, 1));
-        text.addView(views.label(speed, 22, views.ink));
+        GaugeTile wind = new GaugeTile(activity, title).reading(speed);
+        wind.reading.setTextAppearance(R.style.SkyText_Reading_Small);
+        wind.detail.setPadding(0, 0, 0, 0);
         if (Double.isFinite(direction)) {
             String[] compass = formats().italian() ? new String[]{"N", "NE", "E", "SE", "S", "SO", "O", "NO"}
                     : new String[]{"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
             int index = Math.floorMod((int) Math.round(direction / 45), compass.length);
             int bearing = Math.floorMod((int) Math.round(direction), 360);
-            text.addView(views.label(activity.getString(R.string.from_bearing, compass[index], bearing), 13, views.muted));
+            wind.detail(activity.getString(R.string.from_bearing, compass[index], bearing));
         }
-        readings.addView(new WindIndicator(activity, direction), new LinearLayout.LayoutParams(views.dp(46), views.dp(46)));
-        return wind;
+        return wind.gauge(new WindIndicator(activity, direction), views.dp(46), views.dp(46)).root;
     }
 
 
@@ -769,28 +754,14 @@ public final class WeatherTab {
 
 
     private LinearLayout gaugeTile(String title, CharSequence value, String detail, View gauge, int gaugeWidth) {
-        LinearLayout tile = views.card();
-        tile.addView(views.label(title, 14, views.muted));
-        LinearLayout content = views.row();
-        tile.addView(content, new LinearLayout.LayoutParams(-1, -2));
-        LinearLayout text = views.column();
-        content.addView(text, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView reading = views.label("", 25, views.ink);
-        reading.setText(value);
-        text.addView(reading);
-        if (detail != null) {
-            TextView subtitle = views.label(detail, 13, views.muted);
-            subtitle.setPadding(0, views.dp(3), 0, 0);
-            text.addView(subtitle);
-        }
-        content.addView(gauge, new LinearLayout.LayoutParams(views.dp(gaugeWidth), views.dp(58)));
-        return tile;
+        return new GaugeTile(activity, title).reading(value).detail(detail)
+                .gauge(gauge, views.dp(gaugeWidth), views.dp(58)).root;
     }
 
 
     private LinearLayout metric(String title, String value) {
         LinearLayout tile = views.card();
-        tile.addView(views.label(title, 14, views.muted));
+        tile.addView(views.styled(R.style.SkyText_Body_Muted, title));
         TextView reading = views.label(value, 22, views.ink);
         reading.setPadding(0, views.dp(8), 0, 0);
         tile.addView(reading);
@@ -838,10 +809,10 @@ public final class WeatherTab {
 
     private LinearLayout dailySunTimes(JSONObject daily, int index) {
         LinearLayout tile = views.card();
-        tile.addView(views.label(activity.getString(R.string.sunrise_sunset), 14, views.muted));
+        tile.addView(views.styled(R.style.SkyText_Body_Muted, activity.getString(R.string.sunrise_sunset)));
         long seconds = AstronomyTab.daylightSeconds(daily, index);
         if (AstronomyTab.isPolarDaylight(seconds)) {
-            TextView status = views.label(activity.getString(AstronomyTab.polarDaylightLabel(seconds)), 13, views.ink);
+            TextView status = views.styled(R.style.SkyText_Caption, activity.getString(AstronomyTab.polarDaylightLabel(seconds)));
             status.setPadding(0, views.dp(5), 0, 0);
             tile.addView(status);
         }
@@ -851,8 +822,8 @@ public final class WeatherTab {
         for (int i = 0; i < labels.length; i++) {
             LinearLayout line = views.row();
             line.setPadding(0, views.dp(5), 0, 0);
-            line.addView(views.label(labels[i], 12, views.muted), new LinearLayout.LayoutParams(0, -2, 1));
-            line.addView(views.label(values[i], 13, views.ink));
+            line.addView(views.styled(R.style.SkyText_Footnote_Muted, labels[i]), new LinearLayout.LayoutParams(0, -2, 1));
+            line.addView(views.styled(R.style.SkyText_Caption, values[i]));
             tile.addView(line);
         }
         return tile;

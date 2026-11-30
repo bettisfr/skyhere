@@ -47,7 +47,7 @@ final class AstronomyWidgets {
     LinearLayout astronomyTitle(View icon, String name) {
         LinearLayout heading = views.row();
         addCelestialTitleIcon(heading, icon);
-        heading.addView(views.label(name, 16, views.ink), new LinearLayout.LayoutParams(0, -2, 1));
+        heading.addView(views.styled(R.style.SkyText_Subhead, name), new LinearLayout.LayoutParams(0, -2, 1));
         return heading;
     }
 

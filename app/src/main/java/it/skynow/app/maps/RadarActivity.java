@@ -18,13 +18,11 @@ import android.location.Address;
 import android.location.Geocoder;
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -81,35 +79,19 @@ public final class RadarActivity extends Activity {
         if (layer == Layer.EARTHQUAKES) selectedEarthquake = getIntent().getStringExtra("selectedEarthquake");
         String page = layer.page;
         int surface = getColor(R.color.sky_background);
-        int ink = getColor(R.color.sky_text);
         SkyTheme.applySystemBars(this);
 
         LinearLayout screen = new LinearLayout(this);
         screen.setOrientation(LinearLayout.VERTICAL);
         screen.setBackgroundColor(surface);
-        LinearLayout header = new LinearLayout(this);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        TextView back = new TextView(this);
-        back.setText("‹");
-        back.setTextColor(ink);
-        back.setTextSize(28);
-        back.setGravity(Gravity.CENTER);
-        back.setContentDescription(getString(R.string.radar_back));
-        back.setOnClickListener(view -> finish());
-        header.addView(back, new LinearLayout.LayoutParams(views.dp(48), views.dp(48)));
-        TextView title = new TextView(this);
         String visibilityKind = getIntent().getStringExtra("visibilityKind");
         int titleResource = layer == Layer.ECLIPSE && "lunar".equals(visibilityKind)
                 ? R.string.lunar_eclipse_map_title : layer.title;
         String place = getIntent().getStringExtra("place");
-        title.setText(layer == Layer.ECLIPSE && "transit".equals(visibilityKind)
+        String title = layer == Layer.ECLIPSE && "transit".equals(visibilityKind)
                 ? getString(R.string.transit_map_title, getIntent().getStringExtra("transitName"), place)
-                : getString(titleResource, place));
-        title.setTextColor(ink);
-        title.setTextSize(19);
-        title.setPadding(0, views.dp(7), views.dp(12), views.dp(7));
-        header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-        screen.addView(header);
+                : getString(titleResource, place);
+        screen.addView(views.detailHeader(title, R.string.radar_back, this::finish));
 
         web = new WebView(this);
         web.setBackgroundColor(surface);

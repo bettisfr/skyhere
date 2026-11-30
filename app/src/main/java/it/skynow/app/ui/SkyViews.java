@@ -3,7 +3,6 @@ package it.skynow.app.ui;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
-import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
@@ -11,8 +10,8 @@ import android.graphics.drawable.RotateDrawable;
 import android.os.Build;
 import android.text.SpannableString;
 import android.text.Spanned;
-import android.text.TextUtils;
 import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
 import android.widget.HorizontalScrollView;
@@ -74,16 +73,15 @@ public final class SkyViews {
         return view;
     }
 
+    /** A card in the {@code SkyCard} style: outlined, rounded and padded, with content stacked vertically. */
     public LinearLayout card() {
-        LinearLayout view = column();
-        view.setBackground(cardBackground(16));
-        view.setPadding(dp(13), dp(13), dp(13), dp(13));
-        return view;
+        return new LinearLayout(context, null, 0, R.style.SkyCard);
     }
 
     public GradientDrawable cardBackground(int radius) {
         GradientDrawable drawable = background(context.getColor(R.color.sky_card), radius);
-        drawable.setStroke(dp(1), context.getColor(R.color.sky_card_outline));
+        drawable.setStroke(context.getResources().getDimensionPixelSize(R.dimen.sky_outline),
+                context.getColor(R.color.sky_card_outline));
         return drawable;
     }
 
@@ -118,20 +116,23 @@ public final class SkyViews {
         spinner.setIndeterminateTintList(ColorStateList.valueOf(accent));
         spinner.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         status.addView(spinner, new LinearLayout.LayoutParams(dp(20), dp(20)));
-        TextView text = label(message, 16, muted);
-        text.setPadding(dp(10), 0, 0, 0);
-        text.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        status.addView(text);
+        status.addView(styled(R.style.SkyText_Loading, message));
         return status;
     }
 
     // Text
 
+    /** Text in one of the SkyText styles from styles.xml. */
+    public TextView styled(int style, String text) {
+        TextView view = new TextView(context, null, 0, style);
+        setLabelText(view, text);
+        return view;
+    }
+
+    /** Plain text at 95% of the design {@code size}, for one-off sizes without a style of their own. */
     public TextView label(String text, int size, int color) {
-        TextView view = new TextView(context);
+        TextView view = new TextView(context, null, 0, R.style.SkyText);
         view.setTextSize(Math.max(10f, size * 0.95f));
-        view.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-        view.setIncludeFontPadding(false);
         view.setTextColor(color);
         setLabelText(view, text);
         return view;
@@ -154,45 +155,33 @@ public final class SkyViews {
 
     /** A section heading such as "Seismic activity"; the caller adds it to the page. */
     public TextView sectionTitle(String text) {
-        TextView title = label(text, 19, ink);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        title.setPadding(0, dp(23), 0, dp(11));
-        return title;
+        return styled(R.style.SkyText_SectionTitle, text);
     }
 
     /** The "›" hint at the end of a row that opens a detail view. */
     public TextView chevron() {
-        TextView chevron = label("›", 20, accent);
-        chevron.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        return chevron;
+        return styled(R.style.SkyText_Chevron, "›");
     }
 
     /** Header of a full-screen detail page: a back control and a title. */
     public LinearLayout detailHeader(String title, int backDescription, Runnable goBack) {
-        LinearLayout header = row();
-        TextView back = label("‹", 28, ink);
-        back.setGravity(Gravity.CENTER);
+        LinearLayout header = (LinearLayout) LayoutInflater.from(context).inflate(R.layout.sky_detail_header, null, false);
+        TextView back = header.findViewById(R.id.header_back);
         back.setContentDescription(context.getString(backDescription));
         back.setOnClickListener(v -> goBack.run());
-        header.addView(back, new LinearLayout.LayoutParams(dp(48), dp(48)));
-        TextView titleView = label(title, 19, ink);
-        titleView.setPaddingRelative(0, dp(7), dp(12), dp(7));
-        header.addView(titleView, new LinearLayout.LayoutParams(0, -2, 1));
+        ((TextView) header.findViewById(R.id.header_title)).setText(title);
         return header;
     }
 
     // Badges
 
     public TextView badge(String text) {
-        TextView badge = label(text, 13, ink);
-        badge.setPaddingRelative(dp(7), dp(3), dp(7), dp(3));
-        return badge;
+        return styled(R.style.SkyText_Badge, text);
     }
 
     /** A green badge for something observable right now. */
     public TextView observingBadge(String text) {
-        TextView badge = badge(text);
-        badge.setTextColor(context.getColor(R.color.sky_observing));
+        TextView badge = styled(R.style.SkyText_Badge_Observing, text);
         badge.setBackground(background(SignalColors.tint(SignalColors.GREEN), 8));
         return badge;
     }
@@ -212,15 +201,8 @@ public final class SkyViews {
 
     /** A compact pill with an icon, for secondary actions such as opening a map. */
     public Button iconActionButton(int title, int icon, Runnable open) {
-        Button button = actionButton(context.getString(title), context.getColor(R.color.sky_action), 24);
-        int foreground = context.getColor(R.color.sky_on_action);
-        button.setTextColor(foreground);
-        button.setTextSize(13);
-        button.setMinHeight(0);
-        button.setMinimumHeight(0);
-        button.setPaddingRelative(dp(10), dp(5), dp(12), dp(5));
-        button.setCompoundDrawableTintList(ColorStateList.valueOf(foreground));
-        button.setCompoundDrawablePadding(dp(5));
+        Button button = actionButton(R.style.SkyButton_Icon, context.getString(title),
+                context.getColor(R.color.sky_action), 24);
         button.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
         button.setOnClickListener(view -> open.run());
         return button;
@@ -231,39 +213,25 @@ public final class SkyViews {
     }
 
     public TextView button(String text, Runnable click) {
-        TextView view = label(text, 15, accent);
-        view.setGravity(Gravity.CENTER);
-        view.setPadding(dp(10), dp(8), dp(10), dp(8));
-        view.setMinHeight(dp(44));
+        TextView view = styled(R.style.SkyText_Button, text);
         view.setOnClickListener(v -> click.run());
         return view;
     }
 
     public TextView header(String name, Runnable click) {
-        TextView header = button(name, click);
-        header.setTextSize(20);
-        header.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        header.setSingleLine();
-        header.setEllipsize(TextUtils.TruncateAt.END);
-        header.setGravity(Gravity.CENTER_VERTICAL);
+        TextView header = styled(R.style.SkyText_Button_Header, name);
+        header.setOnClickListener(v -> click.run());
         header.setBackground(background(context.getColor(R.color.sky_header), 13));
-        header.setPadding(dp(14), dp(9), dp(14), dp(9));
         return header;
     }
 
     public Button actionButton(String text, int fill, int radius) {
-        Button view = new Button(context);
-        view.setAllCaps(false);
+        return actionButton(R.style.SkyButton, text, fill, radius);
+    }
+
+    private Button actionButton(int style, String text, int fill, int radius) {
+        Button view = new Button(context, null, 0, style);
         view.setText(text);
-        view.setTextSize(14);
-        view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        view.setTextColor(accent);
-        view.setLetterSpacing(0);
-        view.setMinWidth(0);
-        view.setMinimumWidth(0);
-        view.setMinHeight(dp(44));
-        view.setPaddingRelative(dp(12), dp(4), dp(12), dp(4));
-        view.setStateListAnimator(null);
         view.setBackground(new RippleDrawable(
                 ColorStateList.valueOf(context.getColor(R.color.sky_ripple)), background(fill, radius), null));
         return view;
@@ -274,9 +242,7 @@ public final class SkyViews {
     }
 
     public Button accordionButton(String text) {
-        Button toggle = actionButton(text, surfaceColor, 12);
-        toggle.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        toggle.setCompoundDrawablePadding(dp(12));
+        Button toggle = actionButton(R.style.SkyButton_Accordion, text, surfaceColor, 12);
         updateAccordion(toggle, false);
         return toggle;
     }

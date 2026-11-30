@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Background alerts: why alerts can arrive late, and shortcuts to the system settings that fix it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        style="@style/SettingsText.Note"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/background_alerts_note" />
+
+    <LinearLayout style="@style/SettingsSection">
+
+        <it.skynow.app.ui.SettingRow
+            android:id="@+id/background_battery"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <!-- Shown only on Xiaomi phones, which keep autostart in their security app. -->
+        <it.skynow.app.ui.SettingRow
+            android:id="@+id/background_autostart"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:rowTitle="@string/background_autostart" />
+
+        <it.skynow.app.ui.SettingRow
+            android:id="@+id/background_app_settings"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:rowTitle="@string/background_app_settings" />
+    </LinearLayout>
+</LinearLayout>

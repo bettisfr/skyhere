@@ -111,10 +111,10 @@ final class AuroraSection {
         badgeSize.setMarginStart(views.dp(6));
         heading.addView(auroraNow, badgeSize);
         tile.addView(heading);
-        auroraStatus = views.label("", 15, views.ink);
+        auroraStatus = views.styled(R.style.SkyText_Callout, "");
         auroraStatus.setPadding(0, views.dp(6), 0, 0);
         tile.addView(auroraStatus);
-        auroraTimes = views.label("", 12, views.muted);
+        auroraTimes = views.styled(R.style.SkyText_Footnote_Muted, "");
         auroraTimes.setPadding(0, views.dp(4), 0, 0);
         auroraTimes.setSingleLine(true);
         auroraTimes.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -124,7 +124,7 @@ final class AuroraSection {
         mapRow.setPadding(0, views.dp(5), 0, 0);
         LinearLayout kpSummary = views.column();
         mapRow.addView(kpSummary, new LinearLayout.LayoutParams(0, -2, 1));
-        currentKpView = views.label("", 14, views.accent);
+        currentKpView = views.styled(R.style.SkyText_Body_Accent, "");
         kpSummary.addView(currentKpView);
         currentKpBar = kpBar();
         LinearLayout.LayoutParams currentBarSize = new LinearLayout.LayoutParams(-1, views.dp(6));
@@ -192,27 +192,27 @@ final class AuroraSection {
             if (!period.start.isAfter(now)) continue;
             LocalDate date = period.start.atZone(zone).toLocalDate();
             if (!date.equals(currentDate)) {
-                TextView dayLabel = views.label(dates.format(period.start), 13, views.muted);
+                TextView dayLabel = views.styled(R.style.SkyText_Caption_Muted, dates.format(period.start));
                 dayLabel.setPadding(0, views.dp(currentDate == null ? 0 : 12), 0, 0);
                 kpTable.addView(dayLabel);
                 currentDate = date;
             }
             LinearLayout line = views.row();
             line.setPadding(0, views.dp(4), 0, views.dp(4));
-            line.addView(views.label(hours.format(period.start) + "–" + hours.format(period.end()), 14, views.ink));
+            line.addView(views.styled(R.style.SkyText_Body, hours.format(period.start) + "–" + hours.format(period.end())));
             View bar = kpBar();
             bar.getBackground().setLevel((int) Math.round(period.kp * 10000 / 9));
             LinearLayout.LayoutParams barSize = new LinearLayout.LayoutParams(0, views.dp(6), 1);
             barSize.setMarginStart(views.dp(10));
             barSize.setMarginEnd(views.dp(10));
             line.addView(bar, barSize);
-            TextView kpReading = views.label("Kp " + formats().number(period.kp, "%.2f") + "/9", 14, views.accent);
+            TextView kpReading = views.styled(R.style.SkyText_Body_Accent, "Kp " + formats().number(period.kp, "%.2f") + "/9");
             line.addView(kpReading);
             kpTable.addView(line);
         }
         int text = currentDate != null ? R.string.aurora_kp_hint
                 : kpLoading ? R.string.aurora_loading : R.string.aurora_unavailable;
-        views.addSpaced(kpTable, views.label(activity.getString(text), 12, views.muted), 8);
+        views.addSpaced(kpTable, views.styled(R.style.SkyText_Footnote_Muted, activity.getString(text)), 8);
     }
 
     private View kpBar() {

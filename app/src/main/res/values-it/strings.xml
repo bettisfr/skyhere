@@ -459,4 +459,9 @@
     <string name="background_autostart">Avvio automatico</string>
     <string name="background_app_settings">Impostazioni app</string>
     <string name="background_alerts_note">Gli avvisi per passaggi ISS, eclissi e aurore partono in background. Alcuni telefoni (Xiaomi, Huawei, OnePlus, Samsung) li trattengono mentre SkyHere non è aperta, e arrivano a evento concluso. Disattiva l’ottimizzazione batteria; su quei telefoni consenti anche l’avvio automatico e imposta il risparmio batteria su “Nessuna restrizione” nelle impostazioni dell’app.</string>
+    <string name="place_search_credit">Ricerca località · Open-Meteo, GeoNames</string>
+    <string name="map_tiles_credit">Mappe · © contributori di OpenStreetMap</string>
+    <string name="leaflet_credit">Mappe interattive · Leaflet</string>
+    <string name="seismogram_credit">Sismogrammi in diretta · IESN, Osservatorio Meteorologico e Sismico di Perugia, SARA</string>
+    <string name="positions_credit">Posizioni di Sole, Luna e pianeti · Paul Schlyter</string>
 </resources>

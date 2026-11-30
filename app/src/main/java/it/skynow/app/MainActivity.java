@@ -855,9 +855,9 @@ public final class MainActivity extends Activity {
         currentTitle.setPadding(0, 0, 0, views.dp(8));
         shortcuts.addView(currentTitle);
         LinearLayout currentCard = views.card();
-        currentLocationTitle = views.label("", 16, views.ink);
+        currentLocationTitle = views.styled(R.style.SkyText_Subhead, "");
         currentCard.addView(currentLocationTitle);
-        currentLocationWeather = views.label("", 13, views.muted);
+        currentLocationWeather = views.styled(R.style.SkyText_Caption_Muted, "");
         currentLocationWeather.setPadding(0, views.dp(5), 0, 0);
         currentCard.addView(currentLocationWeather);
         updateCurrentLocationShortcut();
@@ -920,7 +920,7 @@ public final class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     if (!results.isAttachedToWindow() || !query.equals(entry.getText().toString().trim())) return;
                     results.removeAllViews();
-                    if (items == null || items.length() == 0) results.addView(views.label(getString(R.string.no_locations_found), 15, views.muted));
+                    if (items == null || items.length() == 0) results.addView(views.styled(R.style.SkyText_Callout_Muted, getString(R.string.no_locations_found)));
                     if (items != null) for (int i = 0; i < items.length(); i++) {
                         locationRow(results, items.optJSONObject(i), false, savedList);
                     }
@@ -929,7 +929,7 @@ public final class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     if (!results.isAttachedToWindow() || !query.equals(entry.getText().toString().trim())) return;
                     results.removeAllViews();
-                    results.addView(views.label(getString(R.string.search_unavailable), 15, views.muted));
+                    results.addView(views.styled(R.style.SkyText_Callout_Muted, getString(R.string.search_unavailable)));
                 });
             }
         });
@@ -942,7 +942,7 @@ public final class MainActivity extends Activity {
 
     private void showSaved(LinearLayout parent) {
         JSONArray items = saved();
-        if (items.length() == 0) parent.addView(views.label(getString(R.string.no_saved_locations), 15, views.muted));
+        if (items.length() == 0) parent.addView(views.styled(R.style.SkyText_Callout_Muted, getString(R.string.no_saved_locations)));
         for (int i = 0; i < items.length(); i++) locationRow(parent, items.optJSONObject(i), true, parent);
     }
 
@@ -960,9 +960,9 @@ public final class MainActivity extends Activity {
         line.setPadding(views.dp(12), views.dp(5), views.dp(8), views.dp(5));
         LinearLayout open = views.column();
         open.setPadding(0, views.dp(7), views.dp(8), views.dp(7));
-        open.addView(views.label(name, 16, views.ink));
+        open.addView(views.styled(R.style.SkyText_Subhead, name));
         if (!placeDetails.isEmpty()) {
-            TextView detail = views.label(placeDetails, 13, views.muted);
+            TextView detail = views.styled(R.style.SkyText_Caption_Muted, placeDetails);
             detail.setPadding(0, views.dp(3), 0, 0);
             open.addView(detail);
         }

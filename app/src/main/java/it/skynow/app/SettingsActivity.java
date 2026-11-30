@@ -2,28 +2,21 @@ package it.skynow.app;
 
 import it.skynow.app.dashboard.EarthquakeTab;
 import it.skynow.app.ui.Formats;
-import it.skynow.app.ui.SkyViews;
+import it.skynow.app.ui.SettingRow;
 import android.app.Activity;
-import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.ColorStateList;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
-import android.widget.ImageView;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -42,6 +35,7 @@ import it.skynow.app.notifications.IssAlerts;
 import it.skynow.app.notifications.AuroraAlerts;
 import it.skynow.app.notifications.EarthquakeAlerts;
 import it.skynow.app.seismic.EarthquakeFeed;
+import it.skynow.app.seismic.SeismogramActivity;
 
 public final class SettingsActivity extends Activity {
     static int temperatureUnit(SharedPreferences preferences) {
@@ -51,7 +45,6 @@ public final class SettingsActivity extends Activity {
 
     static final String PREFERENCES_FILE = "preferencesFile";
     private SharedPreferences preferences;
-    private SkyViews views;
     private ScrollView overview;
     private int overviewOffset;
     private boolean inSubpage;
@@ -66,7 +59,6 @@ public final class SettingsActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        views = new SkyViews(this);
         preferences = getSharedPreferences(getIntent().getStringExtra(PREFERENCES_FILE), MODE_PRIVATE);
         setResult(RESULT_OK);
         SkyTheme.applySystemBars(this);
@@ -78,54 +70,46 @@ public final class SettingsActivity extends Activity {
         inSubpage = false;
         exactAlarmStatus = null;
         backgroundStatus = null;
-        LinearLayout screen = views.column();
-        screen.setBackgroundColor(getColor(R.color.sky_background));
-        screen.addView(header(R.string.settings));
-        ScrollView scroller = new ScrollView(this);
-        overview = scroller;
-        screen.addView(scroller, new LinearLayout.LayoutParams(-1, 0, 1));
-        LinearLayout content = views.column();
-        content.setPadding(views.dp(16), views.dp(4), views.dp(16), views.dp(20));
-        scroller.addView(content);
+        View screen = getLayoutInflater().inflate(R.layout.activity_settings, null);
+        bindHeader(screen, getString(R.string.settings));
+        overview = screen.findViewById(R.id.settings_scroll);
+        roundSections(screen);
 
-        LinearLayout display = section(content, R.string.settings_display);
-        choice(display, R.string.appearance_theme, new String[]{
+        choice(screen, R.id.setting_theme, new String[]{
                 getString(R.string.theme_system), getString(R.string.theme_light), getString(R.string.theme_dark)
         }, () -> SkyTheme.preference(this), index -> {
             SkyTheme.savePreference(this, index);
             recreate();
         });
-        choice(display, R.string.app_language, new String[]{
+        choice(screen, R.id.setting_language, new String[]{
                 getString(R.string.theme_system), getString(R.string.language_italian), getString(R.string.language_english)
         }, () -> SkyLanguage.preference(this), index -> {
             SkyLanguage.savePreference(this, index);
             recreate();
         });
-        choice(display, R.string.time_format, new String[]{getString(R.string.clock_12), getString(R.string.clock_24)},
+        choice(screen, R.id.setting_clock, new String[]{getString(R.string.clock_12), getString(R.string.clock_24)},
                 () -> preferences.getBoolean("clock24", true) ? 1 : 0,
                 index -> preferences.edit().putBoolean("clock24", index == 1).apply());
 
-        LinearLayout units = section(content, R.string.settings_measurement_units);
-        choice(units, R.string.temperature, new String[]{getString(R.string.celsius), getString(R.string.fahrenheit), getString(R.string.kelvin)},
+        choice(screen, R.id.setting_temperature, new String[]{getString(R.string.celsius), getString(R.string.fahrenheit), getString(R.string.kelvin)},
                 () -> temperatureUnit(preferences),
                 index -> preferences.edit().putInt("temperatureUnit", index).apply());
-        choice(units, R.string.wind_speed, Formats.WIND_UNITS,
+        choice(screen, R.id.setting_wind, Formats.WIND_UNITS,
                 () -> preferences.getInt("windUnit", 0), index -> preferences.edit().putInt("windUnit", index).apply());
-        choice(units, R.string.pressure, Formats.PRESSURE_UNITS,
+        choice(screen, R.id.setting_pressure, Formats.PRESSURE_UNITS,
                 () -> preferences.getInt("pressureUnit", 0), index -> preferences.edit().putInt("pressureUnit", index).apply());
 
-        LinearLayout earthquakes = section(content, R.string.tab_earthquakes);
-        subpage(earthquakes, R.string.earthquake_radius, getString(R.string.earthquake_radius_value,
+        subpage(screen, R.id.setting_quake_radius, getString(R.string.earthquake_radius_value,
                 EarthquakeFeed.alertRadius(preferences)), this::addEarthquakeRadius);
-        choice(earthquakes, R.string.earthquake_minimum_magnitude, EarthquakeTab.magnitudeOptions(this),
+        choice(screen, R.id.setting_quake_magnitude, EarthquakeTab.magnitudeOptions(this),
                 () -> EarthquakeTab.magnitudeIndex(preferences.getInt("earthquakeMinimumMagnitude", 0)),
                 index -> preferences.edit()
                         .putInt("earthquakeMinimumMagnitude", EarthquakeTab.magnitudeThreshold(index)).apply());
-        LinearLayout notifications = section(content, R.string.settings_notifications);
+
         String[] options = {getString(R.string.iss_alert_off), getString(R.string.iss_alert_at_start),
                 getString(R.string.iss_alert_lead, 5), getString(R.string.iss_alert_lead, 10),
                 getString(R.string.iss_alert_lead, 15)};
-        subpage(notifications, R.string.iss_alerts, options[IssAlerts.option(this)], panel -> {
+        subpage(screen, R.id.setting_iss, options[IssAlerts.option(this)], panel -> {
             addExactAlarmSetting(panel);
             addChoices(panel, options, () -> IssAlerts.option(this), index -> {
                 IssAlerts.setOption(this, index);
@@ -134,8 +118,9 @@ public final class SettingsActivity extends Activity {
         });
         String[] eventOptions = {options[0], getString(R.string.astronomy_alert_at_start), getString(R.string.iss_alert_lead, 15),
                 getString(R.string.astronomy_alert_hour_before), getString(R.string.astronomy_alert_day_before)};
+        int[] eventRows = {R.id.setting_solar_eclipse, R.id.setting_lunar_eclipse, R.id.setting_transit};
         for (IssAlerts.Kind kind : IssAlerts.Kind.values()) {
-            subpage(notifications, kind.title, eventOptions[IssAlerts.option(this, kind)], panel -> {
+            subpage(screen, eventRows[kind.ordinal()], eventOptions[IssAlerts.option(this, kind)], panel -> {
                 addExactAlarmSetting(panel);
                 addChoices(panel, eventOptions, () -> IssAlerts.option(this, kind), index -> {
                     IssAlerts.setOption(this, kind, index);
@@ -143,26 +128,24 @@ public final class SettingsActivity extends Activity {
                 });
             });
         }
-        choice(notifications, R.string.aurora_alerts,
+        choice(screen, R.id.setting_aurora,
                 new String[]{getString(R.string.aurora_alert_off), getString(R.string.aurora_alert_on)},
                 () -> AuroraAlerts.enabled(this) ? 1 : 0, index -> {
                     AuroraAlerts.setEnabled(this, index != 0);
                     if (index != 0) allowAstronomyNotifications();
                 });
-        choice(notifications, R.string.earthquake_alerts,
+        choice(screen, R.id.setting_quake_alerts,
                 new String[]{getString(R.string.earthquake_alert_off), getString(R.string.earthquake_alert_on)},
                 () -> EarthquakeAlerts.enabled(this) ? 1 : 0, index -> {
                     EarthquakeAlerts.setEnabled(this, index != 0);
                     if (index != 0) allowAstronomyNotifications();
                 });
-        subpage(notifications, R.string.background_alerts, "", this::addBackgroundSettings);
-        backgroundSummary = (TextView) ((LinearLayout) notifications.getChildAt(notifications.getChildCount() - 1)).getChildAt(1);
+        backgroundSummary = subpage(screen, R.id.setting_background, "", this::addBackgroundSettings);
         updateBackgroundStatus();
-        LinearLayout about = section(content, R.string.app_name);
-        subpage(about, R.string.settings_about, null, this::showAbout);
-        subpage(about, R.string.credits, null, this::addCredits);
+        subpage(screen, R.id.setting_about, null, this::showAbout);
+        subpage(screen, R.id.setting_credits, null, this::addCredits);
         setContentView(screen);
-        scroller.post(() -> scroller.scrollTo(0, overviewOffset));
+        overview.post(() -> overview.scrollTo(0, overviewOffset));
     }
 
     private void back() {
@@ -177,31 +160,23 @@ public final class SettingsActivity extends Activity {
 
     private void addExactAlarmSetting(LinearLayout panel) {
         if (android.os.Build.VERSION.SDK_INT < 31) return;
-        LinearLayout exact = settingRow("");
-        exactAlarmStatus = (TextView) exact.getChildAt(0);
+        SettingRow exact = new SettingRow(this);
+        exactAlarmStatus = exact.title();
         updateExactAlarmStatus();
-        exact.setOnClickListener(view -> startActivity(new Intent(
+        exact.onClick(() -> startActivity(new Intent(
                 android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
                 Uri.parse("package:" + getPackageName()))));
-        addRow(panel, exact);
+        panel.addView(exact);
     }
 
     /** Battery optimisation and vendor power managers can hold back alarms until an event is over. */
     private void addBackgroundSettings(LinearLayout panel) {
-        TextView note = text(getString(R.string.background_alerts_note), 14, R.color.sky_muted);
-        note.setPaddingRelative(views.dp(3), views.dp(4), views.dp(3), views.dp(12));
-        panel.addView(note);
-        LinearLayout section = views.column();
-        GradientDrawable fill = new GradientDrawable();
-        fill.setCornerRadius(views.dp(14));
-        fill.setColor(getColor(R.color.sky_card));
-        fill.setStroke(views.dp(1), getColor(R.color.sky_card_outline));
-        section.setBackground(fill);
-        section.setClipToOutline(true);
-        panel.addView(section, new LinearLayout.LayoutParams(-1, -2));
-        LinearLayout battery = settingRow("");
-        backgroundStatus = (TextView) battery.getChildAt(0);
-        battery.setOnClickListener(view -> {
+        View page = getLayoutInflater().inflate(R.layout.settings_background, panel, false);
+        roundSections(page);
+        panel.addView(page);
+        SettingRow battery = page.findViewById(R.id.background_battery);
+        backgroundStatus = battery.title();
+        battery.onClick(() -> {
             if (ignoresBatteryOptimizations()) {
                 startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
             } else {
@@ -209,27 +184,27 @@ public final class SettingsActivity extends Activity {
                         Uri.parse("package:" + getPackageName())));
             }
         });
-        addRow(section, battery);
         // Xiaomi (MIUI and HyperOS) keeps autostart in its own security app, not in the app info page.
         Intent autostart = new Intent().setComponent(new android.content.ComponentName("com.miui.securitycenter",
                 "com.miui.permcenter.autostart.AutoStartManagementActivity"));
         if (autostart.resolveActivity(getPackageManager()) != null) {
-            LinearLayout row = settingRow(getString(R.string.background_autostart));
-            row.setOnClickListener(view -> {
+            SettingRow row = page.findViewById(R.id.background_autostart);
+            row.setVisibility(View.VISIBLE);
+            row.onClick(() -> {
                 try {
                     startActivity(autostart);
                 } catch (RuntimeException error) {
-                    startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                            Uri.parse("package:" + getPackageName())));
+                    openAppSettings();
                 }
             });
-            addRow(section, row);
         }
-        LinearLayout app = settingRow(getString(R.string.background_app_settings));
-        app.setOnClickListener(view -> startActivity(new Intent(
-                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))));
-        addRow(section, app);
+        ((SettingRow) page.findViewById(R.id.background_app_settings)).onClick(this::openAppSettings);
         updateBackgroundStatus();
+    }
+
+    private void openAppSettings() {
+        startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:" + getPackageName())));
     }
 
     private boolean ignoresBatteryOptimizations() {
@@ -265,77 +240,49 @@ public final class SettingsActivity extends Activity {
         }
     }
 
-    private LinearLayout header(int heading) {
-        LinearLayout header = views.row();
-        header.setBackgroundColor(getColor(R.color.sky_card));
-        TextView back = text("‹", 28, R.color.sky_text);
-        back.setGravity(Gravity.CENTER);
+    private void bindHeader(View screen, CharSequence heading) {
+        View header = screen.findViewById(R.id.settings_header);
+        ((TextView) header.findViewById(R.id.header_title)).setText(heading);
+        View back = header.findViewById(R.id.header_back);
         back.setContentDescription(getString(R.string.settings_back));
         back.setOnClickListener(view -> back());
-        ripple(back);
-        header.addView(back, new LinearLayout.LayoutParams(views.dp(48), views.dp(48)));
-        LinearLayout titles = views.column();
-        titles.setPaddingRelative(views.dp(4), views.dp(12), views.dp(16), views.dp(12));
-        TextView title = text(getString(heading), 24, R.color.sky_text);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        titles.addView(title);
-        header.addView(titles, new LinearLayout.LayoutParams(0, -2, 1));
-        return header;
     }
 
-    private LinearLayout section(LinearLayout content, int title) {
-        TextView heading = text(getString(title), 14, R.color.sky_accent);
-        heading.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        heading.setPaddingRelative(views.dp(3), views.dp(15), 0, views.dp(6));
-        content.addView(heading);
-        LinearLayout section = views.column();
-        GradientDrawable fill = new GradientDrawable();
-        fill.setCornerRadius(views.dp(14));
-        fill.setColor(getColor(R.color.sky_card));
-        fill.setStroke(views.dp(1), getColor(R.color.sky_card_outline));
-        section.setBackground(fill);
-        section.setClipToOutline(true);
-        content.addView(section, new LinearLayout.LayoutParams(-1, -2));
-        return section;
+    /** Clips the rows' ripples to the rounded corners of each settings section. */
+    private static void roundSections(View view) {
+        if ("section".equals(view.getTag())) view.setClipToOutline(true);
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) roundSections(group.getChildAt(i));
+        }
     }
 
-    private void choice(LinearLayout section, int title, String[] values, IntSupplier selected, IntConsumer save) {
-        subpage(section, title, values[selected.getAsInt()], panel -> addChoices(panel, values, selected, save));
+    private void choice(View screen, int row, String[] values, IntSupplier selected, IntConsumer save) {
+        subpage(screen, row, values[selected.getAsInt()], panel -> addChoices(panel, values, selected, save));
     }
 
-    private void subpage(LinearLayout section, int title, String value, Consumer<LinearLayout> populate) {
-        LinearLayout row = settingRow(getString(title));
-        if (value != null) row.addView(text(value, 14, R.color.sky_muted));
-        TextView arrow = text("›", 22, R.color.sky_accent);
-        arrow.setPaddingRelative(views.dp(8), 0, 0, 0);
-        arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        row.addView(arrow);
-        row.setOnClickListener(view -> {
+    /** Shows {@code value} on the overview row and opens a page filled by {@code populate} when it is tapped. */
+    private TextView subpage(View screen, int id, String value, Consumer<LinearLayout> populate) {
+        SettingRow row = screen.findViewById(id);
+        row.setValue(value);
+        row.onClick(() -> {
             overviewOffset = overview.getScrollY();
             inSubpage = true;
-            LinearLayout screen = views.column();
-            screen.setBackgroundColor(getColor(R.color.sky_background));
-            screen.addView(header(title));
-            ScrollView scroller = new ScrollView(this);
-            screen.addView(scroller, new LinearLayout.LayoutParams(-1, 0, 1));
-            LinearLayout panel = views.column();
-            panel.setPadding(views.dp(16), views.dp(8), views.dp(16), views.dp(20));
-            scroller.addView(panel);
-            populate.accept(panel);
-            setContentView(screen);
+            View page = getLayoutInflater().inflate(R.layout.settings_page, null);
+            bindHeader(page, row.title().getText());
+            populate.accept(page.findViewById(R.id.settings_panel));
+            setContentView(page);
         });
-        addRow(section, row);
+        return row.findViewById(R.id.row_value);
     }
 
     private void addChoices(LinearLayout panel, String[] values, IntSupplier selected, IntConsumer save) {
         RadioGroup options = new RadioGroup(this);
         options.setOrientation(RadioGroup.VERTICAL);
         for (String value : values) {
-            RadioButton option = new RadioButton(this);
+            RadioButton option = (RadioButton) getLayoutInflater().inflate(R.layout.settings_choice, options, false);
             option.setId(View.generateViewId());
             option.setText(value);
-            option.setTextColor(getColor(R.color.sky_text));
-            option.setMinHeight(views.dp(48));
             options.addView(option);
         }
         options.check(options.getChildAt(selected.getAsInt()).getId());
@@ -346,80 +293,56 @@ public final class SettingsActivity extends Activity {
         panel.addView(options);
     }
 
-    private void addEarthquakeRadius(LinearLayout section) {
-        LinearLayout row = settingRow(getString(R.string.earthquake_radius));
-        TextView label = (TextView) row.getChildAt(0);
-        TextView value = text("", 14, R.color.sky_muted);
-        row.addView(value);
-        section.addView(row, new LinearLayout.LayoutParams(-1, -2));
-        SeekBar slider = new SeekBar(this);
-        slider.setId(View.generateViewId());
-        label.setLabelFor(slider.getId());
+    private void addEarthquakeRadius(LinearLayout panel) {
+        View page = getLayoutInflater().inflate(R.layout.settings_earthquake_radius, panel, false);
+        panel.addView(page);
+        SettingRow row = page.findViewById(R.id.radius_row);
+        SeekBar slider = page.findViewById(R.id.radius_slider);
+        row.title().setLabelFor(slider.getId());
         slider.setMin(1);
         slider.setMax(EarthquakeFeed.MAX_RADIUS / EarthquakeFeed.RADIUS_STEP_KM);
         int radius = EarthquakeFeed.alertRadius(preferences);
         slider.setProgress(radius / EarthquakeFeed.RADIUS_STEP_KM);
         slider.setKeyProgressIncrement(1);
-        value.setText(getString(R.string.earthquake_radius_value, radius));
-        slider.setPaddingRelative(views.dp(12), 0, views.dp(12), 0);
+        row.setValue(getString(R.string.earthquake_radius_value, radius));
         slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar view, int progress, boolean fromUser) {
                 int kilometers = progress * EarthquakeFeed.RADIUS_STEP_KM;
-                value.setText(getString(R.string.earthquake_radius_value, kilometers));
+                row.setValue(getString(R.string.earthquake_radius_value, kilometers));
                 if (fromUser) preferences.edit().putInt("earthquakeRadius", kilometers).apply();
             }
             @Override public void onStartTrackingTouch(SeekBar view) {}
             @Override public void onStopTrackingTouch(SeekBar view) {}
         });
-        section.addView(slider, new LinearLayout.LayoutParams(-1, views.dp(42)));
     }
 
     private void showAbout(LinearLayout panel) {
-        LinearLayout card = views.column();
-        card.setGravity(Gravity.CENTER_HORIZONTAL);
-        card.setPaddingRelative(views.dp(16), views.dp(24), views.dp(16), views.dp(12));
-        GradientDrawable surface = new GradientDrawable();
-        surface.setColor(getColor(R.color.sky_card));
-        surface.setCornerRadius(views.dp(18));
-        surface.setStroke(views.dp(1), getColor(R.color.sky_card_outline));
-        card.setBackground(surface);
-        panel.addView(card, new LinearLayout.LayoutParams(-1, -2));
-
-        ImageView logo = new ImageView(this);
-        logo.setImageResource(R.mipmap.ic_weather);
-        logo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        card.addView(logo, new LinearLayout.LayoutParams(views.dp(76), views.dp(76)));
-        TextView name = text(getString(R.string.app_name), 26, R.color.sky_text);
-        name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        name.setGravity(Gravity.CENTER);
-        name.setPadding(0, views.dp(10), 0, 0);
-        card.addView(name);
-
+        View card = getLayoutInflater().inflate(R.layout.settings_about, panel, false);
+        panel.addView(card);
         Locale locale = Locale.forLanguageTag(getString(R.string.app_language_tag));
         String date = LocalDate.parse(getString(R.string.sky_version_date))
                 .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale));
-        TextView version = text(getString(R.string.app_version, getString(R.string.sky_version_name), date),
-                15, R.color.sky_muted);
-        version.setGravity(Gravity.CENTER);
-        version.setPadding(0, views.dp(4), 0, 0);
-        card.addView(version);
-        TextView author = text(getString(R.string.app_author, "Francesco Betti Sorbelli"), 15, R.color.sky_text);
-        author.setGravity(Gravity.CENTER);
-        author.setPadding(0, views.dp(12), 0, views.dp(16));
-        card.addView(author);
+        ((TextView) card.findViewById(R.id.about_version))
+                .setText(getString(R.string.app_version, getString(R.string.sky_version_name), date));
+        ((TextView) card.findViewById(R.id.about_author))
+                .setText(getString(R.string.app_author, "Francesco Betti Sorbelli"));
         if (getResources().getBoolean(R.bool.check_for_release_updates)) {
-            LinearLayout updates = settingRow(getString(R.string.update_check));
-            updates.setOnClickListener(view -> GitHubUpdates.checkManually(this));
-            addRow(card, updates);
+            SettingRow updates = card.findViewById(R.id.about_updates);
+            updates.setVisibility(View.VISIBLE);
+            updates.onClick(() -> GitHubUpdates.checkManually(this));
         }
-        addCredit(card, R.string.app_github, "https://github.com/bettisfr/skyhere");
-        addCredit(card, R.string.app_feedback, "https://github.com/bettisfr/skyhere/issues/new");
     }
 
-    private void addCredits(LinearLayout links) {
+    private void addCredits(LinearLayout panel) {
+        LinearLayout links = (LinearLayout) getLayoutInflater().inflate(R.layout.settings_section, panel, false);
+        links.setClipToOutline(true);
+        panel.addView(links);
         addCredit(links, R.string.weather_data, "https://open-meteo.com/");
+        addCredit(links, R.string.place_search_credit, "https://open-meteo.com/en/docs/geocoding-api");
         addCredit(links, R.string.warning_credit, "https://meteoalarm.org/");
         addCredit(links, R.string.radar_credit, "https://mappe.protezionecivile.gov.it/it/mappe-e-dashboard-rischi/piattaforma-radar/");
+        addCredit(links, R.string.map_tiles_credit, "https://www.openstreetmap.org/copyright");
+        addCredit(links, R.string.leaflet_credit, "https://leafletjs.com/");
         addCredit(links, R.string.aurora_credit, AuroraForecast.MAP);
         addCredit(links, R.string.air_quality_credit, "https://open-meteo.com/en/docs/air-quality-api");
         addCredit(links, R.string.air_quality_map_credit, "https://open-meteo.com/en/docs/air-quality-api");
@@ -427,7 +350,9 @@ public final class SettingsActivity extends Activity {
         addCredit(links, R.string.satellite_credit, SatelliteImagery.EUMETSAT);
         addCredit(links, R.string.satellite_mosaic_credit, SatelliteImagery.SOURCE);
         addCredit(links, R.string.earthquake_credit, EarthquakeFeed.SOURCE);
+        addCredit(links, R.string.seismogram_credit, SeismogramActivity.SOURCE);
         addCredit(links, R.string.iss_credit, "https://www.amsat.org/keplerian-elements/");
+        addCredit(links, R.string.positions_credit, "https://www.stjarnhimlen.se/comp/ppcomp.html");
         addCredit(links, R.string.eclipse_data, "https://opale.imcce.fr/terms/");
         addCredit(links, R.string.solar_eclipse_credit, "https://eclipse.gsfc.nasa.gov/SEcat5/beselm.html");
         addCredit(links, R.string.transit_credit, "https://eclipse.gsfc.nasa.gov/transit/transit.html");
@@ -436,49 +361,7 @@ public final class SettingsActivity extends Activity {
         addCredit(links, R.string.distance_credit, HorizonsDistance.SOURCE);
     }
 
-    private void addCredit(LinearLayout section, int title, String url) {
-        LinearLayout row = settingRow(getString(title));
-        row.setOnClickListener(view -> {
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-            } catch (ActivityNotFoundException error) {
-                Toast.makeText(this, getString(R.string.no_browser), Toast.LENGTH_SHORT).show();
-            }
-        });
-        addRow(section, row);
-    }
-
-    private LinearLayout settingRow(String title) {
-        LinearLayout row = views.row();
-        row.setMinimumHeight(views.dp(48));
-        row.setPaddingRelative(views.dp(12), views.dp(6), views.dp(12), views.dp(6));
-        row.addView(text(title, 15, R.color.sky_text), new LinearLayout.LayoutParams(0, -2, 1));
-        return row;
-    }
-
-    private void addRow(LinearLayout section, LinearLayout row) {
-        if (section.getChildCount() > 0) {
-            View divider = new View(this);
-            divider.setBackgroundColor(getColor(R.color.sky_card_outline));
-            LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, views.dp(1));
-            size.setMarginStart(views.dp(12));
-            size.setMarginEnd(views.dp(12));
-            section.addView(divider, size);
-        }
-        ripple(row);
-        section.addView(row, new LinearLayout.LayoutParams(-1, -2));
-    }
-
-    private void ripple(View view) {
-        view.setForeground(new RippleDrawable(ColorStateList.valueOf(getColor(R.color.sky_ripple)), null,
-                new android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE)));
-    }
-
-    private TextView text(String label, int size, int color) {
-        TextView view = new TextView(this);
-        view.setText(label);
-        view.setTextSize(size);
-        view.setTextColor(getColor(color));
-        return view;
+    private void addCredit(LinearLayout links, int title, String url) {
+        links.addView(new SettingRow(this).setTitle(title).setUrl(url));
     }
 }

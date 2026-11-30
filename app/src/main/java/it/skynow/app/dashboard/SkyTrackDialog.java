@@ -179,7 +179,7 @@ final class SkyTrackDialog {
         panel.setPadding(views.dp(14), views.dp(12), views.dp(14), views.dp(14));
         LinearLayout summary = views.row();
         summary.setGravity(Gravity.TOP);
-        summary.addView(views.label(period, 14, views.muted), new LinearLayout.LayoutParams(0, -2, 1));
+        summary.addView(views.styled(R.style.SkyText_Body_Muted, period), new LinearLayout.LayoutParams(0, -2, 1));
         if (Double.isFinite(magnitude)) {
             TextView badge = views.badge("");
             widgets.setMagnitudeBadge(badge, magnitude, magnitudeFill);
@@ -226,10 +226,10 @@ final class SkyTrackDialog {
         LinearLayout direction = views.column();
         direction.setBackground(views.background(activity.getColor(R.color.sky_subtle), 12));
         direction.setPadding(views.dp(11), views.dp(9), views.dp(11), views.dp(9));
-        direction.addView(views.label(activity.getString(R.string.phone_direction), 14, views.ink));
+        direction.addView(views.styled(R.style.SkyText_Body, activity.getString(R.string.phone_direction)));
         skyTrackDirection = views.label(activity.getString(R.string.phone_direction_waiting), 17, views.ink);
         views.addSpaced(direction, skyTrackDirection, 5);
-        views.addSpaced(direction, views.label(activity.getString(R.string.phone_direction_hint), 12, views.muted), 5);
+        views.addSpaced(direction, views.styled(R.style.SkyText_Footnote_Muted, activity.getString(R.string.phone_direction_hint)), 5);
         LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, -2);
         size.bottomMargin = views.dp(9);
         panel.addView(direction, size);
@@ -253,7 +253,7 @@ final class SkyTrackDialog {
         LinearLayout.LayoutParams markerSize = new LinearLayout.LayoutParams(views.dp(diameter), views.dp(diameter));
         markerSize.setMarginEnd(views.dp(8));
         item.addView(marker, markerSize);
-        item.addView(views.label(details, 14, views.ink), new LinearLayout.LayoutParams(0, -2, 1));
+        item.addView(views.styled(R.style.SkyText_Body, details), new LinearLayout.LayoutParams(0, -2, 1));
         views.addSpaced(panel, item, 6);
     }
 
