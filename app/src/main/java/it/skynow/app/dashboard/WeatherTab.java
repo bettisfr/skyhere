@@ -456,7 +456,9 @@ public final class WeatherTab {
         boolean humidity = tab == 2;
         LinearLayout chart = views.column();
         int topGap = views.dp(8);
-        int legendHeight = Math.max(views.dp(19), views.styled(R.style.SkyText_Micro_Muted, "").getLineHeight() * (views.largeText() ? 2 : 1));
+        // Two lines with large text, plus room for descenders such as the "gg" of "pioggia".
+        int legendHeight = Math.max(views.dp(19), views.styled(R.style.SkyText_Micro_Muted, "").getLineHeight()
+                * (views.largeText() ? 2 : 1) + views.dp(4));
         int legendGap = views.dp(5);
         TextView axisLabel = views.styled(R.style.SkyText_Micro_Muted, "");
         int timeHeight = Math.max(views.dp(20), axisLabel.getLineHeight() + views.dp(5));
@@ -678,7 +680,8 @@ public final class WeatherTab {
     private void metrics(String wind, double direction, double humidity, double dewPoint, double uv, double pressure) {
         String pressureValue = formats().pressureReading(pressure);
         android.text.SpannableString pressureWithUnit = new android.text.SpannableString(
-                pressureValue + "\u00a0" + formats().pressureUnitLabel());
+                // A plain space lets the unit move whole to the next line with large text, instead of splitting "hPa".
+                pressureValue + " " + formats().pressureUnitLabel());
         pressureWithUnit.setSpan(new android.text.style.RelativeSizeSpan(13f / 25),
                 pressureValue.length(), pressureWithUnit.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         double elevation = data.optDouble("elevation");
@@ -735,7 +738,7 @@ public final class WeatherTab {
     private LinearLayout metric(String title, String value) {
         LinearLayout tile = views.card();
         tile.addView(views.styled(R.style.SkyText_Body_Muted, title));
-        TextView reading = views.label(value, 22, views.ink);
+        TextView reading = views.label(value, 20, views.ink);
         reading.setPadding(0, views.dp(8), 0, 0);
         tile.addView(reading);
         return tile;

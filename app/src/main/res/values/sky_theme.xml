@@ -3,6 +3,8 @@
     <style name="SkyHereTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/sky_background</item>
         <item name="android:colorAccent">@color/sky_accent</item>
+        <!-- Every view uses the bundled Roboto unless its style picks a weight. -->
+        <item name="android:fontFamily">@font/roboto</item>
         <!-- Keep the system bars opaque on Android 15; the programmatic layouts do not apply window insets. -->
         <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>
     </style>

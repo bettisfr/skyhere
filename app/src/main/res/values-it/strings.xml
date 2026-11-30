@@ -458,4 +458,5 @@
     <string name="seismogram_credit">Sismogrammi in diretta · IESN, Osservatorio Meteorologico e Sismico di Perugia, SARA</string>
     <string name="positions_credit">Posizioni di Sole, Luna e pianeti · Paul Schlyter</string>
     <string name="sgp4_credit">Calcolo dei passaggi ISS · SGP4, David Vallado</string>
+    <string name="font_credit">Carattere · Roboto, SIL Open Font License</string>
 </resources>

@@ -12,7 +12,7 @@ public final class UvGauge extends View {
     private static final int[] COLORS = {SignalColors.GREEN, SignalColors.YELLOW, SignalColors.ORANGE,
             SignalColors.RED, SignalColors.PURPLE};
     private static final int[] LEVELS = {0, 3, 6, 8, 11};
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint paint = it.skynow.app.ui.SkyFonts.paint(getContext());
     private final double index;
 
     public UvGauge(Context context, double index) {

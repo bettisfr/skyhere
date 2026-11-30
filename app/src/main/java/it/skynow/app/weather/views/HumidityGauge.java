@@ -10,7 +10,7 @@ import android.graphics.RectF;
 import android.view.View;
 
 public final class HumidityGauge extends View {
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint paint = it.skynow.app.ui.SkyFonts.paint(getContext());
     private final Path clip = new Path();
     private final RectF track = new RectF();
     private final double humidity;

@@ -462,4 +462,5 @@
     <string name="seismogram_credit">Live seismograms · IESN, Perugia Meteorological and Seismic Observatory, SARA</string>
     <string name="positions_credit">Sun, Moon and planet positions · Paul Schlyter</string>
     <string name="sgp4_credit">ISS pass calculation · SGP4, David Vallado</string>
+    <string name="font_credit">Font · Roboto, SIL Open Font License</string>
 </resources>

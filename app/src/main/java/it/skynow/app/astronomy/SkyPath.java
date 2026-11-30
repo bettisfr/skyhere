@@ -17,7 +17,7 @@ import java.util.Locale;
 public final class SkyPath extends View {
     private static final int SAMPLES = 96;
     private static final int[] HOURS = {0, 6, 12, 18, 24};
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint paint = it.skynow.app.ui.SkyFonts.paint(getContext());
     private final Path path = new Path();
     private final Path outline = new Path();
     private final float[] elevations = new float[SAMPLES + 1];

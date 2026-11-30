@@ -18,7 +18,7 @@ public final class HourlyLineChart extends View {
     private final int secondary;
     private final int grid;
     private final int muted;
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint paint = it.skynow.app.ui.SkyFonts.paint(getContext());
     private final Path path = new Path();
     private Shader primaryGradient;
     private Shader secondaryGradient;
@@ -121,7 +121,7 @@ public final class HourlyLineChart extends View {
 
     public View scale(boolean right) {
         View scale = new View(getContext()) {
-            private final Paint labels = new Paint(Paint.ANTI_ALIAS_FLAG);
+            private final Paint labels = it.skynow.app.ui.SkyFonts.paint(getContext());
             @Override protected void onDraw(Canvas canvas) {
                 if (!hasReadings) return;
                 labels.setColor(muted);

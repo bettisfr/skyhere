@@ -27,7 +27,7 @@ public final class SkyTrack extends View {
     private final SkyTrajectory.Point start, peak, end, brightest;
     private SkyTrajectory.Point now;
     private final String[] compass;
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint paint = it.skynow.app.ui.SkyFonts.paint(getContext());
     private final Path path = new Path();
     private final float density;
     private final ScaleGestureDetector scaling;

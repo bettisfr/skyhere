@@ -11,7 +11,7 @@ import it.skynow.app.weather.AirQualityBand;
 public final class AqiGauge extends View {
     /** The scale runs to 120 so the extreme band has the same height as the others. */
     private static final double TOP = 120;
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint paint = it.skynow.app.ui.SkyFonts.paint(getContext());
     private double index;
 
     public AqiGauge(Context context, double index) {

@@ -122,10 +122,10 @@ public final class SkyViews {
         return view;
     }
 
-    /** Plain text at 95% of the design {@code size}, for one-off sizes without a style of their own. */
+    /** Plain text of {@code size} sp, for one-off sizes without a style of their own. */
     public TextView label(String text, int size, int color) {
         TextView view = new TextView(context, null, 0, R.style.SkyText);
-        view.setTextSize(Math.max(10f, size * 0.95f));
+        view.setTextSize(size);
         view.setTextColor(color);
         setLabelText(view, text);
         return view;

@@ -361,6 +361,7 @@ public final class SettingsActivity extends Activity {
         addCredit(links, R.string.seasons_credit, "https://aa.usno.navy.mil/data/Earth_Seasons");
         addCredit(links, R.string.orbital_apsides_credit, OrbitalApsides.SOURCE);
         addCredit(links, R.string.distance_credit, HorizonsDistance.SOURCE);
+        addCredit(links, R.string.font_credit, "https://github.com/googlefonts/roboto-classic");
     }
 
     private void addCredit(LinearLayout links, int title, String url) {

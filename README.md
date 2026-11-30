@@ -80,6 +80,9 @@ The first signed GitHub release uses a different signing key from previous debug
 - SkyHere calculates ISS passes with SGP4 using orbital elements from AMSAT. [AMSAT orbital elements](https://www.amsat.org/keplerian-elements/) · [SGP4 license](app/src/main/assets/licenses/sgp4.txt)
 - Solar eclipse circumstances are calculated offline from NASA/GSFC Besselian elements for 2020–2100. Eclipse predictions by Fred Espenak (NASA GSFC). Lunar eclipse circumstances for 2026–2055 use bundled contact data from OPALE - Space Service of the Paris Observatory, retrieved 2026-11-23 under Open Licence 2.0. Transit visibility is estimated offline from the NASA/GSFC catalog and the Sun’s elevation at the selected point. [Solar eclipse elements, NASA/GSFC](https://eclipse.gsfc.nasa.gov/SEcat5/beselm.html) · [OPALE data terms](https://opale.imcce.fr/terms/) · [Transit predictions by Fred Espenak, NASA/GSFC](https://eclipse.gsfc.nasa.gov/transit/catalog/Visible.html)
 - Earthquake data comes from the INGV FDSN Event API. INGV publishes its earthquake data under CC BY 4.0. [INGV earthquake list](https://terremoti.ingv.it/) · [INGV API documentation](https://github.com/INGV/openapi#fdsnws---event) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Live seismograms are the drum images published by IESN, the Perugia Meteorological and Seismic Observatory and SARA for stations in Umbria. [IESN live seismograms](https://www.iesn.it/drum-sismogrammi-in-diretta/)
+
+The app bundles the Roboto typeface, so text looks and measures the same on every phone whatever its system font. [Roboto](https://github.com/googlefonts/roboto-classic) · [SIL Open Font License](app/src/main/assets/licenses/roboto.txt)
 
 The app asks for location access while in use. Android resolves the name of the detected location, and city search remains available if location access is denied or unavailable.
 

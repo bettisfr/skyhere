@@ -303,7 +303,7 @@ final class UpcomingTimesTable {
                 line.setGravity(Gravity.START);
                 TextView date = (TextView) line.getChildAt(0);
                 date.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
-                date.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+                date.setTypeface(date.getTypeface(), Typeface.BOLD);
                 for (int col = 1; col < widths.length; col++) {
                     TextView value = (TextView) line.getChildAt(col);
                     TextView key = (TextView) heading.getChildAt(col);
@@ -326,14 +326,14 @@ final class UpcomingTimesTable {
     private LinearLayout addEventTableRow(LinearLayout table, String date, View phase, int color, String... readings) {
         LinearLayout line = views.row();
         line.setPadding(0, views.dp(5), 0, views.dp(5));
-        TextView dateLabel = views.label(date, 13, color);
+        TextView dateLabel = views.label(date, 12, color);
         line.addView(dateLabel, new LinearLayout.LayoutParams(0, -2, 1.3f));
         if (phase != null) {
             if (phase instanceof TextView) ((TextView) phase).setGravity(Gravity.CENTER);
             line.addView(phase, new LinearLayout.LayoutParams(views.dp(72), -2));
         }
         for (String time : readings) {
-            TextView value = views.label(time, 13, color);
+            TextView value = views.label(time, 12, color);
             value.setGravity(Gravity.END);
             if (phase == null) value.setPadding(views.dp(6), 0, 0, 0);
             line.addView(value, new LinearLayout.LayoutParams(0, -2, 1));

@@ -598,7 +598,7 @@ public final class MainActivity extends Activity {
                     if (refreshing || choosingLocation || astronomy.notificationZone() != null) return;
                     layout();
                     page.addView(placeTitle());
-                    page.addView(views.label(getString(R.string.forecast_unavailable), 22, views.ink));
+                    page.addView(views.label(getString(R.string.forecast_unavailable), 20, views.ink));
                     page.addView(views.button(getString(R.string.retry), this::load));
                 });
             }

@@ -14,7 +14,7 @@ public final class PressureGauge extends View {
     private static final int MAX_HPA = 1050;
     private static final float START_ANGLE = 135;
     private static final float SWEEP_ANGLE = 270;
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint paint = it.skynow.app.ui.SkyFonts.paint(getContext());
     private final RectF arc = new RectF();
     private final double pressure;
     private final double minimum;
