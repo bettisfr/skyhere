@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tappable entry on a tinted surface, such as a planet or an ISS pass. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/sky_subtle" />
+    <corners android:radius="12dp" />
+</shape>

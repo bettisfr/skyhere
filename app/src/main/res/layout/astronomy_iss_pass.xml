@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A visible ISS pass: when, brightness, duration and height, and the directions to look. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/sky_subtle_item"
+    android:foreground="@drawable/sky_list_item_ripple"
+    android:orientation="vertical"
+    android:paddingStart="12dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="8dp">
+
+    <LinearLayout
+        android:id="@+id/pass_heading"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="4dp"
+        android:gravity="top">
+
+        <TextView
+            android:id="@+id/pass_period"
+            style="@style/SkyText.Callout"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/pass_magnitude"
+            style="@style/SkyText.Badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp" />
+
+        <!-- AstronomyTab puts the "Now" badge here while the pass is under way. -->
+
+        <TextView
+            android:id="@+id/pass_arrow"
+            style="@style/SkyText.Chevron"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="›" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/pass_details"
+        style="@style/SkyText.Caption.Muted"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="3dp" />
+
+    <TextView
+        android:id="@+id/pass_directions"
+        style="@style/SkyText.Caption.Muted"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+</LinearLayout>

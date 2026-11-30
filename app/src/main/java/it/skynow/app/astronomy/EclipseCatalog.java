@@ -73,6 +73,11 @@ public final class EclipseCatalog {
             return catalogDate;
         }
 
+        /** Whether the eclipse is total as seen from the place: totality is above the horizon there. */
+        public boolean isTotal() {
+            return totalitySeconds > 0 || type.startsWith("Total");
+        }
+
         public String formattedObscuration(Locale locale) {
             if (lunar) return String.format(locale, "%.0f%%", obscuration);
             boolean total = totalitySeconds > 0 || (!estimatedPeak && "Total solar eclipse".equals(type));

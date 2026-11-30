@@ -31,23 +31,11 @@ final class AstronomyWidgets {
         return directions[(int) Math.round(azimuth / 22.5) % directions.length];
     }
 
-    void addCelestialTitleIcon(LinearLayout heading, View icon) {
-        LinearLayout.LayoutParams iconSize = new LinearLayout.LayoutParams(views.dp(23), views.dp(23));
-        iconSize.setMarginEnd(views.dp(7));
-        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        heading.addView(icon, iconSize);
-    }
-
-    View astronomyTitleIcon(int drawable) {
-        android.widget.ImageView icon = new android.widget.ImageView(activity);
-        icon.setImageResource(drawable);
-        return icon;
-    }
-
-    LinearLayout astronomyTitle(View icon, String name) {
-        LinearLayout heading = views.row();
-        addCelestialTitleIcon(heading, icon);
-        heading.addView(views.styled(R.style.SkyText_Subhead, name), new LinearLayout.LayoutParams(0, -2, 1));
+    /** The title of an astronomy card from astronomy_title.xml: {@code icon} and {@code name}. */
+    LinearLayout astronomyTitle(int icon, String name) {
+        LinearLayout heading = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.astronomy_title, null, false);
+        ((android.widget.ImageView) heading.findViewById(R.id.title_icon)).setImageResource(icon);
+        ((TextView) heading.findViewById(R.id.title_text)).setText(name);
         return heading;
     }
 
@@ -83,10 +71,11 @@ final class AstronomyWidgets {
 
     LinearLayout astronomyAccordion(int title, boolean expanded,
             java.util.function.Consumer<Boolean> saveExpanded, java.util.function.Consumer<LinearLayout> populate) {
-        LinearLayout card = views.card();
-        LinearLayout content = views.column();
+        LinearLayout card = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.astronomy_accordion, null, false);
+        LinearLayout content = card.findViewById(R.id.accordion_content);
         content.setVisibility(expanded ? View.VISIBLE : View.GONE);
-        Button toggle = views.accordionButton(activity.getString(title));
+        Button toggle = card.findViewById(R.id.accordion_toggle);
+        toggle.setText(title);
         views.updateAccordion(toggle, expanded);
         toggle.setOnClickListener(v -> {
             boolean open = content.getVisibility() != View.VISIBLE;
@@ -95,8 +84,6 @@ final class AstronomyWidgets {
             views.updateAccordion(toggle, open);
             if (open && content.getChildCount() == 0) populate.accept(content);
         });
-        card.addView(toggle, new LinearLayout.LayoutParams(-1, -2));
-        card.addView(content);
         if (expanded) populate.accept(content);
         return card;
     }

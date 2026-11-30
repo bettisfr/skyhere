@@ -21,10 +21,9 @@ public final class EclipseIcon extends View {
         super.onDraw(canvas);
         float centerX = getWidth() / 2f;
         float centerY = getHeight() / 2f;
-        float radius = Math.min(centerX, centerY) * .73f;
+        // The disk fills the icon, without a halo, like the transit icons.
+        float radius = Math.min(centerX, centerY) * .9f;
         if (radius <= 0) return;
-        paint.setColor(event.lunar ? 0xffd9e3f8 : 0xffffeaca);
-        canvas.drawCircle(centerX, centerY, radius * 1.25f, paint);
         paint.setColor(event.lunar ? 0xffecdfd7 : 0xffe9a946);
         canvas.drawCircle(centerX, centerY, radius, paint);
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A small card-coloured plate behind a label drawn over a chart. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/sky_card" />
+    <corners android:radius="4dp" />
+</shape>

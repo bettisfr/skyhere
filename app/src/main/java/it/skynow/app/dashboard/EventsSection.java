@@ -101,21 +101,14 @@ final class EventsSection {
         transitsExpanded |= openTransits;
         LinearLayout solarEclipses = widgets.astronomyAccordion(R.string.solar_eclipses, solarEclipsesExpanded,
                 expanded -> solarEclipsesExpanded = expanded,
-                content -> {
-                    content.setPadding(0, views.dp(10), 0, 0);
-                    new EclipseList(content, false, lat, lon, zone).showNext();
-                });
+                content -> new EclipseList(content, false, lat, lon, zone).showNext());
         LinearLayout lunarEclipses = widgets.astronomyAccordion(R.string.lunar_eclipses, lunarEclipsesExpanded,
                 expanded -> lunarEclipsesExpanded = expanded,
-                content -> {
-                    content.setPadding(0, views.dp(10), 0, 0);
-                    new EclipseList(content, true, lat, lon, zone).showNext();
-                });
+                content -> new EclipseList(content, true, lat, lon, zone).showNext());
         views.addSpaced(page, solarEclipses, 12);
         views.addSpaced(page, lunarEclipses, 9);
         LinearLayout transitsCard = widgets.astronomyAccordion(R.string.planetary_transits, transitsExpanded,
                 expanded -> transitsExpanded = expanded, content -> {
-            content.setPadding(0, views.dp(10), 0, 0);
             List<TransitCatalog.Event> transits = TransitCatalog.upcoming(lat, lon, Instant.now());
             if (transits.isEmpty()) content.addView(views.styled(R.style.SkyText_Body_Muted, activity.getString(R.string.no_transits)));
             else appendTransits(content, transits, zone, 0);
@@ -228,70 +221,69 @@ final class EventsSection {
         }
     }
 
-    private void addEclipse(LinearLayout parent, EclipseCatalog.Event event, ZoneId zone) {
-        LinearLayout entry = views.column();
-        entry.setPadding(views.dp(11), views.dp(10), views.dp(11), views.dp(10));
-        entry.setBackground(views.background(activity.getColor(R.color.sky_subtle), 12));
-        String eventUrl = event.detailsUrl(latitude, longitude);
-        ArrayList<String> localDetails = new ArrayList<>();
-        LinearLayout heading = views.row();
-        EclipseIcon icon = new EclipseIcon(activity, event);
-        LinearLayout.LayoutParams iconSize = new LinearLayout.LayoutParams(views.dp(36), views.dp(36));
-        iconSize.rightMargin = views.dp(9);
-        heading.addView(icon, iconSize);
-        LinearLayout title = views.column();
-        title.addView(views.styled(R.style.SkyText_Callout, EclipseCatalog.typeLabel(activity, event.type)));
-        heading.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+    /** An eclipse or transit entry from astronomy_event.xml, with its drawing and a "Now" badge while visible. */
+    private View eventEntry(LinearLayout parent, View icon, String title, String date, Instant start, Instant end) {
+        View entry = activity.getLayoutInflater().inflate(R.layout.astronomy_event, parent, false);
+        ((android.widget.FrameLayout) entry.findViewById(R.id.event_icon)).addView(icon);
+        ((TextView) entry.findViewById(R.id.event_title)).setText(title);
+        ((TextView) entry.findViewById(R.id.event_date)).setText(date);
+        LinearLayout heading = entry.findViewById(R.id.event_heading);
+        View arrow = entry.findViewById(R.id.event_arrow);
         TextView live = widgets.nowActionBadge(entry::performClick);
         live.setVisibility(View.GONE);
         LinearLayout.LayoutParams liveSize = new LinearLayout.LayoutParams(-2, -2);
         liveSize.setMarginStart(views.dp(6));
-        heading.addView(live, liveSize);
-        View arrow = views.chevron();
-        heading.addView(arrow);
-        visibilityBadges.add(new AstronomyTab.VisibilityBadge(event.start.getEpochSecond(), event.end.getEpochSecond(), live, arrow));
-        entry.addView(heading);
+        heading.addView(live, heading.indexOfChild(arrow), liveSize);
+        visibilityBadges.add(new AstronomyTab.VisibilityBadge(start.getEpochSecond(), end.getEpochSecond(), live, arrow));
+        return entry;
+    }
+
+    private static void showLine(View entry, int id, String text) {
+        TextView line = entry.findViewById(id);
+        line.setText(text);
+        line.setVisibility(View.VISIBLE);
+    }
+
+    private void addEclipse(LinearLayout parent, EclipseCatalog.Event event, ZoneId zone) {
+        String eventUrl = event.detailsUrl(latitude, longitude);
+        ArrayList<String> localDetails = new ArrayList<>();
         ZonedDateTime start = event.start.atZone(zone);
         ZonedDateTime end = event.end.atZone(zone);
-        DateTimeFormatter date = formats().shortDate(true);
-        TextView when = views.styled(R.style.SkyText_Caption_Muted, start.format(date));
-        localDetails.add(EclipseCatalog.typeLabel(activity, event.type) + " · " + when.getText());
-        when.setPadding(0, views.dp(3), 0, 0);
-        title.addView(when);
+        String type = EclipseCatalog.typeLabel(activity, event.type);
+        String when = start.format(formats().shortDate(true));
+        View entry = eventEntry(parent, new EclipseIcon(activity, event), type, when, event.start, event.end);
+        if (event.isTotal()) {
+            TextView title = entry.findViewById(R.id.event_title);
+            title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
+        }
+        localDetails.add(type + " · " + when);
         String range = start.format(formats().clockFormat()) + " – " + end.format(formats().clockFormat());
         if (!start.toLocalDate().equals(end.toLocalDate())) range += activity.getString(R.string.next_day_suffix);
-        TextView visible = views.styled(R.style.SkyText_Body, activity.getString(R.string.visible_range, range));
-        localDetails.add(visible.getText().toString());
-        visible.setPadding(0, views.dp(7), 0, 0);
-        entry.addView(visible);
+        String visible = activity.getString(R.string.visible_range, range);
+        showLine(entry, R.id.event_visible, visible);
+        localDetails.add(visible);
         Duration duration = Duration.between(event.start, event.end);
         long minutes = Math.max(1, Math.round(duration.getSeconds() / 60.0));
         String durationText = formats().durationText(minutes);
         String durationLabel = activity.getString(event.horizonLimited ? R.string.estimated_duration : R.string.duration_value, durationText);
         durationLabel += " · " + activity.getString(event.estimatedPeak ? R.string.best_visible : R.string.peak_time,
                 event.maximum.atZone(zone).format(formats().clockFormat()));
-        TextView details = views.styled(R.style.SkyText_Caption_Muted, durationLabel);
+        showLine(entry, R.id.event_duration, durationLabel);
         localDetails.add(durationLabel);
-        details.setPadding(0, views.dp(3), 0, 0);
-        entry.addView(details);
         String centralDuration = EclipseCatalog.centralPhaseDuration(activity, event);
         if (centralDuration != null) {
-            TextView centralLabel = views.styled(R.style.SkyText_Caption_Accent, centralDuration);
+            showLine(entry, R.id.event_central, centralDuration);
             localDetails.add(centralDuration);
-            centralLabel.setPadding(0, views.dp(3), 0, 0);
-            entry.addView(centralLabel);
         }
         if (Double.isFinite(event.obscuration)) {
             int disk = event.lunar ? (event.penumbral ? R.string.moon_penumbra : R.string.moon_shadow) : R.string.sun_covered;
             String coverageText = activity.getString(disk, event.formattedObscuration(formats().appLocale()));
             if (event.estimatedPeak) coverageText = activity.getString(R.string.approximate_value, coverageText);
-            TextView coverage = views.styled(R.style.SkyText_Caption_Accent, coverageText);
+            showLine(entry, R.id.event_coverage, coverageText);
             localDetails.add(coverageText);
-            coverage.setPadding(0, views.dp(3), 0, 0);
-            entry.addView(coverage);
         }
-        views.cardAction(entry, () -> openEclipseMap(event, eventUrl, localDetails));
-        views.addSpaced(parent, entry, 7);
+        entry.setOnClickListener(v -> openEclipseMap(event, eventUrl, localDetails));
+        parent.addView(entry);
     }
 
     private void openEclipseMap(EclipseCatalog.Event event, String url, ArrayList<String> localDetails) {
@@ -315,69 +307,45 @@ final class EventsSection {
     }
 
     private void addTransit(LinearLayout parent, TransitCatalog.Event event, ZoneId zone) {
-        LinearLayout entry = views.column();
-        entry.setPadding(views.dp(11), views.dp(10), views.dp(11), views.dp(10));
-        entry.setBackground(views.background(activity.getColor(R.color.sky_subtle), 12));
         String eventUrl = event.detailsUrl(latitude, longitude);
         String transitName = activity.getString(R.string.transit_of,
                 activity.getString(event.transit.planet.equals("Mercury") ? R.string.mercury : R.string.venus));
         TransitCatalog.DiskPosition position = event.transit.diskPosition(event.visibleStart, event.visibleEnd);
 
-        LinearLayout header = views.row();
         View icon = new View(activity) {
             private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
             @Override protected void onDraw(android.graphics.Canvas canvas) {
                 float x = getWidth() / 2f;
                 float y = getHeight() / 2f;
-                float radius = Math.min(x, y) * .73f;
-                paint.setColor(0xffffeaca);
-                canvas.drawCircle(x, y, radius * 1.25f, paint);
+                // No halo around the disk: the planet at the limb must read as on the Sun, not beside it.
+                float radius = Math.min(x, y) * .9f;
                 paint.setColor(0xffe9a946);
                 canvas.drawCircle(x, y, radius, paint);
+                // Keep the whole planet on the disk when the shown moment is at the limb.
+                float planet = radius * (event.transit.planet.equals("Mercury") ? .10f : .18f);
+                float offset = radius * (float) Math.hypot(position.x, position.y);
+                float scale = offset > radius - planet ? (radius - planet) / offset : 1;
                 paint.setColor(0xff293a58);
-                canvas.drawCircle(x + radius * (float) position.x, y + radius * (float) position.y,
-                        radius * (event.transit.planet.equals("Mercury") ? .10f : .18f), paint);
+                canvas.drawCircle(x + radius * (float) position.x * scale, y + radius * (float) position.y * scale,
+                        planet, paint);
             }
         };
-        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        LinearLayout.LayoutParams iconSize = new LinearLayout.LayoutParams(views.dp(36), views.dp(36));
-        iconSize.rightMargin = views.dp(9);
-        header.addView(icon, iconSize);
-        LinearLayout title = views.column();
-        title.addView(views.styled(R.style.SkyText_Callout, transitName));
-        ZonedDateTime date = event.visibleStart.atZone(zone);
-        TextView when = views.styled(R.style.SkyText_Caption_Muted, date.format(formats().shortDate(true)));
-        when.setPadding(0, views.dp(3), 0, 0);
-        title.addView(when);
-        header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView live = widgets.nowActionBadge(entry::performClick);
-        live.setVisibility(View.GONE);
-        LinearLayout.LayoutParams liveSize = new LinearLayout.LayoutParams(-2, -2);
-        liveSize.setMarginStart(views.dp(6));
-        header.addView(live, liveSize);
-        View arrow = views.chevron();
-        header.addView(arrow);
-        visibilityBadges.add(new AstronomyTab.VisibilityBadge(event.visibleStart.getEpochSecond(),
-                event.visibleEnd.getEpochSecond(), live, arrow));
-        entry.addView(header);
-
+        String when = event.visibleStart.atZone(zone).format(formats().shortDate(true));
+        View entry = eventEntry(parent, icon, transitName, when, event.visibleStart, event.visibleEnd);
         ZonedDateTime start = event.visibleStart.atZone(zone);
         ZonedDateTime end = event.visibleEnd.atZone(zone);
         String range = start.format(formats().clockFormat()) + " – " + end.format(formats().clockFormat());
         if (!start.toLocalDate().equals(end.toLocalDate())) range += activity.getString(R.string.next_day_suffix);
-        TextView visible = views.styled(R.style.SkyText_Body, activity.getString(R.string.estimated_visible_range, range));
-        visible.setPadding(0, views.dp(7), 0, 0);
-        entry.addView(visible);
+        String visible = activity.getString(R.string.estimated_visible_range, range);
+        showLine(entry, R.id.event_visible, visible);
         long minutes = Math.max(1, Math.round(Duration.between(event.visibleStart, event.visibleEnd).getSeconds() / 60.0));
-        String duration = formats().durationText(minutes);
-        TextView details = views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.estimated_duration, duration));
-        details.setPadding(0, views.dp(3), 0, 0);
-        entry.addView(details);
+        String details = activity.getString(R.string.estimated_duration, formats().durationText(minutes));
+        showLine(entry, R.id.event_duration, details);
         ArrayList<String> localDetails = new ArrayList<>();
-        localDetails.add(transitName + " · " + when.getText());
-        localDetails.add(visible.getText().toString());
-        localDetails.add(details.getText().toString());
-        views.cardAction(entry, () -> {
+        localDetails.add(transitName + " · " + when);
+        localDetails.add(visible);
+        localDetails.add(details);
+        entry.setOnClickListener(v -> {
             try {
                 activity.startActivity(visibilityMapIntent(event.catalogDate(), eventUrl, localDetails)
                         .putExtra("visibilityKind", "transit").putExtra("transitName", transitName)
@@ -387,7 +355,7 @@ final class EventsSection {
                 widgets.openAstronomyPage(eventUrl);
             }
         });
-        views.addSpaced(parent, entry, 7);
+        parent.addView(entry);
     }
 
     private ZoneId astronomyEventZone() {

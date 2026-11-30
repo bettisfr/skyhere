@@ -216,27 +216,17 @@ public final class AstronomyTab {
         return solarNoon(daily, index, longitude, ZoneId.of(data.optString("timezone", "UTC")), formats());
     }
 
-    private LinearLayout addRiseSetTime(LinearLayout times, String name, String time, boolean setting) {
-        LinearLayout cell = views.column();
+    /** Fills a rise or set cell from astronomy_rise_set.xml; set times are aligned to the end. */
+    private void bindRiseSet(View cell, String name, String time, boolean setting) {
         int alignment = setting ? Gravity.END : Gravity.START;
-        cell.setGravity(alignment);
-        TextView title = views.styled(R.style.SkyText_Caption_Muted, name);
+        ((LinearLayout) cell).setGravity(alignment);
+        TextView title = cell.findViewById(R.id.time_title);
+        title.setText(name);
         title.setGravity(alignment);
-        cell.addView(title);
-        TextView reading = views.label(time, 19, views.ink);
+        TextView reading = cell.findViewById(R.id.time_value);
+        reading.setText(time);
         reading.setGravity(alignment);
-        cell.addView(reading);
-        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(0, -2, 1);
-        if (setting) size.setMarginStart(views.dp(8));
-        times.addView(cell, size);
-        return cell;
-    }
-
-    private TextView skyCoordinates(boolean moon) {
-        TextView reading = views.styled(R.style.SkyText_Footnote_Muted, "");
-        reading.setPadding(0, views.dp(8), 0, 0);
-        setSkyCoordinates(reading, Instant.now(), moon);
-        return reading;
+        ((TextView) cell.findViewById(R.id.time_day)).setGravity(alignment);
     }
 
     private void setSkyCoordinates(TextView reading, Instant now, boolean moon) {
@@ -310,21 +300,10 @@ public final class AstronomyTab {
     }
 
     private void sun(JSONObject daily, int index) {
-        LinearLayout tile = views.card();
-        sunTrackHeading = addSkyTrackHeading(tile, widgets.astronomyTitleIcon(R.drawable.ic_sun_astronomy), activity.getString(R.string.sun),
+        LinearLayout tile = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.astronomy_sun, page, false);
+        sunTrackHeading = addSkyTrackHeading(tile, R.drawable.ic_sun_astronomy, activity.getString(R.string.sun),
                 () -> showDailySkyTrack(activity.getString(R.string.sun), false, null, null));
         long seconds = daylightSeconds(daily, index);
-        addSunPathDetails(tile, daily, index, seconds);
-        sunCoordinates = skyCoordinates(false);
-        tile.addView(sunCoordinates);
-        addDistance(tile, sunDistance);
-        ZoneId zone = ZoneId.of(data.optString("timezone", "UTC"));
-        addOrbitalApsides(tile, zone, false);
-        addUpcomingTimes(tile, daily, index, false, Double.NaN);
-        views.addSpaced(page, tile, 9);
-    }
-
-    private void addSunPathDetails(LinearLayout tile, JSONObject daily, int index, long seconds) {
         LocalTime sunrise = Formats.localTime(at(daily, "sunrise", index));
         LocalTime sunset = Formats.localTime(at(daily, "sunset", index));
         boolean polar = isPolarDaylight(seconds);
@@ -332,42 +311,36 @@ public final class AstronomyTab {
         ZoneId zone = ZoneId.of(data.optString("timezone", "UTC"));
         int twilight = SkyPath.civilTwilightMinutes(date, latitude);
         if (polar) {
-            views.addSpaced(tile, views.styled(R.style.SkyText_Body, activity.getString(polarDaylightLabel(seconds))), 7);
+            TextView status = tile.findViewById(R.id.sun_polar);
+            status.setText(polarDaylightLabel(seconds));
+            status.setVisibility(View.VISIBLE);
+            tile.findViewById(R.id.sun_times).setVisibility(View.GONE);
         } else {
-            LinearLayout times = views.row();
-            times.setGravity(Gravity.TOP);
-            addRiseSetTime(times, activity.getString(R.string.sunrise), Formats.formatTime(sunrise, formats().clockFormat()), false);
-            addRiseSetTime(times, activity.getString(R.string.sunset), Formats.formatTime(sunset, formats().clockFormat()), true);
-            views.addSpaced(tile, times, 7);
+            bindRiseSet(tile.findViewById(R.id.sun_rise), activity.getString(R.string.sunrise),
+                    Formats.formatTime(sunrise, formats().clockFormat()), false);
+            bindRiseSet(tile.findViewById(R.id.sun_set), activity.getString(R.string.sunset),
+                    Formats.formatTime(sunset, formats().clockFormat()), true);
         }
-        FrameLayout chart = new FrameLayout(activity);
         sunPath = new SkyPath(activity, date, zone, Instant.now(), latitude, longitude, false, formats().clock24);
-        chart.addView(sunPath, new FrameLayout.LayoutParams(-1, -1));
-        TextView maximum = views.styled(R.style.SkyText_Footnote_Muted, activity.getString(R.string.sun_max_today, solarMaximumElevation(date, zone, seconds)));
-        maximum.setPaddingRelative(views.dp(4), 0, views.dp(4), 0);
-        maximum.setBackground(views.background(activity.getColor(R.color.sky_card), 4));
-        FrameLayout.LayoutParams maximumSize = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
-        maximumSize.setMarginEnd(views.dp(4));
-        chart.addView(maximum, maximumSize);
-        LinearLayout.LayoutParams chartSize = new LinearLayout.LayoutParams(-1, views.dp(SKY_PATH_HEIGHT_DP));
-        chartSize.topMargin = views.dp(6);
-        tile.addView(chart, chartSize);
-
-        views.addSpaced(tile, views.styled(R.style.SkyText_Micro_Muted, daylightSummary(seconds)), 4);
-
-        LinearLayout legend = views.row();
-        legend.setGravity(Gravity.TOP);
-        legend.setPadding(views.dp(5), 0, views.dp(5), 0);
+        ((FrameLayout) tile.findViewById(R.id.sun_chart)).addView(sunPath, 0, new FrameLayout.LayoutParams(-1, -1));
+        ((TextView) tile.findViewById(R.id.sun_maximum)).setText(
+                activity.getString(R.string.sun_max_today, solarMaximumElevation(date, zone, seconds)));
+        ((TextView) tile.findViewById(R.id.sun_daylight)).setText(daylightSummary(seconds));
         String dawn = twilight > 0 && sunrise != null ? Formats.formatTime(sunrise.minusMinutes(twilight), formats().clockFormat()) : "—";
         String dusk = twilight > 0 && sunset != null ? Formats.formatTime(sunset.plusMinutes(twilight), formats().clockFormat()) : "—";
-        if (!polar) legend.addView(views.styled(R.style.SkyText_Footnote_Muted, activity.getString(R.string.dawn) + "\n" + dawn), new LinearLayout.LayoutParams(0, -2, 1));
-        TextView noonLabel = views.styled(R.style.SkyText_Footnote_Muted, activity.getString(R.string.solar_noon) + "\n" + solarNoon(daily, index));
-        noonLabel.setGravity(Gravity.CENTER_HORIZONTAL);
-        legend.addView(noonLabel, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView duskLabel = views.styled(R.style.SkyText_Footnote_Muted, activity.getString(R.string.dusk) + "\n" + dusk);
-        duskLabel.setGravity(Gravity.END);
-        if (!polar) legend.addView(duskLabel, new LinearLayout.LayoutParams(0, -2, 1));
-        views.addSpaced(tile, legend, 7);
+        ((TextView) tile.findViewById(R.id.sun_dawn)).setText(activity.getString(R.string.dawn) + "\n" + dawn);
+        ((TextView) tile.findViewById(R.id.sun_noon)).setText(activity.getString(R.string.solar_noon) + "\n" + solarNoon(daily, index));
+        ((TextView) tile.findViewById(R.id.sun_dusk)).setText(activity.getString(R.string.dusk) + "\n" + dusk);
+        if (polar) {
+            tile.findViewById(R.id.sun_dawn).setVisibility(View.GONE);
+            tile.findViewById(R.id.sun_dusk).setVisibility(View.GONE);
+        }
+        sunCoordinates = tile.findViewById(R.id.sun_coordinates);
+        setSkyCoordinates(sunCoordinates, Instant.now(), false);
+        sunDistance.bind(tile.findViewById(R.id.sun_distance));
+        addOrbitalApsides(tile, zone, false);
+        addUpcomingTimes(tile, daily, index, false, Double.NaN);
+        page.addView(tile);
     }
 
     private String solarMaximumElevation(LocalDate date, ZoneId zone, long seconds) {
@@ -380,83 +353,56 @@ public final class AstronomyTab {
         LocalDate date = LocalDate.parse(at(daily, "time", index));
         ZoneId zone = ZoneId.of(data.optString("timezone", "UTC"));
         double phase = moonPhaseForToday(daily, index, date, zone);
-        LinearLayout tile = views.card();
-        moonTrackHeading = addSkyTrackHeading(tile, widgets.astronomyTitleIcon(R.drawable.ic_moon_astronomy), activity.getString(R.string.moon),
+        LinearLayout tile = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.astronomy_moon, page, false);
+        moonTrackHeading = addSkyTrackHeading(tile, R.drawable.ic_moon_astronomy, activity.getString(R.string.moon),
                 () -> showDailySkyTrack(activity.getString(R.string.moon), true, null, null));
-        LinearLayout readings = views.row();
-        readings.setGravity(Gravity.TOP);
         LocalDateTime moonrise = nextLunarEvent(daily, "moonrise", index, null);
         for (String field : new String[]{"moonrise", "moonset"}) {
             boolean rise = field.equals("moonrise");
-            String event = activity.getString(rise ? R.string.moonrise : R.string.moonset);
             LocalDateTime eventTime = rise ? moonrise : nextLunarEvent(daily, field, index, moonrise);
-            LinearLayout time = addRiseSetTime(readings, event,
+            View cell = tile.findViewById(rise ? R.id.moon_rise : R.id.moon_set);
+            bindRiseSet(cell, activity.getString(rise ? R.string.moonrise : R.string.moonset),
                     eventTime == null ? activity.getString(R.string.unavailable) : eventTime.format(formats().clockFormat()), !rise);
             if (eventTime != null) {
                 LocalDate eventDate = eventTime.toLocalDate();
-                String dayLabel = eventDate.equals(date) ? activity.getString(R.string.today)
+                TextView when = cell.findViewById(R.id.time_day);
+                when.setText(eventDate.equals(date) ? activity.getString(R.string.today)
                         : eventDate.equals(date.plusDays(1)) ? activity.getString(R.string.tomorrow)
-                        : eventDate.format(formats().shortDate(false));
-                TextView when = views.styled(R.style.SkyText_Micro_Muted, dayLabel);
-                when.setPadding(0, views.dp(3), 0, 0);
-                when.setGravity(rise ? Gravity.START : Gravity.END);
-                time.addView(when);
+                        : eventDate.format(formats().shortDate(false)));
+                when.setVisibility(View.VISIBLE);
             }
         }
-        views.addSpaced(tile, readings, 7);
         moonPath = new SkyPath(activity, date, zone, Instant.now(), latitude, longitude, true, formats().clock24);
-        LinearLayout.LayoutParams chartSize = new LinearLayout.LayoutParams(-1, views.dp(SKY_PATH_HEIGHT_DP));
-        chartSize.topMargin = views.dp(6);
-        tile.addView(moonPath, chartSize);
-        LinearLayout phaseDetails = views.row();
-        phaseDetails.setPadding(views.dp(5), views.dp(3), views.dp(5), 0);
-        LinearLayout phaseLabels = views.column();
+        ((FrameLayout) tile.findViewById(R.id.moon_chart)).addView(moonPath, new FrameLayout.LayoutParams(-1, -1));
+        TextView illuminated = tile.findViewById(R.id.moon_illuminated);
+        TextView phaseName = tile.findViewById(R.id.moon_phase_name);
         if (Double.isFinite(phase)) {
-            int position = moonPhaseIndex(phase, date, zone);
             MoonPhaseView icon = new MoonPhaseView(activity, phase, latitude < 0);
             icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            phaseDetails.addView(icon, new LinearLayout.LayoutParams(views.dp(30), views.dp(30)));
-            phaseLabels.setPadding(views.dp(8), 0, 0, 0);
-            TextView illuminated = views.styled(R.style.SkyText_Callout, formats().percent(100 * MoonPhaseView.illumination(phase)));
+            ((LinearLayout) tile.findViewById(R.id.moon_phase)).addView(icon, 0,
+                    new LinearLayout.LayoutParams(views.dp(30), views.dp(30)));
+            tile.findViewById(R.id.moon_phase_labels).setPaddingRelative(views.dp(8), 0, 0, 0);
+            illuminated.setText(formats().percent(100 * MoonPhaseView.illumination(phase)));
             illuminated.setContentDescription(activity.getString(R.string.moon_illuminated, illuminated.getText()));
-            phaseLabels.addView(illuminated);
-            TextView phaseName = views.styled(R.style.SkyText_Caption_Muted, activity.getString(MOON_PHASE_NAMES[position]));
-            phaseName.setPadding(0, views.dp(6), 0, 0);
-            phaseLabels.addView(phaseName);
+            phaseName.setText(MOON_PHASE_NAMES[moonPhaseIndex(phase, date, zone)]);
         } else {
-            phaseLabels.addView(views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.phase_unavailable)));
+            illuminated.setVisibility(View.GONE);
+            phaseName.setPadding(0, 0, 0, 0);
+            phaseName.setText(R.string.phase_unavailable);
         }
-        phaseDetails.addView(phaseLabels, new LinearLayout.LayoutParams(0, -2, 1));
-        views.addSpaced(tile, phaseDetails, 8);
-        moonCoordinates = skyCoordinates(true);
-        tile.addView(moonCoordinates);
-        addDistance(tile, moonDistance);
+        moonCoordinates = tile.findViewById(R.id.moon_coordinates);
+        setSkyCoordinates(moonCoordinates, Instant.now(), true);
+        moonDistance.bind(tile.findViewById(R.id.moon_distance));
         DateTimeFormatter format = formats().shortDate(false);
-        LinearLayout phases = views.row();
-        phases.setGravity(Gravity.TOP);
-        phases.setPadding(0, views.dp(13), 0, 0);
-        for (boolean full : new boolean[]{true, false}) {
-            LinearLayout event = views.column();
-            TextView phaseTitle = views.styled(R.style.SkyText_Caption_Muted, full ? activity.getString(R.string.next_full_moon) : activity.getString(R.string.next_new_moon));
-            if (views.stackedCards()) phaseTitle.setMinLines(2);
-            event.addView(phaseTitle);
-            TextView when = views.styled(R.style.SkyText_Subhead, LunarPhases.nextDate(date, zone, full).format(format));
-            when.setPadding(0, views.dp(4), 0, 0);
-            event.addView(when);
-            phases.addView(event, new LinearLayout.LayoutParams(0, -2, 1));
+        ((TextView) tile.findViewById(R.id.moon_full_date)).setText(LunarPhases.nextDate(date, zone, true).format(format));
+        ((TextView) tile.findViewById(R.id.moon_new_date)).setText(LunarPhases.nextDate(date, zone, false).format(format));
+        if (views.stackedCards()) {
+            ((TextView) tile.findViewById(R.id.moon_full_title)).setMinLines(2);
+            ((TextView) tile.findViewById(R.id.moon_new_title)).setMinLines(2);
         }
-        tile.addView(phases);
         addOrbitalApsides(tile, zone, true);
         addUpcomingTimes(tile, daily, index, true, phase);
-        views.addSpaced(page, tile, 9);
-    }
-
-    /** Adds the distance reading below the sky coordinates, in the same place on the Sun and Moon cards. */
-    private void addDistance(LinearLayout tile, LiveDistance distance) {
-        LinearLayout reading = distance.create();
-        reading.setPadding(0, views.dp(12), 0, 0);
-        tile.addView(reading);
-        distance.refresh();
+        page.addView(tile);
     }
 
     /** A "distance from Earth" reading for the Sun or Moon card, kept current from NASA/JPL Horizons. */
@@ -471,17 +417,11 @@ public final class AstronomyTab {
             this.body = body;
         }
 
-        /** The reading's views, hidden until a distance is known. */
-        LinearLayout create() {
-            LinearLayout reading = views.column();
-            reading.setVisibility(View.GONE);
-            value = views.styled(R.style.SkyText_Callout, "");
-            reading.addView(value);
-            TextView title = views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.distance_from_earth));
-            title.setPadding(0, views.dp(6), 0, 0);
-            reading.addView(title);
+        /** Uses the views of astronomy_distance.xml, hidden until a distance is known, and shows the distance. */
+        void bind(View reading) {
             column = reading;
-            return reading;
+            value = reading.findViewById(R.id.distance_value);
+            refresh();
         }
 
         void detach() {
@@ -549,21 +489,24 @@ public final class AstronomyTab {
         upcoming.setPadding(0, views.dp(12), 0, 0);
         DateTimeFormatter date = formats().shortDate(true);
         for (int i = 0; i < titles.length; i++) {
-            LinearLayout column = views.column();
-            column.setPaddingRelative(0, 0, views.dp(6), 0);
-            TextView title = views.styled(R.style.SkyText_Caption_Muted, activity.getString(titles[i]));
+            View column = activity.getLayoutInflater().inflate(R.layout.astronomy_apsis, upcoming, false);
+            TextView title = column.findViewById(R.id.apsis_title);
+            title.setText(titles[i]);
             if (views.stackedCards()) title.setMinLines(2);
-            column.addView(title);
+            TextView day = column.findViewById(R.id.apsis_date);
+            TextView detail = column.findViewById(R.id.apsis_detail);
             OrbitalApsides.Event event = events[i];
             if (event != null) {
                 ZonedDateTime local = event.time.plusSeconds(30).atZone(zone);
-                column.addView(views.styled(R.style.SkyText_Body, date.format(local)));
-                column.addView(views.styled(R.style.SkyText_Footnote_Muted, local.format(formats().clockFormat()) + " · "
-                        + String.format(formats().appLocale(), "%,d km", event.distanceKm)));
+                day.setText(date.format(local));
+                detail.setText(local.format(formats().clockFormat()) + " · "
+                        + String.format(formats().appLocale(), "%,d km", event.distanceKm));
             } else {
-                column.addView(views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.unavailable)));
+                day.setVisibility(View.GONE);
+                detail.setTextAppearance(R.style.SkyText_Caption_Muted);
+                detail.setText(R.string.unavailable);
             }
-            upcoming.addView(column, new LinearLayout.LayoutParams(0, -2, 1));
+            upcoming.addView(column);
         }
         tile.addView(upcoming);
     }
@@ -590,69 +533,43 @@ public final class AstronomyTab {
     }
 
     private void planets() {
-        LinearLayout tile = views.card();
-        LinearLayout title = views.row();
-        title.setGravity(Gravity.CENTER_VERTICAL);
-        title.setPadding(0, 0, 0, views.dp(8));
-        TextView heading = views.styled(R.style.SkyText_Subhead, activity.getString(R.string.planets));
-        title.addView(heading, new LinearLayout.LayoutParams(0, -2, 1));
-        CheckBox visibleOnly = new CheckBox(activity);
-        visibleOnly.setText(R.string.planets_visible_only);
-        visibleOnly.setTextSize(13);
-        visibleOnly.setTextColor(views.ink);
+        LinearLayout tile = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.astronomy_planets, page, false);
+        CheckBox visibleOnly = tile.findViewById(R.id.planets_visible_only);
         visibleOnly.setChecked(observablePlanetsOnly);
         visibleOnly.setOnCheckedChangeListener((button, checked) -> {
             observablePlanetsOnly = checked;
             updatePlanets(Instant.now());
         });
-        title.addView(visibleOnly);
-        tile.addView(title);
+        LinearLayout list = tile.findViewById(R.id.planets_list);
         int[] names = {R.string.mercury, R.string.venus, R.string.mars, R.string.jupiter, R.string.saturn, R.string.uranus};
         for (Planets.Body body : Planets.Body.values()) {
-            LinearLayout entry = views.column();
-            entry.setBackground(views.background(activity.getColor(R.color.sky_subtle), 12));
-            entry.setPadding(views.dp(11), views.dp(9), views.dp(11), views.dp(9));
-            LinearLayout planetTitle = views.row();
-            widgets.addCelestialTitleIcon(planetTitle, new PlanetIcon(activity, body));
-            TextView name = views.styled(R.style.SkyText_Subhead, activity.getString(names[body.ordinal()]));
-            name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-            planetTitle.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
-            TextView magnitude = views.badge("");
-            LinearLayout.LayoutParams magnitudeSize = new LinearLayout.LayoutParams(-2, -2);
-            magnitudeSize.setMarginStart(views.dp(6));
-            planetTitle.addView(magnitude, magnitudeSize);
+            View entry = activity.getLayoutInflater().inflate(R.layout.astronomy_planet, list, false);
+            LinearLayout planetTitle = entry.findViewById(R.id.planet_title);
+            LinearLayout.LayoutParams iconSize = new LinearLayout.LayoutParams(views.dp(23), views.dp(23));
+            iconSize.setMarginEnd(views.dp(7));
+            PlanetIcon icon = new PlanetIcon(activity, body);
+            icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            planetTitle.addView(icon, 0, iconSize);
+            TextView name = entry.findViewById(R.id.planet_name);
+            name.setText(names[body.ordinal()]);
             TextView now = widgets.nowActionBadge(entry::performClick);
             LinearLayout.LayoutParams nowSize = new LinearLayout.LayoutParams(-2, -2);
             nowSize.setMarginStart(views.dp(6));
             planetTitle.addView(now, nowSize);
-            entry.addView(planetTitle);
-            TextView position = views.styled(R.style.SkyText_Caption, "");
-            position.setPadding(0, views.dp(4), 0, 0);
-            entry.addView(position);
-            TextView windows = views.styled(R.style.SkyText_Footnote_Muted, "");
-            windows.setPadding(0, views.dp(5), 0, 0);
-            entry.addView(windows);
-            if (body == Planets.Body.URANUS) {
-                TextView optics = views.styled(R.style.SkyText_Footnote_Muted, activity.getString(R.string.uranus_binoculars));
-                optics.setPadding(0, views.dp(4), 0, 0);
-                entry.addView(optics);
-            }
-            PlanetRow planet = new PlanetRow(body, entry, now, magnitude, position, windows);
+            if (body == Planets.Body.URANUS) entry.findViewById(R.id.planet_optics).setVisibility(View.VISIBLE);
+            PlanetRow planet = new PlanetRow(body, entry, now, entry.findViewById(R.id.planet_magnitude),
+                    entry.findViewById(R.id.planet_position), entry.findViewById(R.id.planet_windows));
             planetRows.add(planet);
-            views.cardAction(entry, () -> {
+            entry.setOnClickListener(v -> {
                 if (planet.observesAt(Instant.now())) {
                     showDailySkyTrack(name.getText().toString(), false, body, planet.windows.getText());
                 }
             });
-            views.addSpaced(tile, entry, 7);
+            list.addView(entry);
         }
-        noObservablePlanets = views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.planets_none_visible_now));
-        tile.addView(noObservablePlanets);
-        TextView note = views.styled(R.style.SkyText_Micro_Muted, activity.getString(R.string.planets_clear_sky));
-        note.setPadding(0, views.dp(8), 0, 0);
-        tile.addView(note);
+        noObservablePlanets = tile.findViewById(R.id.planets_none);
         updatePlanets(Instant.now());
-        views.addSpaced(page, tile, 9);
+        page.addView(tile);
     }
 
     private void updatePlanets(Instant now) {
@@ -694,13 +611,10 @@ public final class AstronomyTab {
     }
 
     private void issPasses() {
-        LinearLayout tile = views.card();
-        tile.addView(widgets.astronomyTitle(widgets.astronomyTitleIcon(R.drawable.ic_iss_astronomy), activity.getString(R.string.iss_passes)));
-        TextView note = views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.iss_scope));
-        views.addSpaced(tile, note, 8);
-        TextView status = views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.iss_loading));
-        tile.addView(status);
-        views.addSpaced(page, tile, 9);
+        LinearLayout tile = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.astronomy_iss, page, false);
+        tile.addView(widgets.astronomyTitle(R.drawable.ic_iss_astronomy, activity.getString(R.string.iss_passes)), 0);
+        TextView status = tile.findViewById(R.id.iss_status);
+        page.addView(tile);
         double lat = latitude;
         double lon = longitude;
         double height = data.optDouble("elevation");
@@ -718,11 +632,9 @@ public final class AstronomyTab {
                 status.setText(passes == null ? R.string.iss_unavailable : R.string.iss_empty);
                 return;
             }
-            tile.removeView(status);
-            LinearLayout rows = views.column();
-            tile.addView(rows);
-            Button more = views.moreButton();
-            tile.addView(more);
+            status.setVisibility(View.GONE);
+            LinearLayout rows = tile.findViewById(R.id.iss_rows);
+            Button more = tile.findViewById(R.id.iss_more);
             more.setOnClickListener(v -> appendIssPasses(rows, more, passes, zone));
             appendIssPasses(rows, more, passes, zone);
         }));
@@ -740,42 +652,29 @@ public final class AstronomyTab {
             String range = timeFormat.format(rise) + " – " + timeFormat.format(set);
             if (!rise.toLocalDate().equals(set.toLocalDate())) range += activity.getString(R.string.next_day_suffix);
             long duration = pass.set.time - pass.rise.time;
-            LinearLayout entry = views.column();
-            entry.setPadding(views.dp(12), views.dp(8), views.dp(12), views.dp(8));
-            entry.setBackground(views.background(activity.getColor(R.color.sky_subtle), 12));
-            LinearLayout heading = views.row();
-            heading.setGravity(Gravity.TOP);
+            View entry = activity.getLayoutInflater().inflate(R.layout.astronomy_iss_pass, rows, false);
             String headingText = dayFormat.format(rise) + " · " + range;
-            TextView period = views.styled(R.style.SkyText_Callout, headingText.replace(" – ", "\u00a0–\u00a0"));
-            heading.addView(period, new LinearLayout.LayoutParams(0, -2, 1));
-            TextView magnitude = views.badge("");
-            widgets.setMagnitudeBadge(magnitude, pass.magnitude, widgets.magnitudeColor(pass.magnitude));
-            LinearLayout.LayoutParams magnitudeSize = new LinearLayout.LayoutParams(-2, -2);
-            magnitudeSize.setMarginStart(views.dp(6));
-            heading.addView(magnitude, magnitudeSize);
+            ((TextView) entry.findViewById(R.id.pass_period)).setText(headingText.replace(" – ", "\u00a0–\u00a0"));
+            widgets.setMagnitudeBadge(entry.findViewById(R.id.pass_magnitude), pass.magnitude, widgets.magnitudeColor(pass.magnitude));
+            LinearLayout heading = entry.findViewById(R.id.pass_heading);
+            View arrow = entry.findViewById(R.id.pass_arrow);
             TextView live = widgets.nowActionBadge(entry::performClick);
             live.setVisibility(View.GONE);
             LinearLayout.LayoutParams liveSize = new LinearLayout.LayoutParams(-2, -2);
             liveSize.setMarginStart(views.dp(6));
-            heading.addView(live, liveSize);
-            View arrow = views.chevron();
+            heading.addView(live, heading.indexOfChild(arrow), liveSize);
             visibilityBadges.add(new VisibilityBadge(pass.rise.time, pass.set.time, live, arrow));
-            LinearLayout.LayoutParams arrowSize = new LinearLayout.LayoutParams(-2, -2);
-            arrowSize.setMarginStart(views.dp(6));
-            heading.addView(arrow, arrowSize);
-            views.addSpaced(entry, heading, 4);
-            TextView details = views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.iss_details, duration / 60, duration % 60,
-                    Math.round(pass.peak.elevation)));
-            views.addSpaced(entry, details, 3);
+            ((TextView) entry.findViewById(R.id.pass_details)).setText(activity.getString(R.string.iss_details,
+                    duration / 60, duration % 60, Math.round(pass.peak.elevation)));
             String appears = widgets.issBearing(pass.rise.azimuth);
             String culminates = widgets.issBearing(pass.peak.azimuth);
             String disappears = widgets.issBearing(pass.set.azimuth);
-            TextView directions = views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.iss_directions_short, appears, culminates, disappears));
+            TextView directions = entry.findViewById(R.id.pass_directions);
+            directions.setText(activity.getString(R.string.iss_directions_short, appears, culminates, disappears));
             directions.setContentDescription(activity.getString(R.string.iss_directions, appears, culminates, disappears));
-            entry.addView(directions);
             String url = issPassUrl(pass, zone, latitude, longitude, data.optDouble("elevation", 0), place);
-            views.cardAction(entry, () -> showIssPass(pass, zone, headingText, url));
-            views.addSpaced(rows, entry, 8);
+            entry.setOnClickListener(v -> showIssPass(pass, zone, headingText, url));
+            rows.addView(entry);
         }
         more.setVisibility(end < passes.size() ? View.VISIBLE : View.GONE);
         refreshAstronomyVisibility();
@@ -815,14 +714,14 @@ public final class AstronomyTab {
         if (delay != Long.MAX_VALUE) main.postDelayed(updateAstronomyVisibility, delay);
     }
 
-    private LinearLayout addSkyTrackHeading(LinearLayout panel, View icon, String name, Runnable open) {
+    private LinearLayout addSkyTrackHeading(LinearLayout panel, int icon, String name, Runnable open) {
         LinearLayout heading = widgets.astronomyTitle(icon, name);
         heading.setMinimumHeight(views.dp(32));
         TextView now = widgets.nowActionBadge(open);
         LinearLayout.LayoutParams badgeSize = new LinearLayout.LayoutParams(-2, -2);
         badgeSize.setMarginStart(views.dp(6));
         heading.addView(now, badgeSize);
-        panel.addView(heading);
+        panel.addView(heading, 0);
         return heading;
     }
 
@@ -951,12 +850,10 @@ public final class AstronomyTab {
 
     private void astronomicalSeasons() {
         ZoneId zone = ZoneId.of(data.optString("timezone", "UTC"));
-        LinearLayout seasons = views.card();
-        seasons.addView(widgets.astronomyTitle(widgets.astronomyTitleIcon(R.drawable.ic_seasons_astronomy),
-                activity.getString(R.string.astronomical_seasons)));
-        LinearLayout content = views.column();
-        content.setPadding(0, views.dp(6), 0, 0);
-        seasons.addView(content);
+        LinearLayout seasons = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.astronomy_seasons, page, false);
+        seasons.addView(widgets.astronomyTitle(R.drawable.ic_seasons_astronomy,
+                activity.getString(R.string.astronomical_seasons)), 0);
+        LinearLayout content = seasons.findViewById(R.id.seasons_list);
         LocalDate today = LocalDate.now(zone);
         DateTimeFormatter date = DateTimeFormatter.ofPattern("EEE d MMM uuuu", formats().appLocale());
         DateTimeFormatter time = formats().clockFormat();
@@ -977,43 +874,31 @@ public final class AstronomyTab {
                     case DECEMBER: title = R.string.december_solstice; break;
                     default: continue;
                 }
-                LinearLayout item = views.column();
-                item.setPadding(0, views.dp(5), 0, views.dp(5));
-                LinearLayout heading = views.row();
-                heading.setGravity(Gravity.CENTER_VERTICAL);
-                heading.addView(views.styled(R.style.SkyText_Callout, activity.getString(title)), new LinearLayout.LayoutParams(0, -2, 1));
+                View item = activity.getLayoutInflater().inflate(R.layout.astronomy_season, content, false);
+                ((TextView) item.findViewById(R.id.season_name)).setText(title);
                 TextView badge = views.nowBadge();
                 badge.setVisibility(eventDate.equals(today) ? View.VISIBLE : View.GONE);
-                heading.addView(badge);
+                ((LinearLayout) item.findViewById(R.id.season_heading)).addView(badge);
                 visibilityBadges.add(new VisibilityBadge(eventDate.atStartOfDay(zone).toEpochSecond(),
                         eventDate.plusDays(1).atStartOfDay(zone).toEpochSecond() - 1, badge, null));
-                item.addView(heading);
-                item.addView(views.styled(R.style.SkyText_Caption_Muted, date.format(local) + " · " + time.format(local)));
+                ((TextView) item.findViewById(R.id.season_time)).setText(date.format(local) + " · " + time.format(local));
                 long daylight = SkyPosition.daylightMinutes(eventDate, zone, latitude);
-                item.addView(views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.season_day_night,
-                        formats().durationText(daylight), formats().durationText(1440 - daylight))));
+                ((TextView) item.findViewById(R.id.season_day_night)).setText(activity.getString(R.string.season_day_night,
+                        formats().durationText(daylight), formats().durationText(1440 - daylight)));
                 content.addView(item);
             }
         } catch (java.io.IOException error) {
             android.util.Log.w("SkyHere", "Season calendar unavailable", error);
         }
         if (content.getChildCount() == 0) content.addView(views.styled(R.style.SkyText_Body_Muted, activity.getString(R.string.unavailable)));
-        View divider = new View(activity);
-        divider.setBackgroundColor(activity.getColor(R.color.sky_card_outline));
-        LinearLayout.LayoutParams dividerSize = new LinearLayout.LayoutParams(-1, views.dp(1));
-        dividerSize.setMargins(0, views.dp(7), 0, views.dp(8));
-        seasons.addView(divider, dividerSize);
-
-        seasons.addView(views.styled(R.style.SkyText_Body, place));
-        seasons.addView(views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.season_coordinates,
-                formats().number(latitude, "%.4f"), formats().number(longitude, "%.4f"))));
-        TextView rotation = views.styled(R.style.SkyText_Body, activity.getString(R.string.earth_rotation_speed,
+        ((TextView) seasons.findViewById(R.id.seasons_place)).setText(place);
+        ((TextView) seasons.findViewById(R.id.seasons_coordinates)).setText(activity.getString(R.string.season_coordinates,
+                formats().number(latitude, "%.4f"), formats().number(longitude, "%.4f")));
+        ((TextView) seasons.findViewById(R.id.seasons_rotation)).setText(activity.getString(R.string.earth_rotation_speed,
                 formats().number(SkyPosition.rotationSpeedKmh(latitude), "%,.0f")));
-        rotation.setPadding(0, views.dp(4), 0, 0);
-        seasons.addView(rotation);
-        seasons.addView(views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.solar_declination,
-                formats().number(SkyPosition.solarDeclinationDegrees(Instant.now()), "%.2f"))));
-        views.addSpaced(page, seasons, 9);
+        ((TextView) seasons.findViewById(R.id.seasons_declination)).setText(activity.getString(R.string.solar_declination,
+                formats().number(SkyPosition.solarDeclinationDegrees(Instant.now()), "%.2f")));
+        page.addView(seasons);
         refreshAstronomyVisibility();
     }
 

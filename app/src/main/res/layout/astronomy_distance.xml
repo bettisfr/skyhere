@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Distance from Earth on the Sun and Moon cards; hidden until JPL Horizons has answered. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="12dp"
+    android:visibility="gone">
+
+    <TextView
+        android:id="@+id/distance_value"
+        style="@style/SkyText.Callout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        style="@style/SkyText.Caption.Muted"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="6dp"
+        android:text="@string/distance_from_earth" />
+</LinearLayout>

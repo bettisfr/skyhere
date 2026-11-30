@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Upcoming equinoxes and solstices, then facts about the place. AstronomyTab adds the title. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/SkyCard"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="9dp">
+
+    <LinearLayout
+        android:id="@+id/seasons_list"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="6dp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/sky_outline"
+        android:layout_marginTop="7dp"
+        android:layout_marginBottom="8dp"
+        android:background="@color/sky_card_outline" />
+
+    <TextView
+        android:id="@+id/seasons_place"
+        style="@style/SkyText.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/seasons_coordinates"
+        style="@style/SkyText.Caption.Muted"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/seasons_rotation"
+        style="@style/SkyText.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="4dp" />
+
+    <TextView
+        android:id="@+id/seasons_declination"
+        style="@style/SkyText.Caption.Muted"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+</LinearLayout>

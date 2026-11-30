@@ -242,7 +242,8 @@ public final class SkyViews {
     }
 
     public Button accordionButton(String text) {
-        Button toggle = actionButton(R.style.SkyButton_Accordion, text, surfaceColor, 12);
+        Button toggle = new Button(context, null, 0, R.style.SkyButton_Accordion);
+        toggle.setText(text);
         updateAccordion(toggle, false);
         return toggle;
     }

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The title of an astronomy card: an icon and a name. Badges may be added after the name. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical">
+
+    <ImageView
+        android:id="@+id/title_icon"
+        android:layout_width="23dp"
+        android:layout_height="23dp"
+        android:layout_marginEnd="7dp"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/title_text"
+        style="@style/SkyText.Subhead"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1" />
+</LinearLayout>

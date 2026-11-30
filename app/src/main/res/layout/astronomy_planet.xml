@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One planet: name, magnitude while visible, position now and today's observing windows. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="7dp"
+    android:background="@drawable/sky_subtle_item"
+    android:foreground="@drawable/sky_list_item_ripple"
+    android:orientation="vertical"
+    android:paddingStart="11dp"
+    android:paddingTop="9dp"
+    android:paddingEnd="11dp"
+    android:paddingBottom="9dp">
+
+    <LinearLayout
+        android:id="@+id/planet_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/planet_name"
+            style="@style/SkyText.Subhead"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif-medium" />
+
+        <TextView
+            android:id="@+id/planet_magnitude"
+            style="@style/SkyText.Badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/planet_position"
+        style="@style/SkyText.Caption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="4dp" />
+
+    <TextView
+        android:id="@+id/planet_windows"
+        style="@style/SkyText.Footnote.Muted"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="5dp" />
+
+    <!-- Shown for Uranus only. -->
+    <TextView
+        android:id="@+id/planet_optics"
+        style="@style/SkyText.Footnote.Muted"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="4dp"
+        android:text="@string/uranus_binoculars"
+        android:visibility="gone" />
+</LinearLayout>

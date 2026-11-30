@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An eclipse or a planetary transit: icon, name and date, visibility from the place, duration and extent.
+     Opens the visibility map when tapped. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="7dp"
+    android:background="@drawable/sky_subtle_item"
+    android:foreground="@drawable/sky_list_item_ripple"
+    android:orientation="vertical"
+    android:paddingStart="11dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="11dp"
+    android:paddingBottom="10dp">
+
+    <LinearLayout
+        android:id="@+id/event_heading"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+
+        <!-- The eclipse or transit drawing. -->
+        <FrameLayout
+            android:id="@+id/event_icon"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="9dp"
+            android:importantForAccessibility="noHideDescendants" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/event_title"
+                style="@style/SkyText.Callout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/event_date"
+                style="@style/SkyText.Caption.Muted"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="3dp" />
+        </LinearLayout>
+
+        <!-- EventsSection puts the "Now" badge here while the event is visible. -->
+
+        <TextView
+            android:id="@+id/event_arrow"
+            style="@style/SkyText.Chevron"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="›" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/event_visible"
+        style="@style/SkyText.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="7dp" />
+
+    <TextView
+        android:id="@+id/event_duration"
+        style="@style/SkyText.Caption.Muted"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="3dp" />
+
+    <!-- Totality or annularity, for central eclipses. -->
+    <TextView
+        android:id="@+id/event_central"
+        style="@style/SkyText.Caption.Accent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="3dp"
+        android:visibility="gone" />
+
+    <!-- How much of the Sun or Moon is covered. -->
+    <TextView
+        android:id="@+id/event_coverage"
+        style="@style/SkyText.Caption.Accent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="3dp"
+        android:visibility="gone" />
+</LinearLayout>

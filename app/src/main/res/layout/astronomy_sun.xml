@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Sun card. AstronomyTab adds the title, the sky path, apsides and upcoming times. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/SkyCard"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="9dp">
+
+    <!-- Polar night or midnight sun, instead of the rise and set times. -->
+    <TextView
+        android:id="@+id/sun_polar"
+        style="@style/SkyText.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="7dp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/sun_times"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="7dp"
+        android:gravity="top">
+
+        <include
+            android:id="@+id/sun_rise"
+            layout="@layout/astronomy_rise_set"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+        <include
+            android:id="@+id/sun_set"
+            layout="@layout/astronomy_rise_set"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/sun_chart"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/sky_path_height"
+        android:layout_marginTop="6dp">
+
+        <TextView
+            android:id="@+id/sun_maximum"
+            style="@style/SkyText.Footnote.Muted"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/sky_label_chip"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/sun_daylight"
+        style="@style/SkyText.Micro.Muted"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="4dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="7dp"
+        android:gravity="top"
+        android:paddingStart="5dp"
+        android:paddingEnd="5dp">
+
+        <TextView
+            android:id="@+id/sun_dawn"
+            style="@style/SkyText.Footnote.Muted"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/sun_noon"
+            style="@style/SkyText.Footnote.Muted"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal" />
+
+        <TextView
+            android:id="@+id/sun_dusk"
+            style="@style/SkyText.Footnote.Muted"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="end" />
+    </LinearLayout>
+
+    <!-- Azimuth and elevation, while the Sun is up. -->
+    <TextView
+        android:id="@+id/sun_coordinates"
+        style="@style/SkyText.Footnote.Muted"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="8dp" />
+
+    <include
+        android:id="@+id/sun_distance"
+        layout="@layout/astronomy_distance" />
+</LinearLayout>

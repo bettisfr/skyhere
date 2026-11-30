@@ -101,45 +101,25 @@ final class AuroraSection {
     }
 
     private void aurora() {
-        LinearLayout tile = views.card();
-        LinearLayout heading = widgets.astronomyTitle(widgets.astronomyTitleIcon(R.drawable.ic_aurora_astronomy), activity.getString(R.string.aurora));
-        heading.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout tile = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.astronomy_aurora, page, false);
+        LinearLayout heading = widgets.astronomyTitle(R.drawable.ic_aurora_astronomy, activity.getString(R.string.aurora));
         heading.setMinimumHeight(views.dp(32));
         auroraNow = widgets.nowActionBadge(() -> host.openMap(RadarActivity.Layer.AURORA));
         auroraNow.setVisibility(View.GONE);
         LinearLayout.LayoutParams badgeSize = new LinearLayout.LayoutParams(-2, -2);
         badgeSize.setMarginStart(views.dp(6));
         heading.addView(auroraNow, badgeSize);
-        tile.addView(heading);
-        auroraStatus = views.styled(R.style.SkyText_Callout, "");
-        auroraStatus.setPadding(0, views.dp(6), 0, 0);
-        tile.addView(auroraStatus);
-        auroraTimes = views.styled(R.style.SkyText_Footnote_Muted, "");
-        auroraTimes.setPadding(0, views.dp(4), 0, 0);
-        auroraTimes.setSingleLine(true);
-        auroraTimes.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        tile.addView(auroraTimes);
-        LinearLayout mapRow = views.row();
-        mapRow.setGravity(Gravity.CENTER_VERTICAL);
-        mapRow.setPadding(0, views.dp(5), 0, 0);
-        LinearLayout kpSummary = views.column();
-        mapRow.addView(kpSummary, new LinearLayout.LayoutParams(0, -2, 1));
-        currentKpView = views.styled(R.style.SkyText_Body_Accent, "");
-        kpSummary.addView(currentKpView);
-        currentKpBar = kpBar();
-        LinearLayout.LayoutParams currentBarSize = new LinearLayout.LayoutParams(-1, views.dp(6));
-        currentBarSize.topMargin = views.dp(5);
-        kpSummary.addView(currentKpBar, currentBarSize);
-        Button map = views.mapButton(R.string.aurora_map_short, () -> host.openMap(RadarActivity.Layer.AURORA));
-        map.setContentDescription(activity.getString(R.string.aurora_map));
-        LinearLayout.LayoutParams mapSize = new LinearLayout.LayoutParams(-2, -2);
-        mapSize.setMarginStart(views.dp(8));
-        mapRow.addView(map, mapSize);
-        tile.addView(mapRow);
-        LinearLayout table = views.column();
+        tile.addView(heading, 0);
+        auroraStatus = tile.findViewById(R.id.aurora_status);
+        auroraTimes = tile.findViewById(R.id.aurora_times);
+        currentKpView = tile.findViewById(R.id.aurora_kp);
+        currentKpBar = tile.findViewById(R.id.aurora_kp_bar);
+        currentKpBar.setBackground(kpBarDrawable());
+        tile.findViewById(R.id.aurora_map).setOnClickListener(v -> host.openMap(RadarActivity.Layer.AURORA));
+        LinearLayout table = tile.findViewById(R.id.aurora_kp_table);
         kpTable = table;
-        table.setVisibility(View.GONE);
-        Button toggle = views.accordionButton(activity.getString(R.string.aurora_kp_forecast));
+        Button toggle = tile.findViewById(R.id.aurora_kp_toggle);
+        views.updateAccordion(toggle, false);
         toggle.setOnClickListener(v -> {
             boolean open = table.getVisibility() != View.VISIBLE;
             table.setVisibility(open ? View.VISIBLE : View.GONE);
@@ -149,12 +129,7 @@ final class AuroraSection {
                 renderKp();
             }
         });
-        LinearLayout.LayoutParams toggleSize = new LinearLayout.LayoutParams(-1, -2);
-        toggleSize.topMargin = views.dp(12);
-        toggleSize.bottomMargin = views.dp(8);
-        tile.addView(toggle, toggleSize);
-        tile.addView(table);
-        views.addSpaced(page, tile, 9);
+        page.addView(tile);
         refreshAurora();
         updateAurora(Instant.now());
     }
@@ -197,17 +172,12 @@ final class AuroraSection {
                 kpTable.addView(dayLabel);
                 currentDate = date;
             }
-            LinearLayout line = views.row();
-            line.setPadding(0, views.dp(4), 0, views.dp(4));
-            line.addView(views.styled(R.style.SkyText_Body, hours.format(period.start) + "–" + hours.format(period.end())));
-            View bar = kpBar();
+            View line = activity.getLayoutInflater().inflate(R.layout.astronomy_kp_row, kpTable, false);
+            ((TextView) line.findViewById(R.id.kp_time)).setText(hours.format(period.start) + "–" + hours.format(period.end()));
+            View bar = line.findViewById(R.id.kp_bar);
+            bar.setBackground(kpBarDrawable());
             bar.getBackground().setLevel((int) Math.round(period.kp * 10000 / 9));
-            LinearLayout.LayoutParams barSize = new LinearLayout.LayoutParams(0, views.dp(6), 1);
-            barSize.setMarginStart(views.dp(10));
-            barSize.setMarginEnd(views.dp(10));
-            line.addView(bar, barSize);
-            TextView kpReading = views.styled(R.style.SkyText_Body_Accent, "Kp " + formats().number(period.kp, "%.2f") + "/9");
-            line.addView(kpReading);
+            ((TextView) line.findViewById(R.id.kp_value)).setText("Kp " + formats().number(period.kp, "%.2f") + "/9");
             kpTable.addView(line);
         }
         int text = currentDate != null ? R.string.aurora_kp_hint
@@ -215,16 +185,14 @@ final class AuroraSection {
         views.addSpaced(kpTable, views.styled(R.style.SkyText_Footnote_Muted, activity.getString(text)), 8);
     }
 
-    private View kpBar() {
-        View bar = new View(activity);
+    /** A track with a green-to-red fill whose level (0–10000) shows the Kp on the 0–9 scale. */
+    private android.graphics.drawable.Drawable kpBarDrawable() {
         android.graphics.drawable.ClipDrawable fill = new android.graphics.drawable.ClipDrawable(
                 new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
                         new int[]{SignalColors.GREEN, SignalColors.YELLOW, SignalColors.RED}),
                 Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL);
-        bar.setBackground(new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
-                views.background(activity.getColor(R.color.sky_selected), 3), fill}));
-        bar.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        return bar;
+        return new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
+                views.background(activity.getColor(R.color.sky_selected), 3), fill});
     }
 
     private void refreshAurora() {
