@@ -12,7 +12,6 @@
     <color name="sky_text">#edf3ff</color>
     <color name="sky_muted">#b0bed4</color>
     <color name="sky_accent">#adc8ff</color>
-    <color name="sky_on_accent">#13243d</color>
     <color name="sky_selected">#3b5278</color>
     <color name="sky_subtle">#25354d</color>
     <color name="sky_header">#253a58</color>

@@ -114,7 +114,6 @@
     <string name="distance_from_earth">Distance from Earth</string>
     <string name="next_full_moon">Next full moon</string>
     <string name="next_new_moon">Next new moon</string>
-    <string name="eclipses">Eclipses</string>
     <string name="astronomical_seasons">Astronomical seasons</string>
     <string name="season_day_night">Daylight %1$s · Night %2$s</string>
     <string name="season_coordinates">Lat %1$s° · Lon %2$s°</string>
@@ -144,20 +143,16 @@
     <string name="more_solar_eclipses">More solar eclipses</string>
     <string name="loading_eclipses">Loading eclipses…</string>
     <string name="eclipse_data_unavailable">Eclipse data unavailable</string>
-    <string name="open_in_browser">Opens details in a browser</string>
     <string name="no_browser">No browser available</string>
     <string name="daylight_unavailable">Daylight —</string>
     <string name="date">Date</string>
     <string name="phase">Phase</string>
-    <string name="close_settings">Close settings</string>
     <string name="celsius">Celsius (°C)</string>
     <string name="fahrenheit">Fahrenheit (°F)</string>
     <string name="kelvin">Kelvin (K)</string>
     <string name="time_format">Time format</string>
     <string name="clock_12">12-hour (AM/PM)</string>
     <string name="clock_24">24-hour</string>
-    <string name="cancel">Cancel</string>
-    <string name="apply">Apply</string>
     <string name="search_location">Search for a location</string>
     <string name="clear_search">Clear search</string>
     <string name="saved_locations">Saved locations</string>
@@ -220,9 +215,6 @@
     <string name="mars">Mars</string>
     <string name="jupiter">Jupiter</string>
     <string name="saturn">Saturn</string>
-    <string name="planet_now_status">Now · %1$s</string>
-    <string name="planet_visible_now">Visible in clear skies</string>
-    <string name="planet_difficult">Difficult to see</string>
     <string name="planet_below_horizon">Below the horizon</string>
     <string name="planet_today_windows">Observable today · %1$s</string>
     <string name="planet_no_window">No favorable viewing window today</string>
@@ -242,7 +234,7 @@
     <string name="moon_shadow">%1$s of the Moon in Earth’s shadow</string>
     <string name="approximate_value">Approx. %1$s</string>
     <string name="daylight_duration">Daylight %1$s</string>
-    <string name="daylight_hours_minutes">%1$dh %2$02dm</string>
+    <string name="daylight_hours_minutes" translatable="false">%1$dh %2$02dm</string>
     <string name="daylight_column">Daylight</string>
     <string name="polar_night">Polar night</string>
     <string name="midnight_sun">Midnight sun</string>
@@ -251,7 +243,6 @@
     <string name="max_elevation">Max elev.</string>
     <string name="sun_max_today">Max today %1$s</string>
     <string name="sky_coordinates">Azimuth %1$d° %2$s · Elevation %3$d°</string>
-    <string name="sky_coordinates_below_horizon">Azimuth - · Elevation -</string>
     <string name="chart_reading">%1$s %2$s %3$s</string>
     <string name="chart_reading_missing">%1$s unavailable</string>
     <string name="wind_from_degrees">Wind from %1$d degrees</string>
@@ -470,4 +461,5 @@
     <string name="leaflet_credit">Interactive maps · Leaflet</string>
     <string name="seismogram_credit">Live seismograms · IESN, Perugia Meteorological and Seismic Observatory, SARA</string>
     <string name="positions_credit">Sun, Moon and planet positions · Paul Schlyter</string>
+    <string name="sgp4_credit">ISS pass calculation · SGP4, David Vallado</string>
 </resources>

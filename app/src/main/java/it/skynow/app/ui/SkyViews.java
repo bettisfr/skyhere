@@ -78,13 +78,6 @@ public final class SkyViews {
         return new LinearLayout(context, null, 0, R.style.SkyCard);
     }
 
-    public GradientDrawable cardBackground(int radius) {
-        GradientDrawable drawable = background(context.getColor(R.color.sky_card), radius);
-        drawable.setStroke(context.getResources().getDimensionPixelSize(R.dimen.sky_outline),
-                context.getColor(R.color.sky_card_outline));
-        return drawable;
-    }
-
     public GradientDrawable background(int color, int radius) {
         GradientDrawable drawable = new GradientDrawable();
         drawable.setColor(color);
@@ -158,26 +151,7 @@ public final class SkyViews {
         return styled(R.style.SkyText_SectionTitle, text);
     }
 
-    /** The "›" hint at the end of a row that opens a detail view. */
-    public TextView chevron() {
-        return styled(R.style.SkyText_Chevron, "›");
-    }
-
-    /** Header of a full-screen detail page: a back control and a title. */
-    public LinearLayout detailHeader(String title, int backDescription, Runnable goBack) {
-        LinearLayout header = (LinearLayout) LayoutInflater.from(context).inflate(R.layout.sky_detail_header, null, false);
-        TextView back = header.findViewById(R.id.header_back);
-        back.setContentDescription(context.getString(backDescription));
-        back.setOnClickListener(v -> goBack.run());
-        ((TextView) header.findViewById(R.id.header_title)).setText(title);
-        return header;
-    }
-
     // Badges
-
-    public TextView badge(String text) {
-        return styled(R.style.SkyText_Badge, text);
-    }
 
     /** A green badge for something observable right now. */
     public TextView observingBadge(String text) {
@@ -222,18 +196,6 @@ public final class SkyViews {
         TextView header = styled(R.style.SkyText_Button_Header, name);
         header.setOnClickListener(v -> click.run());
         return header;
-    }
-
-    public Button actionButton(String text, int fill, int radius) {
-        return actionButton(R.style.SkyButton, text, fill, radius);
-    }
-
-    private Button actionButton(int style, String text, int fill, int radius) {
-        Button view = new Button(context, null, 0, style);
-        view.setText(text);
-        view.setBackground(new RippleDrawable(
-                ColorStateList.valueOf(context.getColor(R.color.sky_ripple)), background(fill, radius), null));
-        return view;
     }
 
     public Button moreButton() {

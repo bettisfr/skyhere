@@ -107,16 +107,8 @@ public final class RadarActivity extends Activity {
                 Uri url = request.getUrl();
                 if (!"https".equals(url.getScheme()) || !"appassets.androidplatform.net".equals(url.getHost())) return null;
                 String path = url.getPath();
-                String type;
-                if ("/radar/index.html".equals(path) || "/radar/aurora.html".equals(path) || "/radar/satellite.html".equals(path)
-                        || "/radar/earthquakes.html".equals(path) || "/radar/eclipse.html".equals(path)) type = "text/html";
-                else if ("/radar/leaflet.css".equals(path)) type = "text/css";
-                else if ("/radar/leaflet.js".equals(path) || "/radar/map.js".equals(path) || "/radar/radar.js".equals(path)
-                        || "/radar/aurora.js".equals(path) || "/radar/satellite.js".equals(path)
-                        || "/radar/earthquakes.js".equals(path) || "/radar/eclipse.js".equals(path)
-                        || "/radar/eclipse-path-2027.js".equals(path) || "/radar/eclipse-geometry.js".equals(path)
-                        || "/radar/eclipse-elements.js".equals(path)) type = "application/javascript";
-                else return null;
+                String type = mapAssetType(path);
+                if (type == null) return null;
                 try {
                     return new WebResourceResponse(type, "UTF-8", getAssets().open(path.substring(1)));
                 } catch (IOException error) {
@@ -481,6 +473,18 @@ public final class RadarActivity extends Activity {
 
     private void evaluate(String code) {
         if (!isFinishing() && !isDestroyed() && web != null) web.evaluateJavascript(code, null);
+    }
+
+    /**
+     * The media type of a page, script or style sheet of the maps in assets/radar, or null for any
+     * other path, which the WebView then does not get from the app.
+     */
+    static String mapAssetType(String path) {
+        if (path == null || !path.startsWith("/radar/") || path.contains("..") || path.indexOf('/', 7) >= 0) return null;
+        if (path.endsWith(".html")) return "text/html";
+        if (path.endsWith(".js")) return "application/javascript";
+        if (path.endsWith(".css")) return "text/css";
+        return null;
     }
 
     private String userAgent() {

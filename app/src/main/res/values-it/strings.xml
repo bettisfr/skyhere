@@ -113,7 +113,6 @@
     <string name="distance_from_earth">Distanza dalla Terra</string>
     <string name="next_full_moon">Prossima luna piena</string>
     <string name="next_new_moon">Prossima luna nuova</string>
-    <string name="eclipses">Eclissi</string>
     <string name="astronomical_seasons">Stagioni astronomiche</string>
     <string name="season_day_night">Dì %1$s · Notte %2$s</string>
     <string name="season_coordinates">Lat %1$s° · Lon %2$s°</string>
@@ -143,20 +142,16 @@
     <string name="more_solar_eclipses">Mostra altre eclissi solari</string>
     <string name="loading_eclipses">Caricamento delle eclissi…</string>
     <string name="eclipse_data_unavailable">Dati sulle eclissi non disponibili</string>
-    <string name="open_in_browser">Apre i dettagli nel browser</string>
     <string name="no_browser">Nessun browser disponibile</string>
     <string name="daylight_unavailable">Ore di luce —</string>
     <string name="date">Data</string>
     <string name="phase">Fase</string>
-    <string name="close_settings">Chiudi impostazioni</string>
     <string name="celsius">Celsius (°C)</string>
     <string name="fahrenheit">Fahrenheit (°F)</string>
     <string name="kelvin">Kelvin (K)</string>
     <string name="time_format">Formato orario</string>
     <string name="clock_12">12 ore (AM/PM)</string>
     <string name="clock_24">24 ore</string>
-    <string name="cancel">Annulla</string>
-    <string name="apply">Applica</string>
     <string name="search_location">Cerca una località</string>
     <string name="clear_search">Cancella ricerca</string>
     <string name="saved_locations">Località salvate</string>
@@ -219,9 +214,6 @@
     <string name="mars">Marte</string>
     <string name="jupiter">Giove</string>
     <string name="saturn">Saturno</string>
-    <string name="planet_now_status">Ora · %1$s</string>
-    <string name="planet_visible_now">Visibile con cielo sereno</string>
-    <string name="planet_difficult">Difficile da vedere</string>
     <string name="planet_below_horizon">Sotto l’orizzonte</string>
     <string name="planet_today_windows">Osservabile oggi · %1$s</string>
     <string name="planet_no_window">Nessuna fascia favorevole oggi</string>
@@ -249,7 +241,6 @@
     <string name="max_elevation">Elev. max</string>
     <string name="sun_max_today">Max oggi %1$s</string>
     <string name="sky_coordinates">Azimut %1$d° %2$s · Elevazione %3$d°</string>
-    <string name="sky_coordinates_below_horizon">Azimut - · Elevazione -</string>
     <string name="chart_reading">%1$s %2$s %3$s</string>
     <string name="chart_reading_missing">%1$s: dato non disponibile</string>
     <string name="wind_from_degrees">Vento da %1$d gradi</string>
@@ -407,6 +398,7 @@
     <string name="iss_alert_now">La ISS è visibile ora.</string>
     <plurals name="iss_alert_soon">
         <item quantity="one">Il passaggio della ISS inizia tra %d minuto.</item>
+        <item quantity="many">Il passaggio della ISS inizia tra %d minuti.</item>
         <item quantity="other">Il passaggio della ISS inizia tra %d minuti.</item>
     </plurals>
     <string name="app_author">Sviluppata da %1$s</string>
@@ -419,6 +411,7 @@
     <string name="astronomy_event_now">L’evento è visibile ora.</string>
     <plurals name="astronomy_event_soon">
         <item quantity="one">La visibilità inizia tra %d minuto.</item>
+        <item quantity="many">La visibilità inizia tra %d minuti.</item>
         <item quantity="other">La visibilità inizia tra %d minuti.</item>
     </plurals>
     <string name="aurora_alerts">Avvisi aurora</string>
@@ -464,4 +457,5 @@
     <string name="leaflet_credit">Mappe interattive · Leaflet</string>
     <string name="seismogram_credit">Sismogrammi in diretta · IESN, Osservatorio Meteorologico e Sismico di Perugia, SARA</string>
     <string name="positions_credit">Posizioni di Sole, Luna e pianeti · Paul Schlyter</string>
+    <string name="sgp4_credit">Calcolo dei passaggi ISS · SGP4, David Vallado</string>
 </resources>

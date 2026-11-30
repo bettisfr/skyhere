@@ -353,6 +353,7 @@ public final class SettingsActivity extends Activity {
         addCredit(links, R.string.earthquake_credit, EarthquakeFeed.SOURCE);
         addCredit(links, R.string.seismogram_credit, SeismogramActivity.SOURCE);
         addCredit(links, R.string.iss_credit, "https://www.amsat.org/keplerian-elements/");
+        addCredit(links, R.string.sgp4_credit, "https://github.com/aholinch/sgp4");
         addCredit(links, R.string.positions_credit, "https://www.stjarnhimlen.se/comp/ppcomp.html");
         addCredit(links, R.string.eclipse_data, "https://opale.imcce.fr/terms/");
         addCredit(links, R.string.solar_eclipse_credit, "https://eclipse.gsfc.nasa.gov/SEcat5/beselm.html");
