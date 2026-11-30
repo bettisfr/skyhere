@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One hour of the hourly forecast: temperature, rain chance, weather and time. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingTop="9dp"
+    android:paddingBottom="7dp">
+
+    <TextView
+        android:id="@+id/hour_temperature"
+        style="@style/SkyText.HourTemperature"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/hour_chance"
+        style="@style/SkyText.Caption.Accent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:minHeight="24dp" />
+
+    <TextView
+        android:id="@+id/hour_weather"
+        style="@style/SkyText.HourIcon"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:minHeight="38dp" />
+
+    <TextView
+        android:id="@+id/hour_time"
+        style="@style/SkyText.Caption.Muted"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+</LinearLayout>

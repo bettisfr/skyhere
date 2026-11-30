@@ -201,8 +201,8 @@ public final class SkyViews {
 
     /** A compact pill with an icon, for secondary actions such as opening a map. */
     public Button iconActionButton(int title, int icon, Runnable open) {
-        Button button = actionButton(R.style.SkyButton_Icon, context.getString(title),
-                context.getColor(R.color.sky_action), 24);
+        Button button = new Button(context, null, 0, R.style.SkyButton_Icon);
+        button.setText(title);
         button.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
         button.setOnClickListener(view -> open.run());
         return button;
@@ -238,7 +238,7 @@ public final class SkyViews {
     }
 
     public Button moreButton() {
-        return actionButton(context.getString(R.string.more), surfaceColor, 12);
+        return new Button(context, null, 0, R.style.SkyButton_More);
     }
 
     public Button accordionButton(String text) {

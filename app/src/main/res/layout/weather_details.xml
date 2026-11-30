@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hourly details: a selector for the chart, the day's summary and the chart below it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/SkyCard"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:id="@+id/details_tabs"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/details_precipitation"
+            style="@style/SkyText.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.25"
+            android:text="@string/precipitation" />
+
+        <TextView
+            android:id="@+id/details_wind"
+            style="@style/SkyText.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:text="@string/wind" />
+
+        <TextView
+            android:id="@+id/details_humidity"
+            style="@style/SkyText.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:text="@string/humidity" />
+
+        <TextView
+            android:id="@+id/details_temperature"
+            style="@style/SkyText.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1.25"
+            android:text="@string/temperature" />
+    </LinearLayout>
+
+    <!-- With large text, humidity and temperature move to this second row. -->
+    <LinearLayout
+        android:id="@+id/details_tabs_lower"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:paddingTop="4dp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/details_summary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:paddingTop="14dp" />
+
+    <LinearLayout
+        android:id="@+id/details_body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+</LinearLayout>

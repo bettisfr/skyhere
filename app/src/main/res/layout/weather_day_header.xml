@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A day's temperatures and weather, under its date. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/day_headline"
+        style="@style/SkyText.DayHeadline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/day_condition"
+        style="@style/SkyText.DayCondition"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <!-- When a notable event, such as a storm, is expected. -->
+    <TextView
+        android:id="@+id/day_note"
+        style="@style/SkyText.Body.Muted"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+</LinearLayout>

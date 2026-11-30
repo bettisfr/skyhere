@@ -5,10 +5,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.drawable.Drawable;
 import android.location.Location;
-import android.text.TextUtils;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -58,6 +55,7 @@ public final class EarthquakeTab {
     private LinearLayout eventsPanel;
     private LinearLayout seismogramPanel;
     private Spinner station;
+    private int eventRequest;
 
     public EarthquakeTab(Activity activity, SkyViews views, Host host) {
         this.activity = activity;
@@ -83,12 +81,13 @@ public final class EarthquakeTab {
 
     /** Builds the tab at the end of {@code page} and starts loading events. */
     public void attach(LinearLayout page) {
-        title = views.sectionTitle(activity.getString(R.string.seismic_activity));
-        page.addView(title);
-        eventsPanel = views.card();
-        seismogramPanel = views.card();
-        views.addSpaced(page, seismogramPanel, 12);
-        page.addView(eventsPanel);
+        activity.getLayoutInflater().inflate(R.layout.earthquake_tab, page, true);
+        title = page.findViewById(R.id.quake_title);
+        seismogramPanel = page.findViewById(R.id.quake_seismograms);
+        eventsPanel = page.findViewById(R.id.quake_events);
+        station = page.findViewById(R.id.quake_station);
+        page.findViewById(R.id.quake_open).setOnClickListener(v -> activity.startActivity(
+                SeismogramActivity.intent(activity, (SeismogramActivity.Station) station.getSelectedItem())));
         refresh();
     }
 
@@ -110,36 +109,39 @@ public final class EarthquakeTab {
         panel.setVisibility(show ? View.VISIBLE : View.GONE);
         if (!show) return;
 
-        panel.removeAllViews();
-        LinearLayout heading = views.row();
-        heading.setGravity(Gravity.TOP);
-        heading.setBaselineAligned(false);
-        heading.addView(panelTitle(R.string.earthquakes), new LinearLayout.LayoutParams(0, -2, 1));
-        panel.addView(heading);
+        Button map = panel.findViewById(R.id.quake_map);
+        TextView scope = panel.findViewById(R.id.quake_scope);
+        TextView status = panel.findViewById(R.id.quake_status);
+        LinearLayout rows = panel.findViewById(R.id.quake_rows);
+        Button more = panel.findViewById(R.id.quake_more);
+        int request = ++eventRequest;
+        map.setVisibility(View.GONE);
+        scope.setVisibility(View.GONE);
+        status.setVisibility(View.VISIBLE);
+        rows.removeAllViews();
+        more.setVisibility(View.GONE);
         double lat = host.deviceLatitude();
         double lon = host.deviceLongitude();
         if (!"IT".equalsIgnoreCase(host.deviceCountry()) || !Double.isFinite(lat) || !Double.isFinite(lon)) {
-            panel.addView(views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.earthquake_location_required)));
+            status.setText(R.string.earthquake_location_required);
             return;
         }
         int radius = radiusKm;
         int magnitude = minimumMagnitude;
         String place = host.devicePlace();
-        Button map = views.mapButton(R.string.aurora_map_short, () -> activity.startActivity(
+        map.setOnClickListener(v -> activity.startActivity(
                 new Intent(activity, RadarActivity.class)
                         .putExtra("layer", RadarActivity.Layer.EARTHQUAKES.name())
                         .putExtra("place", place == null ? activity.getString(R.string.current_location) : place)
                         .putExtra("lat", lat).putExtra("lon", lon).putExtra("radiusKm", radius)
                         .putExtra("minimumMagnitude", magnitude)
                         .putExtra("timeZone", ITALY.getId()).putExtra("clock24", host.formats().clock24)));
-        map.setContentDescription(activity.getString(R.string.earthquake_map));
-        heading.addView(map);
+        map.setVisibility(View.VISIBLE);
         String magnitudeFilter = magnitude == 0 ? activity.getString(R.string.earthquake_all_magnitudes)
                 : activity.getString(R.string.earthquake_minimum_magnitude_value, magnitude);
-        String scope = activity.getString(R.string.earthquake_scope, radius) + "\n" + magnitudeFilter;
-        views.addSpaced(panel, views.styled(R.style.SkyText_Caption_Muted, scope), 8);
-        TextView status = views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.earthquake_loading));
-        panel.addView(status);
+        scope.setText(activity.getString(R.string.earthquake_scope, radius) + "\n" + magnitudeFilter);
+        scope.setVisibility(View.VISIBLE);
+        status.setText(R.string.earthquake_loading);
         CompletableFuture.supplyAsync(() -> {
             try {
                 return EarthquakeFeed.recent(lat, lon, radius);
@@ -148,7 +150,7 @@ public final class EarthquakeTab {
                 return null;
             }
         }, Background.IO).thenAccept(events -> activity.runOnUiThread(() -> {
-            if (activity.isDestroyed() || panel != eventsPanel || status.getParent() != panel) return;
+            if (activity.isDestroyed() || panel != eventsPanel || request != eventRequest) return;
             if (events == null || events.isEmpty()) {
                 status.setText(events == null ? R.string.earthquake_unavailable : R.string.earthquake_empty);
                 return;
@@ -161,40 +163,20 @@ public final class EarthquakeTab {
                 status.setText(R.string.earthquake_filter_empty);
                 return;
             }
-            panel.removeView(status);
-            LinearLayout rows = views.column();
-            panel.addView(rows);
-            Button more = views.moreButton();
-            panel.addView(more);
+            status.setVisibility(View.GONE);
             more.setOnClickListener(v -> appendEvents(rows, more, visible, lat, lon));
             appendEvents(rows, more, visible, lat, lon);
         }));
-    }
-
-    private TextView panelTitle(int text) {
-        TextView view = views.styled(R.style.SkyText_Subhead, activity.getString(text));
-        Drawable icon = activity.getDrawable(R.drawable.ic_seismic_wave).mutate();
-        icon.setTint(views.ink);
-        view.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, null, null);
-        view.setCompoundDrawablePadding(views.dp(6));
-        return view;
     }
 
     private void renderSeismograms(boolean show) {
         seismogramPanel.setVisibility(show ? View.VISIBLE : View.GONE);
         if (!show) return;
 
-        Object selected = station == null ? null : station.getSelectedItem();
+        Object selected = station.getSelectedItem();
         double latitude = host.deviceLatitude();
         double longitude = host.deviceLongitude();
         List<SeismogramActivity.Station> nearest = SeismogramActivity.nearestStations(latitude, longitude);
-        seismogramPanel.removeAllViews();
-        seismogramPanel.addView(panelTitle(R.string.seismograms));
-        LinearLayout controls = views.row();
-        controls.setGravity(Gravity.CENTER_VERTICAL);
-        controls.setPadding(0, views.dp(6), 0, 0);
-        Spinner stations = new Spinner(activity, Spinner.MODE_DROPDOWN);
-        station = stations;
         ArrayAdapter<SeismogramActivity.Station> adapter =
                 new ArrayAdapter<SeismogramActivity.Station>(activity, android.R.layout.simple_spinner_item, nearest) {
                     private View showDistance(View view, int position) {
@@ -215,19 +197,8 @@ public final class EarthquakeTab {
                     }
                 };
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        stations.setAdapter(adapter);
-        stations.setSelection(Math.max(0, nearest.indexOf(selected)));
-        stations.setContentDescription(activity.getString(R.string.seismogram_station));
-        stations.setMinimumHeight(views.dp(44));
-        controls.addView(stations, new LinearLayout.LayoutParams(0, -2, 1));
-
-        Button open = views.iconActionButton(R.string.seismogram_open, R.drawable.ic_seismic_wave,
-                () -> activity.startActivity(SeismogramActivity.intent(activity,
-                        (SeismogramActivity.Station) stations.getSelectedItem())));
-        LinearLayout.LayoutParams buttonSize = new LinearLayout.LayoutParams(-2, -2);
-        buttonSize.setMarginStart(views.dp(8));
-        controls.addView(open, buttonSize);
-        seismogramPanel.addView(controls);
+        station.setAdapter(adapter);
+        station.setSelection(Math.max(0, nearest.indexOf(selected)));
     }
 
     private void appendEvents(LinearLayout rows, Button more, List<EarthquakeFeed.Event> events, double lat, double lon) {
@@ -240,29 +211,15 @@ public final class EarthquakeTab {
         for (int i = start; i < end; i++) {
             EarthquakeFeed.Event event = events.get(i);
             Location.distanceBetween(lat, lon, event.latitude, event.longitude, distance);
-            LinearLayout entry = views.column();
-            entry.setPadding(views.dp(12), views.dp(8), views.dp(12), views.dp(8));
-            entry.setBackground(views.background(views.surfaceColor, 12));
-            LinearLayout heading = views.row();
-            heading.setGravity(Gravity.TOP);
-            TextView magnitude = views.styled(R.style.SkyText_Caption, event.magnitudeType + " " + formats.number(event.magnitude, "%.1f"));
-            magnitude.setPadding(views.dp(5), views.dp(2), views.dp(5), views.dp(2));
+            View entry = activity.getLayoutInflater().inflate(R.layout.earthquake_event, rows, false);
+            TextView magnitude = entry.findViewById(R.id.event_magnitude);
+            magnitude.setText(event.magnitudeType + " " + formats.number(event.magnitude, "%.1f"));
             magnitude.setBackground(views.background(SignalColors.tint(EarthquakeFeed.magnitudeColor(event.magnitude)), 6));
-            heading.addView(magnitude);
-            TextView zone = views.styled(R.style.SkyText_Callout, event.zone);
-            zone.setSingleLine(true);
-            zone.setEllipsize(TextUtils.TruncateAt.END);
-            LinearLayout.LayoutParams zoneSize = new LinearLayout.LayoutParams(0, -2, 1);
-            zoneSize.setMarginStart(views.dp(6));
-            heading.addView(zone, zoneSize);
-            heading.addView(views.chevron());
-            entry.addView(heading);
-            TextView details = views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.earthquake_details, date.format(event.time),
-                    Math.round(distance[0] / 1000), formats.number(event.depth, "%.1f")));
-            details.setPadding(0, views.dp(2), 0, 0);
-            entry.addView(details);
-            views.cardAction(entry, () -> open(event));
-            views.addSpaced(rows, entry, 5);
+            ((TextView) entry.findViewById(R.id.event_zone)).setText(event.zone);
+            ((TextView) entry.findViewById(R.id.event_details)).setText(activity.getString(R.string.earthquake_details,
+                    date.format(event.time), Math.round(distance[0] / 1000), formats.number(event.depth, "%.1f")));
+            entry.setOnClickListener(v -> open(event));
+            rows.addView(entry);
         }
         more.setVisibility(end < events.size() ? View.VISIBLE : View.GONE);
     }

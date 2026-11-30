@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Hourly forecast" with the radar and satellite maps, which are shown only in Italy. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:paddingTop="12dp"
+    android:paddingBottom="7dp">
+
+    <TextView
+        style="@style/SkyText.Heading"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="@string/hourly_forecast" />
+
+    <LinearLayout
+        android:id="@+id/hourly_maps"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+
+        <Button
+            android:id="@+id/hourly_radar"
+            style="@style/SkyButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:drawableStart="@drawable/ic_radar"
+            android:text="@string/radar" />
+
+        <Button
+            android:id="@+id/hourly_satellite"
+            style="@style/SkyButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:drawableStart="@drawable/ic_radar"
+            android:text="@string/satellite" />
+    </LinearLayout>
+</LinearLayout>

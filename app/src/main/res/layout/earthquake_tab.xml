@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Earthquakes tab, added to the end of the dashboard page by EarthquakeTab. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <TextView
+        android:id="@+id/quake_title"
+        style="@style/SkyText.SectionTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/seismic_activity" />
+
+    <LinearLayout
+        android:id="@+id/quake_seismograms"
+        style="@style/SkyCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp">
+
+        <TextView
+            style="@style/SkyText.PanelTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:drawableStart="@drawable/ic_seismic_wave"
+            android:text="@string/seismograms" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:paddingTop="6dp">
+
+            <Spinner
+                android:id="@+id/quake_station"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:contentDescription="@string/seismogram_station"
+                android:minHeight="@dimen/sky_touch_target"
+                android:spinnerMode="dropdown" />
+
+            <Button
+                android:id="@+id/quake_open"
+                style="@style/SkyButton.Icon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:drawableStart="@drawable/ic_seismic_wave"
+                android:text="@string/seismogram_open" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/quake_events"
+        style="@style/SkyCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:gravity="top">
+
+            <TextView
+                style="@style/SkyText.PanelTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawableStart="@drawable/ic_seismic_wave"
+                android:text="@string/earthquakes" />
+
+            <Button
+                android:id="@+id/quake_map"
+                style="@style/SkyButton.Icon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/earthquake_map"
+                android:drawableStart="@drawable/ic_radar"
+                android:text="@string/aurora_map_short"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Radius and magnitude filter. -->
+        <TextView
+            android:id="@+id/quake_scope"
+            style="@style/SkyText.Caption.Muted"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:visibility="gone" />
+
+        <!-- Loading, empty and error messages. -->
+        <TextView
+            android:id="@+id/quake_status"
+            style="@style/SkyText.Caption.Muted"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <LinearLayout
+            android:id="@+id/quake_rows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/quake_more"
+            style="@style/SkyButton.More"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+    </LinearLayout>
+</merge>

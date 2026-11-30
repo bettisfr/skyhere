@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sunrise, solar noon and sunset of a forecast day. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/SkyCard"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <TextView
+        style="@style/SkyText.Body.Muted"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/sunrise_sunset" />
+
+    <!-- Polar night or midnight sun. -->
+    <TextView
+        android:id="@+id/sun_status"
+        style="@style/SkyText.Caption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="5dp"
+        android:visibility="gone" />
+
+    <LinearLayout style="@style/SkyRow.SunTime">
+
+        <TextView
+            style="@style/SkyText.Footnote.Muted"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/sunrise" />
+
+        <TextView
+            android:id="@+id/sun_rise"
+            style="@style/SkyText.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/SkyRow.SunTime">
+
+        <TextView
+            style="@style/SkyText.Footnote.Muted"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/solar_noon" />
+
+        <TextView
+            android:id="@+id/sun_noon"
+            style="@style/SkyText.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/SkyRow.SunTime">
+
+        <TextView
+            style="@style/SkyText.Footnote.Muted"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/sunset" />
+
+        <TextView
+            android:id="@+id/sun_set"
+            style="@style/SkyText.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+</LinearLayout>

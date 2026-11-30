@@ -55,11 +55,85 @@
         <item name="android:textSize">@dimen/sky_text_subhead</item>
     </style>
 
+    <!-- Weather tab. Sizes are 95% of the design sizes, like the type scale. -->
+    <style name="SkyText.Heading">
+        <item name="android:textSize">@dimen/sky_text_section_title</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="SkyText.Hero">
+        <item name="android:textSize">72.2sp</item>
+        <item name="android:fontFamily">sans-serif-light</item>
+        <item name="android:letterSpacing">-0.045</item>
+    </style>
+
+    <style name="SkyText.HeroIcon">
+        <item name="android:textSize">35.15sp</item>
+    </style>
+
+    <style name="SkyText.Condition">
+        <item name="android:textSize">16.15sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="SkyText.HourTemperature">
+        <item name="android:textSize">19.95sp</item>
+    </style>
+
+    <style name="SkyText.HourIcon">
+        <item name="android:textSize">24.7sp</item>
+    </style>
+
+    <style name="SkyText.DayIcon">
+        <item name="android:textSize">21.85sp</item>
+    </style>
+
+    <style name="SkyText.DayHeadline">
+        <item name="android:textSize">46.55sp</item>
+    </style>
+
+    <style name="SkyText.DayCondition">
+        <item name="android:textSize">16.15sp</item>
+        <item name="android:textColor">@color/sky_muted</item>
+    </style>
+
+    <style name="SkyText.WarningTitle">
+        <item name="android:textSize">@dimen/sky_text_subhead</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="SkyText.Chip">
+        <item name="android:textSize">@dimen/sky_text_callout</item>
+        <item name="android:textColor">@color/sky_accent</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/sky_day_chip</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingTop">11dp</item>
+        <item name="android:paddingBottom">11dp</item>
+        <item name="android:lineSpacingExtra">4dp</item>
+        <item name="android:minHeight">96dp</item>
+    </style>
+
+    <style name="SkyRow.SunTime">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingTop">5dp</item>
+    </style>
+
     <style name="SkyText.SectionTitle">
         <item name="android:textSize">@dimen/sky_text_section_title</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:paddingTop">23dp</item>
         <item name="android:paddingBottom">11dp</item>
+    </style>
+
+    <!-- The title of a panel inside a tab, with an icon before it. -->
+    <style name="SkyText.PanelTitle">
+        <item name="android:textSize">@dimen/sky_text_subhead</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:drawableTint">@color/sky_text</item>
     </style>
 
     <style name="SkyText.Chevron">
@@ -127,6 +201,7 @@
     <!-- The chart selectors in the hourly details: Precipitation, Wind, Humidity, Temperature. -->
     <style name="SkyText.Segment">
         <item name="android:textSize">12sp</item>
+        <item name="android:background">@drawable/sky_segment</item>
         <item name="android:textColor">@color/sky_accent</item>
         <item name="android:gravity">center</item>
         <item name="android:minHeight">36dp</item>
@@ -176,6 +251,13 @@
         <item name="android:paddingBottom">5dp</item>
         <item name="android:drawablePadding">5dp</item>
         <item name="android:drawableTint">@color/sky_on_action</item>
+        <item name="android:background">@drawable/sky_action_pill</item>
+    </style>
+
+    <!-- The "More" button under paged lists. -->
+    <style name="SkyButton.More">
+        <item name="android:background">@drawable/sky_more_button</item>
+        <item name="android:text">@string/more</item>
     </style>
 
     <style name="SkyButton.Accordion">
@@ -255,4 +337,7 @@
         <item name="android:paddingBottom">6dp</item>
         <item name="android:foreground">@drawable/settings_row_ripple</item>
     </style>
+
+    <!-- Base for plain rows declared in layouts. -->
+    <style name="SkyRow" />
 </resources>
