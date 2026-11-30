@@ -221,7 +221,6 @@ public final class SkyViews {
     public TextView header(String name, Runnable click) {
         TextView header = styled(R.style.SkyText_Button_Header, name);
         header.setOnClickListener(v -> click.run());
-        header.setBackground(background(context.getColor(R.color.sky_header), 13));
         return header;
     }
 

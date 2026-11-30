@@ -166,32 +166,19 @@ final class SkyTrackDialog {
                               java.util.function.Consumer<LinearLayout> content) {
         Dialog dialog = new Dialog(activity, R.style.SkyHereTheme);
         dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
-        LinearLayout screen = views.column();
-        screen.setBackgroundColor(views.surfaceColor);
-        screen.addView(views.detailHeader(title, R.string.sky_track_back, dialog::dismiss));
-
-        ScrollView viewport = new ScrollView(activity);
-        viewport.setFillViewport(true);
-        LinearLayout body = views.column();
-        body.setPadding(views.dp(12), views.dp(4), views.dp(12), views.dp(12));
-        LinearLayout panel = views.column();
-        panel.setBackground(views.background(activity.getColor(R.color.sky_card), 16));
-        panel.setPadding(views.dp(14), views.dp(12), views.dp(14), views.dp(14));
-        LinearLayout summary = views.row();
-        summary.setGravity(Gravity.TOP);
-        summary.addView(views.styled(R.style.SkyText_Body_Muted, period), new LinearLayout.LayoutParams(0, -2, 1));
+        View screen = activity.getLayoutInflater().inflate(R.layout.sky_track_page, null);
+        View header = screen.findViewById(R.id.track_header);
+        ((TextView) header.findViewById(R.id.header_title)).setText(title);
+        View back = header.findViewById(R.id.header_back);
+        back.setContentDescription(activity.getString(R.string.sky_track_back));
+        back.setOnClickListener(v -> dialog.dismiss());
+        ((TextView) screen.findViewById(R.id.track_period)).setText(period);
         if (Double.isFinite(magnitude)) {
-            TextView badge = views.badge("");
+            TextView badge = screen.findViewById(R.id.track_magnitude);
             widgets.setMagnitudeBadge(badge, magnitude, magnitudeFill);
-            LinearLayout.LayoutParams badgeSize = new LinearLayout.LayoutParams(-2, -2);
-            badgeSize.setMarginStart(views.dp(8));
-            summary.addView(badge, badgeSize);
+            badge.setVisibility(View.VISIBLE);
         }
-        panel.addView(summary);
-        content.accept(panel);
-        body.addView(panel);
-        viewport.addView(body);
-        screen.addView(viewport, new LinearLayout.LayoutParams(-1, 0, 1));
+        content.accept(screen.findViewById(R.id.track_panel));
         dialog.setContentView(screen);
         dialog.setOnDismissListener(ignored -> {
             aimedSkyTrack = null;
@@ -216,23 +203,13 @@ final class SkyTrackDialog {
                              SkyTrajectory.Point peak, SkyTrajectory.Point end, SkyTrajectory.Point now,
                              SkyTrajectory.Point brightest) {
         String[] cardinal = {widgets.compassDirection(0), widgets.compassDirection(90), widgets.compassDirection(180), widgets.compassDirection(270)};
-        skyTrackCoordinates = views.label("", 15, activity.getColor(R.color.sky_observing));
-        skyTrackCoordinates.setPadding(0, views.dp(7), 0, views.dp(3));
-        skyTrackCoordinates.setVisibility(View.GONE);
-        panel.addView(skyTrackCoordinates);
+        activity.getLayoutInflater().inflate(R.layout.sky_track_details, panel, true);
+        skyTrackCoordinates = panel.findViewById(R.id.track_now);
         aimedSkyTrack = new SkyTrack(activity, points, start, peak, end, now, brightest, cardinal);
         int chartSize = Math.min(380, activity.getResources().getConfiguration().screenWidthDp - 52);
-        panel.addView(aimedSkyTrack, new LinearLayout.LayoutParams(-1, views.dp(chartSize)));
-        LinearLayout direction = views.column();
-        direction.setBackground(views.background(activity.getColor(R.color.sky_subtle), 12));
-        direction.setPadding(views.dp(11), views.dp(9), views.dp(11), views.dp(9));
-        direction.addView(views.styled(R.style.SkyText_Body, activity.getString(R.string.phone_direction)));
-        skyTrackDirection = views.label(activity.getString(R.string.phone_direction_waiting), 17, views.ink);
-        views.addSpaced(direction, skyTrackDirection, 5);
-        views.addSpaced(direction, views.styled(R.style.SkyText_Footnote_Muted, activity.getString(R.string.phone_direction_hint)), 5);
-        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, -2);
-        size.bottomMargin = views.dp(9);
-        panel.addView(direction, size);
+        ((android.widget.FrameLayout) panel.findViewById(R.id.track_chart)).addView(aimedSkyTrack,
+                new android.widget.FrameLayout.LayoutParams(-1, views.dp(chartSize)));
+        skyTrackDirection = panel.findViewById(R.id.track_phone);
         addSkyTrackLegendItem(panel, activity.getString(R.string.sky_track_now), SkyTrack.NOW_COLOR, 10);
     }
 
@@ -247,14 +224,13 @@ final class SkyTrackDialog {
     }
 
     private void addSkyTrackLegendItem(LinearLayout panel, String details, int color, int diameter) {
-        LinearLayout item = views.row();
-        View marker = new View(activity);
+        View item = activity.getLayoutInflater().inflate(R.layout.sky_track_legend, panel, false);
+        View marker = item.findViewById(R.id.legend_marker);
         marker.setBackground(views.background(color, diameter / 2));
-        LinearLayout.LayoutParams markerSize = new LinearLayout.LayoutParams(views.dp(diameter), views.dp(diameter));
-        markerSize.setMarginEnd(views.dp(8));
-        item.addView(marker, markerSize);
-        item.addView(views.styled(R.style.SkyText_Body, details), new LinearLayout.LayoutParams(0, -2, 1));
-        views.addSpaced(panel, item, 6);
+        marker.getLayoutParams().width = views.dp(diameter);
+        marker.getLayoutParams().height = views.dp(diameter);
+        ((TextView) item.findViewById(R.id.legend_text)).setText(details);
+        panel.addView(item);
     }
 
     String skyTrackTime(SkyTrajectory.Point point, ZoneId zone, LocalDate date) {

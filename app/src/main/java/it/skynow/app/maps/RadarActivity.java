@@ -2,7 +2,6 @@ package it.skynow.app.maps;
 
 import it.skynow.app.net.Background;
 import it.skynow.app.net.HttpText;
-import it.skynow.app.ui.SkyViews;
 import it.skynow.app.R;
 import it.skynow.app.SkyTheme;
 import it.skynow.app.astronomy.AuroraForecast;
@@ -18,6 +17,8 @@ import android.location.Address;
 import android.location.Geocoder;
 import android.net.Uri;
 import android.os.Bundle;
+import android.widget.TextView;
+import android.view.View;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
@@ -73,7 +74,6 @@ public final class RadarActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        SkyViews views = new SkyViews(this);
         String requested = getIntent().getStringExtra("layer");
         layer = requested == null ? Layer.RADAR : Layer.valueOf(requested);
         if (layer == Layer.EARTHQUAKES) selectedEarthquake = getIntent().getStringExtra("selectedEarthquake");
@@ -81,9 +81,7 @@ public final class RadarActivity extends Activity {
         int surface = getColor(R.color.sky_background);
         SkyTheme.applySystemBars(this);
 
-        LinearLayout screen = new LinearLayout(this);
-        screen.setOrientation(LinearLayout.VERTICAL);
-        screen.setBackgroundColor(surface);
+        View screen = getLayoutInflater().inflate(R.layout.activity_map, null);
         String visibilityKind = getIntent().getStringExtra("visibilityKind");
         int titleResource = layer == Layer.ECLIPSE && "lunar".equals(visibilityKind)
                 ? R.string.lunar_eclipse_map_title : layer.title;
@@ -91,9 +89,13 @@ public final class RadarActivity extends Activity {
         String title = layer == Layer.ECLIPSE && "transit".equals(visibilityKind)
                 ? getString(R.string.transit_map_title, getIntent().getStringExtra("transitName"), place)
                 : getString(titleResource, place);
-        screen.addView(views.detailHeader(title, R.string.radar_back, this::finish));
+        View header = screen.findViewById(R.id.map_header);
+        ((TextView) header.findViewById(R.id.header_title)).setText(title);
+        View back = header.findViewById(R.id.header_back);
+        back.setContentDescription(getString(R.string.radar_back));
+        back.setOnClickListener(v -> finish());
 
-        web = new WebView(this);
+        web = screen.findViewById(R.id.map_web);
         web.setBackgroundColor(surface);
         web.getSettings().setJavaScriptEnabled(true);
         if (layer == Layer.ECLIPSE) web.getSettings().setDomStorageEnabled(true);
@@ -153,7 +155,6 @@ public final class RadarActivity extends Activity {
                 });
             }
         });
-        screen.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(screen);
         web.loadUrl(page);
     }

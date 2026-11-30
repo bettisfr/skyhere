@@ -663,56 +663,33 @@ public final class MainActivity extends Activity {
         earthquakeTabButton = null;
         currentLocationTitle = null;
         currentLocationWeather = null;
-        scroll = new ScrollView(this);
-        scroll.setBackgroundColor(views.surfaceColor);
-        scroll.setFillViewport(true);
-        page = views.column();
-        page.setPadding(views.dp(16), views.dp(12), views.dp(16), views.dp(20));
-        scroll.addView(page);
         canPullToRefresh = false;
         pullingToRefresh = false;
-        refreshIndicator = null;
-        View forecastView = scroll;
-        if (data != null && !choosingLocation) {
-            FrameLayout viewport = new FrameLayout(this);
-            viewport.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
-            refreshIndicator = new ProgressBar(this, null, android.R.attr.progressBarStyleSmall);
-            refreshIndicator.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(views.accent));
-            refreshIndicator.setContentDescription(getString(R.string.loading_forecast));
-            refreshIndicator.setBackground(views.background(getColor(R.color.sky_card), views.dp(18)));
-            refreshIndicator.setPadding(views.dp(7), views.dp(7), views.dp(7), views.dp(7));
-            refreshIndicator.setElevation(views.dp(3));
-            refreshIndicator.setVisibility(manualRefresh ? View.VISIBLE : View.GONE);
-            FrameLayout.LayoutParams indicatorSize = new FrameLayout.LayoutParams(views.dp(36), views.dp(36),
-                    Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-            indicatorSize.topMargin = views.dp(8);
-            viewport.addView(refreshIndicator, indicatorSize);
-            forecastView = viewport;
-        }
+        boolean dashboard = data != null && !choosingLocation;
+        View screen;
         if (day >= 0 && !choosingLocation) {
-            LinearLayout screen = views.column();
-            screen.setBackgroundColor(views.surfaceColor);
-            screen.addView(views.detailHeader(getString(R.string.forecast_10_days), R.string.settings_back, this::home));
-            screen.addView(forecastView, new LinearLayout.LayoutParams(-1, 0, 1));
-            setContentView(screen);
-        } else if (data != null && !choosingLocation) {
-            LinearLayout screen = views.column();
-            screen.setBackgroundColor(views.surfaceColor);
-            LinearLayout top = views.row();
-            top.setPadding(views.dp(16), views.dp(6), views.dp(16), views.dp(4));
-            top.addView(placeTitle(), new LinearLayout.LayoutParams(0, -2, 1));
-            TextView settings = views.button("⋮", this::settings);
-            settings.setTextSize(24);
-            settings.setMinWidth(views.dp(46));
-            settings.setContentDescription(getString(R.string.settings));
-            top.addView(settings);
-            screen.addView(top);
-            screen.addView(forecastView, new LinearLayout.LayoutParams(-1, 0, 1));
-            screen.addView(dashboardNavigation());
-            setContentView(screen);
+            screen = getLayoutInflater().inflate(R.layout.main_day, null);
+            View header = screen.findViewById(R.id.day_header);
+            ((TextView) header.findViewById(R.id.header_title)).setText(R.string.forecast_10_days);
+            View back = header.findViewById(R.id.header_back);
+            back.setContentDescription(getString(R.string.settings_back));
+            back.setOnClickListener(v -> home());
+        } else if (dashboard) {
+            screen = getLayoutInflater().inflate(R.layout.main_dashboard, null);
+            placeHeader = screen.findViewById(R.id.place_header);
+            placeHeader.setOnClickListener(v -> locations());
+            updatePlaceHeader();
+            screen.findViewById(R.id.open_settings).setOnClickListener(v -> settings());
+            bindDashboardNavigation(screen);
         } else {
-            setContentView(forecastView);
+            screen = getLayoutInflater().inflate(R.layout.main_forecast, null);
         }
+        scroll = screen.findViewById(R.id.page_scroll);
+        page = screen.findViewById(R.id.page);
+        // The refresh indicator is for a shown forecast only.
+        refreshIndicator = dashboard ? screen.findViewById(R.id.refresh_indicator) : null;
+        if (refreshIndicator != null) refreshIndicator.setVisibility(manualRefresh ? View.VISIBLE : View.GONE);
+        setContentView(screen);
         updateAppBackCallback();
     }
 
@@ -741,30 +718,17 @@ public final class MainActivity extends Activity {
         if (earthquakeTabButton != null) earthquakeTabButton.setVisibility(earthquakes.isAvailable() ? View.VISIBLE : View.GONE);
     }
 
-    private LinearLayout dashboardNavigation() {
-        LinearLayout navigation = views.row();
-        navigation.setBackgroundColor(getColor(R.color.sky_card));
-        navigation.setPadding(views.dp(8), views.dp(6), views.dp(8), views.dp(6));
+    private void bindDashboardNavigation(View screen) {
+        int[] ids = {R.id.tab_weather, R.id.tab_astronomy, R.id.tab_earthquakes};
         for (DashboardTab tab : DashboardTab.values()) {
-            int label;
-            switch (tab) {
-                case ASTRONOMY: label = R.string.astronomy; break;
-                case EARTHQUAKES: label = R.string.tab_earthquakes; break;
-                default: label = R.string.tab_weather;
-            }
-            boolean selected = tab == dashboardTab;
-            Button item = views.actionButton(getString(label), getColor(selected ? R.color.sky_selected : R.color.sky_card), 12);
-            item.setSelected(selected);
-            item.setMinHeight(views.dp(48));
-            item.setPadding(views.dp(3), views.dp(6), views.dp(3), views.dp(6));
+            Button item = screen.findViewById(ids[tab.ordinal()]);
+            item.setSelected(tab == dashboardTab);
             item.setOnClickListener(v -> switchDashboardTab(tab));
             if (tab == DashboardTab.EARTHQUAKES) {
                 earthquakeTabButton = item;
                 item.setVisibility(earthquakes.isAvailable() ? View.VISIBLE : View.GONE);
             }
-            navigation.addView(item, new LinearLayout.LayoutParams(0, -2, 1));
         }
-        return navigation;
     }
 
     private void switchDashboardTab(DashboardTab tab) {
@@ -825,53 +789,23 @@ public final class MainActivity extends Activity {
         stopLocating();
         choosingLocation = true;
         layout();
-        LinearLayout searchBar = views.row();
-        searchBar.setBackground(views.background(getColor(R.color.sky_header), 13));
-        searchBar.addView(views.button("‹", this::home));
-        EditText entry = new EditText(this);
-        entry.setSingleLine(true);
-        entry.setTextColor(views.ink);
-        entry.setHintTextColor(views.muted);
-        entry.setTextSize(16);
-        entry.setBackgroundColor(Color.TRANSPARENT);
-        entry.setHint(getString(R.string.search_location));
-        entry.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
-        searchBar.addView(entry, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView clear = views.button("×", () -> entry.setText(""));
-        clear.setContentDescription(getString(R.string.clear_search));
-        searchBar.addView(clear);
-        clear.setVisibility(View.GONE);
-        page.addView(searchBar);
-
-        LinearLayout results = views.column();
-        results.setPadding(0, views.dp(12), 0, 0);
-        page.addView(results);
-        LinearLayout shortcuts = views.column();
-        shortcuts.setPadding(0, views.dp(12), 0, 0);
-        page.addView(shortcuts);
-        TextView currentTitle = views.label(getString(R.string.current_location), 18, views.ink);
-        currentTitle.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_current_location, 0, 0, 0);
-        currentTitle.setCompoundDrawablePadding(views.dp(8));
-        currentTitle.setPadding(0, 0, 0, views.dp(8));
-        shortcuts.addView(currentTitle);
-        LinearLayout currentCard = views.card();
-        currentLocationTitle = views.styled(R.style.SkyText_Subhead, "");
-        currentCard.addView(currentLocationTitle);
-        currentLocationWeather = views.styled(R.style.SkyText_Caption_Muted, "");
-        currentLocationWeather.setPadding(0, views.dp(5), 0, 0);
-        currentCard.addView(currentLocationWeather);
+        View picker = getLayoutInflater().inflate(R.layout.location_search, page, false);
+        page.addView(picker);
+        picker.findViewById(R.id.search_back).setOnClickListener(v -> home());
+        EditText entry = picker.findViewById(R.id.search_entry);
+        TextView clear = picker.findViewById(R.id.search_clear);
+        clear.setOnClickListener(v -> entry.setText(""));
+        LinearLayout results = picker.findViewById(R.id.search_results);
+        View shortcuts = picker.findViewById(R.id.search_shortcuts);
+        currentLocationTitle = picker.findViewById(R.id.current_place);
+        currentLocationWeather = picker.findViewById(R.id.current_weather);
         updateCurrentLocationShortcut();
-        currentCard.setOnClickListener(v -> {
+        picker.findViewById(R.id.current_card).setOnClickListener(v -> {
             getSystemService(InputMethodManager.class).hideSoftInputFromWindow(entry.getWindowToken(), 0);
             if (usingCurrentLocation && data != null) home();
             else currentLocation(true);
         });
-        shortcuts.addView(currentCard);
-        TextView savedTitle = views.label(getString(R.string.saved_locations), 18, views.ink);
-        savedTitle.setPadding(0, views.dp(16), 0, views.dp(8));
-        shortcuts.addView(savedTitle);
-        LinearLayout savedList = views.column();
-        shortcuts.addView(savedList);
+        LinearLayout savedList = picker.findViewById(R.id.saved_list);
         showSaved(savedList);
         entry.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence text, int start, int count, int after) {}
@@ -955,17 +889,14 @@ public final class MainActivity extends Activity {
         if (!country.isEmpty() && !country.equals(placeDetails)) {
             placeDetails = placeDetails.isEmpty() ? country : placeDetails + ", " + country;
         }
-        LinearLayout line = views.row();
-        line.setBackground(views.cardBackground(12));
-        line.setPadding(views.dp(12), views.dp(5), views.dp(8), views.dp(5));
-        LinearLayout open = views.column();
-        open.setPadding(0, views.dp(7), views.dp(8), views.dp(7));
-        open.addView(views.styled(R.style.SkyText_Subhead, name));
+        View line = getLayoutInflater().inflate(R.layout.location_row, parent, false);
+        ((TextView) line.findViewById(R.id.location_name)).setText(name);
         if (!placeDetails.isEmpty()) {
-            TextView detail = views.styled(R.style.SkyText_Caption_Muted, placeDetails);
-            detail.setPadding(0, views.dp(3), 0, 0);
-            open.addView(detail);
+            TextView detail = line.findViewById(R.id.location_detail);
+            detail.setText(placeDetails);
+            detail.setVisibility(View.VISIBLE);
         }
+        View open = line.findViewById(R.id.location_open);
         open.setOnClickListener(v -> {
             getSystemService(InputMethodManager.class).hideSoftInputFromWindow(open.getWindowToken(), 0);
             locationNotice = null;
@@ -980,14 +911,14 @@ public final class MainActivity extends Activity {
                     .putString("countryCode", selectedCountry).apply();
             load();
         });
-        line.addView(open, new LinearLayout.LayoutParams(0, -2, 1));
         long id = item.optLong("id");
         JSONArray previous = saved();
         boolean alreadySaved = false;
         for (int i = 0; i < previous.length(); i++) {
             if (previous.optJSONObject(i).optLong("id") == id) alreadySaved = true;
         }
-        TextView toggle = views.button(savedItem ? getString(R.string.remove) : alreadySaved ? getString(R.string.saved) : getString(R.string.save), () -> {});
+        TextView toggle = line.findViewById(R.id.location_toggle);
+        toggle.setText(savedItem ? R.string.remove : alreadySaved ? R.string.saved : R.string.save);
         toggle.setEnabled(savedItem || !alreadySaved);
         toggle.setOnClickListener(v -> {
             JSONArray stored = saved();
@@ -1005,8 +936,7 @@ public final class MainActivity extends Activity {
             savedList.removeAllViews();
             showSaved(savedList);
         });
-        line.addView(toggle);
-        views.addSpaced(parent, line, 6);
+        parent.addView(line);
     }
 
     private void home() {

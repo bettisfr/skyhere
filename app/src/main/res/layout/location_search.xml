@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Choosing a place: search, the phone's location and saved places. Added to the page by MainActivity. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/sky_place_header"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/search_back"
+            style="@style/SkyText.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/settings_back"
+            android:text="‹" />
+
+        <EditText
+            android:id="@+id/search_entry"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:hint="@string/search_location"
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:singleLine="true"
+            android:textColor="@color/sky_text"
+            android:textColorHint="@color/sky_muted"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/search_clear"
+            style="@style/SkyText.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/clear_search"
+            android:text="×"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/search_results"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="12dp" />
+
+    <!-- Hidden while searching. -->
+    <LinearLayout
+        android:id="@+id/search_shortcuts"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="12dp">
+
+        <TextView
+            style="@style/SkyText.LocationsHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:drawableStart="@drawable/ic_current_location"
+            android:drawablePadding="8dp"
+            android:paddingBottom="8dp"
+            android:text="@string/current_location" />
+
+        <LinearLayout
+            android:id="@+id/current_card"
+            style="@style/SkyCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:id="@+id/current_place"
+                style="@style/SkyText.Subhead"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/current_weather"
+                style="@style/SkyText.Caption.Muted"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="5dp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/SkyText.LocationsHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="16dp"
+            android:paddingBottom="8dp"
+            android:text="@string/saved_locations" />
+
+        <LinearLayout
+            android:id="@+id/saved_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </LinearLayout>
+</LinearLayout>

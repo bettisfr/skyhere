@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
 import android.webkit.WebView;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -68,24 +69,22 @@ public final class SeismogramActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         SkyTheme.applySystemBars(this);
-        LinearLayout page = new LinearLayout(this);
-        page.setOrientation(LinearLayout.VERTICAL);
-        page.setBackgroundColor(getColor(R.color.sky_background));
-
+        View page = getLayoutInflater().inflate(R.layout.activity_seismogram, null);
         Station station = STATIONS[getIntent().getIntExtra("station", 0)];
-        page.addView(new it.skynow.app.ui.SkyViews(this).detailHeader(station.name, R.string.settings_back, this::finish));
+        View header = page.findViewById(R.id.seismogram_header);
+        ((android.widget.TextView) header.findViewById(R.id.header_title)).setText(station.name);
+        View back = header.findViewById(R.id.header_back);
+        back.setContentDescription(getString(R.string.settings_back));
+        back.setOnClickListener(v -> finish());
 
-        chart = new WebView(this);
-        chart.setBackgroundColor(getColor(R.color.sky_background));
+        chart = page.findViewById(R.id.seismogram_web);
         chart.getSettings().setAllowFileAccess(false);
         chart.getSettings().setAllowContentAccess(false);
         chart.getSettings().setJavaScriptEnabled(true);
         chart.getSettings().setBuiltInZoomControls(true);
         chart.getSettings().setDisplayZoomControls(false);
-        page.addView(chart, new LinearLayout.LayoutParams(-1, 0, 1));
 
-        Button source = new Button(this, null, android.R.attr.borderlessButtonStyle);
-        source.setText(R.string.seismogram_source);
+        Button source = page.findViewById(R.id.seismogram_source);
         source.setOnClickListener(view -> {
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(SOURCE)));
@@ -93,7 +92,6 @@ public final class SeismogramActivity extends Activity {
                 android.widget.Toast.makeText(this, R.string.unavailable, android.widget.Toast.LENGTH_SHORT).show();
             }
         });
-        page.addView(source);
         setContentView(page);
 
         loadStation(station);

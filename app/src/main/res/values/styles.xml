@@ -127,6 +127,16 @@
         <item name="android:textSize">@dimen/sky_text_section_title</item>
     </style>
 
+    <!-- Sky track page: the live position and the phone's pointing direction. -->
+    <style name="SkyText.TrackNow">
+        <item name="android:textSize">@dimen/sky_text_callout</item>
+        <item name="android:textColor">@color/sky_observing</item>
+    </style>
+
+    <style name="SkyText.PhoneReading">
+        <item name="android:textSize">16.15sp</item>
+    </style>
+
     <style name="SkyText.SectionTitle">
         <item name="android:textSize">@dimen/sky_text_section_title</item>
         <item name="android:fontFamily">sans-serif-medium</item>
@@ -227,6 +237,12 @@
         <item name="android:paddingEnd">14dp</item>
         <item name="android:paddingTop">9dp</item>
         <item name="android:paddingBottom">9dp</item>
+        <item name="android:background">@drawable/sky_place_header</item>
+    </style>
+
+    <!-- "Current location" and "Saved locations" on the place picker. -->
+    <style name="SkyText.LocationsHeading">
+        <item name="android:textSize">17.1sp</item>
     </style>
 
     <!-- Filled pill buttons; SkyViews draws the rounded fill and ripple. -->
@@ -263,6 +279,16 @@
     <style name="SkyButton.More">
         <item name="android:background">@drawable/sky_more_button</item>
         <item name="android:text">@string/more</item>
+    </style>
+
+    <!-- The Weather, Astronomy and Earthquakes tabs at the bottom. -->
+    <style name="SkyButton.Tab">
+        <item name="android:background">@drawable/sky_tab</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">3dp</item>
+        <item name="android:paddingEnd">3dp</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingBottom">6dp</item>
     </style>
 
     <style name="SkyButton.Accordion">

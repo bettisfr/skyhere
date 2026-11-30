@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The details of a forecast day. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/sky_background"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/day_header"
+        layout="@layout/sky_detail_header" />
+
+    <include
+        layout="@layout/main_forecast"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+</LinearLayout>
