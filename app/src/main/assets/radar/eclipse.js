@@ -30,8 +30,9 @@ function initialize(config) {
     const solar = config.kind === 'solar';
     const lunar = config.kind === 'lunar';
     const source = document.getElementById('source');
-    source.href = config.catalogUrl || (lunar ? 'https://opale.imcce.fr/' : 'https://eclipse.gsfc.nasa.gov/SEcat5/beselm.html');
-    source.textContent = (lunar ? 'IMCCE / OPALE' : 'NASA / GSFC') + ' ↗';
+    source.href = config.catalogUrl || (lunar ? 'https://eclipse.gsfc.nasa.gov/LEcat5/LEcatalog.html'
+        : 'https://eclipse.gsfc.nasa.gov/SEcat5/beselm.html');
+    source.textContent = 'NASA / GSFC ↗';
     source.hidden = config.catalogUrl === config.detailsUrl;
     const details = document.getElementById('details');
     details.href = config.detailsUrl;
@@ -148,7 +149,7 @@ function initialize(config) {
 
     status.textContent = config.loading;
     status.hidden = false;
-    const cacheKey = 'eclipse-geometry-v4';
+    const cacheKey = 'eclipse-geometry-v8';
     const id = config.kind + ':' + config.date;
     try {
         const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');

@@ -7,6 +7,7 @@ const centralBand = 7;
 const coverageStep = .5;
 const centralStep = .25;
 const solarThresholds = [.00001, .2, .4, .6, .8, .9];
+const horizonOffset = 3;
 
 function observer(latitude) {
     const phi = latitude * radians;
@@ -35,12 +36,23 @@ function solarSamples(elements, stepMinutes) {
     });
 }
 
-function solarObscuration(sample, horizontal, vertical, sinLongitude, cosLongitude, partialSlope, centralSlope) {
+// The Sun's height for an observer: the sine of its altitude, roughly; negative below the horizon.
+function sunHeight(sample, horizontal, vertical, sinLongitude, cosLongitude) {
+    const cosH = sample.cosH * cosLongitude - sample.sinH * sinLongitude;
+    return vertical * sample.sinD + horizontal * cosH * sample.cosD;
+}
+// The fraction of the Sun covered. Below the horizon it is 0, unless belowHorizon asks for the geometric
+// coverage there too, which continues smoothly through sunset.
+function solarObscuration(sample, horizontal, vertical, sinLongitude, cosLongitude, partialSlope, centralSlope,
+                          belowHorizon = false) {
     const sinH = sample.sinH * cosLongitude + sample.cosH * sinLongitude;
     const cosH = sample.cosH * cosLongitude - sample.sinH * sinLongitude;
     const meridian = horizontal * cosH;
-    const zeta = vertical * sample.sinD + meridian * sample.cosD;
-    if (zeta <= 0) return 0;
+    let zeta = vertical * sample.sinD + meridian * sample.cosD;
+    if (zeta <= 0) {
+        if (!belowHorizon) return 0;
+        zeta = 0;
+    }
     const dx = sample.x - horizontal * sinH;
     const dy = sample.y - (vertical * sample.cosD - meridian * sample.sinD);
     const separationSquared = dx * dx + dy * dy;
@@ -65,17 +77,6 @@ function solarObscuration(sample, horizontal, vertical, sinLongitude, cosLongitu
     return Math.max(0, Math.min(1, overlap / (Math.PI * sunSquared)));
 }
 
-function insideShadow(sample, horizontal, vertical, sinLongitude, cosLongitude, radius, slope) {
-    const sinH = sample.sinH * cosLongitude + sample.cosH * sinLongitude;
-    const cosH = sample.cosH * cosLongitude - sample.sinH * sinLongitude;
-    const meridian = horizontal * cosH;
-    const zeta = vertical * sample.sinD + meridian * sample.cosD;
-    if (zeta <= 0) return false;
-    const x = sample.x - horizontal * sinH;
-    const y = sample.y - (vertical * sample.cosD - meridian * sample.sinD);
-    const size = radius - zeta * slope;
-    return x * x + y * y <= size * size;
-}
 
 // Encode contiguous cells as [south, north, west, east, band]. Longitude is split at ±180°.
 function coverageBands(step, classify) {
@@ -103,6 +104,18 @@ function coverageBands(step, classify) {
     return bands;
 }
 
+// How far inside the umbra or antumbra a point is, in fundamental-plane units: negative outside it,
+// NaN where the Sun is below the horizon.
+function shadowMargin(sample, horizontal, vertical, sinLongitude, cosLongitude, radius, slope) {
+    const sinH = sample.sinH * cosLongitude + sample.cosH * sinLongitude;
+    const cosH = sample.cosH * cosLongitude - sample.sinH * sinLongitude;
+    const meridian = horizontal * cosH;
+    const zeta = vertical * sample.sinD + meridian * sample.cosD;
+    if (zeta <= 0) return NaN;
+    const x = sample.x - horizontal * sinH;
+    const y = sample.y - (vertical * sample.cosD - meridian * sample.sinD);
+    return Math.abs(radius - zeta * slope) - Math.hypot(x, y);
+}
 function centerOfShadow(sample) {
     const distanceSquared = sample.x * sample.x + sample.y * sample.y;
     if (distanceSquared >= 1) return null;
@@ -114,9 +127,12 @@ function centerOfShadow(sample) {
     return [latitude, ((longitude + 540) % 360) - 180];
 }
 
+// The central path as cells, plus a field of how far each cell gets inside the umbra or antumbra
+// (its radius minus the distance from its axis, at best), offset like the horizon fields.
 function centralBands(samples, slope) {
     const step = centralStep;
     const cellColumns = 360 / step;
+    const field = new Float32Array(cellColumns * (2 * maxLatitude / step));
     const cells = new Map();
     for (const sample of samples) {
         const center = centerOfShadow(sample);
@@ -129,16 +145,18 @@ function centralBands(samples, slope) {
             for (let column = Math.floor((longitude + 180 - spread) / step);
                     column < (longitude + 180 + spread) / step; column++) {
                 const wrappedColumn = (column + cellColumns) % cellColumns;
-                if (cells.get(row)?.has(wrappedColumn)) continue;
                 const angle = (-180 + (wrappedColumn + .5) * step) * radians;
-                if (!insideShadow(sample, horizontal, vertical, Math.sin(angle), Math.cos(angle),
-                        sample.centralRadius, slope)) continue;
+                const margin = shadowMargin(sample, horizontal, vertical, Math.sin(angle), Math.cos(angle),
+                    sample.centralRadius, slope);
+                const index = row * cellColumns + wrappedColumn;
+                if (Number.isFinite(margin) && margin + horizonOffset > field[index]) field[index] = margin + horizonOffset;
+                if (margin < 0 || cells.get(row)?.has(wrappedColumn)) continue;
                 if (!cells.has(row)) cells.set(row, new Set());
                 cells.get(row).add(wrappedColumn);
             }
         }
     }
-    return coverageBands(step, (row, column) => cells.get(row)?.has(column) ? centralBand : 0);
+    return {bands: coverageBands(step, (row, column) => cells.get(row)?.has(column) ? centralBand : 0), field};
 }
 
 function solarGeometry(date, useExactPath) {
@@ -148,21 +166,59 @@ function solarGeometry(date, useExactPath) {
     const [type, latitude, longitude, , , , , , , , , , partialSlope, centralSlope] = elements;
     const samples = solarSamples(elements, 3);
     const width = 360 / coverageStep;
-    const field = new Float32Array(width * (2 * maxLatitude / coverageStep));
+    const size = width * (2 * maxLatitude / coverageStep);
+    // One field per coverage threshold: at best during the eclipse, the lesser of the coverage above the
+    // threshold and the Sun's height. Both vary smoothly, so the bands end smoothly where the Sun sets.
+    const fields = solarThresholds.map(() => new Float32Array(size));
+    const levels = new Float64Array(solarThresholds.length);
     const bands = coverageBands(coverageStep, (row, column, horizontal, vertical, sinLon, cosLon) => {
-        let maximum = 0;
-        for (const sample of samples) {
-            maximum = Math.max(maximum, solarObscuration(sample, horizontal, vertical, sinLon, cosLon,
-                partialSlope, centralSlope));
-            if (maximum === 1) break;
+        levels.fill(-2);
+        // Moments without coverage only add min(-threshold, height): keep their highest Sun for the end.
+        let uncoveredHeight = -2;
+        let previousCoverage = 0;
+        let previousHeight = -2;
+        for (let index = 0; index < samples.length; index++) {
+            const sample = samples[index];
+            const coverage = solarObscuration(sample, horizontal, vertical, sinLon, cosLon, partialSlope, centralSlope, true);
+            const height = sunHeight(sample, horizontal, vertical, sinLon, cosLon);
+            if (coverage <= 0 && previousCoverage <= 0) {
+                if (height > uncoveredHeight) uncoveredHeight = height;
+            } else {
+                // Coverage and height change almost linearly between samples, so the best moment can fall
+                // between them: where the rising one meets the falling one. Without this the end of the
+                // eclipse at sunset is a row of teeth, one per sample.
+                const coverageRate = coverage - previousCoverage;
+                const heightRate = height - previousHeight;
+                for (let level = 0; level < levels.length; level++) {
+                    const threshold = solarThresholds[level];
+                    let value = Math.min(coverage - threshold, height);
+                    if (index > 0 && coverageRate !== heightRate) {
+                        const fraction = (previousHeight - previousCoverage + threshold) / (coverageRate - heightRate);
+                        if (fraction > 0 && fraction < 1) value = Math.max(value, previousHeight + heightRate * fraction);
+                    }
+                    if (value > levels[level]) levels[level] = value;
+                }
+            }
+            previousCoverage = coverage;
+            previousHeight = height;
         }
-        field[row * width + column] = maximum;
+        for (let level = 0; level < levels.length; level++) {
+            const value = Math.max(levels[level], Math.min(-solarThresholds[level], uncoveredHeight));
+            fields[level][row * width + column] = value + horizonOffset;
+        }
         return 0;
     });
-    if (!useExactPath && /[ATH]/.test(type)) bands.push(...centralBands(solarSamples(elements, .75), centralSlope));
-    return {type, bands, field, center: [latitude, longitude]};
+    let centralField = null;
+    if (!useExactPath && /[ATH]/.test(type)) {
+        const central = centralBands(solarSamples(elements, .75), centralSlope);
+        bands.push(...central.bands);
+        centralField = central.field;
+    }
+    return {type, bands, fields, centralField, center: [latitude, longitude]};
 }
 
+// For lunar eclipses and transits: how far the body clears its horizon at best and at worst during the
+// event, offset by 3 so the contour at 3 separates the cells from the empty margin around the grid.
 function horizonGeometry(contacts) {
     if (contacts.length < 2) return null;
     const samples = contacts.map(([latitude, longitude, horizon]) => {
@@ -171,68 +227,28 @@ function horizonGeometry(contacts) {
         return [Math.sin(declination), Math.cos(declination), Math.sin(longitudeRadians),
             Math.cos(longitudeRadians), Math.sin(horizon * radians)];
     });
-    const bands = coverageBands(coverageStep, (_row, _column, _horizontal, _vertical, sinLon, cosLon, latitude) => {
+    const width = 360 / coverageStep;
+    const size = width * (2 * maxLatitude / coverageStep);
+    const best = new Float32Array(size);
+    const worst = new Float32Array(size);
+    coverageBands(coverageStep, (row, column, _horizontal, _vertical, sinLon, cosLon, latitude) => {
         const phi = latitude * radians;
         const sinLat = Math.sin(phi);
         const cosLat = Math.cos(phi);
-        let visible = 0;
+        let highest = -2;
+        let lowest = 2;
         for (const [sinD, cosD, sinMoonLon, cosMoonLon, horizon] of samples) {
-            const altitude = sinLat * sinD + cosLat * cosD * (cosLon * cosMoonLon + sinLon * sinMoonLon);
-            if (altitude >= horizon) visible++;
+            const clearance = sinLat * sinD + cosLat * cosD * (cosLon * cosMoonLon + sinLon * sinMoonLon) - horizon;
+            highest = Math.max(highest, clearance);
+            lowest = Math.min(lowest, clearance);
         }
-        return visible === 0 ? 0 : visible === samples.length ? 2 : 1;
+        best[row * width + column] = highest + horizonOffset;
+        worst[row * width + column] = lowest + horizonOffset;
+        return 0;
     });
-    return {bands};
+    return {best, worst};
 }
 
-function traceContours(bands, step, includes) {
-    const width = 360 / step;
-    const height = 2 * maxLatitude / step;
-    const cells = new Uint8Array(width * height);
-    for (const [south, , west, east, band] of bands) {
-        if (!includes(band)) continue;
-        const offset = Math.round((south + maxLatitude) / step) * width;
-        cells.fill(1, offset + Math.round((west + 180) / step), offset + Math.round((east + 180) / step));
-    }
-    const stride = width + 1;
-    const edges = new Map();
-    function edge(from, to) {
-        if (!edges.has(from)) edges.set(from, []);
-        edges.get(from).push(to);
-    }
-    for (let y = 0; y < height; y++) {
-        for (let x = 0; x < width; x++) {
-            const cell = y * width + x;
-            if (!cells[cell]) continue;
-            const corner = y * stride + x;
-            if (y === 0 || !cells[cell - width]) edge(corner, corner + 1);
-            if (x === width - 1 || !cells[cell + 1]) edge(corner + 1, corner + stride + 1);
-            if (y === height - 1 || !cells[cell + width]) edge(corner + stride + 1, corner + stride);
-            if (x === 0 || !cells[cell - 1]) edge(corner + stride, corner);
-        }
-    }
-    const directions = [1, stride, -1, -stride];
-    const rings = [];
-    while (edges.size) {
-        const start = edges.keys().next().value;
-        const ring = [];
-        let previous = start;
-        let current = start;
-        do {
-            ring.push([Math.floor(current / stride), current % stride]);
-            const candidates = edges.get(current);
-            // At a corner shared by two regions, follow the edge of this region.
-            const left = directions[(directions.indexOf(current - previous) + 1) % 4];
-            const choice = candidates.length === 2 && candidates[1] - current === left ? 1 : 0;
-            const next = candidates.splice(choice, 1)[0];
-            if (!candidates.length) edges.delete(current);
-            previous = current;
-            current = next;
-        } while (current !== start);
-        rings.push(smoothRing(ring).map(([y, x]) => [y * step - maxLatitude, x * step - 180]));
-    }
-    return rings;
-}
 
 function smoothRing(ring) {
     // Round each join while keeping the contour within the local sampled cells.
@@ -249,9 +265,10 @@ function smoothRing(ring) {
     return ring;
 }
 
-function solarContour(field, threshold) {
-    const width = 360 / coverageStep;
-    const height = 2 * maxLatitude / coverageStep;
+// Marching squares over a field sampled at cell centres, joined into smoothed rings.
+function fieldContour(field, threshold, step = coverageStep) {
+    const width = 360 / step;
+    const height = 2 * maxLatitude / step;
     const stride = width + 2;
     const links = new Map();
     const vertices = new Map();
@@ -311,8 +328,8 @@ function solarContour(field, threshold) {
             current = next;
         } while (current !== start);
         rings.push(smoothRing(ring).map(([y, x]) => [
-            Math.max(-maxLatitude, Math.min(maxLatitude, (y - .5) * coverageStep - maxLatitude)),
-            Math.max(-180, Math.min(180, (x - .5) * coverageStep - 180)),
+            Math.max(-maxLatitude, Math.min(maxLatitude, (y - .5) * step - maxLatitude)),
+            Math.max(-180, Math.min(180, (x - .5) * step - 180)),
         ]));
     }
     return rings;
@@ -325,12 +342,15 @@ function vectorGeometry(geometry, solar) {
     const count = solar ? centralBand : 2;
     for (let band = 1; band <= count; band++) {
         const central = solar && band === centralBand;
-        const rings = solar && !central ? solarContour(geometry.field, solarThresholds[band - 1])
-            : traceContours(bands, central ? centralStep : coverageStep, value =>
-                central ? value === centralBand : value >= band);
+        // The exact 2027 path is drawn by the page; other eclipses may have no central path.
+        if (central && !geometry.centralField) continue;
+        // Visible at some time during the event (1) or for all of it (2), from smooth contours.
+        const rings = !solar ? fieldContour(band === 1 ? geometry.best : geometry.worst, horizonOffset)
+            : !central ? fieldContour(geometry.fields[band - 1], horizonOffset)
+            : fieldContour(geometry.centralField, horizonOffset, centralStep);
         if (rings.length) layers.push({band, rings});
     }
-    const central = solar ? bands.filter(row => row[4] === centralBand)
+    const central = solar ? (bands || []).filter(row => row[4] === centralBand)
         .map(([south, north, west, east]) => [(south + north) / 2, (west + east) / 2]) : [];
     return {type, layers, central};
 }
