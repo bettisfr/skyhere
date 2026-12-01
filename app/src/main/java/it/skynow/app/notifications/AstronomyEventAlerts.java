@@ -1,6 +1,5 @@
 package it.skynow.app.notifications;
 
-import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -77,13 +76,14 @@ public final class AstronomyEventAlerts {
         SharedPreferences prefs = IssAlerts.settings(context);
         ZoneId zone = ZoneId.of(prefs.getString("zone", "UTC"));
         long lead = LEAD_MINUTES[selection] * 60L;
-        Instant earliest = now.plusSeconds(lead);
+        long shown = prefs.getLong(shownKey(kind), 0);
+        // The first event not over and not alerted yet; an overdue alert is then given at once.
         Instant start = null;
         Instant end = null;
         String title = null;
         if (kind == Kind.TRANSIT) {
             for (TransitCatalog.Event event : TransitCatalog.upcoming(latitude, longitude, now)) {
-                if (!event.visibleStart.isAfter(earliest)) continue;
+                if (!pending(event.visibleStart, event.visibleEnd, now, shown)) continue;
                 if (start != null && !event.visibleStart.isBefore(start)) continue;
                 start = event.visibleStart;
                 end = event.visibleEnd;
@@ -95,7 +95,7 @@ public final class AstronomyEventAlerts {
             int firstYear = now.atZone(zone).getYear();
             for (int year = firstYear; year <= limit && start == null; year += EclipseCatalog.yearsPerRequest(lunar)) {
                 for (EclipseCatalog.Event event : EclipseCatalog.upcoming(context, lunar, year, latitude, longitude, now)) {
-                    if (!event.start.isAfter(earliest)) continue;
+                    if (!pending(event.start, event.end, now, shown)) continue;
                     if (start != null && !event.start.isBefore(start)) continue;
                     start = event.start;
                     end = event.end;
@@ -117,9 +117,18 @@ public final class AstronomyEventAlerts {
                     .putExtra(IssAlerts.TIME_ZONE, zone.getId())
                     .putExtra(IssAlerts.OBSERVER, new double[]{latitude, longitude})
                     .putExtra(IssAlerts.PLACE, prefs.getString("place", ""));
-            PendingIntent pending = IssAlerts.broadcast(context, kind.id, alarm);
-            IssAlerts.schedule(context, (start.getEpochSecond() - lead) * 1000, pending);
+            long trigger = AlertTiming.trigger(start.getEpochSecond(), end.getEpochSecond(), lead,
+                    System.currentTimeMillis(), false);
+            IssAlerts.schedule(context, trigger, IssAlerts.broadcast(context, kind.id, alarm));
         }
+    }
+
+    private static boolean pending(Instant start, Instant end, Instant now, long shownStart) {
+        return end.isAfter(now) && start.getEpochSecond() > shownStart;
+    }
+
+    private static String shownKey(Kind kind) {
+        return "shown_" + kind.name();
     }
 
     /** Shows the alert for an event alarm received by {@link IssAlerts}, unless it was turned off since. */
@@ -137,5 +146,6 @@ public final class AstronomyEventAlerts {
         Intent destination = IssAlerts.destination(context, alarm).putExtra(OPEN_EVENT_SECTION, kind.name());
         IssAlerts.post(context, "astronomy_" + kind.name().toLowerCase(java.util.Locale.ROOT), kind.title,
                 kind.id, title, message, destination, alarm);
+        IssAlerts.remember(context, shownKey(kind), alarm.getLongExtra("rise", 0));
     }
 }

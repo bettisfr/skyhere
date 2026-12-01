@@ -69,11 +69,19 @@ public final class EarthquakeAlertCheck extends JobService {
 
         SharedPreferences state = getSharedPreferences("earthquake_poll", MODE_PRIVATE);
         Set<String> previous = state.getStringSet("known", null);
+        boolean sameArea = EarthquakeAlertRule.sameArea(Double.parseDouble(state.getString("latitude", "NaN")),
+                Double.parseDouble(state.getString("longitude", "NaN")), state.getInt("radius", 0), lat, lon, radius);
+        long checkedAt = state.getLong("checkedAt", 0);
         Set<String> current = new HashSet<>();
         for (EarthquakeFeed.Event event : events) {
             current.add(event.id);
-            if (previous != null && !previous.contains(event.id)) EarthquakeAlerts.deliver(this, event);
+            if (previous != null && !previous.contains(event.id)
+                    && EarthquakeAlertRule.isNew(sameArea, event.time.getEpochSecond(), checkedAt)) {
+                EarthquakeAlerts.deliver(this, event);
+            }
         }
-        state.edit().putStringSet("known", current).apply();
+        state.edit().putStringSet("known", current).remove("scope")
+                .putString("latitude", Double.toString(lat)).putString("longitude", Double.toString(lon)).putInt("radius", radius)
+                .putLong("checkedAt", java.time.Instant.now().getEpochSecond()).apply();
     }
 }

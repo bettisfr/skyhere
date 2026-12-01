@@ -113,10 +113,13 @@ public final class IssAlerts extends BroadcastReceiver {
                     || !lon.equals(prefs.getString("lon", ""))) return;
             cancelPasses(context);
             long nowMillis = System.currentTimeMillis();
+            long shownRise = prefs.getLong("shownRise", 0);
             int count = 0;
             for (IssPasses.Pass pass : passes) {
-                long trigger = (pass.rise.time - LEAD_MINUTES[option] * 60L) * 1000;
-                if (trigger <= nowMillis) continue;
+                // A pass whose alert is overdue but not shown yet is alerted at once, not dropped.
+                long trigger = AlertTiming.trigger(pass.rise.time, pass.set.time, LEAD_MINUTES[option] * 60L,
+                        nowMillis, pass.rise.time <= shownRise);
+                if (trigger == AlertTiming.NONE) continue;
                 schedule(context, trigger, passAlarm(context, count++, pass));
             }
             prefs.edit().putInt("count", count).apply();
@@ -203,6 +206,13 @@ public final class IssAlerts extends BroadcastReceiver {
                 .putExtra(TRACK, intent.getDoubleArrayExtra(TRACK));
         post(context, CHANNEL, R.string.iss_alerts, id, context.getString(R.string.iss_alerts), message,
                 destination, intent);
+        remember(context, "shownRise", intent.getLongExtra("rise", 0));
+    }
+
+    /** Records the start of the latest event alerted under {@code key}, so rescheduling does not alert it again. */
+    static synchronized void remember(Context context, String key, long start) {
+        SharedPreferences prefs = settings(context);
+        if (start > prefs.getLong(key, 0)) prefs.edit().putLong(key, start).apply();
     }
 
     /** Opens the app on the alerted place's astronomy, with the place and zone of {@code alarm}. */

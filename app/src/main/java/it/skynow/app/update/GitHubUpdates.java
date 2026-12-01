@@ -43,12 +43,16 @@ public final class GitHubUpdates {
         Context app = context.getApplicationContext();
         SharedPreferences prefs = app.getSharedPreferences(CHANNEL, Context.MODE_PRIVATE);
         long now = System.currentTimeMillis();
+        // "last_attempt" is the last check GitHub answered; a failed check is retried after an hour.
         long last = prefs.getLong("last_attempt", 0);
         if (now >= last && now - last < TimeUnit.DAYS.toMillis(1)) return;
-        prefs.edit().putLong("last_attempt", now).apply();
+        long retry = prefs.getLong("retry_at", 0);
+        if (now < retry && retry - now <= TimeUnit.HOURS.toMillis(1)) return;
+        prefs.edit().putLong("retry_at", now + TimeUnit.HOURS.toMillis(1)).apply();
         IO.execute(() -> {
             try {
                 String tag = availableUpdate(app);
+                prefs.edit().putLong("last_attempt", now).apply();
                 if (tag != null && !tag.equals(prefs.getString("notified", "")) && notifyUpdate(SkyLanguage.withPreference(app), tag)) {
                     prefs.edit().putString("notified", tag).apply();
                 }
