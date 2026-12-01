@@ -132,7 +132,7 @@
     <string name="expanded">Aperto</string>
     <string name="lunar_eclipses">Eclissi lunari</string>
     <string name="solar_eclipses">Eclissi solari</string>
-    <string name="eclipse_data">Eclissi lunari · OPALE - Space Service of the Paris Observatory · 23 nov 2026</string>
+    <string name="eclipse_data">Previsioni eclissi lunari · Fred Espenak e Jean Meeus, NASA GSFC</string>
     <string name="solar_eclipse_credit">Previsioni eclissi solari · Fred Espenak, NASA GSFC</string>
     <string name="planetary_transits">Transiti planetari</string>
     <string name="no_transits">Nessun transito visibile nel catalogo</string>

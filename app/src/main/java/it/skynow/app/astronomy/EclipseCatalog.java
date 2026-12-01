@@ -21,7 +21,7 @@ import java.util.Locale;
 
 public final class EclipseCatalog {
     public static final int LAST_OFFLINE_SOLAR_YEAR = SolarEclipses.LAST_YEAR;
-    public static final int LAST_OFFLINE_LUNAR_YEAR = 2055;
+    public static final int LAST_OFFLINE_LUNAR_YEAR = 2100;
     private static JSONArray lunarContacts;
     private static final double REFRACTION_DEGREES = .57;
 
