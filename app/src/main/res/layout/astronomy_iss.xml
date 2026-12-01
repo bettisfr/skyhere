@@ -29,7 +29,7 @@
     <Button
         android:id="@+id/iss_more"
         style="@style/SkyButton.More"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:visibility="gone" />
 </LinearLayout>
