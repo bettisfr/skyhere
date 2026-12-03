@@ -1,7 +1,9 @@
 package it.skynow.app.weather.views;
 
 import it.skynow.app.R;
+import it.skynow.app.ui.SignalColors;
 
+import android.animation.ArgbEvaluator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -10,6 +12,7 @@ import android.graphics.RectF;
 import android.view.View;
 
 public final class HumidityGauge extends View {
+    private static final ArgbEvaluator COLORS = new ArgbEvaluator();
     private final Paint paint = it.skynow.app.ui.SkyFonts.paint(getContext());
     private final Path clip = new Path();
     private final RectF track = new RectF();
@@ -30,12 +33,13 @@ public final class HumidityGauge extends View {
         paint.setColor(getContext().getColor(R.color.sky_humidity_track));
         canvas.drawRoundRect(track, radius, radius, paint);
         if (Double.isFinite(humidity)) {
-            float level = track.bottom - track.height() * (float) Math.max(0, Math.min(100, humidity)) / 100;
+            float fraction = (float) Math.max(0, Math.min(100, humidity)) / 100;
+            float level = track.bottom - track.height() * fraction;
             clip.reset();
             clip.addRoundRect(track, radius, radius, Path.Direction.CW);
             canvas.save();
             canvas.clipPath(clip);
-            paint.setColor(0xffcf8129);
+            paint.setColor((int) COLORS.evaluate(fraction, SignalColors.YELLOW, SignalColors.BLUE));
             canvas.drawRect(track.left, level, track.right, track.bottom, paint);
             canvas.restore();
             paint.setColor(getContext().getColor(R.color.sky_humidity_marker));
