@@ -713,7 +713,7 @@ public final class WeatherTab {
             TextView caption = views.styled(R.style.SkyText_Caption_Muted, name);
             views.addSpaced(wind.root, caption, 4);
         }
-        int gaugeSize = views.dp(force == 12 ? 58 : 46);
+        int gaugeSize = views.dp(58);
         return wind.gauge(new WindIndicator(activity, direction, speed), gaugeSize, gaugeSize).root;
     }
 

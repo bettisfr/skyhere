@@ -11,6 +11,8 @@ import android.view.View;
 public final class WindIndicator extends View {
     // Lower bound in knots for each Beaufort force, from calm through hurricane force.
     private static final int[] BEAUFORT_MIN_KNOTS = {0, 1, 4, 7, 11, 17, 22, 28, 34, 41, 48, 56, 64};
+    private static final float CALM_SIZE = 0.62f * 46 / 58;
+    private static final float HURRICANE_SIZE = 1.55f;
     // Swatches from the "Modern scale" table at https://en.wikipedia.org/wiki/Beaufort_scale.
     private static final int[] BEAUFORT_COLORS = {
             0xffFFFFFF, 0xffAEF1F9, 0xff96F7DC, 0xff96F7B4, 0xff6FF46F, 0xff73ED12, 0xffA4ED12,
@@ -49,7 +51,8 @@ public final class WindIndicator extends View {
 
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        float size = force == 12 ? 1.55f : force < 0 ? 1f : 0.62f + force * 0.06f;
+        float size = force < 0 ? 1f : CALM_SIZE
+                + (HURRICANE_SIZE - CALM_SIZE) * force / (BEAUFORT_MIN_KNOTS.length - 1);
         float radius = Math.min(getWidth(), getHeight()) * 0.46f * size;
         if (radius <= 0) return;
         canvas.save();
