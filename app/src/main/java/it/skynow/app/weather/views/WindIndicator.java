@@ -49,7 +49,7 @@ public final class WindIndicator extends View {
 
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        float size = force < 0 ? 1f : 0.62f + force * 0.06f;
+        float size = force == 12 ? 1.55f : force < 0 ? 1f : 0.62f + force * 0.06f;
         float radius = Math.min(getWidth(), getHeight()) * 0.46f * size;
         if (radius <= 0) return;
         canvas.save();
