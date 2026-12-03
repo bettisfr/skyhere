@@ -572,9 +572,12 @@ public final class WeatherTab {
         air.heading.addView(airQualityMapButton, new LinearLayout.LayoutParams(-2, -2));
 
         AqiGauge gauge = new AqiGauge(activity, Double.NaN);
-        LinearLayout.LayoutParams scaleSize = new LinearLayout.LayoutParams(-1, views.dp(32));
-        scaleSize.topMargin = views.dp(8);
-        tile.addView(gauge, scaleSize);
+        View readingColumn = (View) air.reading.getParent();
+        readingColumn.setLayoutParams(new LinearLayout.LayoutParams(-2, -2));
+        readingColumn.setMinimumWidth(views.dp(56));
+        LinearLayout.LayoutParams scaleSize = new LinearLayout.LayoutParams(0, views.dp(32), 1);
+        scaleSize.setMarginStart(views.dp(8));
+        air.content.addView(gauge, scaleSize);
         TextView reading = air.reading;
         TextView detail = air.detail;
         LinearLayout content = air.content;
