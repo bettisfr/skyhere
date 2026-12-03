@@ -33,13 +33,12 @@ public final class UvGauge extends View {
             canvas.drawRoundRect(center - 7 * density, bottom - end * unit,
                     center + 7 * density, bottom - LEVELS[i] * unit - density,
                     2 * density, 2 * density, paint);
-        }
-        if (Double.isFinite(index)) {
-            float value = (float) Math.max(0, Math.min(12, index));
-            float lowBandInset = (LEVELS[1] * unit + density) / 2;
-            float y = bottom - value * unit - lowBandInset * Math.max(0, 1 - value / LEVELS[1]);
-            paint.setColor(getContext().getColor(R.color.sky_uv_marker));
-            canvas.drawCircle(center - 11 * density, y, 2.2f * density, paint);
+            if (Double.isFinite(index) && Math.max(0, index) >= LEVELS[i]
+                    && (i == LEVELS.length - 1 || index < end)) {
+                float y = bottom - ((LEVELS[i] + end) * unit + density) / 2;
+                paint.setColor(getContext().getColor(R.color.sky_uv_marker));
+                canvas.drawCircle(center - 11 * density, y, 2.2f * density, paint);
+            }
         }
         paint.setColor(getContext().getColor(R.color.sky_gauge_label));
         paint.setTextAlign(Paint.Align.CENTER);
