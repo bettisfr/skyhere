@@ -218,7 +218,7 @@ public final class WeatherTab {
                 page.addView(tile);
             }
             title(activity.getString(R.string.current_conditions));
-            metrics(formats().windSpeed(current.optDouble("wind_speed_10m"), true), current.optDouble("wind_direction_10m"),
+            metrics(current.optDouble("wind_speed_10m"), current.optDouble("wind_direction_10m"),
                     current.optDouble("relative_humidity_2m"), value(hourly, "dew_point_2m", todayHour),
                     value(hourly, "uv_index", todayHour),
                     current.optDouble("surface_pressure"));
@@ -271,7 +271,7 @@ public final class WeatherTab {
             if (day == 0) start = todayHour;
             forecast(hourly, start, end, day == 0);
             title(activity.getString(R.string.daily_conditions));
-            addMetricGrid(windTile(activity.getString(R.string.max_wind), formats().windSpeed(value(daily, "wind_speed_10m_max", day), true),
+            addMetricGrid(windTile(activity.getString(R.string.max_wind), value(daily, "wind_speed_10m_max", day),
                             value(daily, "wind_direction_10m_dominant", day)),
                     humidityTile(activity.getString(R.string.average_humidity), value(daily, "relative_humidity_2m_mean", day), Double.NaN),
                     uvTile(activity.getString(R.string.max_uv), value(daily, "uv_index_max", day)), dailySunTimes(daily, day));
@@ -679,7 +679,7 @@ public final class WeatherTab {
     }
 
 
-    private void metrics(String wind, double direction, double humidity, double dewPoint, double uv, double pressure) {
+    private void metrics(double wind, double direction, double humidity, double dewPoint, double uv, double pressure) {
         String pressureValue = formats().pressureReading(pressure);
         android.text.SpannableString pressureWithUnit = new android.text.SpannableString(
                 // A plain space lets the unit move whole to the next line with large text, instead of splitting "hPa".
@@ -696,8 +696,8 @@ public final class WeatherTab {
     }
 
 
-    private LinearLayout windTile(String title, String speed, double direction) {
-        GaugeTile wind = new GaugeTile(activity, title).reading(speed);
+    private LinearLayout windTile(String title, double speed, double direction) {
+        GaugeTile wind = new GaugeTile(activity, title).reading(formats().windSpeed(speed, true));
         wind.reading.setTextAppearance(R.style.SkyText_Reading_Small);
         wind.detail.setPadding(0, 0, 0, 0);
         if (Double.isFinite(direction)) {
@@ -707,7 +707,7 @@ public final class WeatherTab {
             int bearing = Math.floorMod((int) Math.round(direction), 360);
             wind.detail(activity.getString(R.string.from_bearing, compass[index], bearing));
         }
-        return wind.gauge(new WindIndicator(activity, direction), views.dp(46), views.dp(46)).root;
+        return wind.gauge(new WindIndicator(activity, direction, speed), views.dp(46), views.dp(46)).root;
     }
 
 
