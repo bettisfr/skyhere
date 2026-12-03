@@ -56,7 +56,7 @@ public final class PressureGauge extends View {
         if (Double.isFinite(pressure)) {
             float fraction = (float) Math.max(0, Math.min(1, (pressure - minimum) / (maximum - minimum)));
             float sweep = SWEEP_ANGLE * fraction;
-            paint.setColor((int) COLORS.evaluate(fraction, SignalColors.BLUE, SignalColors.ORANGE));
+            paint.setColor((int) COLORS.evaluate(fraction, SignalColors.BLUE, SignalColors.RED));
             canvas.drawArc(arc, START_ANGLE, sweep, false, paint);
             double angle = Math.toRadians(START_ANGLE + sweep);
             paint.setStyle(Paint.Style.FILL);
