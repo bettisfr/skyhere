@@ -35,7 +35,9 @@ public final class UvGauge extends View {
                     2 * density, 2 * density, paint);
         }
         if (Double.isFinite(index)) {
-            float y = bottom - (float) Math.min(12, Math.max(0, index)) * unit;
+            float value = (float) Math.max(0, Math.min(12, index));
+            float lowBandInset = (LEVELS[1] * unit + density) / 2;
+            float y = bottom - value * unit - lowBandInset * Math.max(0, 1 - value / LEVELS[1]);
             paint.setColor(getContext().getColor(R.color.sky_uv_marker));
             canvas.drawCircle(center - 11 * density, y, 2.2f * density, paint);
         }
