@@ -707,6 +707,13 @@ public final class WeatherTab {
             int bearing = Math.floorMod((int) Math.round(direction), 360);
             wind.detail(activity.getString(R.string.from_bearing, compass[index], bearing));
         }
+        if (Double.isFinite(speed)) {
+            int force = WindIndicator.beaufortForce(speed);
+            String name = activity.getResources().getStringArray(R.array.wind_beaufort_names)[force];
+            TextView caption = views.styled(R.style.SkyText_Caption_Muted,
+                    activity.getString(R.string.wind_beaufort_caption, name, force));
+            views.addSpaced(wind.root, caption, 4);
+        }
         return wind.gauge(new WindIndicator(activity, direction, speed), views.dp(46), views.dp(46)).root;
     }
 

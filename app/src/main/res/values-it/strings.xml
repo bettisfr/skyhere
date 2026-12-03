@@ -459,4 +459,20 @@
     <string name="positions_credit">Posizioni di Sole, Luna e pianeti · Paul Schlyter</string>
     <string name="sgp4_credit">Calcolo dei passaggi ISS · SGP4, David Vallado</string>
     <string name="font_credit">Carattere · Roboto, SIL Open Font License</string>
+    <string name="wind_beaufort_caption">%1$s · Bft %2$d</string>
+    <string-array name="wind_beaufort_names">
+        <item>Calma</item>
+        <item>Bava di vento</item>
+        <item>Brezza leggera</item>
+        <item>Brezza tesa</item>
+        <item>Vento moderato</item>
+        <item>Vento teso</item>
+        <item>Vento fresco</item>
+        <item>Vento forte</item>
+        <item>Burrasca</item>
+        <item>Burrasca forte</item>
+        <item>Tempesta</item>
+        <item>Tempesta violenta</item>
+        <item>Uragano</item>
+    </string-array>
 </resources>

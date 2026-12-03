@@ -23,7 +23,7 @@ public final class WindIndicator extends View {
     public WindIndicator(Context context, double degrees, double speedKmh) {
         super(context);
         this.degrees = degrees;
-        size = Double.isFinite(speedKmh) ? beaufortSize(speedKmh) : 1f;
+        size = Double.isFinite(speedKmh) ? 0.62f + beaufortForce(speedKmh) * 0.06f : 1f;
         pointer.moveTo(0, -0.69f);
         pointer.lineTo(0.40f, 0.40f);
         pointer.lineTo(0, 0.22f);
@@ -33,13 +33,13 @@ public final class WindIndicator extends View {
                 : context.getString(R.string.wind_direction_unavailable));
     }
 
-    private static float beaufortSize(double speedKmh) {
+    public static int beaufortForce(double speedKmh) {
         double knots = speedKmh / 1.852;
         int force = 0;
         while (force + 1 < BEAUFORT_MIN_KNOTS.length && knots >= BEAUFORT_MIN_KNOTS[force + 1]) {
             force++;
         }
-        return 0.62f + force * 0.06f;
+        return force;
     }
 
     @Override protected void onDraw(Canvas canvas) {
