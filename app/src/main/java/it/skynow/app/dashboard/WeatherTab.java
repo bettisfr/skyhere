@@ -571,11 +571,10 @@ public final class WeatherTab {
         airQualityMapButton.setContentDescription(activity.getString(R.string.air_quality_map));
         air.heading.addView(airQualityMapButton, new LinearLayout.LayoutParams(-2, -2));
 
-        // As wide as the wind, humidity, UV and pressure tiles, so the gauge lines up under the UV gauge.
         AqiGauge gauge = new AqiGauge(activity, Double.NaN);
-        air.gauge(gauge, views.dp(38), views.dp(58));
-        int contentWidth = views.stackedCards() ? -1 : gridTileWidth() - tile.getPaddingLeft() - tile.getPaddingRight();
-        air.content.getLayoutParams().width = contentWidth;
+        LinearLayout.LayoutParams scaleSize = new LinearLayout.LayoutParams(-1, views.dp(32));
+        scaleSize.topMargin = views.dp(8);
+        tile.addView(gauge, scaleSize);
         TextView reading = air.reading;
         TextView detail = air.detail;
         LinearLayout content = air.content;

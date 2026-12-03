@@ -7,9 +7,9 @@ import android.view.View;
 import it.skynow.app.R;
 import it.skynow.app.weather.AirQualityBand;
 
-/** European AQI scale drawn like {@link UvGauge}: one coloured step per band, with a marker at the index. */
+/** Horizontal European AQI scale with one segment per band. */
 public final class AqiGauge extends View {
-    /** The scale runs to 120 so the extreme band has the same height as the others. */
+    /** The scale runs to 120 so the extreme band has the same width as the others. */
     private static final double TOP = 120;
     private final Paint paint = it.skynow.app.ui.SkyFonts.paint(getContext());
     private double index;
@@ -29,27 +29,33 @@ public final class AqiGauge extends View {
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         float density = getResources().getDisplayMetrics().density;
-        float center = getWidth() / 2f;
-        float bottom = getHeight() - 16 * density;
-        float unit = (float) ((bottom - 15 * density) / TOP);
+        float left = 7 * density;
+        float right = getWidth() - left;
+        if (right <= left) return;
+        float centerY = 9 * density;
+        float unit = (float) ((right - left) / TOP);
         double lower = 0;
         for (AirQualityBand band : AirQualityBand.values()) {
             double upper = Math.min(band.upper, TOP);
             paint.setColor(band.color);
-            canvas.drawRoundRect(center - 7 * density, bottom - (float) upper * unit,
-                    center + 7 * density, bottom - (float) lower * unit - density,
-                    2 * density, 2 * density, paint);
+            float start = left + (float) lower * unit;
+            float end = left + (float) upper * unit;
+            canvas.drawRoundRect(start, centerY - 3 * density, end - (upper < TOP ? density : 0),
+                    centerY + 3 * density, 2 * density, 2 * density, paint);
             lower = upper;
         }
         if (Double.isFinite(index)) {
-            float y = bottom - (float) Math.min(TOP, Math.max(0, index)) * unit;
+            float x = left + (float) Math.min(TOP, Math.max(0, index)) * unit;
             paint.setColor(getContext().getColor(R.color.sky_uv_marker));
-            canvas.drawCircle(center - 11 * density, y, 2.2f * density, paint);
+            canvas.drawCircle(x, centerY, 6 * density, paint);
+            paint.setColor(android.graphics.Color.WHITE);
+            canvas.drawCircle(x, centerY, 3.5f * density, paint);
         }
         paint.setColor(getContext().getColor(R.color.sky_gauge_label));
-        paint.setTextAlign(Paint.Align.CENTER);
         paint.setTextSize(11.5f * density);
-        canvas.drawText("100+", center, 12 * density, paint);
-        canvas.drawText("0", center, getHeight() - 2 * density, paint);
+        paint.setTextAlign(Paint.Align.LEFT);
+        canvas.drawText("0", left, 28 * density, paint);
+        paint.setTextAlign(Paint.Align.RIGHT);
+        canvas.drawText("100+", right, 28 * density, paint);
     }
 }
