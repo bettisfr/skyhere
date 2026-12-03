@@ -6,6 +6,7 @@ import it.skynow.app.ui.SignalColors;
 import android.animation.ArgbEvaluator;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.view.View;
@@ -59,7 +60,7 @@ public final class PressureGauge extends View {
             canvas.drawArc(arc, START_ANGLE, sweep, false, paint);
             double angle = Math.toRadians(START_ANGLE + sweep);
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(getContext().getColor(R.color.sky_pressure_marker));
+            paint.setColor(Color.BLACK);
             canvas.drawCircle(centerX + radius * (float) Math.cos(angle),
                     centerY + radius * (float) Math.sin(angle), 2.6f * density, paint);
         }
