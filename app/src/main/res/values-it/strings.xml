@@ -461,7 +461,7 @@
     <string name="font_credit">Carattere · Roboto, SIL Open Font License</string>
     <string-array name="wind_beaufort_names">
         <item>Calma</item>
-        <item>Vento leggerissimo</item>
+        <item>Bava di vento</item>
         <item>Brezza leggera</item>
         <item>Brezza tesa</item>
         <item>Vento moderato</item>
