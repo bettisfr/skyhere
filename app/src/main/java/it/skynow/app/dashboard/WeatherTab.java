@@ -710,7 +710,8 @@ public final class WeatherTab {
         int force = Double.isFinite(speed) ? WindIndicator.beaufortForce(speed) : -1;
         if (force >= 0) {
             String name = activity.getResources().getStringArray(R.array.wind_beaufort_names)[force];
-            TextView caption = views.styled(R.style.SkyText_Caption_Muted, name);
+            TextView caption = views.styled(R.style.SkyText_Caption_Muted,
+                    activity.getString(R.string.wind_beaufort_caption, name, force));
             views.addSpaced(wind.root, caption, 4);
         }
         int gaugeSize = views.dp(58);

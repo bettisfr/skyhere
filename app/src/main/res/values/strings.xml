@@ -463,6 +463,7 @@
     <string name="positions_credit">Sun, Moon and planet positions · Paul Schlyter</string>
     <string name="sgp4_credit">ISS pass calculation · SGP4, David Vallado</string>
     <string name="font_credit">Font · Roboto, SIL Open Font License</string>
+    <string name="wind_beaufort_caption" translatable="false">%1$s · B%2$d</string>
     <string-array name="wind_beaufort_names">
         <item>Calm</item>
         <item>Light air</item>
