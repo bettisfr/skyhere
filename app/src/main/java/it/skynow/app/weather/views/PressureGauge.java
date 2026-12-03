@@ -1,7 +1,9 @@
 package it.skynow.app.weather.views;
 
 import it.skynow.app.R;
+import it.skynow.app.ui.SignalColors;
 
+import android.animation.ArgbEvaluator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -14,6 +16,7 @@ public final class PressureGauge extends View {
     private static final int MAX_HPA = 1050;
     private static final float START_ANGLE = 135;
     private static final float SWEEP_ANGLE = 270;
+    private static final ArgbEvaluator COLORS = new ArgbEvaluator();
     private final Paint paint = it.skynow.app.ui.SkyFonts.paint(getContext());
     private final RectF arc = new RectF();
     private final double pressure;
@@ -50,9 +53,9 @@ public final class PressureGauge extends View {
         paint.setColor(getContext().getColor(R.color.sky_pressure_track));
         canvas.drawArc(arc, START_ANGLE, SWEEP_ANGLE, false, paint);
         if (Double.isFinite(pressure)) {
-            double fraction = (pressure - minimum) / (maximum - minimum);
-            float sweep = SWEEP_ANGLE * (float) Math.max(0, Math.min(1, fraction));
-            paint.setColor(getContext().getColor(R.color.sky_pressure_value));
+            float fraction = (float) Math.max(0, Math.min(1, (pressure - minimum) / (maximum - minimum)));
+            float sweep = SWEEP_ANGLE * fraction;
+            paint.setColor((int) COLORS.evaluate(fraction, SignalColors.BLUE, SignalColors.ORANGE));
             canvas.drawArc(arc, START_ANGLE, sweep, false, paint);
             double angle = Math.toRadians(START_ANGLE + sweep);
             paint.setStyle(Paint.Style.FILL);
