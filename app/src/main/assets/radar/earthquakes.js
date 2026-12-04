@@ -5,6 +5,10 @@ let config;
 let timeFormat;
 let numberFormat;
 let markers;
+let faultLayer;
+let faultLines = [];
+// By activity class (see ithaca-faults.js); grey and purple as on the ITHACA site for faults to investigate and debated.
+const faultColors = ['#d84b53', '#e8872d', '#d6a92a', '#6f86b4', '#8d9bb2', '#7d8794', '#8e44ad'];
 
 function status(message) {
     const note = document.getElementById('status');
@@ -46,6 +50,8 @@ function initialize(parameters) {
         map = createWeatherMap('map', [event.lat, event.lon], 12, {preferCanvas: true});
         markers = L.layerGroup().addTo(map);
         showEarthquakes([event]);
+        listenForTaps();
+        setUpFaults();
         return;
     }
     const center = [config.lat, config.lon];
@@ -59,6 +65,13 @@ function initialize(parameters) {
     L.circleMarker(center, {radius: 6, color: 'white', weight: 2, fillColor: '#435e94', fillOpacity: 1, interactive: false})
         .addTo(map);
     markers = L.layerGroup().addTo(map);
+    listenForTaps();
+    status(config.loading);
+    setUpFaults();
+}
+
+// A tap opens the nearest earthquake, or else the nearest fault.
+function listenForTaps() {
     map.on('click', ({containerPoint}) => {
         let closest;
         let distance = 22;
@@ -69,9 +82,123 @@ function initialize(parameters) {
                 distance = offset;
             }
         });
-        if (closest) closest.openPopup();
+        if (closest) {
+            closest.openPopup();
+            return;
+        }
+        const fault = faultAt(containerPoint);
+        if (fault) showFault(fault, map.containerPointToLatLng(containerPoint));
     });
-    status(config.loading);
+}
+
+// The faults of ISPRA ITHACA, loaded only when the reader turns the layer on.
+function setUpFaults() {
+    const toggle = document.getElementById('fault-toggle');
+    document.getElementById('fault-title').textContent = config.faults.title;
+    // On unless the reader turned the layer off.
+    let on = true;
+    try { on = localStorage.getItem('capable-faults') !== '0'; } catch (error) { }
+    toggle.checked = on;
+    toggle.addEventListener('change', () => {
+        try { localStorage.setItem('capable-faults', toggle.checked ? '1' : '0'); } catch (error) { }
+        showFaults(toggle.checked);
+    });
+    if (on) showFaults(true);
+}
+
+function showFaults(visible) {
+    const row = document.getElementById('faults');
+    row.querySelectorAll('.fault-band').forEach(element => element.remove());
+    if (!visible) {
+        if (faultLayer) faultLayer.remove();
+        map.attributionControl.removeAttribution(config.faults.attribution);
+        return;
+    }
+    config.faults.activity.forEach((label, index) => {
+        if (index === 4) return;
+        const entry = document.createElement('span');
+        entry.className = 'fault-band';
+        const line = document.createElement('span');
+        line.className = 'fault-line';
+        line.style.setProperty('--color', faultColors[index]);
+        entry.append(line, document.createTextNode(label));
+        row.append(entry);
+    });
+    map.attributionControl.addAttribution(config.faults.attribution);
+    if (faultLayer) {
+        faultLayer.addTo(map);
+        return;
+    }
+    const script = document.createElement('script');
+    script.src = 'ithaca-faults.js';
+    script.onload = () => {
+        const pane = map.createPane('faults');
+        pane.style.zIndex = 380;
+        const renderer = L.canvas({pane: 'faults', padding: .3});
+        faultLayer = L.layerGroup();
+        for (const [name, system, kinematics, activity, lines] of self.ithacaFaults) {
+            const latLngs = lines.map(line => {
+                const points = [];
+                for (let index = 0; index < line.length; index += 2) points.push([line[index], line[index + 1]]);
+                return points;
+            });
+            const polyline = L.polyline(latLngs, {renderer, color: faultColors[activity],
+                weight: activity <= 1 ? 2.5 : activity === 5 ? 1.3 : 1.8, opacity: activity === 5 ? .8 : .95, interactive: false});
+            polyline.fault = {name, system, kinematics, activity};
+            faultLines.push(polyline);
+            polyline.addTo(faultLayer);
+        }
+        if (document.getElementById('fault-toggle').checked) faultLayer.addTo(map);
+    };
+    document.body.append(script);
+}
+
+// The fault drawn nearest to a tap, within a few pixels, or null.
+function faultAt(point) {
+    if (!faultLayer || !map.hasLayer(faultLayer)) return null;
+    let closest = null;
+    let best = 12;
+    const view = map.getBounds().pad(.1);
+    for (const polyline of faultLines) {
+        if (!view.intersects(polyline.getBounds())) continue;
+        for (const line of polyline.getLatLngs()) {
+            let previous = map.latLngToContainerPoint(line[0]);
+            for (let index = 1; index < line.length; index++) {
+                const next = map.latLngToContainerPoint(line[index]);
+                const distance = L.LineUtil.pointToSegmentDistance(point, previous, next);
+                if (distance < best) {
+                    best = distance;
+                    closest = polyline;
+                }
+                previous = next;
+            }
+        }
+    }
+    return closest;
+}
+
+function showFault(polyline, latLng) {
+    const {name, system, kinematics, activity} = polyline.fault;
+    const popup = document.createElement('div');
+    const title = document.createElement('strong');
+    title.textContent = name;
+    popup.append(title);
+    if (system && system !== name) {
+        const group = document.createElement('div');
+        group.textContent = system;
+        popup.append(group);
+    }
+    const kind = config.faults.kinematics[kinematics];
+    if (kind) {
+        const movement = document.createElement('div');
+        movement.textContent = kind;
+        popup.append(movement);
+    }
+    const age = document.createElement('div');
+    // Faults to investigate and debated faults are a category, not an age.
+    age.textContent = (activity >= 5 ? '' : config.faults.lastActivity + ' ') + config.faults.activity[activity];
+    popup.append(age);
+    L.popup().setLatLng(latLng).setContent(popup).openOn(map);
 }
 
 function showEarthquakes(events) {

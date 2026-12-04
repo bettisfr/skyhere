@@ -352,6 +352,7 @@ public final class SettingsActivity extends Activity {
         addCredit(links, R.string.satellite_mosaic_credit, SatelliteImagery.SOURCE);
         addCredit(links, R.string.earthquake_credit, EarthquakeFeed.SOURCE);
         addCredit(links, R.string.seismogram_credit, SeismogramActivity.SOURCE);
+        addCredit(links, R.string.faults_credit, "https://ithaca.isprambiente.it/");
         addCredit(links, R.string.iss_credit, "https://www.amsat.org/keplerian-elements/");
         addCredit(links, R.string.sgp4_credit, "https://github.com/aholinch/sgp4");
         addCredit(links, R.string.positions_credit, "https://www.stjarnhimlen.se/comp/ppcomp.html");

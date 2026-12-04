@@ -195,7 +195,7 @@ public final class RadarActivity extends Activity {
                 int radius = options.getIntExtra("radiusKm", EarthquakeFeed.DEFAULT_RADIUS);
                 int minimum = options.getIntExtra("minimumMagnitude", 0);
                 result.put("radiusKm", radius);
-                String scope = getString(R.string.earthquake_scope, radius);
+                String scope = getString(R.string.earthquake_map_scope, radius);
                 if (minimum > 0) scope += " · M ≥ " + minimum;
                 result.put("scope", scope);
                 result.put("mapLabel", getString(R.string.earthquake_map));
@@ -205,6 +205,7 @@ public final class RadarActivity extends Activity {
                 result.put("magnitudeLabel", getString(R.string.earthquake_magnitude));
                 result.put("magnitudeBands", EarthquakeFeed.magnitudeBands());
                 result.put("source", EarthquakeFeed.SOURCE);
+                result.put("faults", faultStrings());
                 if (selectedEarthquake != null) {
                     result.put("selectedEvent", new JSONObject(selectedEarthquake));
                     result.put("openEvent", getString(R.string.earthquake_open_event));
@@ -485,6 +486,28 @@ public final class RadarActivity extends Activity {
         if (path.endsWith(".js")) return "application/javascript";
         if (path.endsWith(".css")) return "text/css";
         return null;
+    }
+
+    /** Labels for the ISPRA ITHACA fault layer of the earthquake map; codes as in ithaca-faults.js. */
+    private JSONObject faultStrings() throws org.json.JSONException {
+        org.json.JSONArray activity = new org.json.JSONArray();
+        for (int label : new int[]{R.string.fault_activity_historical, R.string.fault_activity_holocene,
+                R.string.fault_activity_glacial, R.string.fault_activity_late_pleistocene,
+                R.string.fault_activity_middle_pleistocene, R.string.fault_activity_investigate,
+                R.string.fault_activity_debated}) {
+            activity.put(getString(label));
+        }
+        JSONObject kinematics = new JSONObject()
+                .put("N", getString(R.string.fault_normal)).put("R", getString(R.string.fault_reverse))
+                .put("T", getString(R.string.fault_strike_slip))
+                .put("TD", getString(R.string.fault_strike_slip_right)).put("TS", getString(R.string.fault_strike_slip_left))
+                .put("NOD", getString(R.string.fault_oblique_normal)).put("NOS", getString(R.string.fault_oblique_normal))
+                .put("ROD", getString(R.string.fault_oblique_reverse)).put("ROS", getString(R.string.fault_oblique_reverse))
+                .put("A", getString(R.string.fault_anticline));
+        return new JSONObject().put("title", getString(R.string.faults_title))
+                .put("lastActivity", getString(R.string.fault_last_activity)).put("activity", activity)
+                .put("kinematics", kinematics)
+                .put("attribution", "<a href=\"https://ithaca.isprambiente.it/\">ISPRA ITHACA</a> · CC BY 4.0");
     }
 
     private String userAgent() {

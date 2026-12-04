@@ -18,8 +18,15 @@
   .band { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
   .dot { width:var(--size); height:var(--size); box-sizing:border-box; border:1px solid #303942;
     border-radius:50%; background:var(--color); }
-  footer { display:flex; flex-wrap:wrap; gap:6px 12px; justify-content:space-between; padding:3px 16px 12px; }
+  footer { display:flex; gap:12px; align-items:baseline; justify-content:space-between; padding:3px 16px 12px; }
+  #scope { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #source { flex:none; }
   footer a { color:var(--accent); }
+  #faults { display:flex; flex-wrap:wrap; align-items:center; gap:6px 11px; padding:8px 16px 0; font-size:12px; }
+  #faults label { display:inline-flex; align-items:center; gap:6px; font-size:14px; font-weight:600; }
+  #faults input { width:18px; height:18px; margin:0; accent-color:var(--accent); }
+  .fault-band { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+  .fault-line { width:16px; height:3px; border-radius:2px; background:var(--color); }
   .event-detail #legend, .event-detail #scope { display:none; }
   .event-detail footer { justify-content:center; padding:9px 16px; }
   .event-detail footer a { background:#dbe4f2; color:#263d65; padding:9px 16px; border-radius:24px; text-decoration:none; font-weight:600; }
@@ -28,6 +35,7 @@
 </head>
 <body>
   <main><div id="map" role="region"></div><div id="status" role="status" hidden></div></main>
+  <div id="faults" role="group"><label><input id="fault-toggle" type="checkbox"><span id="fault-title"></span></label></div>
   <div id="legend" role="group"></div>
   <footer><span id="scope"></span><a id="source">INGV</a></footer>
   <script src="leaflet.js"></script>
