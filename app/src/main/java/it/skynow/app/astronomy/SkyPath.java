@@ -4,6 +4,7 @@ import it.skynow.app.R;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.view.View;
@@ -18,6 +19,7 @@ public final class SkyPath extends View {
     private static final int SAMPLES = 96;
     private static final int[] HOURS = {0, 6, 12, 18, 24};
     private final Paint paint = it.skynow.app.ui.SkyFonts.paint(getContext());
+    private final Paint extremumGuide = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
     private final Path outline = new Path();
     private final float[] elevations = new float[SAMPLES + 1];
@@ -25,6 +27,8 @@ public final class SkyPath extends View {
     private final String[] hourLabels = new String[HOURS.length];
     private final long start;
     private final long span;
+    private final int minimumSample;
+    private final int maximumSample;
     private float nowFraction;
     private float nowElevation;
     private final boolean moon;
@@ -44,10 +48,20 @@ public final class SkyPath extends View {
         }
         nowFraction = (now.getEpochSecond() - start) / (float) span;
         nowElevation = elevation(now, latitude, longitude, moon);
+        int minimum = 0;
+        int maximum = 0;
         for (int i = 0; i <= SAMPLES; i++) {
             Instant time = Instant.ofEpochSecond(start + span * i / SAMPLES);
             elevations[i] = elevation(time, latitude, longitude, moon);
+            if (elevations[i] < elevations[minimum]) minimum = i;
+            if (elevations[i] > elevations[maximum]) maximum = i;
         }
+        minimumSample = minimum;
+        maximumSample = maximum;
+        float density = getResources().getDisplayMetrics().density;
+        extremumGuide.setStrokeWidth(density);
+        extremumGuide.setStyle(Paint.Style.STROKE);
+        extremumGuide.setPathEffect(new DashPathEffect(new float[]{3 * density, 3 * density}, 0));
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
 
@@ -101,6 +115,10 @@ public final class SkyPath extends View {
             x = nextX;
             y = nextY;
         }
+        if (minimumSample != maximumSample) {
+            drawExtremumGuide(canvas, left + width * minimumSample / SAMPLES, top, bottom, R.color.sky_solar_minimum);
+            drawExtremumGuide(canvas, left + width * maximumSample / SAMPLES, top, bottom, R.color.sky_solar_maximum);
+        }
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(density);
         paint.setColor(getContext().getColor(R.color.sky_path_outline));
@@ -112,6 +130,15 @@ public final class SkyPath extends View {
             paint.setColor(nowElevation > 0 ? dot : below);
             canvas.drawCircle(nowX, nowY, 4.5f * density, paint);
         }
+    }
+
+    private void drawExtremumGuide(Canvas canvas, float x, float top, float bottom, int color) {
+        extremumGuide.setColor(getContext().getColor(color));
+        extremumGuide.setAlpha(175);
+        path.reset();
+        path.moveTo(x, top);
+        path.lineTo(x, bottom);
+        canvas.drawPath(path, extremumGuide);
     }
 
     private void drawAxes(Canvas canvas, float left, float width, float top, float bottom, float density) {
