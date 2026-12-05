@@ -6,6 +6,7 @@
     <dimen name="sky_outline">1dp</dimen>
 
     <dimen name="sky_metric_gap">10dp</dimen>
+    <dimen name="sky_hourly_tab_height">38dp</dimen>
     <dimen name="sky_hourly_chart_height">180dp</dimen>
 
     <!-- Text sizes, in whole sp so they round the same way at every font scale. -->

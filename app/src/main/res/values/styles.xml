@@ -215,10 +215,11 @@
 
     <!-- The chart selectors in hourly details. -->
     <style name="SkyHourlyTab" parent="@android:style/Widget.Material.ImageButton">
+        <item name="android:layout_height">@dimen/sky_hourly_tab_height</item>
         <item name="android:background">@drawable/sky_segment</item>
         <item name="android:tint">@color/sky_accent</item>
         <item name="android:paddingHorizontal">7dp</item>
-        <item name="android:paddingVertical">12dp</item>
+        <item name="android:paddingVertical">7dp</item>
         <item name="android:scaleType">centerInside</item>
     </style>
 
