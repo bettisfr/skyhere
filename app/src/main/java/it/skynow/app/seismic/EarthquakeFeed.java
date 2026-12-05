@@ -1,5 +1,8 @@
 package it.skynow.app.seismic;
 
+import android.content.Context;
+import it.skynow.app.R;
+
 import it.skynow.app.net.HttpText;
 
 import android.os.SystemClock;
@@ -53,27 +56,27 @@ public final class EarthquakeFeed {
     private static List<Event> cachedEvents;
     // Swatches from the magnitude column at https://en.wikipedia.org/wiki/Richter_scale.
     private static final MagnitudeBand[] BANDS = {
-            new MagnitudeBand(2, "< 2", 4, 0xffffffff),
-            new MagnitudeBand(3, "2–<3", 6, 0xff87ceeb),
-            new MagnitudeBand(4, "3–<4", 8, 0xff40e0d0),
-            new MagnitudeBand(5, "4–<5", 10, 0xffadff2f),
-            new MagnitudeBand(6, "5–<6", 12, 0xffffff00),
-            new MagnitudeBand(7, "6–<7", 13, 0xffffd700),
-            new MagnitudeBand(8, "7–<8", 14, 0xffff8c00),
-            new MagnitudeBand(9, "8–<9", 15, 0xffff0000),
-            new MagnitudeBand(Double.POSITIVE_INFINITY, "≥ 9", 16, 0xff800000)
+            new MagnitudeBand(2, "< 2", 4, R.color.quake_magnitude_micro),
+            new MagnitudeBand(3, "2–<3", 6, R.color.quake_magnitude_minor),
+            new MagnitudeBand(4, "3–<4", 8, R.color.quake_magnitude_slight),
+            new MagnitudeBand(5, "4–<5", 10, R.color.quake_magnitude_light),
+            new MagnitudeBand(6, "5–<6", 12, R.color.quake_magnitude_moderate),
+            new MagnitudeBand(7, "6–<7", 13, R.color.quake_magnitude_strong),
+            new MagnitudeBand(8, "7–<8", 14, R.color.quake_magnitude_major),
+            new MagnitudeBand(9, "8–<9", 15, R.color.quake_magnitude_great),
+            new MagnitudeBand(Double.POSITIVE_INFINITY, "≥ 9", 16, R.color.quake_magnitude_extreme)
     };
 
-    public static int magnitudeColor(double magnitude) {
-        for (MagnitudeBand band : BANDS) if (magnitude < band.limit) return band.color;
-        return BANDS[BANDS.length - 1].color;
+    public static int magnitudeColor(Context context, double magnitude) {
+        for (MagnitudeBand band : BANDS) if (magnitude < band.limit) return context.getColor(band.colorRes);
+        return context.getColor(BANDS[BANDS.length - 1].colorRes);
     }
 
-    public static JSONArray magnitudeBands() throws JSONException {
+    public static JSONArray magnitudeBands(Context context) throws JSONException {
         JSONArray bands = new JSONArray();
         for (MagnitudeBand band : BANDS) {
             JSONObject item = new JSONObject().put("label", band.label).put("radius", band.radius)
-                    .put("color", String.format(Locale.ROOT, "#%06x", band.color & 0x00ffffff));
+                    .put("color", String.format(Locale.ROOT, "#%06x", context.getColor(band.colorRes) & 0x00ffffff));
             if (Double.isFinite(band.limit)) item.put("limit", band.limit);
             bands.put(item);
         }
@@ -83,13 +86,13 @@ public final class EarthquakeFeed {
     private static final class MagnitudeBand {
         final double limit;
         final String label;
-        final int radius, color;
+        final int radius, colorRes;
 
-        MagnitudeBand(double limit, String label, int radius, int color) {
+        MagnitudeBand(double limit, String label, int radius, int colorRes) {
             this.limit = limit;
             this.label = label;
             this.radius = radius;
-            this.color = color;
+            this.colorRes = colorRes;
         }
     }
 

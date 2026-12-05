@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="astro_magnitude_faint">#8D9BB2</color>
+    <color name="astro_magnitude_dim">#87CEEB</color>
+    <color name="astro_magnitude_visible">#40E0D0</color>
+    <color name="astro_magnitude_distinct">#A5C65C</color>
+    <color name="astro_magnitude_bright">#E5BD36</color>
+    <color name="astro_magnitude_very_bright">#E8872D</color>
+    <color name="astro_magnitude_brilliant">#D84B53</color>
+    <color name="astro_magnitude_exceptional">#800000</color>
+    <color name="astro_magnitude_sun_moon">#8550A0</color>
+    <color name="quake_magnitude_micro">#FFFFFF</color>
+    <color name="quake_magnitude_minor">#87CEEB</color>
+    <color name="quake_magnitude_slight">#40E0D0</color>
+    <color name="quake_magnitude_light">#ADFF2F</color>
+    <color name="quake_magnitude_moderate">#FFFF00</color>
+    <color name="quake_magnitude_strong">#FFD700</color>
+    <color name="quake_magnitude_major">#FF8C00</color>
+    <color name="quake_magnitude_great">#FF0000</color>
+    <color name="quake_magnitude_extreme">#800000</color>
+</resources>

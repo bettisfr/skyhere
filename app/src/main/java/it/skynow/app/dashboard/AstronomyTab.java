@@ -24,7 +24,6 @@ import it.skynow.app.astronomy.SkyTrack;
 import it.skynow.app.astronomy.SkyTrajectory;
 import it.skynow.app.maps.RadarActivity;
 import it.skynow.app.ui.Formats;
-import it.skynow.app.ui.SignalColors;
 import it.skynow.app.ui.SkyViews;
 import it.skynow.app.weather.ForecastSeries;
 import java.time.Duration;
@@ -809,7 +808,7 @@ public final class AstronomyTab {
         if (track.continuous && first != null && last != null && first.time <= last.time) {
             period += " · " + skyTrack.skyTrackTime(first, zone, date) + " – " + skyTrack.skyTrackTime(last, zone, date);
         }
-        int fill = planet == null ? SignalColors.PURPLE : widgets.magnitudeColor(magnitude);
+        int fill = planet == null ? activity.getColor(R.color.astro_magnitude_sun_moon) : widgets.magnitudeColor(magnitude);
         skyTrack.showSkyTrack(activity.getString(R.string.daily_sky_track, name), period, magnitude, fill, panel -> {
             skyTrack.trackCelestial(second -> {
                 if (second > trackEnd) return null;

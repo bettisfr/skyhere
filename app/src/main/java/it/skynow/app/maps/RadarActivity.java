@@ -203,7 +203,7 @@ public final class RadarActivity extends Activity {
                 result.put("empty", getString(minimum > 0 ? R.string.earthquake_filter_empty : R.string.earthquake_empty));
                 result.put("depthLabel", getString(R.string.earthquake_depth));
                 result.put("magnitudeLabel", getString(R.string.earthquake_magnitude));
-                result.put("magnitudeBands", EarthquakeFeed.magnitudeBands());
+                result.put("magnitudeBands", EarthquakeFeed.magnitudeBands(this));
                 result.put("source", EarthquakeFeed.SOURCE);
                 result.put("faults", faultStrings());
                 if (selectedEarthquake != null) {

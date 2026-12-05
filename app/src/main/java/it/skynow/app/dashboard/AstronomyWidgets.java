@@ -53,15 +53,15 @@ final class AstronomyWidgets {
         badge.setBackground(views.background(SignalColors.tint(fill), 8));
     }
 
-    static int magnitudeColor(double magnitude) {
-        if (magnitude < -5) return 0xff800000;
-        if (magnitude < -4) return SignalColors.RED;
-        if (magnitude < -3) return SignalColors.ORANGE;
-        if (magnitude < -2) return SignalColors.YELLOW;
-        if (magnitude < -1) return SignalColors.LIME;
-        if (magnitude < 0) return 0xff40e0d0;
-        if (magnitude < 2) return 0xff87ceeb;
-        return SignalColors.GRAY;
+    int magnitudeColor(double magnitude) {
+        if (magnitude < -5) return activity.getColor(R.color.astro_magnitude_exceptional);
+        if (magnitude < -4) return activity.getColor(R.color.astro_magnitude_brilliant);
+        if (magnitude < -3) return activity.getColor(R.color.astro_magnitude_very_bright);
+        if (magnitude < -2) return activity.getColor(R.color.astro_magnitude_bright);
+        if (magnitude < -1) return activity.getColor(R.color.astro_magnitude_distinct);
+        if (magnitude < 0) return activity.getColor(R.color.astro_magnitude_visible);
+        if (magnitude < 2) return activity.getColor(R.color.astro_magnitude_dim);
+        return activity.getColor(R.color.astro_magnitude_faint);
     }
 
     void openAstronomyPage(String url) {

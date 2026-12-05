@@ -214,7 +214,7 @@ public final class EarthquakeTab {
             View entry = activity.getLayoutInflater().inflate(R.layout.earthquake_event, rows, false);
             TextView magnitude = entry.findViewById(R.id.event_magnitude);
             magnitude.setText(event.magnitudeType + " " + formats.number(event.magnitude, "%.1f"));
-            int color = EarthquakeFeed.magnitudeColor(event.magnitude);
+            int color = EarthquakeFeed.magnitudeColor(activity, event.magnitude);
             android.graphics.drawable.GradientDrawable badge = views.background(SignalColors.tint(color), 6);
             if (color == android.graphics.Color.WHITE) {
                 badge.setStroke(views.dp(1), activity.getColor(R.color.sky_grid));
