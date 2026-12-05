@@ -208,10 +208,6 @@ public final class AstronomyTab {
         return Formats.formatTime(SkyPath.solarNoon(date, longitude, zone), formats.clockFormat());
     }
 
-    private String solarNoon(JSONObject daily, int index) {
-        return solarNoon(daily, index, longitude, ZoneId.of(data.optString("timezone", "UTC")), formats());
-    }
-
     /** Fills a rise or set cell from astronomy_rise_set.xml; set times are aligned to the end. */
     private void bindRiseSet(View cell, String name, String time, boolean setting) {
         int alignment = setting ? Gravity.END : Gravity.START;
@@ -325,7 +321,8 @@ public final class AstronomyTab {
         String dawn = twilight > 0 && sunrise != null ? Formats.formatTime(sunrise.minusMinutes(twilight), formats().clockFormat()) : "—";
         String dusk = twilight > 0 && sunset != null ? Formats.formatTime(sunset.plusMinutes(twilight), formats().clockFormat()) : "—";
         ((TextView) tile.findViewById(R.id.sun_dawn)).setText(activity.getString(R.string.dawn) + "\n" + dawn);
-        ((TextView) tile.findViewById(R.id.sun_noon)).setText(activity.getString(R.string.solar_noon) + "\n" + solarNoon(daily, index));
+        ((TextView) tile.findViewById(R.id.sun_noon)).setText(activity.getString(R.string.solar_noon) + "\n"
+                + sunPath.solarNoonLabel(date, zone, longitude, formats().clockFormat()));
         ((TextView) tile.findViewById(R.id.sun_dusk)).setText(activity.getString(R.string.dusk) + "\n" + dusk);
         if (polar) {
             tile.findViewById(R.id.sun_dawn).setVisibility(View.GONE);

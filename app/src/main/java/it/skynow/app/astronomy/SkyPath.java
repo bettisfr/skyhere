@@ -99,6 +99,14 @@ public final class SkyPath extends View {
         invalidate();
     }
 
+    /** Shares the plotted time when the Sun's daily maximum is near its meridian transit. */
+    public String solarNoonLabel(LocalDate date, ZoneId zone, double longitude, DateTimeFormatter format) {
+        LocalTime noon = solarNoon(date, longitude, zone);
+        long transit = date.atTime(noon).atZone(zone).toEpochSecond();
+        long plottedMaximum = start + Math.round(span * (double) maximumFraction);
+        return Math.abs(plottedMaximum - transit) <= span / SAMPLES ? maximumTime : noon.format(format);
+    }
+
     private static float elevation(Instant time, double latitude, double longitude, boolean moon) {
         return (float) (90 - SkyPosition.at(time, latitude, longitude, moon).zenith);
     }
