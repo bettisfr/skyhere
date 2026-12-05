@@ -698,9 +698,15 @@ public final class WeatherTab {
         int visibilityColor = Double.isFinite(visibility) && visibility < 2000
                 ? SignalColors.ORANGE : activity.getColor(R.color.sky_accent);
         addMetricIcon(visibilityTile, R.drawable.ic_weather_visibility, visibilityColor);
-        GaugeTile freezingTile = new GaugeTile(activity, activity.getString(R.string.weather_freezing_level))
-                .reading(Double.isFinite(freezingLevel) ? activity.getString(R.string.location_elevation,
-                        formats().number(freezingLevel, "%,.0f")) : "—");
+        GaugeTile freezingTile = new GaugeTile(activity, activity.getString(R.string.weather_freezing_level)).reading("—");
+        if (Double.isFinite(freezingLevel)) {
+            String height = formats().number(freezingLevel, "%,.0f");
+            android.text.SpannableString reading = new android.text.SpannableString(
+                    activity.getString(R.string.location_elevation, height));
+            reading.setSpan(new android.text.style.RelativeSizeSpan(0.65f), height.length(), reading.length(),
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            freezingTile.reading(reading);
+        }
         freezingTile.reading.setTextAppearance(R.style.SkyText_Reading_Small);
         addMetricIcon(freezingTile, R.drawable.ic_weather_freezing_level, activity.getColor(R.color.sky_accent));
         addMetricGrid(windTile(activity.getString(R.string.wind), wind, direction),
