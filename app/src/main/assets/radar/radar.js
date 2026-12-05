@@ -144,6 +144,7 @@ function selectProvider(useRainViewer) {
         const swatch = document.createElement('span');
         entry.className = 'key';
         swatch.className = 'swatch';
+        swatch.classList.toggle('swatch-white', color === '#ffffff');
         swatch.style.backgroundColor = color;
         entry.append(swatch, document.createTextNode(value));
         legend.append(entry);
