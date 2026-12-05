@@ -14,6 +14,7 @@
     <color name="sky_text">#242d40</color>
     <color name="sky_muted">#546074</color>
     <color name="sky_accent">#435e94</color>
+    <color name="sky_freezing_level_line">#287CAC</color>
     <color name="sky_selected">#d9e3f8</color>
     <color name="sky_subtle">#f1f3f8</color>
     <color name="sky_header">#dfe5f0</color>

@@ -26,6 +26,7 @@ import it.skynow.app.weather.OpenMeteo;
 import it.skynow.app.weather.WarningTitles;
 import it.skynow.app.weather.WeatherCodes;
 import it.skynow.app.weather.views.AqiGauge;
+import it.skynow.app.weather.views.FreezingLevelGauge;
 import it.skynow.app.weather.views.HourlyLineChart;
 import it.skynow.app.weather.views.HumidityGauge;
 import it.skynow.app.weather.views.PressureGauge;
@@ -707,7 +708,7 @@ public final class WeatherTab {
             freezingTile.reading(reading);
         }
         freezingTile.reading.setTextAppearance(R.style.SkyText_Reading_Small);
-        addMetricIcon(freezingTile, R.drawable.ic_weather_freezing_level, null);
+        freezingTile.gauge(new FreezingLevelGauge(activity, freezingLevel), views.dp(34), views.dp(34));
         addMetricGrid(windTile(activity.getString(R.string.wind), wind, direction),
                 humidityTile(activity.getString(R.string.humidity), humidity, dewPoint),
                 uvTile(activity.getString(R.string.uv_index), uv), pressureTile, visibilityTile.root, freezingTile.root);

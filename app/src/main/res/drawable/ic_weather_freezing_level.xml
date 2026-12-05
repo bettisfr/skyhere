@@ -2,14 +2,11 @@
     android:width="30dp" android:height="30dp"
     android:viewportWidth="32" android:viewportHeight="32">
     <path
-        android:pathData="M2.5,26 L13,5 L19,16 L22.5,10 L29.5,26 Z"
+        android:pathData="M2.5,27 L13,11 L19,19 L22.5,15 L29.5,27 Z"
         android:fillColor="@color/sky_accent" android:fillAlpha="0.24"
         android:strokeColor="@color/sky_accent" android:strokeWidth="1.6"
         android:strokeLineCap="round" android:strokeLineJoin="round" />
     <path
-        android:pathData="M9.3,13 L13,5 L17.4,13 L15.1,14.4 L12.9,12 L11.2,14.3 Z M20.3,13.8 L22.5,10 L25,14.7 L22.7,13.8 L21.5,15 Z"
+        android:pathData="M9,17 L13,11 L17.5,17 L15.1,18.3 L12.9,16 L11.2,18.1 Z M20.4,17.4 L22.5,15 L24.8,19 L22.7,18 L21.5,19 Z"
         android:fillColor="@color/sky_accent" />
-    <path
-        android:pathData="M2,19 H6 M9,19 H13 M16,19 H20 M23,19 H27 M29.5,19 H30"
-        android:strokeColor="#4AA9D4" android:strokeWidth="1.9" android:strokeLineCap="round" />
 </vector>
