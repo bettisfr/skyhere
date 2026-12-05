@@ -40,8 +40,8 @@ function initialize(parameters) {
     steps.setAttribute('aria-label', config.timelineLabel);
     play.setAttribute('aria-label', config.play);
     modes.setAttribute('aria-label', config.modeLabel);
-    meteosatButton.querySelector('span').textContent = config.meteosat;
-    infraredButton.querySelector('span').textContent = config.observed;
+    meteosatButton.textContent = config.meteosat;
+    infraredButton.textContent = config.observed;
     times = new Intl.DateTimeFormat(config.language, {
         month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
         hourCycle: config.clock24 ? 'h23' : 'h12', timeZone: config.timeZone,
