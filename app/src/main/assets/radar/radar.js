@@ -70,6 +70,7 @@ function initialize(config) {
     strings = config;
     frameCount = config.frameCount;
     timeline.max = frameCount - 1;
+    updateFrameTicks(timeline, frameCount);
     document.documentElement.lang = config.language;
     document.documentElement.classList.toggle('dark', config.dark);
     label.textContent = config.observed;

@@ -1,0 +1,28 @@
+.frame-slider {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.frame-slider input {
+  width: 100%;
+  margin: 0;
+}
+
+.frame-ticks {
+  display: flex;
+  justify-content: space-between;
+  height: 5px;
+  margin-inline: 8px;
+  color: var(--accent);
+}
+
+.frame-ticks span {
+  width: 1px;
+  height: 5px;
+  background: currentColor;
+  opacity: .7;
+}

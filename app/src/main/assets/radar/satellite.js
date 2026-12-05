@@ -78,6 +78,7 @@ function selectMode(nextMode) {
     status(config.loading);
     frames = [...product.frames].reverse();
     steps.max = frames.length - 1;
+    updateFrameTicks(steps, frames.length);
     steps.disabled = frames.length < 2;
     play.disabled = frames.length < 2;
     const matchingFrame = frames.findIndex(frame => frame.time >= previousTime);

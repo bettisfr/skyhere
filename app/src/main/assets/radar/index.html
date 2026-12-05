@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://s3-prod-dpc-radar-webp-cache.s3.eu-south-1.amazonaws.com">
 <link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="timeline.css">
 <style>
   * { box-sizing: border-box; }
   :root { color-scheme:light; --page:#e5eefb; --card:#fff; --map:#dfe5ed; --ink:#242d40; --muted:#546074; --accent:#435e94; }
@@ -47,7 +48,13 @@
   <section class="controls">
     <div class="line"><span id="label"></span><button id="lightning" type="button" aria-pressed="true"><span class="lightning-icon" aria-hidden="true">⚡</span> <span id="lightning-label"></span></button><output id="frame" for="timeline">—</output></div>
     <div style="min-height:1.4em;font-size:12px"><output id="map-updated" hidden></output></div>
-    <div class="range"><button id="play" disabled>▶</button><input id="timeline" type="range" min="0" max="12" value="12" disabled></div>
+    <div class="range">
+      <button id="play" disabled>▶</button>
+      <div class="frame-slider">
+        <input id="timeline" type="range" min="0" max="12" value="12" disabled>
+        <div class="frame-ticks" aria-hidden="true"></div>
+      </div>
+    </div>
     <div class="range-labels"><span>−60 min</span><span id="latest"></span></div>
     <div class="legend" id="legend"></div>
   </section>

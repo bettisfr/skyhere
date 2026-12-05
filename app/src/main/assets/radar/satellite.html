@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src https://www.ospo.noaa.gov https://view.eumetsat.int https://tile.openstreetmap.org data: blob:; connect-src https://view.eumetsat.int">
 <link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="timeline.css">
 <style>
   :root { color-scheme: light; --page:#fafafa; --ink:#242d40; --accent:#435e94; --segmented:#eef1f6; --selected:#dce4f3; }
   :root.dark { color-scheme: dark; --page:#111d30; --ink:#edf3ff; --accent:#adc8ff; --segmented:#253249; --selected:#3a4d71; }
@@ -34,7 +35,13 @@
     </div>
     <div class="line"><output id="time"></output><a id="source" hidden></a></div>
     <div class="line" style="min-height:1.4em;font-size:12px"><output id="map-updated" hidden></output></div>
-    <div class="line"><button id="play" disabled>▶</button><input id="steps" type="range" min="0" value="0" disabled></div>
+    <div class="line">
+      <button id="play" disabled>▶</button>
+      <div class="frame-slider">
+        <input id="steps" type="range" min="0" value="0" disabled>
+        <div class="frame-ticks" aria-hidden="true"></div>
+      </div>
+    </div>
   </section>
   <script src="leaflet.js"></script>
   <script src="map.js"></script>

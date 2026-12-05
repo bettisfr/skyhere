@@ -2,6 +2,12 @@
 
 const maximumMapZoom = 23;
 
+function updateFrameTicks(slider, frameCount) {
+    const ticks = slider.parentElement.querySelector('.frame-ticks');
+    ticks.replaceChildren();
+    for (let i = 0; i < frameCount; i++) ticks.append(document.createElement('span'));
+}
+
 function showMapUpdate(config, receivedAt = Date.now()) {
     const updated = document.getElementById('map-updated');
     const format = new Intl.DateTimeFormat(config.language, {
