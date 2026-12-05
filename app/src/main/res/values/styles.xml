@@ -213,15 +213,17 @@
         <item name="android:minHeight">@dimen/sky_touch_target</item>
     </style>
 
-    <!-- The chart selectors in the hourly details: Precipitation, Wind, Humidity, Temperature. -->
+    <!-- The horizontally scrolling chart selectors in hourly details. -->
     <style name="SkyText.Segment">
         <item name="android:textSize">12sp</item>
         <item name="android:background">@drawable/sky_segment</item>
         <item name="android:textColor">@color/sky_accent</item>
         <item name="android:gravity">center</item>
+        <item name="android:singleLine">true</item>
         <item name="android:minHeight">36dp</item>
-        <item name="android:paddingStart">4dp</item>
-        <item name="android:paddingEnd">4dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
         <item name="android:paddingTop">5dp</item>
         <item name="android:paddingBottom">5dp</item>
     </style>
