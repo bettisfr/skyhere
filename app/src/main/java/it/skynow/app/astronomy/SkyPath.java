@@ -25,7 +25,6 @@ public final class SkyPath extends View {
     private final Path path = new Path();
     private final Path outline = new Path();
     private final float[] elevations = new float[SAMPLES + 1];
-    private final float[] solarElevations;
     private final float[] hourFractions = new float[HOURS.length];
     private final String[] hourLabels = new String[HOURS.length];
     private final long start;
@@ -44,7 +43,6 @@ public final class SkyPath extends View {
                    double latitude, double longitude, boolean moon, boolean clock24) {
         super(context);
         this.moon = moon;
-        solarElevations = moon ? new float[SAMPLES + 1] : elevations;
         start = date.atStartOfDay(zone).toEpochSecond();
         span = date.plusDays(1).atStartOfDay(zone).toEpochSecond() - start;
         DateTimeFormatter hourFormat = DateTimeFormatter.ofPattern(clock24 ? "HH:mm" : "h a", Locale.US);
@@ -61,7 +59,6 @@ public final class SkyPath extends View {
         for (int i = 0; i <= SAMPLES; i++) {
             Instant time = Instant.ofEpochSecond(start + span * i / SAMPLES);
             elevations[i] = elevation(time, latitude, longitude, moon);
-            if (moon) solarElevations[i] = elevation(time, latitude, longitude, false);
             if (elevations[i] < elevations[minimum]) minimum = i;
             if (elevations[i] > elevations[maximum]) maximum = i;
         }
@@ -120,7 +117,7 @@ public final class SkyPath extends View {
         if (width <= 0 || bottom <= top) return;
         float scale = (bottom - top) / 180;
         float horizon = (top + bottom) / 2;
-        drawTwilightBands(canvas, left, width, top, bottom);
+        if (!moon) drawTwilightBands(canvas, left, width, top, bottom);
         drawAxes(canvas, left, width, top, bottom, density);
         float nowX = left + width * nowFraction;
         float nowY = horizon - nowElevation * scale;
@@ -176,8 +173,8 @@ public final class SkyPath extends View {
         float sampleWidth = width / SAMPLES;
         path.reset();
         for (int i = 0; i < SAMPLES; i++) {
-            float first = solarElevations[i];
-            float next = solarElevations[i + 1];
+            float first = elevations[i];
+            float next = elevations[i + 1];
             if (Math.max(first, next) < CIVIL_TWILIGHT || Math.min(first, next) > SUNRISE_ELEVATION) continue;
             float from = 0;
             float to = 1;
