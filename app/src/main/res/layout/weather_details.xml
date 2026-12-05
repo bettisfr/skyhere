@@ -63,8 +63,8 @@
             android:layout_height="48dp"
             android:layout_marginStart="2dp"
             android:src="@drawable/ic_details_uv"
-            android:contentDescription="@string/weather_details_uv"
-            android:tooltipText="@string/weather_details_uv" />
+            android:contentDescription="@string/uv_index"
+            android:tooltipText="@string/uv_index" />
 
         <ImageButton
             android:id="@+id/details_pressure"
@@ -100,13 +100,21 @@
             android:tooltipText="@string/weather_freezing_level" />
     </LinearLayout>
 
+    <TextView
+        android:id="@+id/details_title"
+        style="@style/SkyText.Subhead"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:accessibilityHeading="true" />
+
     <LinearLayout
         android:id="@+id/details_summary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingTop="14dp" />
+        android:paddingTop="5dp" />
 
     <LinearLayout
         android:id="@+id/details_body"

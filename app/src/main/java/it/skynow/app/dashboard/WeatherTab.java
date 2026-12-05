@@ -403,6 +403,7 @@ public final class WeatherTab {
     private void details(JSONObject hourly, JSONObject daily, int index, int start, int end, boolean now) {
         title(activity.getString(R.string.hourly_details));
         View box = inflate(R.layout.weather_details);
+        TextView chartTitle = box.findViewById(R.id.details_title);
         LinearLayout summary = box.findViewById(R.id.details_summary);
         LinearLayout body = box.findViewById(R.id.details_body);
         View[] buttons = {box.findViewById(R.id.details_precipitation), box.findViewById(R.id.details_wind),
@@ -411,6 +412,7 @@ public final class WeatherTab {
                 box.findViewById(R.id.details_visibility), box.findViewById(R.id.details_freezing)};
         java.util.function.IntConsumer select = tab -> {
             for (int i = 0; i < buttons.length; i++) buttons[i].setSelected(i == tab);
+            chartTitle.setText(buttons[tab].getContentDescription());
             summary.removeAllViews();
             body.removeAllViews();
             String date = at(daily, "time", index);

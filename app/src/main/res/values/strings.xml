@@ -513,7 +513,6 @@
     <string name="weather_freezing_mid">Mid altitude</string>
     <string name="weather_freezing_high">High altitude</string>
     <string name="weather_freezing_very_high">Very high altitude</string>
-    <string name="weather_details_uv" translatable="false">UV</string>
     <string name="weather_terrain">Terrain</string>
     <string name="weather_hourly_high">Period high</string>
     <string name="weather_hourly_low">Period low</string>
