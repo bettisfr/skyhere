@@ -706,13 +706,12 @@ public final class WeatherTab {
             String height = formats().number(freezingLevel, "%,.0f");
             android.text.SpannableString reading = new android.text.SpannableString(
                     activity.getString(R.string.location_elevation, height));
-            reading.setSpan(new android.text.style.RelativeSizeSpan(0.65f), height.length(), reading.length(),
+            reading.setSpan(new android.text.style.RelativeSizeSpan(13f / 25), height.length(), reading.length(),
                     android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             freezingTile.reading(reading);
             freezingTile.detail(activity.getString(freezingLevelLabel(Math.round(freezingLevel))));
         }
-        freezingTile.reading.setTextAppearance(R.style.SkyText_Reading_Small);
-        freezingTile.gauge(new FreezingLevelGauge(activity, freezingLevel), views.dp(34), views.dp(34));
+        freezingTile.gauge(new FreezingLevelGauge(activity, freezingLevel), views.dp(38), views.dp(58));
         addMetricGrid(windTile(activity.getString(R.string.wind), wind, direction),
                 humidityTile(activity.getString(R.string.humidity), humidity, dewPoint),
                 uvTile(activity.getString(R.string.uv_index), uv), pressureTile, visibilityTile.root, freezingTile.root);
@@ -742,7 +741,7 @@ public final class WeatherTab {
         if (color != null) image.setColorFilter(color);
         image.setScaleType(ImageView.ScaleType.CENTER);
         image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        tile.gauge(image, views.dp(34), views.dp(34));
+        tile.gauge(image, views.dp(38), views.dp(58));
     }
 
 
