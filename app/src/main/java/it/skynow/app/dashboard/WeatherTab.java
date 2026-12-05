@@ -409,27 +409,17 @@ public final class WeatherTab {
                 box.findViewById(R.id.details_humidity), box.findViewById(R.id.details_temperature),
                 box.findViewById(R.id.details_uv), box.findViewById(R.id.details_pressure),
                 box.findViewById(R.id.details_visibility), box.findViewById(R.id.details_freezing)};
-        if (views.largeText()) {
-            LinearLayout card = (LinearLayout) box;
-            LinearLayout firstRow = box.findViewById(R.id.details_tabs);
-            LinearLayout secondRow = box.findViewById(R.id.details_tabs_lower);
-            firstRow.removeAllViews();
-            secondRow.removeAllViews();
-            card.removeView(firstRow);
-            card.removeView(secondRow);
-            for (int i = 0; i < buttons.length; i += 2) {
-                LinearLayout row = views.row();
-                if (i > 0) row.setPadding(0, views.dp(4), 0, 0);
-                for (int j = 0; j < 2; j++) {
-                    LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(0, -2, 1);
-                    if (j == 1) size.setMarginStart(views.dp(4));
-                    row.addView(buttons[i + j], size);
-                }
-                card.addView(row, i / 2);
-            }
-        }
+        HorizontalScrollView tabStrip = box.findViewById(R.id.details_tabs_scroll);
         java.util.function.IntConsumer select = tab -> {
             for (int i = 0; i < buttons.length; i++) buttons[i].setSelected(i == tab);
+            TextView selected = buttons[tab];
+            tabStrip.post(() -> {
+                if (!selected.isSelected()) return;
+                int left = tabStrip.getScrollX();
+                int right = left + tabStrip.getWidth();
+                if (selected.getLeft() < left) tabStrip.smoothScrollTo(selected.getLeft(), 0);
+                else if (selected.getRight() > right) tabStrip.smoothScrollTo(selected.getRight() - tabStrip.getWidth(), 0);
+            });
             summary.removeAllViews();
             body.removeAllViews();
             String date = at(daily, "time", index);

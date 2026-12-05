@@ -5,91 +5,84 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
-    <LinearLayout
-        android:id="@+id/details_tabs"
+    <HorizontalScrollView
+        android:id="@+id/details_tabs_scroll"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical">
+        android:scrollbars="none"
+        android:overScrollMode="ifContentScrolls">
 
-        <TextView
-            android:id="@+id/details_precipitation"
-            style="@style/SkyText.Segment"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:id="@+id/details_tabs"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1.25"
-            android:text="@string/precipitation" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-        <TextView
-            android:id="@+id/details_wind"
-            style="@style/SkyText.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:text="@string/wind" />
+            <TextView
+                android:id="@+id/details_precipitation"
+                style="@style/SkyText.Segment"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/precipitation" />
 
-        <TextView
-            android:id="@+id/details_humidity"
-            style="@style/SkyText.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:text="@string/humidity" />
+            <TextView
+                android:id="@+id/details_wind"
+                style="@style/SkyText.Segment"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="@string/wind" />
 
-        <TextView
-            android:id="@+id/details_temperature"
-            style="@style/SkyText.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1.25"
-            android:text="@string/temperature" />
-    </LinearLayout>
+            <TextView
+                android:id="@+id/details_humidity"
+                style="@style/SkyText.Segment"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="@string/humidity" />
 
-    <LinearLayout
-        android:id="@+id/details_tabs_lower"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingTop="4dp">
+            <TextView
+                android:id="@+id/details_temperature"
+                style="@style/SkyText.Segment"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="@string/temperature" />
 
-        <TextView
-            android:id="@+id/details_uv"
-            style="@style/SkyText.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="0.65"
-            android:text="@string/weather_details_uv" />
+            <TextView
+                android:id="@+id/details_uv"
+                style="@style/SkyText.Segment"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="@string/weather_details_uv" />
 
-        <TextView
-            android:id="@+id/details_pressure"
-            style="@style/SkyText.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="4dp"
-            android:text="@string/pressure" />
+            <TextView
+                android:id="@+id/details_pressure"
+                style="@style/SkyText.Segment"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="@string/pressure" />
 
-        <TextView
-            android:id="@+id/details_visibility"
-            style="@style/SkyText.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="4dp"
-            android:text="@string/weather_visibility" />
+            <TextView
+                android:id="@+id/details_visibility"
+                style="@style/SkyText.Segment"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="@string/weather_visibility" />
 
-        <TextView
-            android:id="@+id/details_freezing"
-            style="@style/SkyText.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1.25"
-            android:layout_marginStart="4dp"
-            android:text="@string/weather_freezing_level" />
-    </LinearLayout>
+            <TextView
+                android:id="@+id/details_freezing"
+                style="@style/SkyText.Segment"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="@string/weather_freezing_level" />
+        </LinearLayout>
+    </HorizontalScrollView>
 
     <LinearLayout
         android:id="@+id/details_summary"
