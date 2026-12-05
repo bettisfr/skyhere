@@ -56,7 +56,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:contentDescription="@string/aurora_map"
-            android:drawableStart="@drawable/ic_radar"
+            android:drawableStart="@drawable/ic_map_aurora"
             android:text="@string/aurora_map_short" />
     </LinearLayout>
 

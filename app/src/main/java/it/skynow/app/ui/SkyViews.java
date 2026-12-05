@@ -182,10 +182,6 @@ public final class SkyViews {
         return button;
     }
 
-    public Button mapButton(int title, Runnable open) {
-        return iconActionButton(title, R.drawable.ic_radar, open);
-    }
-
     public TextView button(String text, Runnable click) {
         TextView view = styled(R.style.SkyText_Button, text);
         view.setOnClickListener(v -> click.run());

@@ -75,7 +75,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:contentDescription="@string/earthquake_map"
-                android:drawableStart="@drawable/ic_radar"
+                android:drawableStart="@drawable/ic_seismic_wave"
                 android:text="@string/aurora_map_short"
                 android:visibility="gone" />
         </LinearLayout>

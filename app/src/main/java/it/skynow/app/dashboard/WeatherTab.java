@@ -644,7 +644,8 @@ public final class WeatherTab {
         GaugeTile air = new GaugeTile(activity, activity.getString(R.string.air_quality))
                 .reading("—").detail(activity.getString(R.string.air_quality_loading));
         LinearLayout tile = air.root;
-        airQualityMapButton = views.mapButton(R.string.aurora_map_short, () -> openItalianMap(RadarActivity.Layer.AIR_QUALITY));
+        airQualityMapButton = views.iconActionButton(R.string.aurora_map_short, R.drawable.ic_map_air_quality,
+                () -> openItalianMap(RadarActivity.Layer.AIR_QUALITY));
         airQualityMapButton.setContentDescription(activity.getString(R.string.air_quality_map));
         air.heading.addView(airQualityMapButton, new LinearLayout.LayoutParams(-2, -2));
 
