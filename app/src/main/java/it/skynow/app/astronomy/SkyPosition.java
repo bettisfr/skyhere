@@ -76,13 +76,13 @@ public final class SkyPosition {
                 Math.cos(eccentric) - eccentricity) + perihelion;
     }
 
-    public static long daylightMinutes(LocalDate date, ZoneId zone, double latitude) {
+    public static long daylightSeconds(LocalDate date, ZoneId zone, double latitude) {
         double declination = solarDeclinationRadians(date.atTime(12, 0).atZone(zone).toInstant());
         double lat = Math.toRadians(latitude);
         // Standard sunrise/sunset zenith includes refraction and the solar radius.
         double cosine = (Math.cos(Math.toRadians(90.833)) - Math.sin(lat) * Math.sin(declination))
                 / (Math.cos(lat) * Math.cos(declination));
-        return Math.round(1440 * Math.acos(Math.max(-1, Math.min(1, cosine))) / Math.PI);
+        return Math.round(86_400 * Math.acos(Math.max(-1, Math.min(1, cosine))) / Math.PI);
     }
 
     private static double meanObliquity(double days) {

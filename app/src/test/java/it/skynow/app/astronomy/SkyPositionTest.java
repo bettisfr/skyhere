@@ -20,13 +20,13 @@ public class SkyPositionTest {
 
     @Test public void equatorialDaylightIsJustOverTwelveHours() {
         // Refraction and the solar radius add about seven minutes at the equinox.
-        long minutes = SkyPosition.daylightMinutes(LocalDate.of(2024, 3, 20), ZoneOffset.UTC, 0);
-        assertEquals(727, minutes, 3);
+        long seconds = SkyPosition.daylightSeconds(LocalDate.of(2024, 3, 20), ZoneOffset.UTC, 0);
+        assertEquals(43_600, seconds, 1);
     }
 
     @Test public void polarDayAndNight() {
-        assertEquals(1440, SkyPosition.daylightMinutes(LocalDate.of(2024, 6, 21), ZoneOffset.UTC, 80));
-        assertEquals(0, SkyPosition.daylightMinutes(LocalDate.of(2024, 12, 21), ZoneOffset.UTC, 80));
+        assertEquals(86_400, SkyPosition.daylightSeconds(LocalDate.of(2024, 6, 21), ZoneOffset.UTC, 80));
+        assertEquals(0, SkyPosition.daylightSeconds(LocalDate.of(2024, 12, 21), ZoneOffset.UTC, 80));
     }
 
     @Test public void romeSummerSolsticeNoonElevation() {

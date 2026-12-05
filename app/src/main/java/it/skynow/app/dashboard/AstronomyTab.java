@@ -882,9 +882,9 @@ public final class AstronomyTab {
             visibilityBadges.add(new VisibilityBadge(eventDate.atStartOfDay(zone).toEpochSecond(),
                     eventDate.plusDays(1).atStartOfDay(zone).toEpochSecond() - 1, badge, null));
             ((TextView) item.findViewById(R.id.season_time)).setText(date.format(local) + " · " + time.format(local));
-            long daylight = SkyPosition.daylightMinutes(eventDate, zone, latitude);
+            long daylight = SkyPosition.daylightSeconds(eventDate, zone, latitude);
             ((TextView) item.findViewById(R.id.season_day_night)).setText(activity.getString(R.string.season_day_night,
-                    formats().durationText(daylight), formats().durationText(1440 - daylight)));
+                    formats().durationClock(daylight), formats().durationClock(86_400 - daylight)));
             content.addView(item);
         }
         if (content.getChildCount() == 0) content.addView(views.styled(R.style.SkyText_Body_Muted, activity.getString(R.string.unavailable)));

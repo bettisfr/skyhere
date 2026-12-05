@@ -137,6 +137,10 @@ public final class Formats {
                 : context.getString(R.string.duration_minutes, minutes);
     }
 
+    public String durationClock(long seconds) {
+        return String.format(appLocale(), "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60);
+    }
+
     public static String formatTime(LocalTime time, DateTimeFormatter format) {
         return time == null ? "—" : time.format(format);
     }

@@ -175,8 +175,7 @@ final class UpcomingTimesTable {
             String date = day.format(dateFormat);
             if (!moon) {
                 long seconds = AstronomyTab.daylightSeconds(daily, i);
-                String duration = seconds <= 0 ? "-" : String.format(formats.get().appLocale(), "%d:%02d:%02d",
-                        seconds / 3600, seconds / 60 % 60, seconds % 60);
+                String duration = seconds <= 0 ? "-" : formats.get().durationClock(seconds);
                 boolean polar = AstronomyTab.isPolarDaylight(seconds);
                 LinearLayout line = addEventTableRow(table, date, null, views.ink, polar ? "—" : formats.get().eventClock(ForecastSeries.text(daily, rise, i)),
                         polar ? "—" : formats.get().eventClock(ForecastSeries.text(daily, set, i)),
