@@ -32,6 +32,7 @@
     <color name="sky_uv_marker">#163e38</color>
     <color name="sky_path_outline">#8a96a5</color>
     <color name="sky_path_below">#344a65</color>
+    <color name="sky_path_twilight">#57E4A84D</color>
     <color name="sky_path_sun_future">#f8efdc</color>
     <color name="sky_path_sun_elapsed">#edc779</color>
     <color name="sky_path_sun_dot">#be7d1e</color>
