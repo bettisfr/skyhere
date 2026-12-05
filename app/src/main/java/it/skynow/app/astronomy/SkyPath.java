@@ -158,10 +158,10 @@ public final class SkyPath extends View {
         canvas.drawLine(left, horizon, left + width, horizon, paint);
         if (minimumSample != maximumSample) {
             drawExtremumTime(canvas, minimumTime, left + width * minimumFraction,
-                    horizon - elevations[minimumSample] * scale - 6 * density, left, left + width,
+                    horizon - elevations[minimumSample] * scale, false, left, left + width,
                     top, bottom, density, R.color.sky_solar_minimum);
             drawExtremumTime(canvas, maximumTime, left + width * maximumFraction,
-                    horizon - elevations[maximumSample] * scale + 15 * density, left, left + width,
+                    horizon - elevations[maximumSample] * scale, true, left, left + width,
                     top, bottom, density, R.color.sky_solar_maximum);
         }
         if (nowFraction >= 0 && nowFraction < 1) {
@@ -195,13 +195,13 @@ public final class SkyPath extends View {
         canvas.drawPath(path, paint);
     }
 
-    private void drawExtremumTime(Canvas canvas, String label, float guideX, float baseline,
+    private void drawExtremumTime(Canvas canvas, String label, float guideX, float pointY, boolean abovePoint,
                                   float left, float right, float top, float bottom, float density, int color) {
         float textWidth = paint.measureText(label);
-        float gap = 4 * density;
-        float x = guideX + gap;
-        if (x + textWidth > right) x = Math.max(left, guideX - gap - textWidth);
+        float x = Math.max(left, Math.min(right - textWidth, guideX - textWidth / 2));
+        float gap = 6 * density;
         Paint.FontMetrics metrics = paint.getFontMetrics();
+        float baseline = abovePoint ? pointY - gap - metrics.descent : pointY + gap - metrics.ascent;
         baseline = Math.max(top - metrics.ascent, Math.min(bottom - metrics.descent, baseline));
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(getContext().getColor(R.color.sky_card));
