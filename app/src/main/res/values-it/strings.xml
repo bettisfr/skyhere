@@ -495,4 +495,16 @@
     <string name="earthquake_map_scope">Ultimi 7 giorni · Entro %1$d km</string>
     <string name="weather_visibility">Visibilità</string>
     <string name="weather_freezing_level">Zero termico</string>
+    <string name="weather_visibility_very_poor">Molto scarsa</string>
+    <string name="weather_visibility_poor">Scarsa</string>
+    <string name="weather_visibility_moderate">Moderata</string>
+    <string name="weather_visibility_good">Buona</string>
+    <string name="weather_visibility_very_good">Molto buona</string>
+    <string name="weather_visibility_excellent">Ottima</string>
+    <string name="weather_freezing_below_sea">Sotto il livello del mare</string>
+    <string name="weather_freezing_at_sea">Al livello del mare</string>
+    <string name="weather_freezing_low">Quota bassa</string>
+    <string name="weather_freezing_mid">Quota media</string>
+    <string name="weather_freezing_high">Quota alta</string>
+    <string name="weather_freezing_very_high">Quota molto alta</string>
 </resources>

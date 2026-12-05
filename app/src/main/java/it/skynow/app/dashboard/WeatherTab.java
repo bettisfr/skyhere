@@ -696,6 +696,9 @@ public final class WeatherTab {
         GaugeTile visibilityTile = new GaugeTile(activity, activity.getString(R.string.weather_visibility))
                 .reading(Double.isFinite(visibility) ? activity.getString(R.string.weather_visibility_km,
                         formats().number(visibility / 1000, "%.1f")) : "—");
+        if (Double.isFinite(visibility)) {
+            visibilityTile.detail(activity.getString(visibilityLabel(visibility)));
+        }
         Integer visibilityColor = Double.isFinite(visibility) && visibility < 2000 ? SignalColors.ORANGE : null;
         addMetricIcon(visibilityTile, R.drawable.ic_weather_visibility, visibilityColor);
         GaugeTile freezingTile = new GaugeTile(activity, activity.getString(R.string.weather_freezing_level)).reading("—");
@@ -706,12 +709,31 @@ public final class WeatherTab {
             reading.setSpan(new android.text.style.RelativeSizeSpan(0.65f), height.length(), reading.length(),
                     android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             freezingTile.reading(reading);
+            freezingTile.detail(activity.getString(freezingLevelLabel(Math.round(freezingLevel))));
         }
         freezingTile.reading.setTextAppearance(R.style.SkyText_Reading_Small);
         freezingTile.gauge(new FreezingLevelGauge(activity, freezingLevel), views.dp(34), views.dp(34));
         addMetricGrid(windTile(activity.getString(R.string.wind), wind, direction),
                 humidityTile(activity.getString(R.string.humidity), humidity, dewPoint),
                 uvTile(activity.getString(R.string.uv_index), uv), pressureTile, visibilityTile.root, freezingTile.root);
+    }
+
+    private static int visibilityLabel(double metres) {
+        if (metres < 1000) return R.string.weather_visibility_very_poor;
+        if (metres < 4000) return R.string.weather_visibility_poor;
+        if (metres < 10000) return R.string.weather_visibility_moderate;
+        if (metres < 20000) return R.string.weather_visibility_good;
+        if (metres <= 40000) return R.string.weather_visibility_very_good;
+        return R.string.weather_visibility_excellent;
+    }
+
+    private static int freezingLevelLabel(long metres) {
+        if (metres < 0) return R.string.weather_freezing_below_sea;
+        if (metres == 0) return R.string.weather_freezing_at_sea;
+        if (metres < 1000) return R.string.weather_freezing_low;
+        if (metres < 2000) return R.string.weather_freezing_mid;
+        if (metres < 4000) return R.string.weather_freezing_high;
+        return R.string.weather_freezing_very_high;
     }
 
     private void addMetricIcon(GaugeTile tile, int icon, Integer color) {

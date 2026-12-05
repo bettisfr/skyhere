@@ -501,4 +501,16 @@
     <string name="weather_visibility">Visibility</string>
     <string name="weather_freezing_level">Freezing level</string>
     <string name="weather_visibility_km" translatable="false">%1$s km</string>
+    <string name="weather_visibility_very_poor">Very poor</string>
+    <string name="weather_visibility_poor">Poor</string>
+    <string name="weather_visibility_moderate">Moderate</string>
+    <string name="weather_visibility_good">Good</string>
+    <string name="weather_visibility_very_good">Very good</string>
+    <string name="weather_visibility_excellent">Excellent</string>
+    <string name="weather_freezing_below_sea">Below sea level</string>
+    <string name="weather_freezing_at_sea">At sea level</string>
+    <string name="weather_freezing_low">Low altitude</string>
+    <string name="weather_freezing_mid">Mid altitude</string>
+    <string name="weather_freezing_high">High altitude</string>
+    <string name="weather_freezing_very_high">Very high altitude</string>
 </resources>
