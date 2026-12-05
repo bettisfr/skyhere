@@ -35,7 +35,8 @@ public final class HourlyLineChart extends View {
     private final Locale locale;
     private final int decimals;
 
-    public HourlyLineChart(Context context, double[] first, double[] second, int hourWidth, boolean precipitation, boolean humidity, boolean wind, int decimals) {
+    public HourlyLineChart(Context context, double[] first, double[] second, int hourWidth,
+                           boolean precipitation, boolean humidity, boolean wind, int decimals, boolean fitRange) {
         super(context);
         primary = context.getColor(R.color.sky_accent);
         secondary = context.getColor(R.color.sky_chart_secondary);
@@ -70,6 +71,10 @@ public final class HourlyLineChart extends View {
         } else if (humidity) {
             low = 0;
             high = 100;
+        } else if (fitRange && hasReadings) {
+            double step = decimals == 2 ? 0.1 : 2;
+            low = Math.floor(minimum / step) * step - step;
+            high = Math.ceil(maximum / step) * step + step;
         } else {
             double extent = hasReadings ? Math.max(2, Math.ceil(Math.max(-minimum, maximum) * 1.08)) : 2;
             if (minimum < 0 && maximum > 0) {
@@ -129,7 +134,7 @@ public final class HourlyLineChart extends View {
                 labels.setTextAlign(right ? Paint.Align.LEFT : Paint.Align.RIGHT);
                 for (int i = 0; i <= 2; i++) {
                     double value = right ? 100 - 50 * i : high - (high - low) * i / 2;
-                    String format = precipitation && !right ? "%.1f" : "%.0f";
+                    String format = right ? "%.0f" : precipitation ? "%.1f" : decimals == 2 ? "%.2f" : "%.0f";
                     canvas.drawText(String.format(locale, format, value), right ? 4 * density : getWidth() - 4 * density,
                             gridY(getHeight(), i) - (labels.ascent() + labels.descent()) / 2, labels);
                 }

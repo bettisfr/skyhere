@@ -85,6 +85,10 @@ public final class WeatherTab {
     private Instant nextWarningChange;
     private View forecastMaps;
     private Button airQualityMapButton;
+    private View hourlyDetails;
+    private static final int PRECIPITATION = 0, WIND = 1, HUMIDITY = 2, TEMPERATURE = 3,
+            UV = 4, PRESSURE = 5, VISIBILITY = 6, FREEZING = 7;
+
     private static final int DETAIL_CHART_HEIGHT_DP = 180;
 
     public WeatherTab(Activity activity, SkyViews views, Host host) {
@@ -126,6 +130,7 @@ public final class WeatherTab {
      */
     public void attach(LinearLayout page, JSONObject data, int day, double latitude, double longitude) {
         this.page = page;
+        hourlyDetails = null;
         this.data = data;
         this.day = day;
         this.latitude = latitude;
@@ -401,19 +406,26 @@ public final class WeatherTab {
         LinearLayout summary = box.findViewById(R.id.details_summary);
         LinearLayout body = box.findViewById(R.id.details_body);
         TextView[] buttons = {box.findViewById(R.id.details_precipitation), box.findViewById(R.id.details_wind),
-                box.findViewById(R.id.details_humidity), box.findViewById(R.id.details_temperature)};
+                box.findViewById(R.id.details_humidity), box.findViewById(R.id.details_temperature),
+                box.findViewById(R.id.details_uv), box.findViewById(R.id.details_pressure),
+                box.findViewById(R.id.details_visibility), box.findViewById(R.id.details_freezing)};
         if (views.largeText()) {
-            // Large text: two selectors per row.
-            LinearLayout lower = box.findViewById(R.id.details_tabs_lower);
-            lower.setVisibility(View.VISIBLE);
-            for (int i = 0; i < buttons.length; i++) {
-                LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(0, -2, 1);
-                if (i % 2 == 1) size.leftMargin = views.dp(4);
-                buttons[i].setLayoutParams(size);
-                if (i >= 2) {
-                    ((ViewGroup) buttons[i].getParent()).removeView(buttons[i]);
-                    lower.addView(buttons[i]);
+            LinearLayout card = (LinearLayout) box;
+            LinearLayout firstRow = box.findViewById(R.id.details_tabs);
+            LinearLayout secondRow = box.findViewById(R.id.details_tabs_lower);
+            firstRow.removeAllViews();
+            secondRow.removeAllViews();
+            card.removeView(firstRow);
+            card.removeView(secondRow);
+            for (int i = 0; i < buttons.length; i += 2) {
+                LinearLayout row = views.row();
+                if (i > 0) row.setPadding(0, views.dp(4), 0, 0);
+                for (int j = 0; j < 2; j++) {
+                    LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(0, -2, 1);
+                    if (j == 1) size.setMarginStart(views.dp(4));
+                    row.addView(buttons[i + j], size);
                 }
+                card.addView(row, i / 2);
             }
         }
         java.util.function.IntConsumer select = tab -> {
@@ -421,26 +433,41 @@ public final class WeatherTab {
             summary.removeAllViews();
             body.removeAllViews();
             String date = at(daily, "time", index);
-            if (tab == 0) {
+            if (tab == PRECIPITATION) {
                 detailSummary(summary, activity.getString(R.string.daily_total), formats().number(value(daily, "precipitation_sum", index), "%.1f") + " mm");
-            } else if (tab == 1) {
+            } else if (tab == WIND) {
                 detailSummary(summary, activity.getString(R.string.daily_high), formats().windSpeed(value(daily, "wind_speed_10m_max", index), true));
                 detailSummary(summary, activity.getString(R.string.daily_average), formats().windSpeed(DailyWeather.hourlySummary(hourly, "wind_speed_10m", date, false), true));
-            } else if (tab == 2) {
+            } else if (tab == HUMIDITY) {
                 detailSummary(summary, activity.getString(R.string.daily_high), formats().percent(DailyWeather.hourlySummary(hourly, "relative_humidity_2m", date, true)));
                 detailSummary(summary, activity.getString(R.string.daily_average), formats().percent(value(daily, "relative_humidity_2m_mean", index)));
-            } else {
+            } else if (tab == TEMPERATURE) {
                 detailSummary(summary, activity.getString(R.string.daily_high), formats().temp(value(daily, "temperature_2m_max", index)));
                 detailSummary(summary, activity.getString(R.string.daily_low), formats().temp(value(daily, "temperature_2m_min", index)));
             }
-            hourlyPlot(body, hourly, start, Math.min(end, length(hourly)), now, tab);
+            summary.setVisibility(summary.getChildCount() == 0 ? View.GONE : View.VISIBLE);
+            hourlyPlot(body, hourly, start, Math.min(end, length(hourly)), now && tab <= TEMPERATURE, tab);
         };
         for (int i = 0; i < buttons.length; i++) {
             final int tab = i;
             buttons[i].setOnClickListener(v -> select.accept(tab));
         }
-        select.accept(0);
+        select.accept(PRECIPITATION);
+        hourlyDetails = box;
         page.addView(box);
+    }
+
+    private void linkHourlyDetails(View tile, int buttonId) {
+        tile.setOnClickListener(v -> {
+            View box = hourlyDetails;
+            if (box == null || !box.isAttachedToWindow()) return;
+            box.findViewById(buttonId).performClick();
+            box.post(() -> {
+                if (!box.isAttachedToWindow()) return;
+                android.graphics.Rect target = new android.graphics.Rect(0, 0, box.getWidth(), box.getHeight());
+                box.requestRectangleOnScreen(target, false);
+            });
+        });
     }
 
 
@@ -453,9 +480,11 @@ public final class WeatherTab {
 
 
     private void hourlyPlot(LinearLayout body, JSONObject hourly, int start, int end, boolean now, int tab) {
-        boolean precipitation = tab == 0;
-        boolean wind = tab == 1;
-        boolean humidity = tab == 2;
+        boolean precipitation = tab == PRECIPITATION;
+        boolean wind = tab == WIND;
+        boolean humidity = tab == HUMIDITY;
+        double terrain = tab == FREEZING ? data.optDouble("elevation") : Double.NaN;
+        boolean secondary = precipitation || wind || tab == TEMPERATURE || Double.isFinite(terrain);
         LinearLayout chart = views.column();
         int topGap = views.dp(8);
         // Two lines with large text, plus room for descenders such as the "gg" of "pioggia".
@@ -468,19 +497,23 @@ public final class WeatherTab {
         chart.setPadding(0, topGap, 0, 0);
         int chartHeight = views.dp(DETAIL_CHART_HEIGHT_DP) + (views.largeText() ? views.dp(32) : 0);
         body.addView(chart, new LinearLayout.LayoutParams(-1, chartHeight));
-        String firstName = new String[]{activity.getString(R.string.amount), activity.getString(R.string.wind_speed), activity.getString(R.string.humidity), activity.getString(R.string.temperature)}[tab];
-        String secondName = new String[]{activity.getString(R.string.rain_chance), activity.getString(R.string.gusts), "", activity.getString(R.string.feels_like)}[tab];
+        String firstName = activity.getString(new int[]{R.string.amount, R.string.wind_speed, R.string.humidity,
+                R.string.temperature, R.string.uv_index, R.string.pressure, R.string.weather_visibility,
+                R.string.weather_freezing_level}[tab]);
+        String secondName = secondary ? activity.getString(precipitation ? R.string.rain_chance
+                : wind ? R.string.gusts : tab == FREEZING ? R.string.weather_terrain : R.string.feels_like) : "";
         LinearLayout legend = views.row();
         TextView firstLegend = views.label((precipitation ? "■ " : "● ") + firstName, 11, activity.getColor(R.color.sky_accent));
         if (views.largeText()) legend.addView(firstLegend, new LinearLayout.LayoutParams(0, -2, 1));
         else legend.addView(firstLegend);
-        if (!humidity) {
+        if (secondary) {
             TextView secondKey = views.label("┄ " + secondName, 11, activity.getColor(R.color.sky_chart_secondary));
             secondKey.setPadding(views.dp(12), 0, 0, 0);
             if (views.largeText()) legend.addView(secondKey, new LinearLayout.LayoutParams(0, -2, 1));
             else legend.addView(secondKey);
         }
-        String unit = new String[]{"mm", formats().windUnitLabel(), "%", Formats.TEMPERATURE_UNITS[formats().temperatureUnit]}[tab];
+        String unit = new String[]{"mm", formats().windUnitLabel(), "%", Formats.TEMPERATURE_UNITS[formats().temperatureUnit], "",
+                formats().pressureUnitLabel(), "km", activity.getString(R.string.location_elevation, "").trim()}[tab];
         TextView units = views.styled(R.style.SkyText_Micro_Muted, precipitation ? "mm / %" : unit);
         units.setGravity(Gravity.END);
         legend.addView(units, views.largeText() ? new LinearLayout.LayoutParams(-2, -2)
@@ -489,21 +522,36 @@ public final class WeatherTab {
         legendSize.bottomMargin = legendGap;
         chart.addView(legend, legendSize);
 
-        String firstKey = new String[]{"precipitation", "wind_speed_10m", "relative_humidity_2m", "temperature_2m"}[tab];
-        String secondField = new String[]{"precipitation_probability", "wind_gusts_10m", "", "apparent_temperature"}[tab];
+        String firstKey = new String[]{"precipitation", "wind_speed_10m", "relative_humidity_2m", "temperature_2m",
+                "uv_index", "surface_pressure", "visibility", "freezing_level_height"}[tab];
+        String secondField = precipitation ? "precipitation_probability" : wind ? "wind_gusts_10m" : "apparent_temperature";
         int count = Math.max(0, end - start);
         double[] first = new double[count];
-        double[] second = new double[humidity ? 0 : count];
+        double[] second = new double[secondary ? count : 0];
+        boolean hasReadings = false;
         for (int i = 0; i < count; i++) {
             double a = value(hourly, firstKey, start + i);
-            first[i] = wind ? formats().displayWind(a) : tab == 3 ? formats().displayTemperature(a) : a;
-            if (!humidity) {
+            first[i] = switch (tab) {
+                case WIND -> formats().displayWind(a);
+                case TEMPERATURE -> formats().displayTemperature(a);
+                case PRESSURE -> formats().displayPressure(a);
+                case VISIBILITY -> a / 1000;
+                default -> a;
+            };
+            hasReadings |= Double.isFinite(first[i]);
+            if (secondary) {
                 double b = value(hourly, secondField, start + i);
-                second[i] = wind ? formats().displayWind(b) : tab == 3 ? formats().displayTemperature(b) : b;
+                second[i] = wind ? formats().displayWind(b) : tab == TEMPERATURE ? formats().displayTemperature(b)
+                        : tab == FREEZING ? terrain : b;
             }
         }
+        if (tab > TEMPERATURE && !hasReadings) {
+            chart.addView(views.styled(R.style.SkyText_Body_Muted, activity.getString(R.string.unavailable)));
+            return;
+        }
 
-        int scaleWidth = Math.max(views.dp(24), views.textWidth(axisLabel, "100.0") + views.dp(5));
+        int scaleWidth = Math.max(views.dp(24), views.textWidth(axisLabel,
+                tab == FREEZING || tab == PRESSURE ? "−6000" : "100.0") + views.dp(5));
         int screenWidth = views.dp(activity.getResources().getConfiguration().screenWidthDp);
         int minimumHourWidth = views.textWidth(axisLabel, formats().clock24 ? "23:00" : "12 PM") + views.dp(7);
         if (now) minimumHourWidth = Math.max(minimumHourWidth, views.textWidth(axisLabel, activity.getString(R.string.now)) + views.dp(4));
@@ -511,7 +559,9 @@ public final class WeatherTab {
                 (screenWidth - 2 * (views.dp(16) + views.dp(13)) - scaleWidth * (precipitation ? 2 : 1)) / 8);
         int plotHeight = chartHeight - topGap - legendHeight - legendGap - timeHeight - directionHeight;
         HourlyLineChart plot = new HourlyLineChart(activity, first, second, hourWidth, precipitation, humidity, wind,
-                precipitation || (wind && formats().windUnit == 2) ? 1 : 0);
+                tab == PRESSURE && formats().pressureUnit == 2 ? 2
+                        : precipitation || tab == VISIBILITY || tab == UV || (wind && formats().windUnit == 2) ? 1 : 0,
+                tab == PRESSURE);
         LinearLayout plotRow = views.row();
         plotRow.setGravity(Gravity.TOP);
         chart.addView(plotRow, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -551,7 +601,7 @@ public final class WeatherTab {
             TextView time = views.styled(R.style.SkyText_Micro_Muted, hour);
             time.setGravity(Gravity.CENTER);
             String description = hour + ", " + lineReading(firstName, first[i], unit);
-            if (!humidity) description += ", " + lineReading(secondName, second[i], precipitation ? "%" : unit);
+            if (secondary) description += ", " + lineReading(secondName, second[i], precipitation ? "%" : unit);
             time.setContentDescription(description);
             cell.addView(time, new LinearLayout.LayoutParams(-1, timeHeight));
             hours.addView(cell, new LinearLayout.LayoutParams(hourWidth, -2));
@@ -712,9 +762,16 @@ public final class WeatherTab {
             freezingTile.detail(activity.getString(freezingLevelLabel(Math.round(freezingLevel))));
         }
         freezingTile.gauge(new FreezingLevelGauge(activity, freezingLevel), views.dp(38), views.dp(58));
-        addMetricGrid(windTile(activity.getString(R.string.wind), wind, direction),
-                humidityTile(activity.getString(R.string.humidity), humidity, dewPoint),
-                uvTile(activity.getString(R.string.uv_index), uv), pressureTile, visibilityTile.root, freezingTile.root);
+        LinearLayout windTile = windTile(activity.getString(R.string.wind), wind, direction);
+        LinearLayout humidityTile = humidityTile(activity.getString(R.string.humidity), humidity, dewPoint);
+        LinearLayout uvTile = uvTile(activity.getString(R.string.uv_index), uv);
+        linkHourlyDetails(windTile, R.id.details_wind);
+        linkHourlyDetails(humidityTile, R.id.details_humidity);
+        linkHourlyDetails(uvTile, R.id.details_uv);
+        linkHourlyDetails(pressureTile, R.id.details_pressure);
+        linkHourlyDetails(visibilityTile.root, R.id.details_visibility);
+        linkHourlyDetails(freezingTile.root, R.id.details_freezing);
+        addMetricGrid(windTile, humidityTile, uvTile, pressureTile, visibilityTile.root, freezingTile.root);
     }
 
     private static int visibilityLabel(double metres) {

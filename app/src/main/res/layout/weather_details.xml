@@ -47,15 +47,49 @@
             android:text="@string/temperature" />
     </LinearLayout>
 
-    <!-- With large text, humidity and temperature move to this second row. -->
     <LinearLayout
         android:id="@+id/details_tabs_lower"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingTop="4dp"
-        android:visibility="gone" />
+        android:paddingTop="4dp">
+
+        <TextView
+            android:id="@+id/details_uv"
+            style="@style/SkyText.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="0.65"
+            android:text="@string/weather_details_uv" />
+
+        <TextView
+            android:id="@+id/details_pressure"
+            style="@style/SkyText.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:text="@string/pressure" />
+
+        <TextView
+            android:id="@+id/details_visibility"
+            style="@style/SkyText.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:text="@string/weather_visibility" />
+
+        <TextView
+            android:id="@+id/details_freezing"
+            style="@style/SkyText.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.25"
+            android:layout_marginStart="4dp"
+            android:text="@string/weather_freezing_level" />
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/details_summary"

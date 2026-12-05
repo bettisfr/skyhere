@@ -507,4 +507,5 @@
     <string name="weather_freezing_mid">Quota media</string>
     <string name="weather_freezing_high">Quota alta</string>
     <string name="weather_freezing_very_high">Quota molto alta</string>
+    <string name="weather_terrain">Terreno</string>
 </resources>

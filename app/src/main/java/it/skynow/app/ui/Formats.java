@@ -103,7 +103,11 @@ public final class Formats {
     }
 
     public String pressureReading(double hpa) {
-        return number(hpa * PRESSURE_FACTORS[pressureUnit], pressureUnit == 2 ? "%,.2f" : "%,.0f");
+        return number(displayPressure(hpa), pressureUnit == 2 ? "%,.2f" : "%,.0f");
+    }
+
+    public double displayPressure(double hpa) {
+        return hpa * PRESSURE_FACTORS[pressureUnit];
     }
 
     // Time
