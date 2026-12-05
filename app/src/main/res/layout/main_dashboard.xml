@@ -49,29 +49,35 @@
         android:paddingEnd="8dp"
         android:paddingBottom="6dp">
 
-        <Button
+        <ImageButton
             android:id="@+id/tab_weather"
-            style="@style/SkyButton.Tab"
+            style="@style/SkyDashboardTab"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="@string/tab_weather" />
+            android:src="@drawable/ic_tab_weather"
+            android:contentDescription="@string/tab_weather"
+            android:tooltipText="@string/tab_weather" />
 
-        <Button
+        <ImageButton
             android:id="@+id/tab_astronomy"
-            style="@style/SkyButton.Tab"
+            style="@style/SkyDashboardTab"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="@string/astronomy" />
+            android:src="@drawable/ic_tab_astronomy"
+            android:contentDescription="@string/astronomy"
+            android:tooltipText="@string/astronomy" />
 
         <!-- Shown only where INGV data cover the phone's location. -->
-        <Button
+        <ImageButton
             android:id="@+id/tab_earthquakes"
-            style="@style/SkyButton.Tab"
+            style="@style/SkyDashboardTab"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="@string/tab_earthquakes" />
+            android:src="@drawable/ic_seismic_wave"
+            android:contentDescription="@string/tab_earthquakes"
+            android:tooltipText="@string/tab_earthquakes" />
     </LinearLayout>
 </LinearLayout>

@@ -284,13 +284,11 @@
     </style>
 
     <!-- The Weather, Astronomy and Earthquakes tabs at the bottom. -->
-    <style name="SkyButton.Tab">
+    <style name="SkyDashboardTab" parent="@android:style/Widget.Material.ImageButton">
         <item name="android:background">@drawable/sky_tab</item>
-        <item name="android:minHeight">48dp</item>
-        <item name="android:paddingStart">3dp</item>
-        <item name="android:paddingEnd">3dp</item>
-        <item name="android:paddingTop">6dp</item>
-        <item name="android:paddingBottom">6dp</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:tint">@color/sky_accent</item>
     </style>
 
     <style name="SkyButton.Accordion">

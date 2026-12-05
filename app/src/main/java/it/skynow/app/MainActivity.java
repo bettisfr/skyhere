@@ -85,7 +85,7 @@ public final class MainActivity extends Activity {
     private enum DashboardTab { WEATHER, ASTRONOMY, EARTHQUAKES }
     private DashboardTab dashboardTab = DashboardTab.WEATHER;
     private final int[] dashboardOffsets = new int[DashboardTab.values().length];
-    private Button earthquakeTabButton;
+    private View earthquakeTabButton;
     private int homeScroll;
     private boolean choosingLocation;
     private android.window.OnBackInvokedCallback appBackCallback;
@@ -722,7 +722,7 @@ public final class MainActivity extends Activity {
     private void bindDashboardNavigation(View screen) {
         int[] ids = {R.id.tab_weather, R.id.tab_astronomy, R.id.tab_earthquakes};
         for (DashboardTab tab : DashboardTab.values()) {
-            Button item = screen.findViewById(ids[tab.ordinal()]);
+            View item = screen.findViewById(ids[tab.ordinal()]);
             item.setSelected(tab == dashboardTab);
             item.setOnClickListener(v -> switchDashboardTab(tab));
             if (tab == DashboardTab.EARTHQUAKES) {
