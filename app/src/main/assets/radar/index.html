@@ -26,6 +26,8 @@
   .line { justify-content:space-between; }
   #frame { font-variant-numeric:tabular-nums; font-weight:600; }
   .map-choice[hidden] { display:none; }
+  #providers { display:flex; flex-wrap:wrap; gap:8px 14px; margin-bottom:8px; }
+  #providers[hidden] { display:none; }
   button { min-width:44px; min-height:44px; border:0; border-radius:10px; color:var(--accent); background:var(--page); font-size:18px; }
   button:disabled { opacity:.45; }
   .lightning-strike { pointer-events:none; filter:drop-shadow(0 0 1px #512d0c) drop-shadow(0 0 1px #512d0c); }
@@ -45,6 +47,10 @@
   <div id="map"></div>
   <div id="status" role="status"></div>
   <section class="controls">
+    <div id="providers" role="radiogroup" hidden>
+      <label class="map-choice"><input id="dpc-provider" name="radar-provider" type="radio" checked><span>Protezione Civile</span></label>
+      <label class="map-choice"><input id="rainviewer-provider" name="radar-provider" type="radio"><span>RainViewer</span></label>
+    </div>
     <div class="line"><span id="label"></span><label class="map-choice"><input id="lightning" type="checkbox" checked><span id="lightning-label"></span></label><output id="frame" for="timeline">—</output></div>
     <div style="min-height:1.4em;font-size:12px"><output id="map-updated" hidden></output></div>
     <div class="range">

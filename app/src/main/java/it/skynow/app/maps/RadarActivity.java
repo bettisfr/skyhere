@@ -138,6 +138,7 @@ public final class RadarActivity extends Activity {
                 if (!page.equals(url) || isFinishing()) return;
                 view.evaluateJavascript("initialize(" + parameters() + ")", null);
                 if (layer == Layer.AIR_QUALITY || layer == Layer.ECLIPSE || selectedEarthquake != null) return;
+                if (layer == Layer.RADAR) Background.IO.execute(RadarActivity.this::loadInternationalRadar);
                 network.execute(() -> {
                     switch (layer) {
                         case AURORA: loadAurora(); break;
@@ -275,7 +276,8 @@ public final class RadarActivity extends Activity {
             result.put("play", getString(R.string.radar_play));
             result.put("pause", getString(R.string.radar_pause));
             result.put("international", layer == Layer.RAINVIEWER);
-            result.put("frameCount", layer == Layer.RAINVIEWER ? 0 : RADAR_FRAME_COUNT);
+            result.put("frameCount", RADAR_FRAME_COUNT);
+            result.put("providerLabel", getString(R.string.radar_provider));
             result.put("lightning", getString(R.string.radar_lightning));
             result.put("lightningMaxAge", LIGHTNING_MAX_AGE_MS);
         } catch (JSONException error) {
@@ -447,14 +449,14 @@ public final class RadarActivity extends Activity {
             double latitude = getIntent().getDoubleExtra("lat", 42);
             double longitude = getIntent().getDoubleExtra("lon", 12);
             if (!RainViewerRadar.covers(latitude, longitude, userAgent())) {
-                runOnUiThread(() -> evaluate("status(" + JSONObject.quote(getString(R.string.radar_no_coverage)) + ")"));
+                runOnUiThread(() -> evaluate("setRadarError(true," + JSONObject.quote(getString(R.string.radar_no_coverage)) + ")"));
                 return;
             }
             JSONArray frames = RainViewerRadar.frames(userAgent());
             runOnUiThread(() -> evaluate("setRainViewerFrames(" + frames + ")"));
         } catch (Exception error) {
             android.util.Log.w("SkyHere", "RainViewer radar unavailable", error);
-            runOnUiThread(() -> evaluate("status(" + JSONObject.quote(getString(R.string.radar_unavailable)) + ")"));
+            runOnUiThread(() -> evaluate("setRadarError(true," + JSONObject.quote(getString(R.string.radar_unavailable)) + ")"));
         }
     }
 
@@ -469,7 +471,7 @@ public final class RadarActivity extends Activity {
             loadLightning(time, step);
         } catch (Exception error) {
             android.util.Log.w("SkyHere", "Radar-DPC metadata unavailable", error);
-            runOnUiThread(() -> evaluate("status(" + JSONObject.quote(getString(R.string.radar_unavailable)) + ")"));
+            runOnUiThread(() -> evaluate("setRadarError(false," + JSONObject.quote(getString(R.string.radar_unavailable)) + ")"));
         }
     }
 

@@ -84,24 +84,6 @@ function initialize(config) {
     timeFormat = new Intl.DateTimeFormat(config.language, {
         hour: '2-digit', minute: '2-digit', hourCycle: config.clock24 ? 'h23' : 'h12', timeZone: config.timeZone,
     });
-    const legend = document.getElementById('legend');
-    if (config.international) {
-        lightningToggle.parentElement.hidden = true;
-        document.getElementById('history').textContent = '';
-        legend.hidden = true;
-    } else {
-        legend.textContent = 'mm/h';
-    }
-    for (const {label, rgb} of config.international ? [] : intensity) {
-        const entry = document.createElement('span');
-        const swatch = document.createElement('span');
-        entry.className = 'key';
-        swatch.className = 'swatch';
-        swatch.style.backgroundColor = 'rgb(' + rgb.join(',') + ')';
-        entry.append(swatch, document.createTextNode(label));
-        legend.append(entry);
-    }
-
     map = createWeatherMap(mapElement, [config.lat, config.lon], config.international ? 7 : 9);
     const lightningPane = map.createPane('lightningPane');
     lightningPane.style.zIndex = 430;
@@ -110,41 +92,113 @@ function initialize(config) {
         className: 'lightning-strike', html: '<span></span>', iconSize: [14, 16], iconAnchor: [7, 8],
     });
     lightningLayer = L.layerGroup().addTo(map);
-    map.attributionControl.addAttribution(config.international ? '<a href="https://www.rainviewer.com/">RainViewer</a>'
-        : '<a href="https://mappe.protezionecivile.gov.it/it/mappe-e-dashboard-rischi/piattaforma-radar/">Radar-DPC</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>');
     L.circleMarker([config.lat, config.lon], {
         radius: 7, color: '#fff', weight: 3, fillColor: '#273b6a', fillOpacity: 1,
         className: 'city-marker', interactive: false,
     }).addTo(map);
     map.on('movestart zoomstart', () => { if (finishTransition) finishTransition(); });
     map.on('moveend', renderLightning);
+    const providers = document.getElementById('providers');
+    providers.hidden = config.international;
+    providers.setAttribute('aria-label', config.providerLabel);
+    selectProvider(config.international);
+}
+
+const dpcAttribution = '<a href="https://mappe.protezionecivile.gov.it/it/mappe-e-dashboard-rischi/piattaforma-radar/">Radar-DPC</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>';
+const rainViewerAttribution = '<a href="https://www.rainviewer.com/">RainViewer</a>';
+// RainViewer Universal Blue (scheme 2), sampled from the official rain color table.
+const reflectivity = [
+    ['0', '#827b6949'], ['15', '#88ddee'], ['25', '#0077aa'], ['35', '#ffee00'],
+    ['45', '#ff4400'], ['55', '#ffaaff'], ['65', '#ffffff'],
+];
+const providerErrors = new Map();
+let international, comparisonTime;
+
+function selectProvider(useRainViewer) {
+    if (international === useRainViewer) return;
+    if (international !== undefined) {
+        map.attributionControl.removeAttribution(international ? rainViewerAttribution : dpcAttribution);
+    }
+    setPlaying(false);
+    clearTimeout(seekTimer);
+    comparisonTime = displayedTime ?? comparisonTime;
+    const pending = radar;
+    radar = undefined;
+    if (pending && pending !== displayedRadar) pending.remove();
+    displayedRadar?.remove();
+    displayedRadar = displayedIndex = displayedTime = undefined;
+    frame.textContent = '';
+    timeline.removeAttribute('aria-valuetext');
+    document.getElementById('map-updated').hidden = true;
+    international = useRainViewer;
+    lightningToggle.parentElement.hidden = international;
+    renderLightning();
+    map.attributionControl.addAttribution(international ? rainViewerAttribution : dpcAttribution);
+
+    const legend = document.getElementById('legend');
+    legend.textContent = international ? 'dBZ' : 'mm/h';
+    const entries = international ? reflectivity
+        : intensity.map(level => [level.label, 'rgb(' + level.rgb.join(',') + ')']);
+    for (const [value, color] of entries) {
+        const entry = document.createElement('span');
+        const swatch = document.createElement('span');
+        entry.className = 'key';
+        swatch.className = 'swatch';
+        swatch.style.backgroundColor = color;
+        entry.append(swatch, document.createTextNode(value));
+        legend.append(entry);
+    }
+    showProviderTimeline();
+}
+
+function frameTimeAt(index) {
+    return international ? rainViewerFrames[index].time : latest - (frameCount - 1 - index) * interval;
+}
+
+function showProviderTimeline() {
+    frameCount = international ? rainViewerFrames?.length ?? 0 : latest === undefined ? 0 : strings.frameCount;
+    timeline.max = Math.max(0, frameCount - 1);
+    updateFrameTicks(timeline, frameCount);
+    timeline.disabled = play.disabled = frameCount < 2;
+    const minutes = frameCount > 1 ? Math.round((frameTimeAt(frameCount - 1) - frameTimeAt(0)) / 60000) : 0;
+    document.getElementById('history').textContent = minutes ? '−' + minutes + ' min' : '';
+    if (!frameCount) {
+        status(providerErrors.get(international) ?? strings.loading);
+        return;
+    }
+    let index = frameCount - 1;
+    if (comparisonTime !== undefined) {
+        for (let candidate = index - 1; candidate >= 0; candidate--) {
+            if (Math.abs(frameTimeAt(candidate) - comparisonTime) < Math.abs(frameTimeAt(index) - comparisonTime)) {
+                index = candidate;
+            }
+        }
+        comparisonTime = undefined;
+    }
+    showFrame(index);
 }
 
 function setRadarTime(time, step) {
     latest = time;
     interval = step;
-    timeline.disabled = false;
-    play.disabled = false;
-    showFrame(frameCount - 1);
+    if (!international) showProviderTimeline();
 }
 
 function setRainViewerFrames(frames) {
     rainViewerFrames = frames;
-    frameCount = frames.length;
-    timeline.max = frameCount - 1;
-    updateFrameTicks(timeline, frameCount);
-    timeline.disabled = frameCount < 2;
-    play.disabled = frameCount < 2;
-    const minutes = Math.round((frames[frameCount - 1].time - frames[0].time) / 60000);
-    document.getElementById('history').textContent = minutes ? '−' + minutes + ' min' : '';
-    showFrame(frameCount - 1);
+    if (international) showProviderTimeline();
+}
+
+function setRadarError(useRainViewer, message) {
+    providerErrors.set(useRainViewer, message);
+    if (useRainViewer === international && !frameCount) status(message);
 }
 
 function showFrame(index) {
     if (finishTransition) finishTransition();
     timeline.value = index;
-    const internationalFrame = rainViewerFrames?.[index];
-    const at = new Date(internationalFrame?.time ?? (latest - (frameCount - 1 - index) * interval));
+    const internationalFrame = international ? rainViewerFrames[index] : null;
+    const at = new Date(frameTimeAt(index));
     const frameTime = timeFormat.format(at);
     timeline.setAttribute('aria-valuetext', frameTime);
     if (radar && radar !== displayedRadar) radar.remove();
@@ -215,7 +269,7 @@ function setLightningFrame(time, encoded) {
 
 function renderLightning() {
     lightningLayer.clearLayers();
-    if (strings.international || !lightningToggle.checked || displayedTime === undefined) return;
+    if (international || !lightningToggle.checked || displayedTime === undefined) return;
     const bounds = map.getBounds().pad(0.1);
     // Draw older observations first so recent ones remain visible over them.
     const times = [...lightningFrames.keys()].sort((a, b) => a - b);
@@ -279,3 +333,6 @@ timeline.addEventListener('input', () => {
 });
 play.addEventListener('click', () => setPlaying(!playing));
 lightningToggle.addEventListener('change', renderLightning);
+
+document.getElementById('dpc-provider').addEventListener('change', () => selectProvider(false));
+document.getElementById('rainviewer-provider').addEventListener('change', () => selectProvider(true));
