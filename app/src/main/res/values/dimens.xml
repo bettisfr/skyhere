@@ -24,7 +24,7 @@
     <dimen name="sky_text_subhead">15sp</dimen>
 
     <!-- Height of the Sun and Moon paths across the sky. -->
-    <dimen name="sky_path_height">108dp</dimen>
+    <dimen name="sky_path_height">144dp</dimen>
 
     <!-- Touch targets -->
     <dimen name="sky_touch_target">44dp</dimen>

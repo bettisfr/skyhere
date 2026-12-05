@@ -83,7 +83,6 @@ public final class AstronomyTab {
             R.string.moon_waxing_gibbous, R.string.moon_full, R.string.moon_waning_gibbous,
             R.string.moon_last_quarter, R.string.moon_waning_crescent};
     static final int ASTRONOMY_PAGE_SIZE = 4;
-    private static final int SKY_PATH_HEIGHT_DP = 108;
 
 
     public AstronomyTab(Activity activity, SkyViews views, Host host) {
