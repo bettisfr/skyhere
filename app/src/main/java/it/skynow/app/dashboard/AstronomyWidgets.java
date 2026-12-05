@@ -54,10 +54,13 @@ final class AstronomyWidgets {
     }
 
     static int magnitudeColor(double magnitude) {
-        if (magnitude <= -4) return SignalColors.RED;
-        if (magnitude <= -3) return SignalColors.ORANGE;
-        if (magnitude <= -2) return SignalColors.YELLOW;
-        if (magnitude <= -1) return SignalColors.BLUE;
+        if (magnitude < -5) return 0xff800000;
+        if (magnitude < -4) return SignalColors.RED;
+        if (magnitude < -3) return SignalColors.ORANGE;
+        if (magnitude < -2) return SignalColors.YELLOW;
+        if (magnitude < -1) return SignalColors.LIME;
+        if (magnitude < 0) return 0xff40e0d0;
+        if (magnitude < 2) return 0xff87ceeb;
         return SignalColors.GRAY;
     }
 
