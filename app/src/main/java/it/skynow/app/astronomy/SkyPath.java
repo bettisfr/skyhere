@@ -29,6 +29,10 @@ public final class SkyPath extends View {
     private final long span;
     private final int minimumSample;
     private final int maximumSample;
+    private final float minimumFraction;
+    private final float maximumFraction;
+    private final String minimumTime;
+    private final String maximumTime;
     private float nowFraction;
     private float nowElevation;
     private final boolean moon;
@@ -58,11 +62,33 @@ public final class SkyPath extends View {
         }
         minimumSample = minimum;
         maximumSample = maximum;
+        minimumFraction = extremumFraction(minimum);
+        maximumFraction = extremumFraction(maximum);
+        DateTimeFormatter minuteFormat = DateTimeFormatter.ofPattern(clock24 ? "HH:mm" : "h:mm a", Locale.US)
+                .withZone(zone);
+        minimumTime = extremumTime(minimumFraction, minuteFormat, clock24);
+        maximumTime = extremumTime(maximumFraction, minuteFormat, clock24);
         float density = getResources().getDisplayMetrics().density;
         extremumGuide.setStrokeWidth(density);
         extremumGuide.setStyle(Paint.Style.STROKE);
         extremumGuide.setPathEffect(new DashPathEffect(new float[]{3 * density, 3 * density}, 0));
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+    }
+
+    private float extremumFraction(int sample) {
+        if (sample == 0 || sample == SAMPLES) return sample / (float) SAMPLES;
+        float before = elevations[sample - 1];
+        float middle = elevations[sample];
+        float after = elevations[sample + 1];
+        float curvature = before - 2 * middle + after;
+        float offset = curvature == 0 ? 0 : (before - after) / (2 * curvature);
+        return (sample + Math.max(-0.5f, Math.min(0.5f, offset))) / SAMPLES;
+    }
+
+    private String extremumTime(float fraction, DateTimeFormatter format, boolean clock24) {
+        if (fraction == 1 && clock24) return "24:00";
+        long second = Math.round(span * (double) fraction);
+        return format.format(Instant.ofEpochSecond(start + second).plusSeconds(fraction == 1 ? 0 : 30));
     }
 
     public void updateNow(Instant now, double elevation) {
@@ -116,20 +142,45 @@ public final class SkyPath extends View {
             y = nextY;
         }
         if (minimumSample != maximumSample) {
-            drawExtremumGuide(canvas, left + width * minimumSample / SAMPLES, top, bottom, R.color.sky_solar_minimum);
-            drawExtremumGuide(canvas, left + width * maximumSample / SAMPLES, top, bottom, R.color.sky_solar_maximum);
+            drawExtremumGuide(canvas, left + width * minimumFraction, top, bottom, R.color.sky_solar_minimum);
+            drawExtremumGuide(canvas, left + width * maximumFraction, top, bottom, R.color.sky_solar_maximum);
         }
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(density);
         paint.setColor(getContext().getColor(R.color.sky_path_outline));
         canvas.drawPath(outline, paint);
         canvas.drawLine(left, horizon, left + width, horizon, paint);
+        if (minimumSample != maximumSample) {
+            drawExtremumTime(canvas, minimumTime, left + width * minimumFraction,
+                    horizon - elevations[minimumSample] * scale - 6 * density, left, left + width,
+                    top, bottom, density, R.color.sky_solar_minimum);
+            drawExtremumTime(canvas, maximumTime, left + width * maximumFraction,
+                    horizon - elevations[maximumSample] * scale + 15 * density, left, left + width,
+                    top, bottom, density, R.color.sky_solar_maximum);
+        }
         if (nowFraction >= 0 && nowFraction < 1) {
             paint.setStyle(Paint.Style.FILL);
             int dot = getContext().getColor(moon ? R.color.sky_accent : R.color.sky_path_sun_dot);
             paint.setColor(nowElevation > 0 ? dot : below);
             canvas.drawCircle(nowX, nowY, 4.5f * density, paint);
         }
+    }
+
+    private void drawExtremumTime(Canvas canvas, String label, float guideX, float baseline,
+                                  float left, float right, float top, float bottom, float density, int color) {
+        float textWidth = paint.measureText(label);
+        float gap = 4 * density;
+        float x = guideX + gap;
+        if (x + textWidth > right) x = Math.max(left, guideX - gap - textWidth);
+        Paint.FontMetrics metrics = paint.getFontMetrics();
+        baseline = Math.max(top - metrics.ascent, Math.min(bottom - metrics.descent, baseline));
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(getContext().getColor(R.color.sky_card));
+        canvas.drawRoundRect(x - density, baseline + metrics.ascent, x + textWidth + density,
+                baseline + metrics.descent, 2 * density, 2 * density, paint);
+        paint.setColor(getContext().getColor(color));
+        paint.setTextAlign(Paint.Align.LEFT);
+        canvas.drawText(label, x, baseline, paint);
     }
 
     private void drawExtremumGuide(Canvas canvas, float x, float top, float bottom, int color) {
