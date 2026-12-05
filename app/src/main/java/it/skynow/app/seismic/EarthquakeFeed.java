@@ -160,6 +160,15 @@ public final class EarthquakeFeed {
         return events;
     }
 
+    private static String readCatalogPage(String url, Catalog catalog) throws java.io.IOException {
+        try {
+            return HttpText.read(url);
+        } catch (java.net.SocketException reset) {
+            if (catalog != Catalog.EMSC) throw reset;
+            return HttpText.read(url, 10000, "Connection", "close");
+        }
+    }
+
     private static List<Event> fetchGeoJson(double lat, double lon, int radius, Catalog catalog) throws Exception {
         Instant end = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         boolean emsc = catalog == Catalog.EMSC;
@@ -172,7 +181,7 @@ public final class EarthquakeFeed {
         List<Event> events = new ArrayList<>();
         float[] distance = new float[1];
         for (int offset = 1; ; offset += PAGE_SIZE) {
-            String body = HttpText.read(query + "&offset=" + offset);
+            String body = readCatalogPage(query + "&offset=" + offset, catalog);
             if (body.trim().isEmpty()) return events;
             JSONArray features = new JSONObject(body).getJSONArray("features");
             for (int i = 0; i < features.length(); i++) {

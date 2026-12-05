@@ -370,9 +370,9 @@
     <string name="earthquake_map_title">Terremoti · %1$s</string>
     <string name="earthquake_scope">Ultimi 7 giorni · Entro %1$d km dalla posizione attuale</string>
     <string name="earthquake_location_required">Serve la posizione attuale per mostrare i terremoti vicini</string>
-    <string name="earthquake_loading">Caricamento eventi INGV…</string>
+    <string name="earthquake_loading">Caricamento terremoti…</string>
     <string name="earthquake_empty">Nessun terremoto riportato da %1$s in quest’area negli ultimi 7 giorni</string>
-    <string name="earthquake_unavailable">Eventi INGV al momento non disponibili</string>
+    <string name="earthquake_unavailable">Dati sui terremoti al momento non disponibili</string>
     <string name="earthquake_details">%1$s · A %2$d km · Profondità %3$s km</string>
     <string name="earthquake_depth">Profondità</string>
     <string name="earthquake_magnitude">Magnitudo</string>

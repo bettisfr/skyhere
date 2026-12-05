@@ -374,9 +374,9 @@
     <string name="earthquake_map_title">Earthquakes · %1$s</string>
     <string name="earthquake_scope">Last 7 days · Within %1$d km of your current location</string>
     <string name="earthquake_location_required">Current location is needed to show nearby earthquakes</string>
-    <string name="earthquake_loading">Loading INGV events…</string>
+    <string name="earthquake_loading">Loading earthquakes…</string>
     <string name="earthquake_empty">No earthquakes reported by %1$s in this area in the last 7 days</string>
-    <string name="earthquake_unavailable">INGV events are currently unavailable</string>
+    <string name="earthquake_unavailable">Earthquake data is currently unavailable</string>
     <string name="earthquake_details">%1$s · %2$d km away · Depth %3$s km</string>
     <string name="earthquake_depth">Depth</string>
     <string name="earthquake_magnitude">Magnitude</string>
