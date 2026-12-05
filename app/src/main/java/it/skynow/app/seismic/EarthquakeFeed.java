@@ -1,6 +1,5 @@
 package it.skynow.app.seismic;
 
-import it.skynow.app.ui.SignalColors;
 import it.skynow.app.net.HttpText;
 
 import android.os.SystemClock;
@@ -52,12 +51,17 @@ public final class EarthquakeFeed {
     private static int cachedRadius;
     private static long cacheTime;
     private static List<Event> cachedEvents;
+    // Swatches from the magnitude column at https://en.wikipedia.org/wiki/Richter_scale.
     private static final MagnitudeBand[] BANDS = {
-            new MagnitudeBand(2, "< 2", 4, SignalColors.GREEN),
-            new MagnitudeBand(3, "2–<3", 6, SignalColors.LIME),
-            new MagnitudeBand(4, "3–<4", 8, SignalColors.YELLOW),
-            new MagnitudeBand(5, "4–<5", 10, SignalColors.ORANGE),
-            new MagnitudeBand(Double.POSITIVE_INFINITY, "≥ 5", 12, SignalColors.RED)
+            new MagnitudeBand(2, "< 2", 4, 0xffffffff),
+            new MagnitudeBand(3, "2–<3", 6, 0xff87ceeb),
+            new MagnitudeBand(4, "3–<4", 8, 0xff40e0d0),
+            new MagnitudeBand(5, "4–<5", 10, 0xffadff2f),
+            new MagnitudeBand(6, "5–<6", 12, 0xffffff00),
+            new MagnitudeBand(7, "6–<7", 13, 0xffffd700),
+            new MagnitudeBand(8, "7–<8", 14, 0xffff8c00),
+            new MagnitudeBand(9, "8–<9", 15, 0xffff0000),
+            new MagnitudeBand(Double.POSITIVE_INFINITY, "≥ 9", 16, 0xff800000)
     };
 
     public static int magnitudeColor(double magnitude) {
