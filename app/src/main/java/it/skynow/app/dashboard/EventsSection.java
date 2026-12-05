@@ -319,13 +319,13 @@ final class EventsSection {
                 float y = getHeight() / 2f;
                 // No halo around the disk: the planet at the limb must read as on the Sun, not beside it.
                 float radius = Math.min(x, y) * .9f;
-                paint.setColor(0xffe9a946);
+                paint.setColor(getContext().getColor(R.color.solar_event_disk));
                 canvas.drawCircle(x, y, radius, paint);
                 // Keep the whole planet on the disk when the shown moment is at the limb.
                 float planet = radius * (event.transit.planet.equals("Mercury") ? .10f : .18f);
                 float offset = radius * (float) Math.hypot(position.x, position.y);
                 float scale = offset > radius - planet ? (radius - planet) / offset : 1;
-                paint.setColor(0xff293a58);
+                paint.setColor(getContext().getColor(R.color.solar_event_shadow));
                 canvas.drawCircle(x + radius * (float) position.x * scale, y + radius * (float) position.y * scale,
                         planet, paint);
             }

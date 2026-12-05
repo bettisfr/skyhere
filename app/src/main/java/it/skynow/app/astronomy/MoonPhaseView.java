@@ -6,6 +6,7 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.view.View;
+import it.skynow.app.R;
 
 public final class MoonPhaseView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -31,7 +32,7 @@ public final class MoonPhaseView extends View {
         float radius = Math.max(0, Math.min(x, y) - 1);
         if (radius == 0) return;
 
-        paint.setColor(0xff27354e);
+        paint.setColor(getContext().getColor(R.color.moon_phase_shadow));
         canvas.drawCircle(x, y, radius, paint);
         double terminator = Math.cos(2 * Math.PI * phase);
         float side = (phase < .5) != southern ? 1 : -1;
@@ -44,7 +45,7 @@ public final class MoonPhaseView extends View {
             lit.lineTo(x + dx, y + (float) t * radius);
         }
         lit.close();
-        paint.setColor(0xffffe6a5);
+        paint.setColor(getContext().getColor(R.color.moon_phase_light));
         canvas.drawPath(lit, paint);
     }
 }

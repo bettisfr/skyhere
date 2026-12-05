@@ -1,5 +1,6 @@
 package it.skynow.app.notifications;
 
+import it.skynow.app.seismic.EarthquakePreferences;
 import android.app.job.JobInfo;
 import android.app.job.JobParameters;
 import android.app.job.JobScheduler;
@@ -63,7 +64,7 @@ public final class EarthquakeAlertCheck extends JobService {
         double lat = Double.parseDouble(location.getString("latitude", "NaN"));
         double lon = Double.parseDouble(location.getString("longitude", "NaN"));
         if (!Double.isFinite(lat) || !Double.isFinite(lon)) return;
-        int radius = EarthquakeFeed.alertRadius(EarthquakeAlerts.filters(this));
+        int radius = EarthquakePreferences.radius(EarthquakeAlerts.filters(this));
         List<EarthquakeFeed.Event> events = EarthquakeFeed.fetch(lat, lon, radius, LOOKBACK_HOURS);
         if (Thread.currentThread().isInterrupted() || !EarthquakeAlerts.canDeliver(this)) return;
 

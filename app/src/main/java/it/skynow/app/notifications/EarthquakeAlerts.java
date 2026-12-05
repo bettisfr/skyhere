@@ -1,5 +1,7 @@
 package it.skynow.app.notifications;
 
+import it.skynow.app.seismic.EarthquakePreferences;
+import it.skynow.app.ui.DisplayPreferences;
 import android.Manifest;
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -100,10 +102,10 @@ public final class EarthquakeAlerts extends FirebaseMessagingService {
         if (!Double.isFinite(lat) || !Double.isFinite(lon)) return;
         float[] distance = new float[1];
         Location.distanceBetween(lat, lon, event.latitude, event.longitude, distance);
-        int minimum = filters.getInt(EarthquakeFeed.MINIMUM_MAGNITUDE_KEY, 0);
-        if (!event.matchesMagnitude(minimum) || distance[0] > 1000 * EarthquakeFeed.alertRadius(filters)) return;
+        int minimum = EarthquakePreferences.minimumMagnitude(filters);
+        if (!event.matchesMagnitude(minimum) || distance[0] > 1000 * EarthquakePreferences.radius(filters)) return;
         try {
-            show(SkyLanguage.withPreference(context), event, Math.round(distance[0] / 1000), filters.getBoolean("clock24", true));
+            show(SkyLanguage.withPreference(context), event, Math.round(distance[0] / 1000), filters.getBoolean(DisplayPreferences.CLOCK_24, true));
         } catch (org.json.JSONException invalidEvent) {
             android.util.Log.w("SkyHere", "Invalid INGV notification", invalidEvent);
         }

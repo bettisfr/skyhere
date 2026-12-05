@@ -20,12 +20,6 @@ import org.json.JSONObject;
 
 public final class EarthquakeFeed {
     public static final String SOURCE = "https://terremoti.ingv.it/";
-    public static final String RADIUS_KEY = "earthquakeRadius";
-    public static final String MINIMUM_MAGNITUDE_KEY = "earthquakeMinimumMagnitude";
-    public static final int DEFAULT_RADIUS = 50;
-    public static final int MAX_RADIUS = 500;
-    public static final int RADIUS_STEP_KM = 10;
-
     public enum Catalog {
         INGV(SOURCE, "event/"),
         EMSC("https://www.emsc-csem.org/", "Earthquake_information/earthquake.php?id="),
@@ -44,12 +38,6 @@ public final class EarthquakeFeed {
             // Geographic routing for Europe, the Mediterranean and nearby seismic regions.
             return lat >= 27 && lat <= 72 && lon >= -26 && lon <= 46 ? EMSC : USGS;
         }
-    }
-
-    public static int alertRadius(android.content.SharedPreferences preferences) {
-        int saved = preferences.getInt(RADIUS_KEY, DEFAULT_RADIUS);
-        int rounded = Math.round((float) saved / RADIUS_STEP_KM) * RADIUS_STEP_KM;
-        return Math.max(RADIUS_STEP_KM, Math.min(rounded, MAX_RADIUS));
     }
 
     public static Event fromAlert(java.util.Map<String, String> fields) {

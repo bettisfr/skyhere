@@ -1,5 +1,6 @@
 package it.skynow.app;
 
+import it.skynow.app.ui.DisplayPreferences;
 import it.skynow.app.update.GitHubUpdates;
 import it.skynow.app.notifications.AstronomyEventAlerts;
 import it.skynow.app.notifications.IssAlerts;
@@ -20,12 +21,6 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.hardware.GeomagneticField;
-import android.location.Address;
-import android.location.Geocoder;
-import android.location.Location;
-import android.location.LocationListener;
-import android.location.LocationManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -41,7 +36,6 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ExecutorService;
@@ -93,8 +87,7 @@ public final class MainActivity extends Activity {
             main.postDelayed(this, 60000 - Math.floorMod(now.toEpochMilli(), 60000));
         }
     };
-    private LocationListener locationListener;
-    private Runnable locationTimeout;
+    private PhoneLocation phoneLocation;
     private String locationNotice;
     private ForecastLoader forecastLoader;
     private boolean forecastLoading;
@@ -118,6 +111,7 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         views = new SkyViews(this);
         forecastLoader = new ForecastLoader(this, network);
+        phoneLocation = new PhoneLocation(this, network);
         locationPicker = new LocationPicker(this, views, getPreferences(MODE_PRIVATE), network,
                 () -> formats, this::selectLocation);
         earthquakes = new EarthquakeTab(this, views, new EarthquakeTab.Host() {
@@ -261,11 +255,11 @@ public final class MainActivity extends Activity {
     }
 
     private void currentLocation(boolean askPermission, boolean manual) {
-        stopLocating();
+        phoneLocation.cancel();
         manualRefresh = manual;
         forecastLoader.invalidate();
         forecastLoading = false;
-        if (!hasLocationPermission()) {
+        if (!phoneLocation.hasPermission()) {
             if (askPermission) {
                 getPreferences(MODE_PRIVATE).edit().putBoolean("askedForLocation", true).apply();
                 requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
@@ -295,103 +289,55 @@ public final class MainActivity extends Activity {
             page.addView(views.header(getString(R.string.current_location), this::locations));
             page.addView(views.loadingStatus(getString(R.string.finding_location)));
         }
-        LocationManager manager = getSystemService(LocationManager.class);
-        locationListener = new LocationListener() {
-            @Override public void onLocationChanged(Location location) {
-                if (locationListener != this) return;
-                stopLocating();
-                astronomy.setMagneticDeclination(new GeomagneticField((float) location.getLatitude(),
-                        (float) location.getLongitude(), (float) location.getAltitude(), location.getTime()).getDeclination());
-                latitude = location.getLatitude();
-                longitude = location.getLongitude();
-                deviceLatitude = latitude;
-                deviceLongitude = longitude;
-                deviceCountry = "";
-                selectedCountry = "";
-                selectedRegion = "";
-                place = getString(R.string.current_location);
-                devicePlace = null;
-                deviceWeather = null;
-                usingCurrentLocation = true;
-                locationNotice = null;
-                load(manual);
-            }
+        phoneLocation.request(fix -> acceptPhoneLocation(fix, manual),
+                () -> locationFailed(R.string.current_location_unavailable, manual));
+    }
 
-            @Override
-            @SuppressWarnings("deprecation") // Required by LocationListener before Android 11.
-            public void onStatusChanged(String provider, int status, Bundle extras) {}
-            @Override public void onProviderEnabled(String provider) {}
-            @Override public void onProviderDisabled(String provider) {}
-        };
-
-        boolean precise = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
-        boolean listening = false;
-        for (String provider : manager.getProviders(true)) {
-            if (!LocationManager.NETWORK_PROVIDER.equals(provider) && !"fused".equals(provider)
-                    && !(precise && LocationManager.GPS_PROVIDER.equals(provider))) continue;
-            try {
-                manager.requestLocationUpdates(provider, 0, 0, locationListener, Looper.getMainLooper());
-                listening = true;
-            } catch (IllegalArgumentException | SecurityException error) {
-                android.util.Log.d("MeteoLocale", "Location provider unavailable: " + provider, error);
-            }
-        }
-        if (listening) {
-            locationTimeout = () -> locationFailed(R.string.current_location_unavailable, manual);
-            main.postDelayed(locationTimeout, 12000);
-        } else {
-            locationFailed(R.string.current_location_unavailable, manual);
-        }
+    private void acceptPhoneLocation(PhoneLocation.Fix fix, boolean manual) {
+        astronomy.setMagneticDeclination(fix.declination());
+        latitude = fix.latitude();
+        longitude = fix.longitude();
+        deviceLatitude = latitude;
+        deviceLongitude = longitude;
+        deviceCountry = "";
+        selectedCountry = "";
+        selectedRegion = "";
+        place = getString(R.string.current_location);
+        devicePlace = null;
+        deviceWeather = null;
+        usingCurrentLocation = true;
+        locationNotice = null;
+        load(manual);
     }
 
     private void resolveLocation(double lat, double lon) {
-        if (!Geocoder.isPresent()) return;
         boolean gps = usingCurrentLocation;
-        Geocoder geocoder = new Geocoder(this, formats.appLocale());
-        java.util.function.Consumer<List<Address>> resolved = addresses -> {
-            if (addresses == null || addresses.isEmpty()) return;
-            Address address = addresses.get(0);
-            String locality = address.getLocality();
-            String name = locality == null ? address.getSubAdminArea() : locality;
-            String country = address.getCountryCode();
-            String region = address.getAdminArea();
-            runOnUiThread(() -> {
-                if (isDestroyed() || gps != usingCurrentLocation || lat != latitude || lon != longitude) return;
-                if (country != null) {
-                    selectedCountry = country;
-                    if (gps) {
-                        deviceCountry = country;
-                        EarthquakeAlerts.setLocation(this, lat, lon, country);
-                    }
-                    if (region != null) selectedRegion = region;
-                    weather.refreshWarnings();
-                    weather.renderWarnings(Instant.now());
-                    earthquakes.refresh();
-                    if (!gps) getPreferences(MODE_PRIVATE).edit().putString("countryCode", country).apply();
+        phoneLocation.resolve(lat, lon, formats.appLocale(), resolved -> {
+            String name = resolved.name();
+            String country = resolved.country();
+            String region = resolved.region();
+            if (isDestroyed() || gps != usingCurrentLocation || lat != latitude || lon != longitude) return;
+            if (country != null) {
+                selectedCountry = country;
+                if (gps) {
+                    deviceCountry = country;
+                    EarthquakeAlerts.setLocation(this, lat, lon, country);
                 }
-                if (gps && name != null && !name.trim().isEmpty()) {
-                    place = name;
-                    devicePlace = name;
-                    // The forecast may have been saved for alerts before the new place had a name.
-                    AuroraAlerts.setLocation(this, lat, lon, name);
-                    if (placeHeader != null) updatePlaceHeader();
-                    updateCurrentLocationShortcut();
-                }
-            });
-        };
-        if (android.os.Build.VERSION.SDK_INT >= 33) {
-            geocoder.getFromLocation(lat, lon, 1, resolved::accept);
-        } else {
-            network.execute(() -> {
-                try {
-                    @SuppressWarnings("deprecation") // Synchronous fallback before Android 13.
-                    List<Address> addresses = geocoder.getFromLocation(lat, lon, 1);
-                    resolved.accept(addresses);
-                } catch (java.io.IOException error) {
-                    android.util.Log.d("MeteoLocale", "Location name unavailable", error);
-                }
-            });
-        }
+                if (region != null) selectedRegion = region;
+                weather.refreshWarnings();
+                weather.renderWarnings(Instant.now());
+                earthquakes.refresh();
+                if (!gps) getPreferences(MODE_PRIVATE).edit().putString("countryCode", country).apply();
+            }
+            if (gps && name != null && !name.trim().isEmpty()) {
+                place = name;
+                devicePlace = name;
+                // The forecast may have been saved for alerts before the new place had a name.
+                AuroraAlerts.setLocation(this, lat, lon, name);
+                if (placeHeader != null) updatePlaceHeader();
+                updateCurrentLocationShortcut();
+            }
+        });
     }
 
     private TextView placeTitle() {
@@ -409,24 +355,8 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private boolean hasLocationPermission() {
-        return checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-                || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
-    }
-
-    private void stopLocating() {
-        if (locationListener != null) {
-            getSystemService(LocationManager.class).removeUpdates(locationListener);
-            locationListener = null;
-        }
-        if (locationTimeout != null) {
-            main.removeCallbacks(locationTimeout);
-            locationTimeout = null;
-        }
-    }
-
     private void locationFailed(int message, boolean manual) {
-        stopLocating();
+        phoneLocation.cancel();
         manualRefresh = false;
         if (manual && data != null) {
             if (refreshIndicator != null) refreshIndicator.setVisibility(View.GONE);
@@ -437,7 +367,7 @@ public final class MainActivity extends Activity {
     }
 
     private void fallbackLocation(String reason) {
-        stopLocating();
+        phoneLocation.cancel();
         usingCurrentLocation = false;
         android.content.SharedPreferences prefs = getPreferences(MODE_PRIVATE);
         place = prefs.getString("place", "Bastia Umbra");
@@ -498,7 +428,7 @@ public final class MainActivity extends Activity {
         weather.refreshWarnings();
         astronomy.onResume();
         updateSkyCoordinates.run();
-        if (data == null || choosingLocation || locationListener != null || forecastLoading) return;
+        if (data == null || choosingLocation || phoneLocation.isFinding() || forecastLoading) return;
         ZonedDateTime localHour = Instant.now().atZone(ZoneId.of(data.optString("timezone", "UTC")))
                 .truncatedTo(ChronoUnit.HOURS);
         if (SystemClock.elapsedRealtime() - forecastAttemptAt >= FORECAST_REFRESH_MS
@@ -514,7 +444,7 @@ public final class MainActivity extends Activity {
 
     private void requestAstronomyNotificationPermission() {
         if (android.os.Build.VERSION.SDK_INT < 33 || !resumed || data == null
-                || choosingLocation || locationListener != null
+                || choosingLocation || phoneLocation.isFinding()
                 || (!IssAlerts.anyEnabled(this) && !EarthquakeAlerts.enabled(this) && !AuroraAlerts.enabled(this))
                 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;
         android.content.SharedPreferences prefs = getPreferences(MODE_PRIVATE);
@@ -597,7 +527,7 @@ public final class MainActivity extends Activity {
             case MotionEvent.ACTION_DOWN:
                 astronomy.setPendingEventSection(null);
                 canPullToRefresh = day < 0 && !choosingLocation && refreshIndicator != null
-                        && !forecastLoading && locationListener == null
+                        && !forecastLoading && !phoneLocation.isFinding()
                         && !scroll.canScrollVertically(-1);
                 pullStartX = event.getX();
                 pullStartY = event.getY();
@@ -750,8 +680,8 @@ public final class MainActivity extends Activity {
     }
 
     private boolean readDisplayPreferences(android.content.SharedPreferences prefs) {
-        Formats selected = new Formats(this, SettingsActivity.temperatureUnit(prefs), prefs.getBoolean("clock24", true),
-                prefs.getInt("windUnit", 0), prefs.getInt("pressureUnit", 0));
+        Formats selected = new Formats(this, DisplayPreferences.temperatureUnit(prefs), prefs.getBoolean(DisplayPreferences.CLOCK_24, true),
+                prefs.getInt(DisplayPreferences.WIND_UNIT, 0), prefs.getInt(DisplayPreferences.PRESSURE_UNIT, 0));
         boolean changed = formats == null || formats.temperatureUnit != selected.temperatureUnit
                 || formats.clock24 != selected.clock24 || formats.windUnit != selected.windUnit
                 || formats.pressureUnit != selected.pressureUnit;
@@ -762,7 +692,7 @@ public final class MainActivity extends Activity {
 
     private void locations() {
         if (data != null && day < 0 && !choosingLocation) dashboardOffsets[dashboardTab.ordinal()] = scroll.getScrollY();
-        stopLocating();
+        phoneLocation.stopFix();
         choosingLocation = true;
         layout();
         locationPicker.attach(page, devicePlace, deviceWeather, this::home, () -> {
@@ -772,6 +702,7 @@ public final class MainActivity extends Activity {
     }
 
     private void selectLocation(JSONObject item) {
+        phoneLocation.cancel();
         locationNotice = null;
         usingCurrentLocation = false;
         place = item.optString("name");
@@ -838,7 +769,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         unregisterAppBackCallback();
-        stopLocating();
+        phoneLocation.cancel();
         locationPicker.detach();
         forecastLoader.invalidate();
         network.shutdownNow();

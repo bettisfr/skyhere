@@ -9,4 +9,26 @@
     <color name="signal_purple">#8550A0</color>
     <color name="signal_blue">#536AB4</color>
     <color name="signal_gray">#8D9BB2</color>
+
+
+    <color name="solar_event_disk">#E9A946</color>
+    <color name="solar_event_shadow">#293A58</color>
+    <color name="lunar_eclipse_disk">#ECDFD7</color>
+    <color name="lunar_eclipse_penumbra">#A18D88</color>
+    <color name="lunar_eclipse_umbra">#A85539</color>
+    <color name="moon_phase_shadow">#27354E</color>
+    <color name="moon_phase_light">#FFE6A5</color>
+    <color name="beaufort_force_0">#FFFFFF</color>
+    <color name="beaufort_force_1">#AEF1F9</color>
+    <color name="beaufort_force_2">#96F7DC</color>
+    <color name="beaufort_force_3">#96F7B4</color>
+    <color name="beaufort_force_4">#6FF46F</color>
+    <color name="beaufort_force_5">#73ED12</color>
+    <color name="beaufort_force_6">#A4ED12</color>
+    <color name="beaufort_force_7">#DAED12</color>
+    <color name="beaufort_force_8">#EDC212</color>
+    <color name="beaufort_force_9">#ED8F12</color>
+    <color name="beaufort_force_10">#ED6312</color>
+    <color name="beaufort_force_11">#ED2912</color>
+    <color name="beaufort_force_12">#D5102D</color>
 </resources>

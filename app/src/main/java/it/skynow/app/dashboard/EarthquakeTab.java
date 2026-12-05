@@ -1,8 +1,8 @@
 package it.skynow.app.dashboard;
 
+import it.skynow.app.seismic.EarthquakePreferences;
 import it.skynow.app.net.Background;
 import android.app.Activity;
-import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.location.Location;
@@ -29,7 +29,6 @@ import java.util.concurrent.CompletableFuture;
 
 /** The Earthquakes dashboard tab: nearby INGV seismograms and recent events around the phone. */
 public final class EarthquakeTab {
-    private static final int[] MAGNITUDE_THRESHOLDS = {0, 2, 3, 4};
     private static final int PAGE_SIZE = 10;
     private static final ZoneId ITALY = ZoneId.of("Europe/Rome");
 
@@ -68,8 +67,8 @@ public final class EarthquakeTab {
 
     /** Reads the alert radius and magnitude filter; returns whether either changed. */
     public boolean readPreferences(SharedPreferences preferences) {
-        int radius = EarthquakeFeed.alertRadius(preferences);
-        int magnitude = preferences.getInt(EarthquakeFeed.MINIMUM_MAGNITUDE_KEY, 0);
+        int radius = EarthquakePreferences.radius(preferences);
+        int magnitude = EarthquakePreferences.minimumMagnitude(preferences);
         boolean changed = radius != radiusKm || magnitude != minimumMagnitude;
         radiusKm = radius;
         minimumMagnitude = magnitude;
@@ -237,23 +236,4 @@ public final class EarthquakeTab {
         }
     }
 
-    // Settings choices for the minimum magnitude.
-
-    public static String[] magnitudeOptions(Context context) {
-        String[] options = new String[MAGNITUDE_THRESHOLDS.length];
-        options[0] = context.getString(R.string.earthquake_all_magnitudes);
-        for (int i = 1; i < options.length; i++) options[i] = context.getString(R.string.earthquake_magnitude_threshold, MAGNITUDE_THRESHOLDS[i]);
-        return options;
-    }
-
-    public static int magnitudeIndex(int threshold) {
-        for (int i = 0; i < MAGNITUDE_THRESHOLDS.length; i++) {
-            if (MAGNITUDE_THRESHOLDS[i] == threshold) return i;
-        }
-        return 0;
-    }
-
-    public static int magnitudeThreshold(int index) {
-        return MAGNITUDE_THRESHOLDS[index];
-    }
 }

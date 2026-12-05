@@ -14,9 +14,11 @@ public final class WindIndicator extends View {
     private static final float CALM_SIZE = 0.62f * 46 / 58;
     private static final float HURRICANE_SIZE = 1.55f;
     // Swatches from the "Modern scale" table at https://en.wikipedia.org/wiki/Beaufort_scale.
-    private static final int[] BEAUFORT_COLORS = {
-            0xffFFFFFF, 0xffAEF1F9, 0xff96F7DC, 0xff96F7B4, 0xff6FF46F, 0xff73ED12, 0xffA4ED12,
-            0xffDAED12, 0xffEDC212, 0xffED8F12, 0xffED6312, 0xffED2912, 0xffD5102D
+    private static final int[] BEAUFORT_COLOR_RES = {
+            R.color.beaufort_force_0, R.color.beaufort_force_1, R.color.beaufort_force_2, R.color.beaufort_force_3,
+            R.color.beaufort_force_4, R.color.beaufort_force_5, R.color.beaufort_force_6, R.color.beaufort_force_7,
+            R.color.beaufort_force_8, R.color.beaufort_force_9, R.color.beaufort_force_10, R.color.beaufort_force_11,
+            R.color.beaufort_force_12
     };
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path pointer = new Path();
@@ -61,7 +63,7 @@ public final class WindIndicator extends View {
         if (Double.isFinite(degrees)) {
             canvas.rotate((float) (degrees + 180));
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(force < 0 ? getContext().getColor(R.color.sky_accent) : BEAUFORT_COLORS[force]);
+            paint.setColor(force < 0 ? getContext().getColor(R.color.sky_accent) : getContext().getColor(BEAUFORT_COLOR_RES[force]));
             canvas.drawPath(pointer, paint);
             if (force >= 0 && force <= 3) {
                 paint.setStyle(Paint.Style.STROKE);

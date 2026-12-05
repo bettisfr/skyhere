@@ -1,6 +1,7 @@
 package it.skynow.app;
 
-import it.skynow.app.dashboard.EarthquakeTab;
+import it.skynow.app.seismic.EarthquakePreferences;
+import it.skynow.app.ui.DisplayPreferences;
 import it.skynow.app.ui.Formats;
 import it.skynow.app.ui.SettingRow;
 import android.app.Activity;
@@ -39,11 +40,6 @@ import it.skynow.app.seismic.EarthquakeFeed;
 import it.skynow.app.seismic.SeismogramActivity;
 
 public final class SettingsActivity extends Activity {
-    static int temperatureUnit(SharedPreferences preferences) {
-        int unit = preferences.getInt("temperatureUnit", preferences.getBoolean("fahrenheit", false) ? 1 : 0);
-        return Math.max(0, Math.min(unit, Formats.TEMPERATURE_UNITS.length - 1));
-    }
-
     static final String PREFERENCES_FILE = "preferencesFile";
     private SharedPreferences preferences;
     private ScrollView overview;
@@ -89,23 +85,23 @@ public final class SettingsActivity extends Activity {
             recreate();
         });
         choice(screen, R.id.setting_clock, new String[]{getString(R.string.clock_12), getString(R.string.clock_24)},
-                () -> preferences.getBoolean("clock24", true) ? 1 : 0,
-                index -> preferences.edit().putBoolean("clock24", index == 1).apply());
+                () -> preferences.getBoolean(DisplayPreferences.CLOCK_24, true) ? 1 : 0,
+                index -> preferences.edit().putBoolean(DisplayPreferences.CLOCK_24, index == 1).apply());
 
         choice(screen, R.id.setting_temperature, new String[]{getString(R.string.celsius), getString(R.string.fahrenheit), getString(R.string.kelvin)},
-                () -> temperatureUnit(preferences),
-                index -> preferences.edit().putInt("temperatureUnit", index).apply());
+                () -> DisplayPreferences.temperatureUnit(preferences),
+                index -> preferences.edit().putInt(DisplayPreferences.TEMPERATURE_UNIT, index).apply());
         choice(screen, R.id.setting_wind, Formats.WIND_UNITS,
-                () -> preferences.getInt("windUnit", 0), index -> preferences.edit().putInt("windUnit", index).apply());
+                () -> preferences.getInt(DisplayPreferences.WIND_UNIT, 0), index -> preferences.edit().putInt(DisplayPreferences.WIND_UNIT, index).apply());
         choice(screen, R.id.setting_pressure, Formats.PRESSURE_UNITS,
-                () -> preferences.getInt("pressureUnit", 0), index -> preferences.edit().putInt("pressureUnit", index).apply());
+                () -> preferences.getInt(DisplayPreferences.PRESSURE_UNIT, 0), index -> preferences.edit().putInt(DisplayPreferences.PRESSURE_UNIT, index).apply());
 
         subpage(screen, R.id.setting_quake_radius, getString(R.string.earthquake_radius_value,
-                EarthquakeFeed.alertRadius(preferences)), this::addEarthquakeRadius);
-        choice(screen, R.id.setting_quake_magnitude, EarthquakeTab.magnitudeOptions(this),
-                () -> EarthquakeTab.magnitudeIndex(preferences.getInt(EarthquakeFeed.MINIMUM_MAGNITUDE_KEY, 0)),
+                EarthquakePreferences.radius(preferences)), this::addEarthquakeRadius);
+        choice(screen, R.id.setting_quake_magnitude, EarthquakePreferences.magnitudeOptions(this),
+                () -> EarthquakePreferences.magnitudeIndex(EarthquakePreferences.minimumMagnitude(preferences)),
                 index -> preferences.edit()
-                        .putInt(EarthquakeFeed.MINIMUM_MAGNITUDE_KEY, EarthquakeTab.magnitudeThreshold(index)).apply());
+                        .putInt(EarthquakePreferences.MINIMUM_MAGNITUDE_KEY, EarthquakePreferences.magnitudeThreshold(index)).apply());
 
         String[] options = {getString(R.string.iss_alert_off), getString(R.string.iss_alert_at_start),
                 getString(R.string.iss_alert_lead, 5), getString(R.string.iss_alert_lead, 10),
@@ -301,16 +297,16 @@ public final class SettingsActivity extends Activity {
         SeekBar slider = page.findViewById(R.id.radius_slider);
         row.title().setLabelFor(slider.getId());
         slider.setMin(1);
-        slider.setMax(EarthquakeFeed.MAX_RADIUS / EarthquakeFeed.RADIUS_STEP_KM);
-        int radius = EarthquakeFeed.alertRadius(preferences);
-        slider.setProgress(radius / EarthquakeFeed.RADIUS_STEP_KM);
+        slider.setMax(EarthquakePreferences.MAX_RADIUS / EarthquakePreferences.RADIUS_STEP_KM);
+        int radius = EarthquakePreferences.radius(preferences);
+        slider.setProgress(radius / EarthquakePreferences.RADIUS_STEP_KM);
         slider.setKeyProgressIncrement(1);
         row.setValue(getString(R.string.earthquake_radius_value, radius));
         slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar view, int progress, boolean fromUser) {
-                int kilometers = progress * EarthquakeFeed.RADIUS_STEP_KM;
+                int kilometers = progress * EarthquakePreferences.RADIUS_STEP_KM;
                 row.setValue(getString(R.string.earthquake_radius_value, kilometers));
-                if (fromUser) preferences.edit().putInt(EarthquakeFeed.RADIUS_KEY, kilometers).apply();
+                if (fromUser) preferences.edit().putInt(EarthquakePreferences.RADIUS_KEY, kilometers).apply();
             }
             @Override public void onStartTrackingTouch(SeekBar view) {}
             @Override public void onStopTrackingTouch(SeekBar view) {}

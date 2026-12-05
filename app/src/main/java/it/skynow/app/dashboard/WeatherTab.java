@@ -1,12 +1,8 @@
 package it.skynow.app.dashboard;
 
-import it.skynow.app.net.Background;
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Typeface;
-import android.os.Handler;
-import android.os.Looper;
-import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,8 +16,6 @@ import it.skynow.app.ui.SkyViews;
 import it.skynow.app.weather.AirQualityBand;
 import it.skynow.app.weather.DailyWeather;
 import it.skynow.app.weather.ForecastSeries;
-import it.skynow.app.weather.MeteoAlarm;
-import it.skynow.app.weather.WarningTitles;
 import it.skynow.app.weather.WeatherCodes;
 import it.skynow.app.weather.views.FreezingLevelGauge;
 import it.skynow.app.weather.views.HumidityGauge;
@@ -35,9 +29,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.CompletableFuture;
 import org.json.JSONObject;
 
 /** The Weather dashboard tab: current conditions, warnings, hourly and 10-day forecasts, and a day's details. */
@@ -64,7 +56,6 @@ public final class WeatherTab {
     private final Activity activity;
     private final SkyViews views;
     private final Host host;
-    private final Handler main = new Handler(Looper.getMainLooper());
 
     // The forecast the tab was last attached with.
     private LinearLayout page;
@@ -73,17 +64,14 @@ public final class WeatherTab {
     private double latitude;
     private double longitude;
 
-    private LinearLayout regionalWarnings;
-    private List<MeteoAlarm.Warning> warnings = List.of();
-    private long warningsAttempt;
-    private boolean warningsLoading;
-    private Instant nextWarningChange;
+    private final WeatherWarnings warnings;
     private View hourlyDetails;
 
     public WeatherTab(Activity activity, SkyViews views, Host host) {
         this.activity = activity;
         this.views = views;
         this.host = host;
+        warnings = new WeatherWarnings(activity, views, host);
     }
 
     private Formats formats() {
@@ -169,10 +157,7 @@ public final class WeatherTab {
                 ((LinearLayout) now).addView(summary, 1, new LinearLayout.LayoutParams(-1, -2));
             }
             page.addView(now);
-            regionalWarnings = views.column();
-            page.addView(regionalWarnings);
-            renderWarnings(Instant.now());
-            refreshWarnings();
+            warnings.attach(page, Instant.now());
             forecast(hourly, todayHour, todayHour + 24, true);
             title(activity.getString(R.string.forecast_10_days));
             for (int index = 0; index < forecastDays; index++) {
@@ -274,18 +259,17 @@ public final class WeatherTab {
 
     /** Forgets the views of a page that is being replaced. */
     public void detach() {
-        regionalWarnings = null;
+        warnings.detach();
     }
 
     /** Minute update: expire or start warnings and reload the feed when due. */
     public void tick(Instant now) {
-        if (nextWarningChange != null && !now.isBefore(nextWarningChange)) renderWarnings(now);
-        refreshWarnings();
+        warnings.tick(now);
     }
 
     /** Lets a manual refresh reload the warnings immediately. */
     public void resetRefreshThrottles() {
-        warningsAttempt = 0;
+        warnings.resetRefreshThrottle();
     }
 
     private void forecast(JSONObject hourly, int start, int end, boolean now) {
@@ -321,61 +305,12 @@ public final class WeatherTab {
 
 
     public void refreshWarnings() {
-        long elapsed = SystemClock.elapsedRealtime();
-        if (!host.inItaly() || host.selectedRegion().isEmpty() || warningsLoading
-                || (warningsAttempt != 0 && elapsed - warningsAttempt < 15 * 60 * 1000L)) return;
-        warningsAttempt = elapsed;
-        warningsLoading = true;
-        CompletableFuture.supplyAsync(() -> {
-            try {
-                return MeteoAlarm.warnings();
-            } catch (Exception error) {
-                android.util.Log.w("MeteoAlarm", "Warning feed unavailable", error);
-                return null;
-            }
-        }, Background.IO).thenAccept(result -> main.post(() -> {
-            if (activity.isDestroyed()) return;
-            warningsLoading = false;
-            warnings = result == null ? List.of() : result;
-            renderWarnings(Instant.now());
-        }));
+        warnings.refresh();
     }
-
 
     public void renderWarnings(Instant now) {
-        nextWarningChange = null;
-        if (regionalWarnings == null) return;
-        regionalWarnings.removeAllViews();
-        if (!host.inItaly() || host.selectedRegion().isEmpty()) return;
-        String region = MeteoAlarm.regionKey(host.selectedRegion());
-        DateTimeFormatter validity = DateTimeFormatter.ofPattern("EEE d MMM, " + (formats().clock24 ? "HH:mm" : "h:mm a"), formats().appLocale())
-                .withZone(ZoneId.of("Europe/Rome"));
-        for (MeteoAlarm.Warning warning : warnings) {
-            if (!MeteoAlarm.regionKey(warning.area).equals(region) || !now.isBefore(warning.expires)) continue;
-            boolean active = !now.isBefore(warning.start);
-            Instant change = active ? warning.expires : warning.start;
-            if (nextWarningChange == null || change.isBefore(nextWarningChange)) {
-                nextWarningChange = change;
-            }
-            LinearLayout banner = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.weather_warning, regionalWarnings, false);
-            String event = warning.event.toLowerCase(Locale.ROOT);
-            int color = event.startsWith("red ") ? activity.getColor(R.color.signal_red)
-                    : event.startsWith("orange ") ? activity.getColor(R.color.signal_orange) : activity.getColor(R.color.signal_yellow);
-            banner.setBackground(views.background(SignalColors.tint(color), 12));
-            ((TextView) banner.findViewById(R.id.warning_title)).setText(WarningTitles.title(activity, warning.event));
-            if (active) {
-                LinearLayout.LayoutParams badgeSize = new LinearLayout.LayoutParams(-2, -2);
-                badgeSize.setMarginStart(views.dp(8));
-                ((LinearLayout) banner.findViewById(R.id.warning_title_row)).addView(views.nowBadge(), badgeSize);
-            }
-            ((TextView) banner.findViewById(R.id.warning_details)).setText(activity.getString(R.string.regional_warning_validity,
-                    warning.area, validity.format(warning.start), validity.format(warning.expires)));
-            banner.setOnClickListener(v -> activity.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
-                    android.net.Uri.parse(warning.url()))));
-            regionalWarnings.addView(banner);
-        }
+        warnings.render(now);
     }
-
 
     private void details(JSONObject hourly, JSONObject daily, int index, int start, int end, boolean now) {
         title(activity.getString(R.string.hourly_details));

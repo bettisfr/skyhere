@@ -1,7 +1,7 @@
 package it.skynow.app.maps;
 
+import it.skynow.app.seismic.EarthquakePreferences;
 import it.skynow.app.net.Background;
-import it.skynow.app.net.HttpText;
 import it.skynow.app.R;
 import it.skynow.app.SkyTheme;
 import it.skynow.app.astronomy.AuroraForecast;
@@ -20,7 +20,6 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
 import java.io.IOException;
-import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -47,11 +46,6 @@ public final class RadarActivity extends Activity {
             this.title = title;
         }
     }
-    private static final String METADATA = "https://radar-api.protezionecivile.it/findLastProductByType?type=SRI";
-    private static final String LIGHTNING_ROOT = "https://s3-prod-dpc-radar-webp-cache.s3.eu-south-1.amazonaws.com/LGT/lgt_5min_";
-    private static final int RADAR_FRAME_COUNT = 13;
-    private static final long LIGHTNING_STEP_MS = Duration.ofMinutes(5).toMillis();
-    private static final long LIGHTNING_MAX_AGE_MS = Duration.ofMinutes(20).toMillis();
     private static final String USER_AGENT_PROJECT = " (+https://github.com/bettisfr/skyhere)";
     private final ExecutorService network = Executors.newSingleThreadExecutor();
     private WebView web;
@@ -129,16 +123,10 @@ public final class RadarActivity extends Activity {
                 if (!page.equals(url) || isFinishing()) return;
                 view.evaluateJavascript("initialize(" + parameters() + ")", null);
                 if (layer == Layer.AIR_QUALITY || layer == Layer.ECLIPSE || selectedEarthquake != null) return;
-                if (layer == Layer.RADAR) Background.IO.execute(RadarActivity.this::loadInternationalRadar);
-                network.execute(() -> {
-                    switch (layer) {
-                        case AURORA: loadAurora(); break;
-                        case SATELLITE: loadSatellite(); break;
-                        case EARTHQUAKES: loadEarthquakes(); break;
-                        case RAINVIEWER: loadInternationalRadar(); break;
-                        default: loadLatest();
-                    }
-                });
+                MapLayerLoader loader = new MapLayerLoader(RadarActivity.this, getIntent(), earthquakeCatalog(),
+                        userAgent(), code -> runOnUiThread(() -> evaluate(code)));
+                if (layer == Layer.RADAR) Background.IO.execute(loader::loadInternationalRadar);
+                network.execute(() -> loader.load(layer));
             }
         });
         setContentView(screen);
@@ -161,7 +149,7 @@ public final class RadarActivity extends Activity {
                 return result;
             }
             if (layer == Layer.EARTHQUAKES) {
-                int radius = options.getIntExtra("radiusKm", EarthquakeFeed.DEFAULT_RADIUS);
+                int radius = options.getIntExtra("radiusKm", EarthquakePreferences.DEFAULT_RADIUS);
                 int minimum = options.getIntExtra("minimumMagnitude", 0);
                 result.put("radiusKm", radius);
                 String scope = getString(R.string.earthquake_map_scope, radius);
@@ -244,131 +232,19 @@ public final class RadarActivity extends Activity {
             result.put("play", getString(R.string.radar_play));
             result.put("pause", getString(R.string.radar_pause));
             result.put("international", layer == Layer.RAINVIEWER);
-            result.put("frameCount", RADAR_FRAME_COUNT);
+            result.put("frameCount", MapLayerLoader.RADAR_FRAME_COUNT);
             result.put("providerLabel", getString(R.string.radar_provider));
             result.put("lightning", getString(R.string.radar_lightning));
-            result.put("lightningMaxAge", LIGHTNING_MAX_AGE_MS);
+            result.put("lightningMaxAge", MapLayerLoader.LIGHTNING_MAX_AGE_MS);
         } catch (JSONException error) {
             throw new IllegalStateException(error);
         }
         return result;
     }
 
-    private void loadSatellite() {
-        try {
-            JSONObject products = null;
-            try {
-                products = SatelliteImagery.regionalFrames(getIntent().getDoubleExtra("lat", 42),
-                        getIntent().getDoubleExtra("lon", 12));
-            } catch (Exception unavailable) {
-                android.util.Log.w("SkyHere", "Meteosat imagery unavailable", unavailable);
-            }
-            if (products == null) {
-                org.json.JSONArray frames = SatelliteImagery.recentFrames();
-                if (frames.length() == 0) {
-                    showMapError(R.string.satellite_unavailable);
-                    return;
-                }
-                products = new JSONObject().put("infrared", new JSONObject().put("frames", frames));
-            }
-            String payload = products.toString();
-            runOnUiThread(() -> evaluate("setProducts(" + payload + ")"));
-        } catch (Exception error) {
-            android.util.Log.w("SkyHere", "NOAA satellite imagery unavailable", error);
-            showMapError(R.string.satellite_unavailable);
-        }
-    }
-
-    private void showMapError(int message) {
-        runOnUiThread(() -> evaluate("status(" + JSONObject.quote(getString(message)) + ")"));
-    }
-
     private EarthquakeFeed.Catalog earthquakeCatalog() {
         String catalog = getIntent().getStringExtra("earthquakeCatalog");
         return catalog == null ? EarthquakeFeed.Catalog.INGV : EarthquakeFeed.Catalog.valueOf(catalog);
-    }
-
-    private void loadEarthquakes() {
-        Intent options = getIntent();
-        try {
-            org.json.JSONArray events = new org.json.JSONArray();
-            int minimum = options.getIntExtra("minimumMagnitude", 0);
-            for (EarthquakeFeed.Event event : EarthquakeFeed.recent(options.getDoubleExtra("lat", 42),
-                    options.getDoubleExtra("lon", 12), options.getIntExtra("radiusKm", EarthquakeFeed.DEFAULT_RADIUS),
-                    earthquakeCatalog())) {
-                if (event.matchesMagnitude(minimum)) events.put(event.mapData());
-            }
-            runOnUiThread(() -> evaluate("showEarthquakes(" + events + ")"));
-        } catch (Exception error) {
-            android.util.Log.w("SkyHere", "Earthquake map unavailable", error);
-            showMapError(R.string.earthquake_unavailable);
-        }
-    }
-
-    private void loadAurora() {
-        try {
-            AuroraForecast forecast = AuroraForecast.load();
-            if (!forecast.isCurrentAt(java.time.Instant.now())) {
-                runOnUiThread(() -> evaluate("status(" + JSONObject.quote(getString(R.string.aurora_unavailable)) + ")"));
-                return;
-            }
-            String grid = forecast.mapGrid();
-            runOnUiThread(() -> evaluate("setAurora(" + JSONObject.quote(grid) + ","
-                    + forecast.forecastTime.toEpochMilli() + ")"));
-        } catch (Exception error) {
-            android.util.Log.w("SkyHere", "NOAA aurora map unavailable", error);
-            runOnUiThread(() -> evaluate("status(" + JSONObject.quote(getString(R.string.aurora_unavailable)) + ")"));
-        }
-    }
-
-
-    private void loadInternationalRadar() {
-        try {
-            double latitude = getIntent().getDoubleExtra("lat", 42);
-            double longitude = getIntent().getDoubleExtra("lon", 12);
-            if (!RainViewerRadar.covers(latitude, longitude, userAgent())) {
-                runOnUiThread(() -> evaluate("setRadarError(true," + JSONObject.quote(getString(R.string.radar_no_coverage)) + ")"));
-                return;
-            }
-            JSONArray frames = RainViewerRadar.frames(userAgent());
-            runOnUiThread(() -> evaluate("setRainViewerFrames(" + frames + ")"));
-        } catch (Exception error) {
-            android.util.Log.w("SkyHere", "RainViewer radar unavailable", error);
-            runOnUiThread(() -> evaluate("setRadarError(true," + JSONObject.quote(getString(R.string.radar_unavailable)) + ")"));
-        }
-    }
-
-    private void loadLatest() {
-        try {
-            JSONObject product = new JSONObject(HttpText.read(METADATA, 8000,
-                    "Origin", "https://radar.protezionecivile.it", "User-Agent", userAgent()))
-                    .getJSONArray("lastProducts").getJSONObject(0);
-            long time = product.getLong("time");
-            long step = Duration.parse(product.getString("period")).toMillis();
-            runOnUiThread(() -> evaluate("setRadarTime(" + time + "," + step + ")"));
-            loadLightning(time, step);
-        } catch (Exception error) {
-            android.util.Log.w("SkyHere", "Radar-DPC metadata unavailable", error);
-            runOnUiThread(() -> evaluate("setRadarError(false," + JSONObject.quote(getString(R.string.radar_unavailable)) + ")"));
-        }
-    }
-
-    private void loadLightning(long latest, long radarStep) {
-        long newestBin = Math.floorDiv(latest, LIGHTNING_STEP_MS) * LIGHTNING_STEP_MS;
-        long oldest = latest - (RADAR_FRAME_COUNT - 1) * radarStep - LIGHTNING_MAX_AGE_MS;
-        for (long time = newestBin; time >= oldest && !Thread.currentThread().isInterrupted();
-             time -= LIGHTNING_STEP_MS) {
-            try {
-                // The public bucket answers 403 or 404 for a missing time slot.
-                byte[] frame = HttpText.bytesIfOk(LIGHTNING_ROOT + time + ".bin", 2000, "User-Agent", userAgent());
-                if (frame == null) continue;
-                String encoded = android.util.Base64.encodeToString(frame, android.util.Base64.NO_WRAP);
-                long binTime = time;
-                runOnUiThread(() -> evaluate("setLightningFrame(" + binTime + "," + JSONObject.quote(encoded) + ")"));
-            } catch (IOException error) {
-                android.util.Log.d("SkyHere", "Radar-DPC lightning frame unavailable", error);
-            }
-        }
     }
 
     private void evaluate(String code) {
