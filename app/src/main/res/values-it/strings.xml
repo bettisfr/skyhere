@@ -366,7 +366,7 @@
     <string name="eclipse_totality_band">Fascia di totalità</string>
     <string name="eclipse_open_timeanddate">Apri su Timeanddate</string>
     <string name="earthquake_map">Mappa dei terremoti</string>
-    <string name="earthquake_open_event">Apri su INGV</string>
+    <string name="earthquake_open_event">Apri su %1$s</string>
     <string name="earthquake_map_title">Terremoti · %1$s</string>
     <string name="earthquake_scope">Ultimi 7 giorni · Entro %1$d km dalla posizione attuale</string>
     <string name="earthquake_location_required">Serve la posizione attuale per mostrare i terremoti vicini</string>
@@ -387,7 +387,6 @@
     <string name="earthquake_radius_value">%1$d km</string>
     <string name="earthquake_credit">Terremoti · INGV, CC BY 4.0</string>
     <string name="aqi_extreme_short">Estrema</string>
-    <string name="air_quality_map_coverage">La mappa CAMS copre l’Europa</string>
     <string name="air_quality_map_zoom_in">Ingrandisci la mappa per vedere i dati sulla qualità dell’aria</string>
     <string name="air_quality_map_credit">Mappa qualità dell’aria · CAMS / Open-Meteo</string>
     <string name="air_quality_eea_credit">Mappa qualità dell’aria · Agenzia europea dell’ambiente</string>

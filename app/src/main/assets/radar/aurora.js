@@ -117,10 +117,11 @@ function fillAuroraPopup() {
 
 const aqiEndpoint = 'https://air-quality-api.open-meteo.com/v1/air-quality';
 const eeaEndpoint = 'https://air.discomap.eea.europa.eu/arcgis/rest/services/AQMobile_2025/MOSAIC_GLOBAL_AQI/ImageServer';
-const aqiCoverage = [[30, -25], [72, 45]];
-const aqiCellSize = 0.1;
+const europeanAqiCoverage = [[30, -25], [72, 45]];
+const europeanAqi = {domain: 'cams_europe', cellSize: 0.1};
+const globalAqi = {domain: 'cams_global', cellSize: 0.4};
 const maxAqiCells = 750;
-let airQualityLayer, airQualityRenderer, loadedAqiBounds, loadedAqiTime = 0;
+let airQualityLayer, airQualityRenderer, loadedAqiBounds, loadedAqiModel, loadedAqiTime = 0;
 let aqiRequest, aqiTimer;
 let eeaOverlay, eeaTime, eeaRetryAfter = 0, aqiGeneration = 0;
 
@@ -147,7 +148,8 @@ async function showAirQuality() {
     if (aqiRequest) aqiRequest.abort();
     aqiRequest = null;
     const bounds = map.getBounds();
-    if (aqiBounds(bounds) && Date.now() >= eeaRetryAfter) {
+    const europe = L.latLngBounds(europeanAqiCoverage).contains(bounds);
+    if (europe && Date.now() >= eeaRetryAfter) {
         status(strings.loading);
         try {
             const time = Math.floor(Date.now() / 3600000) * 3600000 - 3 * 3600000;
@@ -170,7 +172,7 @@ async function showAirQuality() {
     if (eeaOverlay) eeaOverlay.remove();
     eeaOverlay = null;
     setAqiSource(false);
-    showAirQualityCells();
+    showAirQualityCells(europe ? europeanAqi : globalAqi);
 }
 
 async function eeaRequest(path, params, read) {
@@ -243,62 +245,77 @@ async function showEeaReading({latlng}) {
     }
 }
 
-function aqiBounds(view) {
-    const coverage = L.latLngBounds(aqiCoverage);
-    if (!coverage.intersects(view)) return null;
+function aqiBounds(view, model) {
+    const coverage = model === europeanAqi ? L.latLngBounds(europeanAqiCoverage) : null;
+    const step = model.cellSize;
     return L.latLngBounds([
-        [Math.max(coverage.getSouth(), Math.floor(view.getSouth() * 10) / 10),
-         Math.max(coverage.getWest(), Math.floor(view.getWest() * 10) / 10)],
-        [Math.min(coverage.getNorth(), Math.ceil(view.getNorth() * 10) / 10),
-         Math.min(coverage.getEast(), Math.ceil(view.getEast() * 10) / 10)],
+        [Math.max(coverage?.getSouth() ?? -85, Math.floor(view.getSouth() / step) * step),
+         Math.max(coverage?.getWest() ?? -Infinity, Math.floor(view.getWest() / step) * step)],
+        [Math.min(coverage?.getNorth() ?? 85, Math.ceil(view.getNorth() / step) * step),
+         Math.min(coverage?.getEast() ?? Infinity, Math.ceil(view.getEast() / step) * step)],
     ]);
 }
 
-function exceedsAqiCellLimit(bounds) {
-    const rows = Math.ceil((bounds.getNorth() - bounds.getSouth()) / aqiCellSize) + 1;
-    const columns = Math.ceil((bounds.getEast() - bounds.getWest()) / aqiCellSize) + 1;
+function exceedsAqiCellLimit(bounds, model) {
+    const rows = Math.ceil((bounds.getNorth() - bounds.getSouth()) / model.cellSize) + 1;
+    const columns = Math.ceil((bounds.getEast() - bounds.getWest()) / model.cellSize) + 1;
     return rows * columns > maxAqiCells;
 }
 
-async function showAirQualityCells() {
-    const bounds = aqiBounds(map.getBounds());
-    if (!bounds || exceedsAqiCellLimit(bounds)) {
+function aqiLongitudeSlices(bounds) {
+    const west = bounds.getWest();
+    const east = bounds.getEast();
+    const offset = Math.floor((west + 180) / 360) * 360;
+    const boundary = 180 + offset;
+    const slices = [{west: west - offset, east: Math.min(east, boundary) - offset, offset}];
+    if (east > boundary) slices.push({west: -180, east: east - offset - 360, offset: offset + 360});
+    return slices;
+}
+
+async function showAirQualityCells(model) {
+    const bounds = aqiBounds(map.getBounds(), model);
+    if (bounds.getEast() - bounds.getWest() >= 360 || exceedsAqiCellLimit(bounds, model)) {
         if (aqiRequest) aqiRequest.abort();
         aqiRequest = null;
         airQualityLayer.remove();
-        status(bounds ? strings.zoomIn : strings.coverage);
+        status(strings.zoomIn);
         return;
     }
     airQualityLayer.addTo(map);
-    if (loadedAqiBounds && loadedAqiBounds.contains(bounds) && Date.now() - loadedAqiTime < 5 * 60_000) {
+    if (loadedAqiModel === model && loadedAqiBounds?.contains(bounds) && Date.now() - loadedAqiTime < 5 * 60_000) {
         if (aqiRequest) aqiRequest.abort();
         aqiRequest = null;
         status('');
         return;
     }
-    const padded = aqiBounds(map.getBounds().pad(.12));
-    const requested = exceedsAqiCellLimit(padded) ? bounds : padded;
+    const padded = aqiBounds(map.getBounds().pad(.12), model);
+    const requested = padded.getEast() - padded.getWest() >= 360 || exceedsAqiCellLimit(padded, model) ? bounds : padded;
+    if (loadedAqiModel !== model) airQualityLayer.clearLayers();
     if (aqiRequest) aqiRequest.abort();
     const request = new AbortController();
     aqiRequest = request;
     const timeout = setTimeout(() => request.abort(), 8000);
-    const params = new URLSearchParams({
-        bounding_box: [requested.getSouth(), requested.getWest(), requested.getNorth(), requested.getEast()].join(','),
-        current: 'european_aqi', domains: 'cams_europe', cell_selection: 'nearest', timeformat: 'unixtime',
-    });
     status(strings.loading);
     try {
-        const response = await fetch(aqiEndpoint + '?' + params, {signal: request.signal});
-        if (!response.ok) throw new Error('Air quality API unavailable');
-        const result = await response.json();
+        const cells = await Promise.all(aqiLongitudeSlices(requested).map(async ({west, east, offset}) => {
+            const params = new URLSearchParams({
+                bounding_box: [requested.getSouth(), west, requested.getNorth(), east].join(','),
+                current: 'european_aqi', domains: model.domain, cell_selection: 'nearest', timeformat: 'unixtime',
+            });
+            const response = await fetch(aqiEndpoint + '?' + params, {signal: request.signal});
+            if (!response.ok) throw new Error('Air quality API unavailable');
+            const result = await response.json();
+            const locations = Array.isArray(result) ? result : [result];
+            return locations.map(location => ({...location, longitude: location.longitude + offset}));
+        }));
         if (aqiRequest !== request || request.signal.aborted) return;
-        const locations = Array.isArray(result) ? result : [result];
-        const valid = locations.filter(location => Number.isFinite(location.current?.european_aqi)
+        const valid = cells.flat().filter(location => Number.isFinite(location.current?.european_aqi)
             && Number.isFinite(location.current?.time));
         if (!valid.length) throw new Error('No air quality values');
         airQualityLayer.clearLayers();
-        for (const location of valid) addAqiCell(location);
+        for (const location of valid) addAqiCell(location, model.cellSize);
         loadedAqiBounds = requested;
+        loadedAqiModel = model;
         loadedAqiTime = Date.now();
         document.getElementById('forecast').textContent = strings.forecast + ' · '
             + timeFormat.format(valid[0].current.time * 1000);
@@ -312,11 +329,11 @@ async function showAirQualityCells() {
     }
 }
 
-function addAqiCell(location) {
-    // The API returns centres of the native CAMS Europe 0.1° cells.
+function addAqiCell(location, cellSize) {
+    // The API returns centres of the native CAMS cells.
     const lat = Math.round(location.latitude * 10000) / 10000;
     const lon = Math.round(location.longitude * 10000) / 10000;
-    const half = aqiCellSize / 2;
+    const half = cellSize / 2;
     const aqi = Math.round(location.current.european_aqi);
     const band = strings.bands.find(candidate => aqi <= candidate.upper);
     if (!band) return;

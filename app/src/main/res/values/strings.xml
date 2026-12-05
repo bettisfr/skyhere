@@ -370,7 +370,7 @@
     <string name="eclipse_totality_band">Path of totality</string>
     <string name="eclipse_open_timeanddate">Open on Timeanddate</string>
     <string name="earthquake_map">Earthquake map</string>
-    <string name="earthquake_open_event">Open on INGV</string>
+    <string name="earthquake_open_event">Open on %1$s</string>
     <string name="earthquake_map_title">Earthquakes · %1$s</string>
     <string name="earthquake_scope">Last 7 days · Within %1$d km of your current location</string>
     <string name="earthquake_location_required">Current location is needed to show nearby earthquakes</string>
@@ -391,7 +391,6 @@
     <string name="earthquake_radius_value">%1$d km</string>
     <string name="earthquake_credit">Earthquakes · INGV, CC BY 4.0</string>
     <string name="aqi_extreme_short">Extreme</string>
-    <string name="air_quality_map_coverage">CAMS air quality map covers Europe</string>
     <string name="air_quality_map_zoom_in">Zoom in to see the air quality grid</string>
     <string name="air_quality_map_credit">Air quality map · CAMS / Open-Meteo</string>
     <string name="air_quality_eea_credit">Air quality map · European Environment Agency</string>

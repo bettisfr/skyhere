@@ -37,6 +37,10 @@ public final class EarthquakeTab {
     public interface Host {
         /** Whether the forecast location is in Italy. */
         boolean inItaly();
+        double selectedLatitude();
+        double selectedLongitude();
+        String selectedPlace();
+        ZoneId selectedZone();
         double deviceLatitude();
         double deviceLongitude();
         /** ISO country of the phone's location, or empty while unknown. */
@@ -51,7 +55,6 @@ public final class EarthquakeTab {
     private final Host host;
     private int radiusKm;
     private int minimumMagnitude;
-    private TextView title;
     private LinearLayout eventsPanel;
     private LinearLayout seismogramPanel;
     private Spinner station;
@@ -61,12 +64,6 @@ public final class EarthquakeTab {
         this.activity = activity;
         this.views = views;
         this.host = host;
-    }
-
-    /** INGV covers Italy, so the tab is offered only there and only while the phone is not known to be abroad. */
-    public boolean isAvailable() {
-        String country = host.deviceCountry();
-        return host.inItaly() && (country.isEmpty() || "IT".equalsIgnoreCase(country));
     }
 
     /** Reads the alert radius and magnitude filter; returns whether either changed. */
@@ -82,7 +79,6 @@ public final class EarthquakeTab {
     /** Builds the tab at the end of {@code page} and starts loading events. */
     public void attach(LinearLayout page) {
         activity.getLayoutInflater().inflate(R.layout.earthquake_tab, page, true);
-        title = page.findViewById(R.id.quake_title);
         seismogramPanel = page.findViewById(R.id.quake_seismograms);
         eventsPanel = page.findViewById(R.id.quake_events);
         station = page.findViewById(R.id.quake_station);
@@ -93,7 +89,6 @@ public final class EarthquakeTab {
 
     /** Forgets the views of a page that is being replaced. */
     public void detach() {
-        title = null;
         eventsPanel = null;
         seismogramPanel = null;
         station = null;
@@ -103,11 +98,8 @@ public final class EarthquakeTab {
     public void refresh() {
         LinearLayout panel = eventsPanel;
         if (panel == null) return;
-        boolean show = isAvailable();
-        renderSeismograms(show);
-        title.setVisibility(show ? View.VISIBLE : View.GONE);
-        panel.setVisibility(show ? View.VISIBLE : View.GONE);
-        if (!show) return;
+        boolean italy = host.inItaly();
+        renderSeismograms(italy && "IT".equalsIgnoreCase(host.deviceCountry()));
 
         Button map = panel.findViewById(R.id.quake_map);
         TextView scope = panel.findViewById(R.id.quake_scope);
@@ -120,33 +112,35 @@ public final class EarthquakeTab {
         status.setVisibility(View.VISIBLE);
         rows.removeAllViews();
         more.setVisibility(View.GONE);
-        double lat = host.deviceLatitude();
-        double lon = host.deviceLongitude();
-        if (!"IT".equalsIgnoreCase(host.deviceCountry()) || !Double.isFinite(lat) || !Double.isFinite(lon)) {
+        double lat = italy ? host.deviceLatitude() : host.selectedLatitude();
+        double lon = italy ? host.deviceLongitude() : host.selectedLongitude();
+        if ((italy && !"IT".equalsIgnoreCase(host.deviceCountry())) || !Double.isFinite(lat) || !Double.isFinite(lon)) {
             status.setText(R.string.earthquake_location_required);
             return;
         }
         int radius = radiusKm;
         int magnitude = minimumMagnitude;
-        String place = host.devicePlace();
+        String place = italy ? host.devicePlace() : host.selectedPlace();
+        ZoneId zone = italy ? ITALY : host.selectedZone();
         map.setOnClickListener(v -> activity.startActivity(
                 new Intent(activity, RadarActivity.class)
                         .putExtra("layer", RadarActivity.Layer.EARTHQUAKES.name())
                         .putExtra("place", place == null ? activity.getString(R.string.current_location) : place)
                         .putExtra("lat", lat).putExtra("lon", lon).putExtra("radiusKm", radius)
                         .putExtra("minimumMagnitude", magnitude)
-                        .putExtra("timeZone", ITALY.getId()).putExtra("clock24", host.formats().clock24)));
+                        .putExtra("usgs", !italy).putExtra("timeZone", zone.getId()).putExtra("clock24", host.formats().clock24)));
         map.setVisibility(View.VISIBLE);
         String magnitudeFilter = magnitude == 0 ? activity.getString(R.string.earthquake_all_magnitudes)
                 : activity.getString(R.string.earthquake_minimum_magnitude_value, magnitude);
-        scope.setText(activity.getString(R.string.earthquake_scope, radius) + "\n" + magnitudeFilter);
+        scope.setText(activity.getString(italy ? R.string.earthquake_scope : R.string.earthquake_map_scope, radius)
+                + " · " + (italy ? "INGV" : "USGS") + "\n" + magnitudeFilter);
         scope.setVisibility(View.VISIBLE);
         status.setText(R.string.earthquake_loading);
         CompletableFuture.supplyAsync(() -> {
             try {
-                return EarthquakeFeed.recent(lat, lon, radius);
+                return EarthquakeFeed.recent(lat, lon, radius, !italy);
             } catch (Exception error) {
-                android.util.Log.w("SkyHere", "INGV events unavailable", error);
+                android.util.Log.w("SkyHere", "Earthquake events unavailable", error);
                 return null;
             }
         }, Background.IO).thenAccept(events -> activity.runOnUiThread(() -> {
@@ -164,8 +158,8 @@ public final class EarthquakeTab {
                 return;
             }
             status.setVisibility(View.GONE);
-            more.setOnClickListener(v -> appendEvents(rows, more, visible, lat, lon));
-            appendEvents(rows, more, visible, lat, lon);
+            more.setOnClickListener(v -> appendEvents(rows, more, visible, lat, lon, zone));
+            appendEvents(rows, more, visible, lat, lon, zone);
         }));
     }
 
@@ -201,12 +195,12 @@ public final class EarthquakeTab {
         station.setSelection(Math.max(0, nearest.indexOf(selected)));
     }
 
-    private void appendEvents(LinearLayout rows, Button more, List<EarthquakeFeed.Event> events, double lat, double lon) {
+    private void appendEvents(LinearLayout rows, Button more, List<EarthquakeFeed.Event> events, double lat, double lon, ZoneId zone) {
         Formats formats = host.formats();
         int start = rows.getChildCount();
         int end = Math.min(start + PAGE_SIZE, events.size());
         DateTimeFormatter date = DateTimeFormatter.ofPattern("EEE d MMM, " + (formats.clock24 ? "HH:mm" : "h:mm a"),
-                formats.appLocale()).withZone(ITALY);
+                formats.appLocale()).withZone(zone);
         float[] distance = new float[1];
         for (int i = start; i < end; i++) {
             EarthquakeFeed.Event event = events.get(i);
@@ -223,19 +217,19 @@ public final class EarthquakeTab {
             ((TextView) entry.findViewById(R.id.event_zone)).setText(event.zone);
             ((TextView) entry.findViewById(R.id.event_details)).setText(activity.getString(R.string.earthquake_details,
                     date.format(event.time), Math.round(distance[0] / 1000), formats.number(event.depth, "%.1f")));
-            entry.setOnClickListener(v -> open(event));
+            entry.setOnClickListener(v -> open(event, zone));
             rows.addView(entry);
         }
         more.setVisibility(end < events.size() ? View.VISIBLE : View.GONE);
     }
 
-    private void open(EarthquakeFeed.Event event) {
+    private void open(EarthquakeFeed.Event event, ZoneId zone) {
         try {
             activity.startActivity(new Intent(activity, RadarActivity.class)
                     .putExtra("layer", RadarActivity.Layer.EARTHQUAKES.name())
                     .putExtra("place", event.zone)
                     .putExtra("selectedEarthquake", event.mapData().toString())
-                    .putExtra("timeZone", ITALY.getId()).putExtra("clock24", host.formats().clock24));
+                    .putExtra("usgs", event.usgs).putExtra("timeZone", zone.getId()).putExtra("clock24", host.formats().clock24));
         } catch (org.json.JSONException error) {
             Toast.makeText(activity, activity.getString(R.string.earthquake_unavailable), Toast.LENGTH_SHORT).show();
         }

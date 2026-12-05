@@ -83,8 +83,6 @@ public final class WeatherTab {
     private long warningsAttempt;
     private boolean warningsLoading;
     private Instant nextWarningChange;
-    private View satelliteMapButton;
-    private Button airQualityMapButton;
     private View hourlyDetails;
     private static final int PRECIPITATION = 0, WIND = 1, HUMIDITY = 2, TEMPERATURE = 3,
             UV = 4, PRESSURE = 5, VISIBILITY = 6, FREEZING = 7;
@@ -120,9 +118,7 @@ public final class WeatherTab {
         return title;
     }
 
-    private void openItalianMap(RadarActivity.Layer layer) {
-        if (host.inItaly()) host.openMap(layer);
-    }
+
 
     /**
      * Builds the dashboard ({@code day} < 0) or the details of forecast day {@code day}
@@ -230,7 +226,6 @@ public final class WeatherTab {
                     current.optDouble("surface_pressure"), current.optDouble("visibility"),
                     current.optDouble("freezing_level_height"));
             airQuality();
-            updateItalianMaps();
             details(hourly, daily, 0, todayHour, todayHour + 24, true);
         } else {
             LinearLayout dates = views.carousel(page);
@@ -289,15 +284,6 @@ public final class WeatherTab {
     /** Forgets the views of a page that is being replaced. */
     public void detach() {
         regionalWarnings = null;
-        satelliteMapButton = null;
-        airQualityMapButton = null;
-    }
-
-    /** Shows satellite and air quality map buttons only for Italian locations. */
-    public void updateItalianMaps() {
-        int visibility = host.inItaly() ? View.VISIBLE : View.GONE;
-        if (satelliteMapButton != null) satelliteMapButton.setVisibility(visibility);
-        if (airQualityMapButton != null) airQualityMapButton.setVisibility(visibility);
     }
 
     /** Minute update: expire or start warnings and reload the feed when due. */
@@ -316,8 +302,7 @@ public final class WeatherTab {
             View heading = inflate(R.layout.weather_hourly_heading);
             heading.findViewById(R.id.hourly_radar).setOnClickListener(v ->
                     host.openMap(host.inItaly() ? RadarActivity.Layer.RADAR : RadarActivity.Layer.RAINVIEWER));
-            satelliteMapButton = heading.findViewById(R.id.hourly_satellite);
-            satelliteMapButton.setOnClickListener(v -> openItalianMap(RadarActivity.Layer.SATELLITE));
+            heading.findViewById(R.id.hourly_satellite).setOnClickListener(v -> host.openMap(RadarActivity.Layer.SATELLITE));
             page.addView(heading);
         } else {
             title(activity.getString(R.string.hourly_forecast));
@@ -645,8 +630,8 @@ public final class WeatherTab {
         GaugeTile air = new GaugeTile(activity, activity.getString(R.string.air_quality))
                 .reading("—").detail(activity.getString(R.string.air_quality_loading));
         LinearLayout tile = air.root;
-        airQualityMapButton = views.iconActionButton(R.string.aurora_map_short, R.drawable.ic_map_air_quality,
-                () -> openItalianMap(RadarActivity.Layer.AIR_QUALITY));
+        Button airQualityMapButton = views.iconActionButton(R.string.aurora_map_short, R.drawable.ic_map_air_quality,
+                () -> host.openMap(RadarActivity.Layer.AIR_QUALITY));
         airQualityMapButton.setContentDescription(activity.getString(R.string.air_quality_map));
         air.heading.addView(airQualityMapButton, new LinearLayout.LayoutParams(-2, -2));
 

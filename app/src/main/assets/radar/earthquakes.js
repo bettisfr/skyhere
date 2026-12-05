@@ -24,6 +24,8 @@ function initialize(parameters) {
     document.getElementById('scope').textContent = config.scope;
     const source = document.getElementById('source');
     source.href = config.source;
+    source.textContent = config.sourceName;
+    document.getElementById("faults").hidden = !config.faults;
     const legend = document.getElementById('legend');
     legend.setAttribute('aria-label', config.magnitudeLabel);
     legend.textContent = config.magnitudeLabel;
@@ -93,6 +95,7 @@ function listenForTaps() {
 
 // The faults of ISPRA ITHACA, loaded only when the reader turns the layer on.
 function setUpFaults() {
+    if (!config.faults) return;
     const toggle = document.getElementById('fault-toggle');
     document.getElementById('fault-title').textContent = config.faults.title;
     // On unless the reader turned the layer off.

@@ -207,18 +207,19 @@ public final class RadarActivity extends Activity {
                 result.put("depthLabel", getString(R.string.earthquake_depth));
                 result.put("magnitudeLabel", getString(R.string.earthquake_magnitude));
                 result.put("magnitudeBands", EarthquakeFeed.magnitudeBands(this));
-                result.put("source", EarthquakeFeed.SOURCE);
-                result.put("faults", faultStrings());
+                boolean usgs = options.getBooleanExtra("usgs", false);
+                result.put("source", usgs ? EarthquakeFeed.USGS_SOURCE : EarthquakeFeed.SOURCE);
+                result.put("sourceName", usgs ? "USGS" : "INGV");
+                if (!usgs) result.put("faults", faultStrings());
                 if (selectedEarthquake != null) {
                     result.put("selectedEvent", new JSONObject(selectedEarthquake));
-                    result.put("openEvent", getString(R.string.earthquake_open_event));
+                    result.put("openEvent", getString(R.string.earthquake_open_event, usgs ? "USGS" : "INGV"));
                 }
                 return result;
             }
             if (layer == Layer.AIR_QUALITY) {
                 result.put("airQuality", true);
                 result.put("source", "https://open-meteo.com/en/docs/air-quality-api");
-                result.put("coverage", getString(R.string.air_quality_map_coverage));
                 result.put("zoomIn", getString(R.string.air_quality_map_zoom_in));
                 result.put("unavailable", getString(R.string.air_quality_unavailable));
                 result.put("mapLabel", getString(R.string.air_quality_map));
@@ -321,12 +322,13 @@ public final class RadarActivity extends Activity {
             org.json.JSONArray events = new org.json.JSONArray();
             int minimum = options.getIntExtra("minimumMagnitude", 0);
             for (EarthquakeFeed.Event event : EarthquakeFeed.recent(options.getDoubleExtra("lat", 42),
-                    options.getDoubleExtra("lon", 12), options.getIntExtra("radiusKm", EarthquakeFeed.DEFAULT_RADIUS))) {
+                    options.getDoubleExtra("lon", 12), options.getIntExtra("radiusKm", EarthquakeFeed.DEFAULT_RADIUS),
+                    options.getBooleanExtra("usgs", false))) {
                 if (event.matchesMagnitude(minimum)) events.put(event.mapData());
             }
             runOnUiThread(() -> evaluate("showEarthquakes(" + events + ")"));
         } catch (Exception error) {
-            android.util.Log.w("SkyHere", "INGV map unavailable", error);
+            android.util.Log.w("SkyHere", "Earthquake map unavailable", error);
             showMapError(R.string.earthquake_unavailable);
         }
     }

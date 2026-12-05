@@ -20,6 +20,7 @@ import org.json.JSONObject;
 
 public final class EarthquakeFeed {
     public static final String SOURCE = "https://terremoti.ingv.it/";
+    public static final String USGS_SOURCE = "https://earthquake.usgs.gov/earthquakes/";
     public static final int DEFAULT_RADIUS = 50;
     public static final int MAX_RADIUS = 500;
     public static final int RADIUS_STEP_KM = 10;
@@ -50,6 +51,7 @@ public final class EarthquakeFeed {
     private static final int PAGE_SIZE = 1000;
     private static final DateTimeFormatter API_TIME = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss")
             .withZone(ZoneOffset.UTC);
+    private static boolean cachedUsgs;
     private static double cachedLatitude, cachedLongitude;
     private static int cachedRadius;
     private static long cacheTime;
@@ -96,11 +98,12 @@ public final class EarthquakeFeed {
         }
     }
 
-    public static synchronized List<Event> recent(double lat, double lon, int radius) throws Exception {
-        if (cachedEvents != null && cachedLatitude == lat && cachedLongitude == lon && cachedRadius == radius
+    public static synchronized List<Event> recent(double lat, double lon, int radius, boolean usgs) throws Exception {
+        if (cachedEvents != null && cachedUsgs == usgs && cachedLatitude == lat && cachedLongitude == lon && cachedRadius == radius
                 && SystemClock.elapsedRealtime() - cacheTime < 5 * 60_000) return cachedEvents;
 
-        List<Event> events = fetch(lat, lon, radius, 7 * 24);
+        List<Event> events = usgs ? fetchUsgs(lat, lon, radius) : fetch(lat, lon, radius, 7 * 24);
+        cachedUsgs = usgs;
         cachedLatitude = lat;
         cachedLongitude = lon;
         cachedRadius = radius;
@@ -137,23 +140,58 @@ public final class EarthquakeFeed {
         return events;
     }
 
+    private static List<Event> fetchUsgs(double lat, double lon, int radius) throws Exception {
+        Instant end = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        String query = "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&eventtype=earthquake"
+                + "&orderby=time&starttime=" + end.minus(7, ChronoUnit.DAYS) + "&endtime=" + end
+                + "&latitude=" + lat + "&longitude=" + lon + "&maxradiuskm=" + radius + "&limit=" + PAGE_SIZE;
+        List<Event> events = new ArrayList<>();
+        for (int offset = 1; ; offset += PAGE_SIZE) {
+            JSONArray features = new JSONObject(HttpText.read(query + "&offset=" + offset)).getJSONArray("features");
+            for (int i = 0; i < features.length(); i++) {
+                JSONObject feature = features.getJSONObject(i);
+                JSONObject properties = feature.getJSONObject("properties");
+                JSONArray coordinates = feature.getJSONObject("geometry").getJSONArray("coordinates");
+                String id = feature.getString("id");
+                double magnitude = properties.optDouble("mag");
+                if (!id.matches("[a-zA-Z0-9_-]+") || !Double.isFinite(magnitude)) continue;
+                String type = properties.isNull("magType") ? "M" : properties.getString("magType");
+                String zone = properties.isNull("place") ? properties.getString("title") : properties.getString("place");
+                events.add(new Event(id, Instant.ofEpochMilli(properties.getLong("time")),
+                        coordinates.getDouble(1), coordinates.getDouble(0), coordinates.getDouble(2),
+                        type, magnitude, zone, true));
+            }
+            if (features.length() < PAGE_SIZE) return events;
+        }
+    }
+
     public static final class Event {
         public final String id, zone, magnitudeType;
         public final Instant time;
         public final double latitude, longitude, depth, magnitude;
 
+        public final boolean usgs;
+
         Event(String[] fields) {
-            id = fields[0];
-            time = Instant.parse(fields[1].endsWith("Z") ? fields[1] : fields[1] + "Z");
-            latitude = Double.parseDouble(fields[2]);
-            longitude = Double.parseDouble(fields[3]);
-            depth = Double.parseDouble(fields[4]);
-            magnitudeType = fields[9];
-            magnitude = Double.parseDouble(fields[10]);
-            zone = fields[12];
+            this(fields[0], Instant.parse(fields[1].endsWith("Z") ? fields[1] : fields[1] + "Z"),
+                    Double.parseDouble(fields[2]), Double.parseDouble(fields[3]), Double.parseDouble(fields[4]),
+                    fields[9], Double.parseDouble(fields[10]), fields[12], false);
         }
 
-        public String url() { return SOURCE + "event/" + id; }
+        private Event(String id, Instant time, double latitude, double longitude, double depth,
+                      String magnitudeType, double magnitude, String zone, boolean usgs) {
+            this.id = id;
+            this.time = time;
+            this.latitude = latitude;
+            this.longitude = longitude;
+            this.depth = depth;
+            this.magnitudeType = magnitudeType;
+            this.magnitude = magnitude;
+            this.zone = zone;
+            this.usgs = usgs;
+        }
+
+        public String url() { return usgs ? USGS_SOURCE + "eventpage/" + id : SOURCE + "event/" + id; }
 
         public boolean matchesMagnitude(int minimum) { return minimum == 0 || magnitude >= minimum; }
 

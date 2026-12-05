@@ -63,6 +63,9 @@ function initialize(parameters) {
 function setProducts(available) {
     products = available;
     modes.hidden = !available.meteosat || !available.infrared;
+    if (!available.meteosat && !available.infrared?.layer && map.getZoom() === 9) {
+        map.setZoom(6, {animate: false});
+    }
     selectMode(available.meteosat ? 'meteosat' : 'infrared');
 }
 

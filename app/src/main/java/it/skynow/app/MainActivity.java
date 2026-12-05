@@ -85,7 +85,6 @@ public final class MainActivity extends Activity {
     private enum DashboardTab { WEATHER, ASTRONOMY, EARTHQUAKES }
     private DashboardTab dashboardTab = DashboardTab.WEATHER;
     private final int[] dashboardOffsets = new int[DashboardTab.values().length];
-    private View earthquakeTabButton;
     private int homeScroll;
     private boolean choosingLocation;
     private android.window.OnBackInvokedCallback appBackCallback;
@@ -128,6 +127,12 @@ public final class MainActivity extends Activity {
         views = new SkyViews(this);
         earthquakes = new EarthquakeTab(this, views, new EarthquakeTab.Host() {
             @Override public boolean inItaly() { return MainActivity.this.inItaly(); }
+            @Override public double selectedLatitude() { return latitude; }
+            @Override public double selectedLongitude() { return longitude; }
+            @Override public String selectedPlace() { return place; }
+            @Override public ZoneId selectedZone() {
+                return data == null ? ZoneId.of("UTC") : ZoneId.of(data.optString("timezone", "UTC"));
+            }
             @Override public double deviceLatitude() { return deviceLatitude; }
             @Override public double deviceLongitude() { return deviceLongitude; }
             @Override public String deviceCountry() { return deviceCountry; }
@@ -366,7 +371,6 @@ public final class MainActivity extends Activity {
                     if (region != null) selectedRegion = region;
                     weather.refreshWarnings();
                     weather.renderWarnings(Instant.now());
-                    updateItalianMaps();
                     earthquakes.refresh();
                     if (!gps) getPreferences(MODE_PRIVATE).edit().putString("countryCode", country).apply();
                 }
@@ -661,7 +665,6 @@ public final class MainActivity extends Activity {
         placeHeader = null;
         weather.detach();
         earthquakes.detach();
-        earthquakeTabButton = null;
         currentLocationTitle = null;
         currentLocationWeather = null;
         canPullToRefresh = false;
@@ -696,7 +699,6 @@ public final class MainActivity extends Activity {
 
     private void render() {
         choosingLocation = false;
-        if (dashboardTab == DashboardTab.EARTHQUAKES && !earthquakes.isAvailable()) dashboardTab = DashboardTab.WEATHER;
         layout();
         if (day < 0) {
             ScrollView target = scroll;
@@ -714,21 +716,12 @@ public final class MainActivity extends Activity {
         weather.attach(page, data, day, latitude, longitude);
     }
 
-    private void updateItalianMaps() {
-        weather.updateItalianMaps();
-        if (earthquakeTabButton != null) earthquakeTabButton.setVisibility(earthquakes.isAvailable() ? View.VISIBLE : View.GONE);
-    }
-
     private void bindDashboardNavigation(View screen) {
         int[] ids = {R.id.tab_weather, R.id.tab_astronomy, R.id.tab_earthquakes};
         for (DashboardTab tab : DashboardTab.values()) {
             View item = screen.findViewById(ids[tab.ordinal()]);
             item.setSelected(tab == dashboardTab);
             item.setOnClickListener(v -> switchDashboardTab(tab));
-            if (tab == DashboardTab.EARTHQUAKES) {
-                earthquakeTabButton = item;
-                item.setVisibility(earthquakes.isAvailable() ? View.VISIBLE : View.GONE);
-            }
         }
     }
 
