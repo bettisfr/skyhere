@@ -83,7 +83,7 @@ public final class WeatherTab {
     private long warningsAttempt;
     private boolean warningsLoading;
     private Instant nextWarningChange;
-    private View forecastMaps;
+    private View satelliteMapButton;
     private Button airQualityMapButton;
     private View hourlyDetails;
     private static final int PRECIPITATION = 0, WIND = 1, HUMIDITY = 2, TEMPERATURE = 3,
@@ -289,14 +289,14 @@ public final class WeatherTab {
     /** Forgets the views of a page that is being replaced. */
     public void detach() {
         regionalWarnings = null;
-        forecastMaps = null;
+        satelliteMapButton = null;
         airQualityMapButton = null;
     }
 
-    /** Shows the Italian radar, satellite and air quality maps only for Italian locations. */
+    /** Shows satellite and air quality map buttons only for Italian locations. */
     public void updateItalianMaps() {
         int visibility = host.inItaly() ? View.VISIBLE : View.GONE;
-        if (forecastMaps != null) forecastMaps.setVisibility(visibility);
+        if (satelliteMapButton != null) satelliteMapButton.setVisibility(visibility);
         if (airQualityMapButton != null) airQualityMapButton.setVisibility(visibility);
     }
 
@@ -314,9 +314,10 @@ public final class WeatherTab {
     private void forecast(JSONObject hourly, int start, int end, boolean now) {
         if (day < 0) {
             View heading = inflate(R.layout.weather_hourly_heading);
-            heading.findViewById(R.id.hourly_radar).setOnClickListener(v -> openItalianMap(RadarActivity.Layer.RADAR));
-            heading.findViewById(R.id.hourly_satellite).setOnClickListener(v -> openItalianMap(RadarActivity.Layer.SATELLITE));
-            forecastMaps = heading.findViewById(R.id.hourly_maps);
+            heading.findViewById(R.id.hourly_radar).setOnClickListener(v ->
+                    host.openMap(host.inItaly() ? RadarActivity.Layer.RADAR : RadarActivity.Layer.RAINVIEWER));
+            satelliteMapButton = heading.findViewById(R.id.hourly_satellite);
+            satelliteMapButton.setOnClickListener(v -> openItalianMap(RadarActivity.Layer.SATELLITE));
             page.addView(heading);
         } else {
             title(activity.getString(R.string.hourly_forecast));

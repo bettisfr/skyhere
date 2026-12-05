@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://s3-prod-dpc-radar-webp-cache.s3.eu-south-1.amazonaws.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://s3-prod-dpc-radar-webp-cache.s3.eu-south-1.amazonaws.com https://tilecache.rainviewer.com">
 <link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="map-choices.css">
 <link rel="stylesheet" href="timeline.css">
@@ -25,6 +25,7 @@
   .line, .range, .legend { display:flex; align-items:center; gap:10px; }
   .line { justify-content:space-between; }
   #frame { font-variant-numeric:tabular-nums; font-weight:600; }
+  .map-choice[hidden] { display:none; }
   button { min-width:44px; min-height:44px; border:0; border-radius:10px; color:var(--accent); background:var(--page); font-size:18px; }
   button:disabled { opacity:.45; }
   .lightning-strike { pointer-events:none; filter:drop-shadow(0 0 1px #512d0c) drop-shadow(0 0 1px #512d0c); }
@@ -53,7 +54,7 @@
         <div class="frame-ticks" aria-hidden="true"></div>
       </div>
     </div>
-    <div class="range-labels"><span>−60 min</span><span id="latest"></span></div>
+    <div class="range-labels"><span id="history">−60 min</span><span id="latest"></span></div>
     <div class="legend" id="legend"></div>
   </section>
   <script src="leaflet.js"></script>

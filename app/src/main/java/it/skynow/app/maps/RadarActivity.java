@@ -43,7 +43,8 @@ public final class RadarActivity extends Activity {
     private static final String ASSET_ORIGIN = "https://appassets.androidplatform.net";
     private static final String VISIBILITY_POINT_PATH = "/radar/visibility-point";
     public enum Layer {
-        RADAR("index", R.string.radar_title), AURORA("aurora", R.string.aurora_map_title),
+        RADAR("index", R.string.radar_title), RAINVIEWER("index", R.string.radar_title),
+        AURORA("aurora", R.string.aurora_map_title),
         AIR_QUALITY("aurora", R.string.air_quality_map_title), SATELLITE("satellite", R.string.satellite_title),
         EARTHQUAKES("earthquakes", R.string.earthquake_map_title),
         ECLIPSE("eclipse", R.string.eclipse_map_title);
@@ -142,6 +143,7 @@ public final class RadarActivity extends Activity {
                         case AURORA: loadAurora(); break;
                         case SATELLITE: loadSatellite(); break;
                         case EARTHQUAKES: loadEarthquakes(); break;
+                        case RAINVIEWER: loadInternationalRadar(); break;
                         default: loadLatest();
                     }
                 });
@@ -272,7 +274,8 @@ public final class RadarActivity extends Activity {
             result.put("timelineLabel", getString(R.string.radar_timeline));
             result.put("play", getString(R.string.radar_play));
             result.put("pause", getString(R.string.radar_pause));
-            result.put("frameCount", RADAR_FRAME_COUNT);
+            result.put("international", layer == Layer.RAINVIEWER);
+            result.put("frameCount", layer == Layer.RAINVIEWER ? 0 : RADAR_FRAME_COUNT);
             result.put("lightning", getString(R.string.radar_lightning));
             result.put("lightningMaxAge", LIGHTNING_MAX_AGE_MS);
         } catch (JSONException error) {
@@ -438,6 +441,22 @@ public final class RadarActivity extends Activity {
         }
     }
 
+
+    private void loadInternationalRadar() {
+        try {
+            double latitude = getIntent().getDoubleExtra("lat", 42);
+            double longitude = getIntent().getDoubleExtra("lon", 12);
+            if (!RainViewerRadar.covers(latitude, longitude, userAgent())) {
+                runOnUiThread(() -> evaluate("status(" + JSONObject.quote(getString(R.string.radar_no_coverage)) + ")"));
+                return;
+            }
+            JSONArray frames = RainViewerRadar.frames(userAgent());
+            runOnUiThread(() -> evaluate("setRainViewerFrames(" + frames + ")"));
+        } catch (Exception error) {
+            android.util.Log.w("SkyHere", "RainViewer radar unavailable", error);
+            runOnUiThread(() -> evaluate("status(" + JSONObject.quote(getString(R.string.radar_unavailable)) + ")"));
+        }
+    }
 
     private void loadLatest() {
         try {

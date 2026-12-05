@@ -23,6 +23,7 @@ const color = Array.from({length: 256}, (_, red) => {
 });
 
 let strings, map, radar, displayedRadar, displayedIndex, displayedTime, latest, interval, timeFormat, frameCount;
+let rainViewerFrames;
 let lightningLayer, lightningIcon;
 let playTimer, seekTimer, finishTransition, playing = false;
 
@@ -69,7 +70,7 @@ const RadarTiles = L.TileLayer.extend({
 function initialize(config) {
     strings = config;
     frameCount = config.frameCount;
-    timeline.max = frameCount - 1;
+    timeline.max = Math.max(0, frameCount - 1);
     updateFrameTicks(timeline, frameCount);
     document.documentElement.lang = config.language;
     document.documentElement.classList.toggle('dark', config.dark);
@@ -84,8 +85,14 @@ function initialize(config) {
         hour: '2-digit', minute: '2-digit', hourCycle: config.clock24 ? 'h23' : 'h12', timeZone: config.timeZone,
     });
     const legend = document.getElementById('legend');
-    legend.textContent = 'mm/h';
-    for (const {label, rgb} of intensity) {
+    if (config.international) {
+        lightningToggle.parentElement.hidden = true;
+        document.getElementById('history').textContent = '';
+        legend.hidden = true;
+    } else {
+        legend.textContent = 'mm/h';
+    }
+    for (const {label, rgb} of config.international ? [] : intensity) {
         const entry = document.createElement('span');
         const swatch = document.createElement('span');
         entry.className = 'key';
@@ -95,7 +102,7 @@ function initialize(config) {
         legend.append(entry);
     }
 
-    map = createWeatherMap(mapElement, [config.lat, config.lon], 9);
+    map = createWeatherMap(mapElement, [config.lat, config.lon], config.international ? 7 : 9);
     const lightningPane = map.createPane('lightningPane');
     lightningPane.style.zIndex = 430;
     lightningPane.style.pointerEvents = 'none';
@@ -103,7 +110,8 @@ function initialize(config) {
         className: 'lightning-strike', html: '<span></span>', iconSize: [14, 16], iconAnchor: [7, 8],
     });
     lightningLayer = L.layerGroup().addTo(map);
-    map.attributionControl.addAttribution('<a href="https://mappe.protezionecivile.gov.it/it/mappe-e-dashboard-rischi/piattaforma-radar/">Radar-DPC</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>');
+    map.attributionControl.addAttribution(config.international ? '<a href="https://www.rainviewer.com/">RainViewer</a>'
+        : '<a href="https://mappe.protezionecivile.gov.it/it/mappe-e-dashboard-rischi/piattaforma-radar/">Radar-DPC</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>');
     L.circleMarker([config.lat, config.lon], {
         radius: 7, color: '#fff', weight: 3, fillColor: '#273b6a', fillOpacity: 1,
         className: 'city-marker', interactive: false,
@@ -120,18 +128,33 @@ function setRadarTime(time, step) {
     showFrame(frameCount - 1);
 }
 
+function setRainViewerFrames(frames) {
+    rainViewerFrames = frames;
+    frameCount = frames.length;
+    timeline.max = frameCount - 1;
+    updateFrameTicks(timeline, frameCount);
+    timeline.disabled = frameCount < 2;
+    play.disabled = frameCount < 2;
+    const minutes = Math.round((frames[frameCount - 1].time - frames[0].time) / 60000);
+    document.getElementById('history').textContent = minutes ? '−' + minutes + ' min' : '';
+    showFrame(frameCount - 1);
+}
+
 function showFrame(index) {
     if (finishTransition) finishTransition();
     timeline.value = index;
-    const at = new Date(latest - (frameCount - 1 - index) * interval);
-    const utc = at.toISOString();
-    const folder = `${utc.slice(0, 10).replace(/-/g, '/')}/${utc.slice(11, 16).replace(':', '')}`;
+    const internationalFrame = rainViewerFrames?.[index];
+    const at = new Date(internationalFrame?.time ?? (latest - (frameCount - 1 - index) * interval));
     const frameTime = timeFormat.format(at);
     timeline.setAttribute('aria-valuetext', frameTime);
     if (radar && radar !== displayedRadar) radar.remove();
-    const layer = new RadarTiles(`${radarRoot}/${folder}/{z}/{x}/{y}/sri.webp`, {
+    const options = {
         maxZoom: maximumMapZoom, maxNativeZoom: 7, noWrap: true, keepBuffer: 1, zIndex: 2, opacity: 0,
-    });
+    };
+    const utc = at.toISOString();
+    const folder = `${utc.slice(0, 10).replace(/-/g, '/')}/${utc.slice(11, 16).replace(':', '')}`;
+    const layer = internationalFrame ? L.tileLayer(internationalFrame.tiles, options)
+        : new RadarTiles(`${radarRoot}/${folder}/{z}/{x}/{y}/sri.webp`, options);
     radar = layer;
     if (!playing || !displayedRadar) status(strings.loading);
     const available = new Set();
@@ -192,7 +215,7 @@ function setLightningFrame(time, encoded) {
 
 function renderLightning() {
     lightningLayer.clearLayers();
-    if (!lightningToggle.checked || displayedTime === undefined) return;
+    if (strings.international || !lightningToggle.checked || displayedTime === undefined) return;
     const bounds = map.getBounds().pad(0.1);
     // Draw older observations first so recent ones remain visible over them.
     const times = [...lightningFrames.keys()].sort((a, b) => a - b);

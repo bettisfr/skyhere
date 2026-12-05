@@ -27,6 +27,7 @@
     <string name="radar_latest">Latest</string>
     <string name="radar_loading">Loading radar…</string>
     <string name="radar_unavailable">Radar is temporarily unavailable</string>
+    <string name="radar_no_coverage">No radar coverage for this location</string>
     <string name="radar_no_tiles">No Radar-DPC data here for this time</string>
     <string name="radar_map">Precipitation radar map</string>
     <string name="radar_timeline">Radar time</string>

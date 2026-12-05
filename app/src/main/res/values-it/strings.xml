@@ -26,6 +26,7 @@
     <string name="radar_latest">Ultimo dato</string>
     <string name="radar_loading">Caricamento radar…</string>
     <string name="radar_unavailable">Radar temporaneamente non disponibile</string>
+    <string name="radar_no_coverage">Nessuna copertura radar per questa località</string>
     <string name="radar_no_tiles">Dati Radar-DPC assenti qui a quest’ora</string>
     <string name="radar_map">Mappa radar delle precipitazioni</string>
     <string name="radar_timeline">Orario del radar</string>
