@@ -1,0 +1,43 @@
+.map-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 14px system-ui, sans-serif;
+  white-space: nowrap;
+}
+
+.map-choice input {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1.5px solid var(--accent);
+  border-radius: 3px;
+  color: #fff;
+}
+
+.dark .map-choice input {
+  color: #111d30;
+}
+
+.map-choice input:checked {
+  background: var(--accent);
+}
+
+.map-choice input:checked::before {
+  content: "";
+  width: 8px;
+  height: 4px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+.map-choice input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

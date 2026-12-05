@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src https://www.ospo.noaa.gov https://view.eumetsat.int https://tile.openstreetmap.org data: blob:; connect-src https://view.eumetsat.int">
 <link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="map-choices.css">
 <link rel="stylesheet" href="timeline.css">
 <style>
   :root { color-scheme: light; --page:#fafafa; --ink:#242d40; --accent:#435e94; }
@@ -27,9 +28,9 @@
 <body>
   <main><div id="map" role="region"></div><div id="status" role="status" hidden></div></main>
   <section>
-    <div id="modes" role="group" hidden>
-      <button id="meteosat" class="map-toggle" type="button" aria-pressed="false"></button>
-      <button id="infrared" class="map-toggle" type="button" aria-pressed="false"></button>
+    <div id="modes" role="radiogroup" hidden>
+      <label class="map-choice"><input id="meteosat" name="satellite-mode" type="radio"><span id="meteosat-label"></span></label>
+      <label class="map-choice"><input id="infrared" name="satellite-mode" type="radio"><span id="infrared-label"></span></label>
     </div>
     <div class="line"><output id="time"></output><a id="source" hidden></a></div>
     <div class="line" style="min-height:1.4em;font-size:12px"><output id="map-updated" hidden></output></div>

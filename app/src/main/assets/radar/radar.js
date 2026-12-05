@@ -192,7 +192,7 @@ function setLightningFrame(time, encoded) {
 
 function renderLightning() {
     lightningLayer.clearLayers();
-    if (lightningToggle.getAttribute('aria-pressed') !== 'true' || displayedTime === undefined) return;
+    if (!lightningToggle.checked || displayedTime === undefined) return;
     const bounds = map.getBounds().pad(0.1);
     // Draw older observations first so recent ones remain visible over them.
     const times = [...lightningFrames.keys()].sort((a, b) => a - b);
@@ -255,7 +255,4 @@ timeline.addEventListener('input', () => {
     seekTimer = setTimeout(() => showFrame(Number(timeline.value)), 120);
 });
 play.addEventListener('click', () => setPlaying(!playing));
-lightningToggle.addEventListener('click', () => {
-    lightningToggle.setAttribute('aria-pressed', lightningToggle.getAttribute('aria-pressed') !== 'true');
-    renderLightning();
-});
+lightningToggle.addEventListener('change', renderLightning);

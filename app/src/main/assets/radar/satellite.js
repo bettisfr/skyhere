@@ -5,8 +5,8 @@ const source = document.getElementById('source');
 const steps = document.getElementById('steps');
 const play = document.getElementById('play');
 const modes = document.getElementById('modes');
-const meteosatButton = document.getElementById('meteosat');
-const infraredButton = document.getElementById('infrared');
+const meteosatChoice = document.getElementById('meteosat');
+const infraredChoice = document.getElementById('infrared');
 const frameBlobs = new Map();
 const frameCacheSize = 12;
 let config;
@@ -40,8 +40,8 @@ function initialize(parameters) {
     steps.setAttribute('aria-label', config.timelineLabel);
     play.setAttribute('aria-label', config.play);
     modes.setAttribute('aria-label', config.modeLabel);
-    meteosatButton.textContent = config.meteosat;
-    infraredButton.textContent = config.observed;
+    document.getElementById('meteosat-label').textContent = config.meteosat;
+    document.getElementById('infrared-label').textContent = config.observed;
     times = new Intl.DateTimeFormat(config.language, {
         month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
         hourCycle: config.clock24 ? 'h23' : 'h12', timeZone: config.timeZone,
@@ -73,8 +73,8 @@ function selectMode(nextMode) {
     setPlaying(false);
     mode = nextMode;
     regionalLayer = product.layer;
-    meteosatButton.setAttribute('aria-pressed', mode === 'meteosat');
-    infraredButton.setAttribute('aria-pressed', mode === 'infrared');
+    meteosatChoice.checked = mode === 'meteosat';
+    infraredChoice.checked = mode === 'infrared';
     status(config.loading);
     frames = [...product.frames].reverse();
     steps.max = frames.length - 1;
@@ -224,5 +224,5 @@ function setPlaying(active) {
 
 steps.addEventListener('input', () => { setPlaying(false); queueFrame(Number(steps.value)); });
 play.addEventListener('click', () => setPlaying(!playing));
-meteosatButton.addEventListener('click', () => selectMode('meteosat'));
-infraredButton.addEventListener('click', () => selectMode('infrared'));
+meteosatChoice.addEventListener('change', () => selectMode('meteosat'));
+infraredChoice.addEventListener('change', () => selectMode('infrared'));

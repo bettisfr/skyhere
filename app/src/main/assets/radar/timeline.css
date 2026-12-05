@@ -1,39 +1,3 @@
-:root {
-  --map-toggle-outline: #cbd5e6;
-  --map-toggle-selected: #dce4f3;
-}
-
-:root.dark {
-  --map-toggle-outline: #536383;
-  --map-toggle-selected: #3a4d71;
-}
-
-.map-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--map-toggle-outline);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--accent);
-  font: 600 14px system-ui, sans-serif;
-  white-space: nowrap;
-}
-
-.map-toggle[aria-pressed="true"] {
-  background: var(--map-toggle-selected);
-  border-color: var(--accent);
-  color: var(--ink);
-}
-
-.map-toggle:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
 .frame-slider {
   display: flex;
   flex: 1;
