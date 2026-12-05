@@ -17,6 +17,7 @@ import it.skynow.app.astronomy.MoonPhaseView;
 import it.skynow.app.astronomy.OrbitalApsides;
 import it.skynow.app.astronomy.PlanetIcon;
 import it.skynow.app.astronomy.Planets;
+import it.skynow.app.astronomy.SeasonCalendar;
 import it.skynow.app.astronomy.SkyPath;
 import it.skynow.app.astronomy.SkyPosition;
 import it.skynow.app.astronomy.SkyTrack;
@@ -860,38 +861,31 @@ public final class AstronomyTab {
         LocalDate today = LocalDate.now(zone);
         DateTimeFormatter date = DateTimeFormatter.ofPattern("EEE d MMM uuuu", formats().appLocale());
         DateTimeFormatter time = formats().clockFormat();
-        // UTC timestamps from the US Naval Observatory Earth Seasons API.
-        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(
-                activity.getAssets().open("astronomical-seasons-utc.txt"), java.nio.charset.StandardCharsets.UTF_8))) {
-            String line;
-            while (content.getChildCount() < 4 && (line = reader.readLine()) != null) {
-                Instant event = Instant.parse(line);
-                ZonedDateTime local = event.atZone(zone);
-                LocalDate eventDate = local.toLocalDate();
-                if (eventDate.isBefore(today)) continue;
-                int title;
-                switch (event.atZone(java.time.ZoneOffset.UTC).getMonth()) {
-                    case MARCH: title = R.string.march_equinox; break;
-                    case JUNE: title = R.string.june_solstice; break;
-                    case SEPTEMBER: title = R.string.september_equinox; break;
-                    case DECEMBER: title = R.string.december_solstice; break;
-                    default: continue;
-                }
-                View item = activity.getLayoutInflater().inflate(R.layout.astronomy_season, content, false);
-                ((TextView) item.findViewById(R.id.season_name)).setText(title);
-                TextView badge = views.nowBadge();
-                badge.setVisibility(eventDate.equals(today) ? View.VISIBLE : View.GONE);
-                ((LinearLayout) item.findViewById(R.id.season_heading)).addView(badge);
-                visibilityBadges.add(new VisibilityBadge(eventDate.atStartOfDay(zone).toEpochSecond(),
-                        eventDate.plusDays(1).atStartOfDay(zone).toEpochSecond() - 1, badge, null));
-                ((TextView) item.findViewById(R.id.season_time)).setText(date.format(local) + " · " + time.format(local));
-                long daylight = SkyPosition.daylightMinutes(eventDate, zone, latitude);
-                ((TextView) item.findViewById(R.id.season_day_night)).setText(activity.getString(R.string.season_day_night,
-                        formats().durationText(daylight), formats().durationText(1440 - daylight)));
-                content.addView(item);
+        for (Instant event : SeasonCalendar.events(activity)) {
+            if (content.getChildCount() >= 4) break;
+            ZonedDateTime local = event.atZone(zone);
+            LocalDate eventDate = local.toLocalDate();
+            if (eventDate.isBefore(today)) continue;
+            int title;
+            switch (event.atZone(java.time.ZoneOffset.UTC).getMonth()) {
+                case MARCH: title = R.string.march_equinox; break;
+                case JUNE: title = R.string.june_solstice; break;
+                case SEPTEMBER: title = R.string.september_equinox; break;
+                case DECEMBER: title = R.string.december_solstice; break;
+                default: continue;
             }
-        } catch (java.io.IOException error) {
-            android.util.Log.w("SkyHere", "Season calendar unavailable", error);
+            View item = activity.getLayoutInflater().inflate(R.layout.astronomy_season, content, false);
+            ((TextView) item.findViewById(R.id.season_name)).setText(title);
+            TextView badge = views.nowBadge();
+            badge.setVisibility(eventDate.equals(today) ? View.VISIBLE : View.GONE);
+            ((LinearLayout) item.findViewById(R.id.season_heading)).addView(badge);
+            visibilityBadges.add(new VisibilityBadge(eventDate.atStartOfDay(zone).toEpochSecond(),
+                    eventDate.plusDays(1).atStartOfDay(zone).toEpochSecond() - 1, badge, null));
+            ((TextView) item.findViewById(R.id.season_time)).setText(date.format(local) + " · " + time.format(local));
+            long daylight = SkyPosition.daylightMinutes(eventDate, zone, latitude);
+            ((TextView) item.findViewById(R.id.season_day_night)).setText(activity.getString(R.string.season_day_night,
+                    formats().durationText(daylight), formats().durationText(1440 - daylight)));
+            content.addView(item);
         }
         if (content.getChildCount() == 0) content.addView(views.styled(R.style.SkyText_Body_Muted, activity.getString(R.string.unavailable)));
         ((TextView) seasons.findViewById(R.id.seasons_place)).setText(place);

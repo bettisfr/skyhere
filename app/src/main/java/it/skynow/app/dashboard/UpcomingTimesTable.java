@@ -10,16 +10,22 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import it.skynow.app.R;
 import it.skynow.app.astronomy.MoonPhaseView;
+import it.skynow.app.astronomy.SeasonCalendar;
 import it.skynow.app.net.Background;
 import it.skynow.app.ui.Formats;
 import it.skynow.app.ui.SkyViews;
 import it.skynow.app.weather.ForecastSeries;
 import it.skynow.app.weather.OpenMeteo;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Month;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import org.json.JSONObject;
@@ -154,6 +160,16 @@ final class UpcomingTimesTable {
         String rise = moon ? "moonrise" : "sunrise";
         String set = moon ? "moonset" : "sunset";
         DateTimeFormatter dateFormat = formats.get().shortDate(false);
+        Map<LocalDate, Integer> solsticeColors = new HashMap<>();
+        if (!moon && Double.isFinite(latitude) && latitude != 0) {
+            for (Instant event : SeasonCalendar.events(activity)) {
+                Month month = event.atOffset(ZoneOffset.UTC).getMonth();
+                if (month != Month.JUNE && month != Month.DECEMBER) continue;
+                boolean maximum = (month == Month.JUNE) == (latitude > 0);
+                solsticeColors.put(event.atZone(zone).toLocalDate(),
+                        maximum ? R.color.sky_solar_maximum : R.color.sky_solar_minimum);
+            }
+        }
         for (int i = from; i < end; i++) {
             LocalDate day = LocalDate.parse(ForecastSeries.text(daily, "time", i));
             String date = day.format(dateFormat);
@@ -169,8 +185,9 @@ final class UpcomingTimesTable {
                     highlightSolarExtremum((TextView) line.getChildAt(1), position -> solarTableTime(daily, rise, position), i, end);
                     highlightSolarExtremum((TextView) line.getChildAt(2), position -> solarTableTime(daily, set, position), i, end);
                 }
-                if (seconds > 0) {
-                    highlightSolarExtremum((TextView) line.getChildAt(3), position -> AstronomyTab.daylightSeconds(daily, position), i, end);
+                Integer solsticeColor = solsticeColors.get(day);
+                if (solsticeColor != null && seconds >= 0) {
+                    styleSolarExtremum((TextView) line.getChildAt(3), solsticeColor);
                 }
                 continue;
             }
@@ -253,12 +270,15 @@ final class UpcomingTimesTable {
         long next = reading.applyAsLong(after);
         if (next < 0) return;
         if (value < previous && value < next) {
-            cell.setTextColor(activity.getColor(R.color.sky_solar_minimum));
-            cell.setTypeface(cell.getTypeface(), Typeface.BOLD);
+            styleSolarExtremum(cell, R.color.sky_solar_minimum);
         } else if (value > previous && value > next) {
-            cell.setTextColor(activity.getColor(R.color.sky_solar_maximum));
-            cell.setTypeface(cell.getTypeface(), Typeface.BOLD);
+            styleSolarExtremum(cell, R.color.sky_solar_maximum);
         }
+    }
+
+    private void styleSolarExtremum(TextView cell, int color) {
+        cell.setTextColor(activity.getColor(color));
+        cell.setTypeface(cell.getTypeface(), Typeface.BOLD);
     }
 
     private long solarTableTime(JSONObject daily, String event, int index) {
