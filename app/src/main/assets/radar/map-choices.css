@@ -24,17 +24,29 @@
   color: #111d30;
 }
 
-.map-choice input:checked {
+.map-choice input[type="checkbox"]:checked {
   background: var(--accent);
 }
 
-.map-choice input:checked::before {
+.map-choice input[type="checkbox"]:checked::before {
   content: "";
   width: 8px;
   height: 4px;
   border: solid currentColor;
   border-width: 0 0 2px 2px;
   transform: translateY(-1px) rotate(-45deg);
+}
+
+.map-choice input[type="radio"] {
+  border-radius: 50%;
+}
+
+.map-choice input[type="radio"]:checked::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
 .map-choice input:focus-visible {
