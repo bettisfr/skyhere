@@ -508,4 +508,9 @@
     <string name="weather_freezing_high">Quota alta</string>
     <string name="weather_freezing_very_high">Quota molto alta</string>
     <string name="weather_terrain">Terreno</string>
+    <string name="weather_hourly_high">Massimo del periodo</string>
+    <string name="weather_hourly_low">Minimo del periodo</string>
+    <string name="weather_uv_clear_sky">UV a cielo sereno</string>
+    <string name="weather_uv_clear_sky_max">Max a cielo sereno</string>
+    <string name="weather_snow_level">Quota neve</string>
 </resources>

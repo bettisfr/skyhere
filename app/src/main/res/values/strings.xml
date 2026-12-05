@@ -515,4 +515,9 @@
     <string name="weather_freezing_very_high">Very high altitude</string>
     <string name="weather_details_uv" translatable="false">UV</string>
     <string name="weather_terrain">Terrain</string>
+    <string name="weather_hourly_high">Period high</string>
+    <string name="weather_hourly_low">Period low</string>
+    <string name="weather_uv_clear_sky">Clear-sky UV</string>
+    <string name="weather_uv_clear_sky_max">Clear-sky high</string>
+    <string name="weather_snow_level">Snow level</string>
 </resources>

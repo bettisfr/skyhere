@@ -445,8 +445,8 @@ public final class WeatherTab {
                 detailSummary(summary, activity.getString(R.string.daily_high), formats().temp(value(daily, "temperature_2m_max", index)));
                 detailSummary(summary, activity.getString(R.string.daily_low), formats().temp(value(daily, "temperature_2m_min", index)));
             }
+            hourlyPlot(summary, body, hourly, start, Math.min(end, length(hourly)), now && tab <= TEMPERATURE, tab);
             summary.setVisibility(summary.getChildCount() == 0 ? View.GONE : View.VISIBLE);
-            hourlyPlot(body, hourly, start, Math.min(end, length(hourly)), now && tab <= TEMPERATURE, tab);
         };
         for (int i = 0; i < buttons.length; i++) {
             final int tab = i;
@@ -479,12 +479,19 @@ public final class WeatherTab {
     }
 
 
-    private void hourlyPlot(LinearLayout body, JSONObject hourly, int start, int end, boolean now, int tab) {
+    private void hourlyPlot(LinearLayout summary, LinearLayout body, JSONObject hourly, int start, int end, boolean now, int tab) {
         boolean precipitation = tab == PRECIPITATION;
         boolean wind = tab == WIND;
         boolean humidity = tab == HUMIDITY;
         double terrain = tab == FREEZING ? data.optDouble("elevation") : Double.NaN;
-        boolean secondary = precipitation || wind || tab == TEMPERATURE || Double.isFinite(terrain);
+        boolean snowLine = false;
+        boolean clearSkyUv = false;
+        for (int i = start; i < end; i++) {
+            if (tab == FREEZING) snowLine |= Double.isFinite(snowLevelInPrecipitation(hourly, i));
+            if (tab == UV) clearSkyUv |= Double.isFinite(value(hourly, "uv_index_clear_sky", i));
+        }
+        boolean secondary = precipitation || wind || tab == TEMPERATURE || Double.isFinite(terrain)
+                || snowLine || clearSkyUv;
         LinearLayout chart = views.column();
         int topGap = views.dp(8);
         // Two lines with large text, plus room for descenders such as the "gg" of "pioggia".
@@ -501,7 +508,8 @@ public final class WeatherTab {
                 R.string.temperature, R.string.uv_index, R.string.pressure, R.string.weather_visibility,
                 R.string.weather_freezing_level}[tab]);
         String secondName = secondary ? activity.getString(precipitation ? R.string.rain_chance
-                : wind ? R.string.gusts : tab == FREEZING ? R.string.weather_terrain : R.string.feels_like) : "";
+                : wind ? R.string.gusts : tab == FREEZING ? (snowLine ? R.string.weather_snow_level : R.string.weather_terrain)
+                : tab == UV ? R.string.weather_uv_clear_sky : R.string.feels_like) : "";
         LinearLayout legend = views.row();
         TextView firstLegend = views.label((precipitation ? "■ " : "● ") + firstName, 11, activity.getColor(R.color.sky_accent));
         if (views.largeText()) legend.addView(firstLegend, new LinearLayout.LayoutParams(0, -2, 1));
@@ -524,11 +532,14 @@ public final class WeatherTab {
 
         String firstKey = new String[]{"precipitation", "wind_speed_10m", "relative_humidity_2m", "temperature_2m",
                 "uv_index", "surface_pressure", "visibility", "freezing_level_height"}[tab];
-        String secondField = precipitation ? "precipitation_probability" : wind ? "wind_gusts_10m" : "apparent_temperature";
+        String secondField = precipitation ? "precipitation_probability" : wind ? "wind_gusts_10m"
+                : tab == UV ? "uv_index_clear_sky" : "apparent_temperature";
         int count = Math.max(0, end - start);
         double[] first = new double[count];
         double[] second = new double[secondary ? count : 0];
-        boolean hasReadings = false;
+        double low = Double.POSITIVE_INFINITY;
+        double high = Double.NEGATIVE_INFINITY;
+        double clearSkyHigh = Double.NEGATIVE_INFINITY;
         for (int i = 0; i < count; i++) {
             double a = value(hourly, firstKey, start + i);
             first[i] = switch (tab) {
@@ -538,16 +549,30 @@ public final class WeatherTab {
                 case VISIBILITY -> a / 1000;
                 default -> a;
             };
-            hasReadings |= Double.isFinite(first[i]);
+            if (Double.isFinite(first[i])) {
+                low = Math.min(low, first[i]);
+                high = Math.max(high, first[i]);
+            }
             if (secondary) {
                 double b = value(hourly, secondField, start + i);
                 second[i] = wind ? formats().displayWind(b) : tab == TEMPERATURE ? formats().displayTemperature(b)
-                        : tab == FREEZING ? terrain : b;
+                        : tab == FREEZING ? (snowLine ? snowLevelInPrecipitation(hourly, start + i) : terrain) : b;
+                if (clearSkyUv && Double.isFinite(second[i])) clearSkyHigh = Math.max(clearSkyHigh, second[i]);
             }
         }
-        if (tab > TEMPERATURE && !hasReadings) {
+        int decimals = tab == PRESSURE && formats().pressureUnit == 2 ? 2
+                : precipitation || tab == VISIBILITY || tab == UV || (wind && formats().windUnit == 2) ? 1 : 0;
+        if (tab > TEMPERATURE && !Double.isFinite(high)) {
             chart.addView(views.styled(R.style.SkyText_Body_Muted, activity.getString(R.string.unavailable)));
             return;
+        }
+        if (tab > TEMPERATURE) {
+            detailSummary(summary, activity.getString(R.string.weather_hourly_high), detailRangeValue(high, unit, decimals));
+            if (clearSkyUv) {
+                detailSummary(summary, activity.getString(R.string.weather_uv_clear_sky_max), detailRangeValue(clearSkyHigh, unit, decimals));
+            } else {
+                detailSummary(summary, activity.getString(R.string.weather_hourly_low), detailRangeValue(low, unit, decimals));
+            }
         }
 
         int scaleWidth = Math.max(views.dp(24), views.textWidth(axisLabel,
@@ -559,9 +584,7 @@ public final class WeatherTab {
                 (screenWidth - 2 * (views.dp(16) + views.dp(13)) - scaleWidth * (precipitation ? 2 : 1)) / 8);
         int plotHeight = chartHeight - topGap - legendHeight - legendGap - timeHeight - directionHeight;
         HourlyLineChart plot = new HourlyLineChart(activity, first, second, hourWidth, precipitation, humidity, wind,
-                tab == PRESSURE && formats().pressureUnit == 2 ? 2
-                        : precipitation || tab == VISIBILITY || tab == UV || (wind && formats().windUnit == 2) ? 1 : 0,
-                tab == PRESSURE);
+                decimals, tab == PRESSURE);
         LinearLayout plotRow = views.row();
         plotRow.setGravity(Gravity.TOP);
         chart.addView(plotRow, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -606,6 +629,15 @@ public final class WeatherTab {
             cell.addView(time, new LinearLayout.LayoutParams(-1, timeHeight));
             hours.addView(cell, new LinearLayout.LayoutParams(hourWidth, -2));
         }
+    }
+
+    private static double snowLevelInPrecipitation(JSONObject hourly, int hour) {
+        return value(hourly, "precipitation", hour) > 0 ? value(hourly, "snowfall_height", hour) : Double.NaN;
+    }
+
+    private String detailRangeValue(double value, String unit, int decimals) {
+        String reading = formats().number(value, "%,." + decimals + "f");
+        return unit.isEmpty() ? reading : reading + " " + unit;
     }
 
 
