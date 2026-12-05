@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sky_hourly_rain">#2366A8</color>
+    <color name="sky_hourly_rain_chance">#7543A5</color>
+    <color name="sky_hourly_wind">#4B56AE</color>
+    <color name="sky_hourly_gusts">#A9541E</color>
+    <color name="sky_hourly_humidity">#16756F</color>
+    <color name="sky_hourly_temperature">#B23F4A</color>
+    <color name="sky_hourly_feels_like">#A4600C</color>
+    <color name="sky_hourly_uv">#906000</color>
+    <color name="sky_hourly_uv_clear">#785095</color>
+    <color name="sky_hourly_pressure">#953F77</color>
+    <color name="sky_hourly_visibility">#40732C</color>
+    <color name="sky_hourly_freezing">#116C8D</color>
+    <color name="sky_hourly_snow_or_terrain">#84543E</color>
+</resources>

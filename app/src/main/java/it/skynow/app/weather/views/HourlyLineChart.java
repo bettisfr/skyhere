@@ -36,10 +36,11 @@ public final class HourlyLineChart extends View {
     private final int decimals;
 
     public HourlyLineChart(Context context, double[] first, double[] second, int hourWidth,
-                           boolean precipitation, boolean humidity, boolean wind, int decimals, boolean fitRange) {
+                           boolean precipitation, boolean humidity, boolean wind, int decimals, boolean fitRange,
+                           int primaryColor, int secondaryColor) {
         super(context);
-        primary = context.getColor(R.color.sky_accent);
-        secondary = context.getColor(R.color.sky_chart_secondary);
+        primary = primaryColor;
+        secondary = secondaryColor;
         grid = context.getColor(R.color.sky_grid);
         muted = context.getColor(R.color.sky_muted);
         this.first = first;

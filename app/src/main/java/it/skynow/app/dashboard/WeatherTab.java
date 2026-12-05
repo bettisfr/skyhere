@@ -493,12 +493,22 @@ public final class WeatherTab {
         String secondName = secondary ? activity.getString(precipitation ? R.string.rain_chance
                 : wind ? R.string.gusts : tab == FREEZING ? (snowLine ? R.string.weather_snow_level : R.string.weather_terrain)
                 : tab == UV ? R.string.weather_uv_clear_sky : R.string.feels_like) : "";
+        int primaryColor = activity.getColor(new int[]{R.color.sky_hourly_rain, R.color.sky_hourly_wind,
+                R.color.sky_hourly_humidity, R.color.sky_hourly_temperature, R.color.sky_hourly_uv,
+                R.color.sky_hourly_pressure, R.color.sky_hourly_visibility, R.color.sky_hourly_freezing}[tab]);
+        int secondaryColor = activity.getColor(switch (tab) {
+            case PRECIPITATION -> R.color.sky_hourly_rain_chance;
+            case WIND -> R.color.sky_hourly_gusts;
+            case UV -> R.color.sky_hourly_uv_clear;
+            case FREEZING -> R.color.sky_hourly_snow_or_terrain;
+            default -> R.color.sky_hourly_feels_like;
+        });
         LinearLayout legend = views.row();
-        TextView firstLegend = views.label((precipitation ? "■ " : "● ") + firstName, 11, activity.getColor(R.color.sky_accent));
+        TextView firstLegend = views.label((precipitation ? "■ " : "● ") + firstName, 11, primaryColor);
         if (views.largeText()) legend.addView(firstLegend, new LinearLayout.LayoutParams(0, -2, 1));
         else legend.addView(firstLegend);
         if (secondary) {
-            TextView secondKey = views.label("┄ " + secondName, 11, activity.getColor(R.color.sky_chart_secondary));
+            TextView secondKey = views.label("┄ " + secondName, 11, secondaryColor);
             secondKey.setPadding(views.dp(12), 0, 0, 0);
             if (views.largeText()) legend.addView(secondKey, new LinearLayout.LayoutParams(0, -2, 1));
             else legend.addView(secondKey);
@@ -567,7 +577,7 @@ public final class WeatherTab {
                 (screenWidth - 2 * (views.dp(16) + views.dp(13)) - scaleWidth * (precipitation ? 2 : 1)) / 8);
         int plotHeight = chartHeight - topGap - legendHeight - legendGap - timeHeight - directionHeight;
         HourlyLineChart plot = new HourlyLineChart(activity, first, second, hourWidth, precipitation, humidity, wind,
-                decimals, tab == PRESSURE);
+                decimals, tab == PRESSURE, primaryColor, secondaryColor);
         LinearLayout plotRow = views.row();
         plotRow.setGravity(Gravity.TOP);
         chart.addView(plotRow, new LinearLayout.LayoutParams(-1, 0, 1));
