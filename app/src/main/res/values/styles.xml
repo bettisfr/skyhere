@@ -213,12 +213,13 @@
         <item name="android:minHeight">@dimen/sky_touch_target</item>
     </style>
 
-    <!-- The horizontally scrolling chart selectors in hourly details. -->
+    <!-- The chart selectors in hourly details. -->
     <style name="SkyHourlyTab" parent="@android:style/Widget.Material.ImageButton">
         <item name="android:background">@drawable/sky_segment</item>
         <item name="android:tint">@color/sky_accent</item>
-        <item name="android:padding">12dp</item>
-        <item name="android:scaleType">fitCenter</item>
+        <item name="android:paddingHorizontal">7dp</item>
+        <item name="android:paddingVertical">12dp</item>
+        <item name="android:scaleType">centerInside</item>
     </style>
 
     <!-- The place name at the top of the page. -->

@@ -409,17 +409,8 @@ public final class WeatherTab {
                 box.findViewById(R.id.details_humidity), box.findViewById(R.id.details_temperature),
                 box.findViewById(R.id.details_uv), box.findViewById(R.id.details_pressure),
                 box.findViewById(R.id.details_visibility), box.findViewById(R.id.details_freezing)};
-        HorizontalScrollView tabStrip = box.findViewById(R.id.details_tabs_scroll);
         java.util.function.IntConsumer select = tab -> {
             for (int i = 0; i < buttons.length; i++) buttons[i].setSelected(i == tab);
-            View selected = buttons[tab];
-            tabStrip.post(() -> {
-                if (!selected.isSelected()) return;
-                int left = tabStrip.getScrollX();
-                int right = left + tabStrip.getWidth();
-                if (selected.getLeft() < left) tabStrip.smoothScrollTo(selected.getLeft(), 0);
-                else if (selected.getRight() > right) tabStrip.smoothScrollTo(selected.getRight() - tabStrip.getWidth(), 0);
-            });
             summary.removeAllViews();
             body.removeAllViews();
             String date = at(daily, "time", index);
