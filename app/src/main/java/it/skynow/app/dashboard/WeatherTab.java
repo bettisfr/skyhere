@@ -695,8 +695,7 @@ public final class WeatherTab {
         GaugeTile visibilityTile = new GaugeTile(activity, activity.getString(R.string.weather_visibility))
                 .reading(Double.isFinite(visibility) ? activity.getString(R.string.weather_visibility_km,
                         formats().number(visibility / 1000, "%.1f")) : "—");
-        int visibilityColor = Double.isFinite(visibility) && visibility < 2000
-                ? SignalColors.ORANGE : activity.getColor(R.color.sky_accent);
+        Integer visibilityColor = Double.isFinite(visibility) && visibility < 2000 ? SignalColors.ORANGE : null;
         addMetricIcon(visibilityTile, R.drawable.ic_weather_visibility, visibilityColor);
         GaugeTile freezingTile = new GaugeTile(activity, activity.getString(R.string.weather_freezing_level)).reading("—");
         if (Double.isFinite(freezingLevel)) {
@@ -708,16 +707,16 @@ public final class WeatherTab {
             freezingTile.reading(reading);
         }
         freezingTile.reading.setTextAppearance(R.style.SkyText_Reading_Small);
-        addMetricIcon(freezingTile, R.drawable.ic_weather_freezing_level, activity.getColor(R.color.sky_accent));
+        addMetricIcon(freezingTile, R.drawable.ic_weather_freezing_level, null);
         addMetricGrid(windTile(activity.getString(R.string.wind), wind, direction),
                 humidityTile(activity.getString(R.string.humidity), humidity, dewPoint),
                 uvTile(activity.getString(R.string.uv_index), uv), pressureTile, visibilityTile.root, freezingTile.root);
     }
 
-    private void addMetricIcon(GaugeTile tile, int icon, int color) {
+    private void addMetricIcon(GaugeTile tile, int icon, Integer color) {
         ImageView image = new ImageView(activity);
         image.setImageResource(icon);
-        image.setColorFilter(color);
+        if (color != null) image.setColorFilter(color);
         image.setScaleType(ImageView.ScaleType.CENTER);
         image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         tile.gauge(image, views.dp(34), views.dp(34));
