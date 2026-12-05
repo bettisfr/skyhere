@@ -405,14 +405,14 @@ public final class WeatherTab {
         View box = inflate(R.layout.weather_details);
         LinearLayout summary = box.findViewById(R.id.details_summary);
         LinearLayout body = box.findViewById(R.id.details_body);
-        TextView[] buttons = {box.findViewById(R.id.details_precipitation), box.findViewById(R.id.details_wind),
+        View[] buttons = {box.findViewById(R.id.details_precipitation), box.findViewById(R.id.details_wind),
                 box.findViewById(R.id.details_humidity), box.findViewById(R.id.details_temperature),
                 box.findViewById(R.id.details_uv), box.findViewById(R.id.details_pressure),
                 box.findViewById(R.id.details_visibility), box.findViewById(R.id.details_freezing)};
         HorizontalScrollView tabStrip = box.findViewById(R.id.details_tabs_scroll);
         java.util.function.IntConsumer select = tab -> {
             for (int i = 0; i < buttons.length; i++) buttons[i].setSelected(i == tab);
-            TextView selected = buttons[tab];
+            View selected = buttons[tab];
             tabStrip.post(() -> {
                 if (!selected.isSelected()) return;
                 int left = tabStrip.getScrollX();

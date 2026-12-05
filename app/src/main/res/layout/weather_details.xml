@@ -21,68 +21,84 @@
             android:orientation="horizontal"
             android:gravity="center_vertical">
 
-            <TextView
+            <ImageButton
                 android:id="@+id/details_precipitation"
-                style="@style/SkyText.Segment"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/precipitation" />
+                style="@style/SkyHourlyTab"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_details_precipitation"
+                android:contentDescription="@string/precipitation"
+                android:tooltipText="@string/precipitation" />
 
-            <TextView
+            <ImageButton
                 android:id="@+id/details_wind"
-                style="@style/SkyText.Segment"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                style="@style/SkyHourlyTab"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="4dp"
-                android:text="@string/wind" />
+                android:src="@drawable/ic_details_wind"
+                android:contentDescription="@string/wind"
+                android:tooltipText="@string/wind" />
 
-            <TextView
+            <ImageButton
                 android:id="@+id/details_humidity"
-                style="@style/SkyText.Segment"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                style="@style/SkyHourlyTab"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="4dp"
-                android:text="@string/humidity" />
+                android:src="@drawable/ic_details_humidity"
+                android:contentDescription="@string/humidity"
+                android:tooltipText="@string/humidity" />
 
-            <TextView
+            <ImageButton
                 android:id="@+id/details_temperature"
-                style="@style/SkyText.Segment"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                style="@style/SkyHourlyTab"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="4dp"
-                android:text="@string/temperature" />
+                android:src="@drawable/ic_details_temperature"
+                android:contentDescription="@string/temperature"
+                android:tooltipText="@string/temperature" />
 
-            <TextView
+            <ImageButton
                 android:id="@+id/details_uv"
-                style="@style/SkyText.Segment"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                style="@style/SkyHourlyTab"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="4dp"
-                android:text="@string/weather_details_uv" />
+                android:src="@drawable/ic_details_uv"
+                android:contentDescription="@string/weather_details_uv"
+                android:tooltipText="@string/weather_details_uv" />
 
-            <TextView
+            <ImageButton
                 android:id="@+id/details_pressure"
-                style="@style/SkyText.Segment"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                style="@style/SkyHourlyTab"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="4dp"
-                android:text="@string/pressure" />
+                android:src="@drawable/ic_details_pressure"
+                android:contentDescription="@string/pressure"
+                android:tooltipText="@string/pressure" />
 
-            <TextView
+            <ImageButton
                 android:id="@+id/details_visibility"
-                style="@style/SkyText.Segment"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                style="@style/SkyHourlyTab"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="4dp"
-                android:text="@string/weather_visibility" />
+                android:src="@drawable/ic_weather_visibility"
+                android:contentDescription="@string/weather_visibility"
+                android:tooltipText="@string/weather_visibility" />
 
-            <TextView
+            <ImageButton
                 android:id="@+id/details_freezing"
-                style="@style/SkyText.Segment"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                style="@style/SkyHourlyTab"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="4dp"
-                android:text="@string/weather_freezing_level" />
+                android:src="@drawable/ic_details_freezing"
+                android:contentDescription="@string/weather_freezing_level"
+                android:tooltipText="@string/weather_freezing_level" />
         </LinearLayout>
     </HorizontalScrollView>
 
