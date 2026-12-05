@@ -7,10 +7,10 @@
 <link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="map-choices.css">
 <link rel="stylesheet" href="timeline.css">
+<link rel="stylesheet" href="map-theme.css">
 <style>
   * { box-sizing: border-box; }
-  :root { color-scheme:light; --page:#e5eefb; --card:#fff; --map:#dfe5ed; --ink:#242d40; --muted:#546074; --accent:#435e94; }
-  :root.dark { color-scheme:dark; --page:#111d30; --card:#1c2a40; --map:#19283d; --ink:#edf3ff; --muted:#b0bed4; --accent:#adc8ff; }
+  :root { --page:#e5eefb; }
   body { height:100vh; margin:0; display:flex; flex-direction:column; background:var(--page); color:var(--ink); font-family:system-ui,sans-serif; }
   #map { flex:1; min-height:0; background:var(--map); }
   .dark .leaflet-basemap-pane { filter:invert(1) hue-rotate(180deg) saturate(.65) brightness(.86); }

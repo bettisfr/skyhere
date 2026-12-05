@@ -15,8 +15,6 @@ import it.skynow.app.ui.Formats;
 import it.skynow.app.ui.SkyViews;
 import it.skynow.app.weather.ForecastSeries;
 import it.skynow.app.weather.ForecastCache;
-import it.skynow.app.weather.OpenMeteo;
-import it.skynow.app.weather.WeatherCodes;
 
 import android.Manifest;
 import android.app.Activity;
@@ -33,15 +31,11 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.os.Bundle;
 import android.graphics.Color;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.ViewConfiguration;
-import android.view.inputmethod.InputMethodManager;
 import android.view.View;
 import android.widget.*;
-import org.json.JSONArray;
 import org.json.JSONObject;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -101,9 +95,8 @@ public final class MainActivity extends Activity {
     };
     private LocationListener locationListener;
     private Runnable locationTimeout;
-    private Runnable pendingSearch;
     private String locationNotice;
-    private int forecastRequest;
+    private ForecastLoader forecastLoader;
     private boolean forecastLoading;
     private Instant cachedForecastAt;
     private long forecastAttemptAt;
@@ -113,8 +106,7 @@ public final class MainActivity extends Activity {
     private double deviceLatitude = Double.NaN;
     private double deviceLongitude = Double.NaN;
     private String deviceCountry = "";
-    private TextView currentLocationTitle;
-    private TextView currentLocationWeather;
+    private LocationPicker locationPicker;
     private String devicePlace;
     private JSONObject deviceWeather;
 
@@ -125,6 +117,9 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         views = new SkyViews(this);
+        forecastLoader = new ForecastLoader(this, network);
+        locationPicker = new LocationPicker(this, views, getPreferences(MODE_PRIVATE), network,
+                () -> formats, this::selectLocation);
         earthquakes = new EarthquakeTab(this, views, new EarthquakeTab.Host() {
             @Override public boolean inItaly() { return MainActivity.this.inItaly(); }
             @Override public double selectedLatitude() { return latitude; }
@@ -268,7 +263,7 @@ public final class MainActivity extends Activity {
     private void currentLocation(boolean askPermission, boolean manual) {
         stopLocating();
         manualRefresh = manual;
-        forecastRequest++;
+        forecastLoader.invalidate();
         forecastLoading = false;
         if (!hasLocationPermission()) {
             if (askPermission) {
@@ -547,65 +542,53 @@ public final class MainActivity extends Activity {
         if (data != null) {
             forecastHour = Instant.now().atZone(ZoneId.of(data.optString("timezone", "UTC"))).truncatedTo(ChronoUnit.HOURS);
         }
-        final int request = ++forecastRequest;
-        final double lat = latitude;
-        final double lon = longitude;
-        network.execute(() -> {
-            try {
-                JSONObject response = OpenMeteo.forecast(lat, lon);
-                String serialized = response.toString();
-                Instant updatedAt = Instant.now();
-                runOnUiThread(() -> {
-                    if (request != forecastRequest || isDestroyed()) return;
-                    forecastLoading = false;
-                    manualRefresh = false;
-                    forecastHour = Instant.now().atZone(ZoneId.of(response.optString("timezone", "UTC")))
-                            .truncatedTo(ChronoUnit.HOURS);
-                    int offset = refreshing && !manual && scroll != null && !astronomy.hasPendingEventSection()
-                            ? scroll.getScrollY() : 0;
-                    if (refreshing && day >= 0 && data != null) {
-                        String selectedDate = at(data.optJSONObject("daily"), "time", day);
-                        JSONObject refreshed = response.optJSONObject("daily");
-                        day = 0;
-                        for (int i = 0; i < Math.min(WeatherTab.MAX_DAYS, length(refreshed)); i++) {
-                            if (selectedDate.equals(at(refreshed, "time", i))) day = i;
-                        }
-                    }
-                    data = response;
-                    astronomy.setNotificationZone(null);
-                    IssAlerts.update(this, lat, lon, response.optDouble("elevation"),
-                            response.optString("timezone", "UTC"), place);
-                    AuroraAlerts.setLocation(this, lat, lon, place);
-                    cachedForecastAt = null;
-                    ForecastCache.write(this, serialized, updatedAt, lat, lon, place, selectedCountry, selectedRegion);
-                    if (usingCurrentLocation) {
-                        deviceWeather = response.optJSONObject("current");
-                        updateCurrentLocationShortcut();
-                    }
-                    if (!choosingLocation) {
-                        render();
-                        requestAstronomyNotificationPermission();
-                        ScrollView updated = scroll;
-                        if (offset > 0) updated.post(() -> updated.scrollTo(0, offset));
-                    }
-                });
-            } catch (Exception error) {
-                android.util.Log.w("MeteoLocale", "Forecast request failed", error);
-                runOnUiThread(() -> {
-                    if (request != forecastRequest || isDestroyed()) return;
-                    forecastLoading = false;
-                    manualRefresh = false;
-                    if (refreshIndicator != null) refreshIndicator.setVisibility(View.GONE);
-                    if (manual && !choosingLocation) {
-                        Toast.makeText(this, R.string.forecast_unavailable, Toast.LENGTH_SHORT).show();
-                    }
-                    if (refreshing || choosingLocation || astronomy.notificationZone() != null) return;
-                    layout();
-                    page.addView(placeTitle());
-                    page.addView(views.label(getString(R.string.forecast_unavailable), 20, views.ink));
-                    page.addView(views.button(getString(R.string.retry), this::load));
-                });
+        double lat = latitude;
+        double lon = longitude;
+        forecastLoader.request(lat, lon, result -> {
+            JSONObject response = result.forecast();
+            forecastLoading = false;
+            manualRefresh = false;
+            forecastHour = Instant.now().atZone(ZoneId.of(response.optString("timezone", "UTC")))
+                    .truncatedTo(ChronoUnit.HOURS);
+            int offset = refreshing && !manual && scroll != null && !astronomy.hasPendingEventSection()
+                    ? scroll.getScrollY() : 0;
+            if (refreshing && day >= 0 && data != null) {
+                String selectedDate = at(data.optJSONObject("daily"), "time", day);
+                JSONObject refreshed = response.optJSONObject("daily");
+                day = 0;
+                for (int i = 0; i < Math.min(WeatherTab.MAX_DAYS, length(refreshed)); i++) {
+                    if (selectedDate.equals(at(refreshed, "time", i))) day = i;
+                }
             }
+            data = response;
+            astronomy.setNotificationZone(null);
+            IssAlerts.update(this, lat, lon, response.optDouble("elevation"),
+                    response.optString("timezone", "UTC"), place);
+            AuroraAlerts.setLocation(this, lat, lon, place);
+            cachedForecastAt = null;
+            result.cache(this, lat, lon, place, selectedCountry, selectedRegion);
+            if (usingCurrentLocation) {
+                deviceWeather = response.optJSONObject("current");
+                updateCurrentLocationShortcut();
+            }
+            if (!choosingLocation) {
+                render();
+                requestAstronomyNotificationPermission();
+                ScrollView updated = scroll;
+                if (offset > 0) updated.post(() -> updated.scrollTo(0, offset));
+            }
+        }, () -> {
+            forecastLoading = false;
+            manualRefresh = false;
+            if (refreshIndicator != null) refreshIndicator.setVisibility(View.GONE);
+            if (manual && !choosingLocation) {
+                Toast.makeText(this, R.string.forecast_unavailable, Toast.LENGTH_SHORT).show();
+            }
+            if (refreshing || choosingLocation || astronomy.notificationZone() != null) return;
+            layout();
+            page.addView(placeTitle());
+            page.addView(views.label(getString(R.string.forecast_unavailable), 20, views.ink));
+            page.addView(views.button(getString(R.string.retry), this::load));
         });
     }
 
@@ -665,8 +648,7 @@ public final class MainActivity extends Activity {
         placeHeader = null;
         weather.detach();
         earthquakes.detach();
-        currentLocationTitle = null;
-        currentLocationWeather = null;
+        locationPicker.detach();
         canPullToRefresh = false;
         pullingToRefresh = false;
         boolean dashboard = data != null && !choosingLocation;
@@ -783,154 +765,28 @@ public final class MainActivity extends Activity {
         stopLocating();
         choosingLocation = true;
         layout();
-        View picker = getLayoutInflater().inflate(R.layout.location_search, page, false);
-        page.addView(picker);
-        picker.findViewById(R.id.search_back).setOnClickListener(v -> home());
-        EditText entry = picker.findViewById(R.id.search_entry);
-        TextView clear = picker.findViewById(R.id.search_clear);
-        clear.setOnClickListener(v -> entry.setText(""));
-        LinearLayout results = picker.findViewById(R.id.search_results);
-        View shortcuts = picker.findViewById(R.id.search_shortcuts);
-        currentLocationTitle = picker.findViewById(R.id.current_place);
-        currentLocationWeather = picker.findViewById(R.id.current_weather);
-        updateCurrentLocationShortcut();
-        picker.findViewById(R.id.current_card).setOnClickListener(v -> {
-            getSystemService(InputMethodManager.class).hideSoftInputFromWindow(entry.getWindowToken(), 0);
+        locationPicker.attach(page, devicePlace, deviceWeather, this::home, () -> {
             if (usingCurrentLocation && data != null) home();
             else currentLocation(true);
         });
-        LinearLayout savedList = picker.findViewById(R.id.saved_list);
-        showSaved(savedList);
-        entry.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence text, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence text, int start, int before, int count) {}
-            @Override public void afterTextChanged(Editable text) {
-                if (pendingSearch != null) main.removeCallbacks(pendingSearch);
-                String query = text.toString().trim();
-                clear.setVisibility(text.length() == 0 ? View.GONE : View.VISIBLE);
-                shortcuts.setVisibility(query.isEmpty() ? View.VISIBLE : View.GONE);
-                results.removeAllViews();
-                if (query.length() < 2) return;
-                pendingSearch = () -> search(entry, results, query, savedList);
-                main.postDelayed(pendingSearch, 300);
-            }
-        });
-        entry.setOnEditorActionListener((view, action, event) -> {
-            if (action != android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) return false;
-            if (pendingSearch != null) main.removeCallbacks(pendingSearch);
-            String query = entry.getText().toString().trim();
-            if (query.length() >= 2) search(entry, results, query, savedList);
-            return true;
-        });
-        entry.requestFocus();
-        entry.post(() -> {
-            if (entry.isAttachedToWindow()) getSystemService(InputMethodManager.class).showSoftInput(entry, InputMethodManager.SHOW_IMPLICIT);
-        });
+    }
+
+    private void selectLocation(JSONObject item) {
+        locationNotice = null;
+        usingCurrentLocation = false;
+        place = item.optString("name");
+        latitude = item.optDouble("latitude");
+        longitude = item.optDouble("longitude");
+        selectedCountry = item.optString("country_code");
+        selectedRegion = item.optString("admin1");
+        getPreferences(MODE_PRIVATE).edit().putString("place", place)
+                .putString("latitude", Double.toString(latitude)).putString("longitude", Double.toString(longitude))
+                .putString("countryCode", selectedCountry).apply();
+        load();
     }
 
     private void updateCurrentLocationShortcut() {
-        if (currentLocationTitle == null) return;
-        currentLocationTitle.setText(devicePlace == null ? getString(R.string.use_current_location) : devicePlace);
-        currentLocationWeather.setVisibility(deviceWeather == null ? View.GONE : View.VISIBLE);
-        if (deviceWeather != null) {
-            currentLocationWeather.setText(formats.temp(deviceWeather.optDouble("temperature_2m"))
-                    + " · " + description(deviceWeather.optInt("weather_code")));
-        }
-    }
-
-    private void search(EditText entry, LinearLayout results, String query, LinearLayout savedList) {
-        if (!results.isAttachedToWindow()) return;
-        results.removeAllViews();
-        results.addView(views.loadingStatus(getString(R.string.searching)));
-        network.execute(() -> {
-            try {
-                JSONArray items = OpenMeteo.search(query, formats.appLocale().getLanguage()).optJSONArray("results");
-                runOnUiThread(() -> {
-                    if (!results.isAttachedToWindow() || !query.equals(entry.getText().toString().trim())) return;
-                    results.removeAllViews();
-                    if (items == null || items.length() == 0) results.addView(views.styled(R.style.SkyText_Callout_Muted, getString(R.string.no_locations_found)));
-                    if (items != null) for (int i = 0; i < items.length(); i++) {
-                        locationRow(results, items.optJSONObject(i), false, savedList);
-                    }
-                });
-            } catch (Exception error) {
-                runOnUiThread(() -> {
-                    if (!results.isAttachedToWindow() || !query.equals(entry.getText().toString().trim())) return;
-                    results.removeAllViews();
-                    results.addView(views.styled(R.style.SkyText_Callout_Muted, getString(R.string.search_unavailable)));
-                });
-            }
-        });
-    }
-
-    private JSONArray saved() {
-        try { return new JSONArray(getPreferences(MODE_PRIVATE).getString("saved", "[]")); }
-        catch (org.json.JSONException error) { return new JSONArray(); }
-    }
-
-    private void showSaved(LinearLayout parent) {
-        JSONArray items = saved();
-        if (items.length() == 0) parent.addView(views.styled(R.style.SkyText_Callout_Muted, getString(R.string.no_saved_locations)));
-        for (int i = 0; i < items.length(); i++) locationRow(parent, items.optJSONObject(i), true, parent);
-    }
-
-    private void locationRow(LinearLayout parent, JSONObject item, boolean savedItem, LinearLayout savedList) {
-        String name = item.optString("name");
-        String placeDetails = item.optString("admin1");
-        String country = item.optString("country");
-        String countryCode = item.optString("country_code");
-        if (countryCode.length() == 2) country = new Locale("", countryCode).getDisplayCountry(formats.appLocale());
-        if (!country.isEmpty() && !country.equals(placeDetails)) {
-            placeDetails = placeDetails.isEmpty() ? country : placeDetails + ", " + country;
-        }
-        View line = getLayoutInflater().inflate(R.layout.location_row, parent, false);
-        ((TextView) line.findViewById(R.id.location_name)).setText(name);
-        if (!placeDetails.isEmpty()) {
-            TextView detail = line.findViewById(R.id.location_detail);
-            detail.setText(placeDetails);
-            detail.setVisibility(View.VISIBLE);
-        }
-        View open = line.findViewById(R.id.location_open);
-        open.setOnClickListener(v -> {
-            getSystemService(InputMethodManager.class).hideSoftInputFromWindow(open.getWindowToken(), 0);
-            locationNotice = null;
-            usingCurrentLocation = false;
-            place = name;
-            latitude = item.optDouble("latitude");
-            longitude = item.optDouble("longitude");
-            selectedCountry = countryCode;
-            selectedRegion = item.optString("admin1");
-            getPreferences(MODE_PRIVATE).edit().putString("place", place)
-                    .putString("latitude", Double.toString(latitude)).putString("longitude", Double.toString(longitude))
-                    .putString("countryCode", selectedCountry).apply();
-            load();
-        });
-        long id = item.optLong("id");
-        JSONArray previous = saved();
-        boolean alreadySaved = false;
-        for (int i = 0; i < previous.length(); i++) {
-            if (previous.optJSONObject(i).optLong("id") == id) alreadySaved = true;
-        }
-        TextView toggle = line.findViewById(R.id.location_toggle);
-        toggle.setText(savedItem ? R.string.remove : alreadySaved ? R.string.saved : R.string.save);
-        toggle.setEnabled(savedItem || !alreadySaved);
-        toggle.setOnClickListener(v -> {
-            JSONArray stored = saved();
-            JSONArray updated = new JSONArray();
-            for (int i = 0; i < stored.length(); i++) {
-                JSONObject other = stored.optJSONObject(i);
-                if (other.optLong("id") != id) updated.put(other);
-            }
-            if (!savedItem) {
-                updated.put(item);
-                toggle.setText(getString(R.string.saved));
-                toggle.setEnabled(false);
-            }
-            getPreferences(MODE_PRIVATE).edit().putString("saved", updated.toString()).apply();
-            savedList.removeAllViews();
-            showSaved(savedList);
-        });
-        parent.addView(line);
+        locationPicker.updateShortcut(devicePlace, deviceWeather);
     }
 
     private void home() {
@@ -983,17 +839,14 @@ public final class MainActivity extends Activity {
     @Override protected void onDestroy() {
         unregisterAppBackCallback();
         stopLocating();
-        if (pendingSearch != null) main.removeCallbacks(pendingSearch);
+        locationPicker.detach();
+        forecastLoader.invalidate();
         network.shutdownNow();
         super.onDestroy();
     }
 
     private static int length(JSONObject data) { return ForecastSeries.length(data); }
     private static String at(JSONObject data, String key, int index) { return ForecastSeries.text(data, key, index); }
-
-    private String description(int code) {
-        return WeatherCodes.description(this, code);
-    }
 
     private TextView title(String text) {
         TextView title = views.sectionTitle(text);

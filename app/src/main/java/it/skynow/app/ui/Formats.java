@@ -51,6 +51,11 @@ public final class Formats {
         return Double.isFinite(value) ? String.format(appLocale(), format, value) : "—";
     }
 
+    public String readingDescription(String name, double value, String unit) {
+        return Double.isFinite(value) ? context.getString(R.string.chart_reading, name, number(value, "%.1f"), unit)
+                : context.getString(R.string.chart_reading_missing, name);
+    }
+
     public String percent(double value) {
         return Double.isFinite(value) ? number(value, "%.0f") + "%" : "—";
     }

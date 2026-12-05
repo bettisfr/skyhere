@@ -103,9 +103,9 @@ public final class SettingsActivity extends Activity {
         subpage(screen, R.id.setting_quake_radius, getString(R.string.earthquake_radius_value,
                 EarthquakeFeed.alertRadius(preferences)), this::addEarthquakeRadius);
         choice(screen, R.id.setting_quake_magnitude, EarthquakeTab.magnitudeOptions(this),
-                () -> EarthquakeTab.magnitudeIndex(preferences.getInt("earthquakeMinimumMagnitude", 0)),
+                () -> EarthquakeTab.magnitudeIndex(preferences.getInt(EarthquakeFeed.MINIMUM_MAGNITUDE_KEY, 0)),
                 index -> preferences.edit()
-                        .putInt("earthquakeMinimumMagnitude", EarthquakeTab.magnitudeThreshold(index)).apply());
+                        .putInt(EarthquakeFeed.MINIMUM_MAGNITUDE_KEY, EarthquakeTab.magnitudeThreshold(index)).apply());
 
         String[] options = {getString(R.string.iss_alert_off), getString(R.string.iss_alert_at_start),
                 getString(R.string.iss_alert_lead, 5), getString(R.string.iss_alert_lead, 10),
@@ -310,7 +310,7 @@ public final class SettingsActivity extends Activity {
             @Override public void onProgressChanged(SeekBar view, int progress, boolean fromUser) {
                 int kilometers = progress * EarthquakeFeed.RADIUS_STEP_KM;
                 row.setValue(getString(R.string.earthquake_radius_value, kilometers));
-                if (fromUser) preferences.edit().putInt("earthquakeRadius", kilometers).apply();
+                if (fromUser) preferences.edit().putInt(EarthquakeFeed.RADIUS_KEY, kilometers).apply();
             }
             @Override public void onStartTrackingTouch(SeekBar view) {}
             @Override public void onStopTrackingTouch(SeekBar view) {}

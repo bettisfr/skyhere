@@ -100,7 +100,7 @@ public final class EarthquakeAlerts extends FirebaseMessagingService {
         if (!Double.isFinite(lat) || !Double.isFinite(lon)) return;
         float[] distance = new float[1];
         Location.distanceBetween(lat, lon, event.latitude, event.longitude, distance);
-        int minimum = filters.getInt("earthquakeMinimumMagnitude", 0);
+        int minimum = filters.getInt(EarthquakeFeed.MINIMUM_MAGNITUDE_KEY, 0);
         if (!event.matchesMagnitude(minimum) || distance[0] > 1000 * EarthquakeFeed.alertRadius(filters)) return;
         try {
             show(SkyLanguage.withPreference(context), event, Math.round(distance[0] / 1000), filters.getBoolean("clock24", true));

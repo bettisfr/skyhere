@@ -5,16 +5,11 @@ import it.skynow.app.net.HttpText;
 import it.skynow.app.R;
 import it.skynow.app.SkyTheme;
 import it.skynow.app.astronomy.AuroraForecast;
-import it.skynow.app.astronomy.EclipseCatalog;
-import it.skynow.app.astronomy.TransitCatalog;
 import it.skynow.app.seismic.EarthquakeFeed;
 import it.skynow.app.weather.AirQualityBand;
-import it.skynow.app.weather.OpenMeteo;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.location.Address;
-import android.location.Geocoder;
 import android.net.Uri;
 import android.os.Bundle;
 import android.widget.TextView;
@@ -26,15 +21,10 @@ import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
 import java.io.IOException;
 import java.time.Duration;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -67,7 +57,7 @@ public final class RadarActivity extends Activity {
     private WebView web;
     private Layer layer;
     private String selectedEarthquake;
-    private Future<?> visibilityRequest;
+    private EclipseMap eclipseMap;
 
     @Override protected void attachBaseContext(android.content.Context base) {
         super.attachBaseContext(SkyTheme.withPreference(base));
@@ -77,6 +67,7 @@ public final class RadarActivity extends Activity {
         super.onCreate(state);
         String requested = getIntent().getStringExtra("layer");
         layer = requested == null ? Layer.RADAR : Layer.valueOf(requested);
+        if (layer == Layer.ECLIPSE) eclipseMap = new EclipseMap(this, network, this::evaluate);
         if (layer == Layer.EARTHQUAKES) selectedEarthquake = getIntent().getStringExtra("selectedEarthquake");
         String page = layer.page;
         int surface = getColor(R.color.sky_background);
@@ -123,7 +114,7 @@ public final class RadarActivity extends Activity {
                 if (request.isForMainFrame() && layer == Layer.ECLIPSE
                         && "https".equals(uri.getScheme()) && "appassets.androidplatform.net".equals(uri.getHost())
                         && VISIBILITY_POINT_PATH.equals(uri.getPath())) {
-                    loadVisibilityPoint(uri);
+                    eclipseMap.selectPoint(uri);
                     return true;
                 }
                 if (request.isForMainFrame() && "https".equals(uri.getScheme())) {
@@ -166,32 +157,7 @@ public final class RadarActivity extends Activity {
             result.put("language", getString(R.string.app_language_tag));
             result.put("updated", getString(R.string.map_updated));
             if (layer == Layer.ECLIPSE) {
-                String kind = options.getStringExtra("visibilityKind");
-                boolean lunar = "lunar".equals(kind);
-                boolean transit = "transit".equals(kind);
-                String catalogUrl = options.getStringExtra("catalogUrl");
-                String detailsUrl = options.getStringExtra("detailsUrl");
-                result.put("date", options.getStringExtra("eventDate"));
-                result.put("kind", kind);
-                result.put("contacts", new org.json.JSONArray(options.getStringExtra("visibilitySamples")));
-                result.put("place", options.getStringExtra("place"));
-                result.put("detailsUrl", detailsUrl);
-                result.put("catalogUrl", catalogUrl);
-                result.put("localDetails", new org.json.JSONArray(options.getStringArrayListExtra("localDetails")));
-                result.put("mapLabel", getString(transit ? R.string.transit_map : R.string.eclipse_map));
-                result.put("totality", getString(R.string.eclipse_totality_band));
-                result.put("annularity", getString(R.string.eclipse_annularity_band));
-                result.put("mixed", getString(R.string.eclipse_mixed_band));
-                result.put("partial", getString(transit ? R.string.transit_partial_band
-                        : lunar ? R.string.eclipse_partial_lunar_band : R.string.eclipse_partial_solar_band));
-                result.put("whole", getString(transit ? R.string.transit_whole_band : R.string.eclipse_whole_lunar_band));
-                result.put("loading", getString(R.string.eclipse_map_loading));
-                result.put("approximate", getString(R.string.eclipse_map_approximate));
-                result.put("obscuration", getString(R.string.eclipse_map_obscuration));
-                result.put("unavailable", getString(R.string.eclipse_map_unavailable));
-                result.put("pointLoading", getString(R.string.visibility_point_loading));
-                result.put("openDetails", getString(transit && detailsUrl.equals(catalogUrl)
-                        ? R.string.transit_open_nasa : R.string.eclipse_open_timeanddate));
+                eclipseMap.parameters(result);
                 return result;
             }
             if (layer == Layer.EARTHQUAKES) {
@@ -199,7 +165,7 @@ public final class RadarActivity extends Activity {
                 int minimum = options.getIntExtra("minimumMagnitude", 0);
                 result.put("radiusKm", radius);
                 String scope = getString(R.string.earthquake_map_scope, radius);
-                if (minimum > 0) scope += " · M ≥ " + minimum;
+                if (minimum > 0) scope += " · " + getString(R.string.earthquake_magnitude_threshold, minimum);
                 result.put("scope", scope);
                 result.put("mapLabel", getString(R.string.earthquake_map));
                 result.put("loading", getString(R.string.earthquake_loading));
@@ -232,7 +198,7 @@ public final class RadarActivity extends Activity {
                             .put("upper", band.upper)
                             .put("label", getString(band.label))
                             .put("legend", getString(band == AirQualityBand.EXTREME ? R.string.aqi_extreme_short : band.label))
-                            .put("color", String.format(java.util.Locale.ROOT, "#%06x", band.color & 0x00ffffff)));
+                            .put("color", String.format(java.util.Locale.ROOT, "#%06x", getColor(band.colorRes) & 0x00ffffff)));
                 }
                 result.put("bands", bands);
                 result.put("loading", getString(R.string.air_quality_loading));
@@ -336,102 +302,6 @@ public final class RadarActivity extends Activity {
         } catch (Exception error) {
             android.util.Log.w("SkyHere", "Earthquake map unavailable", error);
             showMapError(R.string.earthquake_unavailable);
-        }
-    }
-
-    private void loadVisibilityPoint(Uri request) {
-        int sequence;
-        double latitude, longitude;
-        try {
-            sequence = Integer.parseInt(request.getQueryParameter("id"));
-            latitude = Double.parseDouble(request.getQueryParameter("lat"));
-            longitude = Double.parseDouble(request.getQueryParameter("lon"));
-        } catch (IllegalArgumentException | NullPointerException error) {
-            return;
-        }
-        if (sequence < 1 || !Double.isFinite(latitude) || !Double.isFinite(longitude)
-                || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return;
-
-        Intent options = getIntent();
-        LocalDate date = LocalDate.parse(options.getStringExtra("eventDate"));
-        String catalog = options.getStringExtra("catalogUrl");
-        boolean useCatalog = catalog != null && catalog.equals(options.getStringExtra("detailsUrl"));
-        String url = useCatalog ? catalog : EclipseCatalog.localDetailsUrl(date, latitude, longitude);
-        String label = getString(useCatalog ? R.string.transit_open_nasa : R.string.eclipse_open_timeanddate);
-        if (visibilityRequest != null) visibilityRequest.cancel(true);
-        resolveVisibilityPlace(sequence, latitude, longitude);
-        visibilityRequest = network.submit(() -> showOfflineVisibilityPoint(sequence, date, latitude, longitude,
-                options.getBooleanExtra("clock24", true), url, label));
-    }
-
-    private void showOfflineVisibilityPoint(int sequence, LocalDate date, double latitude, double longitude,
-                                            boolean clock24, String url, String label) {
-        java.util.function.Function<ZoneId, JSONArray> describe;
-        boolean visible;
-        try {
-            String kind = getIntent().getStringExtra("visibilityKind");
-            if ("transit".equals(kind)) {
-                TransitCatalog.Event event = TransitCatalog.atDate(date, latitude, longitude);
-                visible = event != null;
-                describe = zone -> VisibilityPointDetails.transit(this, event, zone, clock24);
-            } else {
-                EclipseCatalog.Event event = EclipseCatalog.atDate(this, date, "lunar".equals(kind), latitude, longitude);
-                visible = event != null;
-                describe = zone -> VisibilityPointDetails.eclipse(this, event, zone, clock24);
-            }
-        } catch (Exception error) {
-            android.util.Log.w("SkyHere", "Offline visibility details unavailable", error);
-            sendVisibilityPoint(sequence, new JSONArray().put(getString(R.string.visibility_point_unavailable)), url, label);
-            return;
-        }
-        boolean atPlace = Math.abs(latitude - getIntent().getDoubleExtra("lat", Double.NaN)) < .0001
-                && Math.abs(longitude - getIntent().getDoubleExtra("lon", Double.NaN)) < .0001;
-        String placeZone = getIntent().getStringExtra("timeZone");
-        ZoneId initialZone = atPlace && placeZone != null ? ZoneId.of(placeZone) : ZoneOffset.UTC;
-        sendVisibilityPoint(sequence, describe.apply(initialZone), url, label);
-        if (!visible || atPlace) return;
-        CompletableFuture.runAsync(() -> {
-            try {
-                ZoneId zone = OpenMeteo.timeZone(latitude, longitude);
-                if (!zone.equals(initialZone)) {
-                    sendVisibilityPoint(sequence, describe.apply(zone), url, label);
-                }
-            } catch (Exception error) {
-                // UTC circumstances are already displayed when a local zone is unavailable offline.
-            }
-        }, Background.IO);
-    }
-
-    private void sendVisibilityPoint(int sequence, JSONArray lines, String url, String label) {
-        String script = "showVisibilityPoint(" + sequence + "," + lines + ","
-                + JSONObject.quote(url) + "," + JSONObject.quote(label) + ")";
-        runOnUiThread(() -> evaluate(script));
-    }
-
-    private void resolveVisibilityPlace(int sequence, double latitude, double longitude) {
-        if (!Geocoder.isPresent()) return;
-        Geocoder geocoder = new Geocoder(this, Locale.forLanguageTag(getString(R.string.app_language_tag)));
-        java.util.function.Consumer<List<Address>> resolved = addresses -> {
-            if (addresses == null || addresses.isEmpty()) return;
-            Address address = addresses.get(0);
-            String city = address.getLocality();
-            if (city == null) city = address.getSubAdminArea();
-            if (city == null) return;
-            String name = city;
-            runOnUiThread(() -> evaluate("setVisibilityPlace(" + sequence + "," + JSONObject.quote(name) + ")"));
-        };
-        if (android.os.Build.VERSION.SDK_INT >= 33) {
-            geocoder.getFromLocation(latitude, longitude, 1, resolved::accept);
-        } else {
-            CompletableFuture.runAsync(() -> {
-                try {
-                    @SuppressWarnings("deprecation") // Synchronous fallback before Android 13.
-                    List<Address> addresses = geocoder.getFromLocation(latitude, longitude, 1);
-                    resolved.accept(addresses);
-                } catch (IOException ignored) {
-                    // The popup already displays the selected coordinates.
-                }
-            }, Background.IO);
         }
     }
 

@@ -75,7 +75,7 @@ final class UpcomingTimesTable {
             for (int i = end - 1; i >= index; i--) {
                 String rise = ForecastSeries.text(daily, "moonrise", i);
                 if (rise.length() < 16) continue;
-                if (AstronomyTab.nextLunarEvent(daily, "moonset", i, LocalDateTime.parse(rise)) == null) {
+                if (SunMoonSection.nextLunarEvent(daily, "moonset", i, LocalDateTime.parse(rise)) == null) {
                     tailEnd = last.plusDays(1);
                 }
                 break;
@@ -174,12 +174,12 @@ final class UpcomingTimesTable {
             LocalDate day = LocalDate.parse(ForecastSeries.text(daily, "time", i));
             String date = day.format(dateFormat);
             if (!moon) {
-                long seconds = AstronomyTab.daylightSeconds(daily, i);
+                long seconds = SunMoonSection.daylightSeconds(daily, i);
                 String duration = seconds <= 0 ? "-" : formats.get().durationClock(seconds);
-                boolean polar = AstronomyTab.isPolarDaylight(seconds);
+                boolean polar = SunMoonSection.isPolarDaylight(seconds);
                 LinearLayout line = addEventTableRow(table, date, null, views.ink, polar ? "—" : formats.get().eventClock(ForecastSeries.text(daily, rise, i)),
                         polar ? "—" : formats.get().eventClock(ForecastSeries.text(daily, set, i)),
-                        duration, AstronomyTab.solarMaximumElevation(day, zone, seconds, latitude, longitude, formats.get()));
+                        duration, SunMoonSection.solarMaximumElevation(day, zone, seconds, latitude, longitude, formats.get()));
                 if (!polar) {
                     highlightSolarExtremum((TextView) line.getChildAt(1), position -> solarTableTime(daily, rise, position), i, end);
                     highlightSolarExtremum((TextView) line.getChildAt(2), position -> solarTableTime(daily, set, position), i, end);
@@ -203,7 +203,7 @@ final class UpcomingTimesTable {
                 if (!views.largeText()) illumination.setPadding(views.dp(4), 0, 0, 0);
                 illumination.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 phaseCell.addView(illumination);
-                String phaseName = activity.getString(AstronomyTab.MOON_PHASE_NAMES[AstronomyTab.moonPhaseIndex(phase, day, zone)]);
+                String phaseName = activity.getString(SunMoonSection.MOON_PHASE_NAMES[SunMoonSection.moonPhaseIndex(phase, day, zone)]);
                 phaseCell.setContentDescription(phaseName + ", " + activity.getString(R.string.moon_illuminated, amount));
                 phaseIcon = phaseCell;
             } else {
@@ -215,8 +215,8 @@ final class UpcomingTimesTable {
             LocalDateTime moonrise = riseTime.length() >= 16 ? LocalDateTime.parse(riseTime) : null;
             LocalDateTime moonset = null;
             if (moonrise != null) {
-                moonset = AstronomyTab.nextLunarEvent(daily, set, i, moonrise);
-                if (moonset == null && lunarNeighbor != null) moonset = AstronomyTab.nextLunarEvent(lunarNeighbor, set, 0, moonrise);
+                moonset = SunMoonSection.nextLunarEvent(daily, set, i, moonrise);
+                if (moonset == null && lunarNeighbor != null) moonset = SunMoonSection.nextLunarEvent(lunarNeighbor, set, 0, moonrise);
             } else {
                 String timestamp = ForecastSeries.text(daily, set, i);
                 if (timestamp.length() >= 16) {
@@ -282,7 +282,7 @@ final class UpcomingTimesTable {
 
     private long solarTableTime(JSONObject daily, String event, int index) {
         String timestamp = ForecastSeries.text(daily, event, index);
-        if (timestamp.length() < 16 || AstronomyTab.isPolarDaylight(AstronomyTab.daylightSeconds(daily, index))) return -1;
+        if (timestamp.length() < 16 || SunMoonSection.isPolarDaylight(SunMoonSection.daylightSeconds(daily, index))) return -1;
         return LocalDateTime.parse(timestamp).toLocalTime().toSecondOfDay();
     }
 

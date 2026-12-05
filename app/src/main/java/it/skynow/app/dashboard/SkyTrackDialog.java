@@ -210,7 +210,7 @@ final class SkyTrackDialog {
         ((android.widget.FrameLayout) panel.findViewById(R.id.track_chart)).addView(aimedSkyTrack,
                 new android.widget.FrameLayout.LayoutParams(-1, views.dp(chartSize)));
         skyTrackDirection = panel.findViewById(R.id.track_phone);
-        addSkyTrackLegendItem(panel, activity.getString(R.string.sky_track_now), SkyTrack.NOW_COLOR, 10);
+        addSkyTrackLegendItem(panel, activity.getString(R.string.sky_track_now), activity.getColor(SkyTrack.NOW_COLOR_RES), 10);
     }
 
     void addSkyTrackPoint(LinearLayout panel, int title, SkyTrajectory.Point point, int color,

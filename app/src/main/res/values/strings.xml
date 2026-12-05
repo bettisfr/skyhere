@@ -426,6 +426,9 @@
     <string name="aurora_alert_text">%1$s is under NOAA\'s forecast aurora oval and the sky is dark.</string>
     <string name="aurora_alert_text_here">Your place is under NOAA\'s forecast aurora oval and the sky is dark.</string>
     <string name="earthquake_alerts">Earthquake alerts</string>
+    <string name="earthquake_alerts_italy">Earthquake alerts in Italy</string>
+    <string name="earthquake_magnitude_threshold">M ≥ %1$d</string>
+    <string name="aurora_kp_value">Kp %1$s/9</string>
     <string name="earthquake_alert_off">Off</string>
     <string name="earthquake_alert_on">On</string>
     <string name="earthquake_alert_detail">Occurred at %1$s · %2$d km away</string>

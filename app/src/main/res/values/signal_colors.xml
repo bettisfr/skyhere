@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="signal_green">#65B878</color>
+    <color name="signal_lime">#A5C65C</color>
+    <color name="signal_yellow">#E5BD36</color>
+    <color name="signal_orange">#E8872D</color>
+    <color name="signal_red">#D84B53</color>
+    <color name="signal_deep_red">#AA3E58</color>
+    <color name="signal_purple">#8550A0</color>
+    <color name="signal_blue">#536AB4</color>
+    <color name="signal_gray">#8D9BB2</color>
+</resources>

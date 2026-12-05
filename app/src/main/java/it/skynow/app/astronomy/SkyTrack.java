@@ -1,7 +1,6 @@
 package it.skynow.app.astronomy;
 
 import it.skynow.app.R;
-import it.skynow.app.ui.SignalColors;
 
 import android.content.Context;
 import android.graphics.Canvas;
@@ -15,11 +14,11 @@ import android.view.View;
 import java.util.List;
 
 public final class SkyTrack extends View {
-    public static final int START_COLOR = SignalColors.GREEN;
-    public static final int MAX_COLOR = SignalColors.ORANGE;
-    public static final int END_COLOR = SignalColors.DEEP_RED;
-    public static final int BRIGHTEST_COLOR = SignalColors.PURPLE;
-    public static final int NOW_COLOR = SignalColors.BLUE;
+    public static final int START_COLOR_RES = R.color.signal_green;
+    public static final int MAX_COLOR_RES = R.color.signal_orange;
+    public static final int END_COLOR_RES = R.color.signal_deep_red;
+    public static final int BRIGHTEST_COLOR_RES = R.color.signal_purple;
+    public static final int NOW_COLOR_RES = R.color.signal_blue;
     private static final float MAX_ZOOM = 4;
     private static final float EVENT_MARKER_RADIUS = 4.5f;
     private static final float NOW_MARKER_RADIUS = 6.5f;
@@ -187,19 +186,19 @@ public final class SkyTrack extends View {
         paint.setStrokeWidth(3 * density);
         canvas.drawPath(path, paint);
         paint.setStyle(Paint.Style.FILL);
-        marker(canvas, brightest, BRIGHTEST_COLOR, 8.5f);
-        marker(canvas, start, START_COLOR, EVENT_MARKER_RADIUS);
-        marker(canvas, end, END_COLOR, EVENT_MARKER_RADIUS);
-        marker(canvas, peak, MAX_COLOR, EVENT_MARKER_RADIUS);
+        marker(canvas, brightest, getContext().getColor(BRIGHTEST_COLOR_RES), 8.5f);
+        marker(canvas, start, getContext().getColor(START_COLOR_RES), EVENT_MARKER_RADIUS);
+        marker(canvas, end, getContext().getColor(END_COLOR_RES), EVENT_MARKER_RADIUS);
+        marker(canvas, peak, getContext().getColor(MAX_COLOR_RES), EVENT_MARKER_RADIUS);
         if (peak != null) {
             // Keep both event colors visible when maximum occurs at a boundary.
-            if (end != null && peak.time == end.time) halfMarker(canvas, peak, END_COLOR);
-            else if (start != null && peak.time == start.time) halfMarker(canvas, peak, START_COLOR);
+            if (end != null && peak.time == end.time) halfMarker(canvas, peak, getContext().getColor(END_COLOR_RES));
+            else if (start != null && peak.time == start.time) halfMarker(canvas, peak, getContext().getColor(START_COLOR_RES));
         }
         drawDirection(canvas, accent);
         paint.setStyle(Paint.Style.FILL);
         if (brightest != null) marker(canvas, now, getContext().getColor(R.color.sky_card), NOW_MARKER_RADIUS + 1.5f);
-        marker(canvas, now, NOW_COLOR, NOW_MARKER_RADIUS);
+        marker(canvas, now, getContext().getColor(NOW_COLOR_RES), NOW_MARKER_RADIUS);
         drawAim(canvas);
         canvas.restore();
     }
@@ -257,7 +256,7 @@ public final class SkyTrack extends View {
         paint.setColor(getContext().getColor(R.color.sky_subtle));
         paint.setStrokeWidth(4.5f * density);
         canvas.drawPath(path, paint);
-        paint.setColor(issPass ? accent : NOW_COLOR);
+        paint.setColor(issPass ? accent : getContext().getColor(NOW_COLOR_RES));
         paint.setStrokeWidth(2.3f * density);
         canvas.drawPath(path, paint);
         canvas.restore();

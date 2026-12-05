@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src https://air-quality-api.open-meteo.com https://air.discomap.eea.europa.eu">
 <link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="map-theme.css">
 <style>
-  :root { color-scheme:light; --map:#dfe5ed; --card:#fff; --ink:#242d40; --accent:#435e94; }
-  :root.dark { color-scheme:dark; --map:#19283d; --card:#1c2a40; --ink:#edf3ff; --accent:#adc8ff; }
   body { height:100vh; margin:0; display:flex; flex-direction:column; color:var(--ink); font-family:system-ui,sans-serif; }
   #map { flex:1; min-height:0; background:var(--map); }
   .dark .leaflet-basemap-pane { filter:invert(1) hue-rotate(180deg) saturate(.65) brightness(.86); }

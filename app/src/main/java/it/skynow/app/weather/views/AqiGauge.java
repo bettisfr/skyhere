@@ -37,7 +37,7 @@ public final class AqiGauge extends View {
         double lower = 0;
         for (AirQualityBand band : AirQualityBand.values()) {
             double upper = Math.min(band.upper, TOP);
-            paint.setColor(band.color);
+            paint.setColor(getContext().getColor(band.colorRes));
             float start = left + (float) lower * unit;
             float end = left + (float) upper * unit;
             canvas.drawRoundRect(start, centerY - 3 * density, end - (upper < TOP ? density : 0),

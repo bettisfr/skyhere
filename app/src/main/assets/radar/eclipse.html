@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src https://tile.openstreetmap.org data:">
 <link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="map-theme.css">
 <style>
-  :root { color-scheme:light; --page:#fafafa; --ink:#242d40; --accent:#435e94; --button:#dbe4f2; }
-  :root.dark { color-scheme:dark; --page:#111d30; --ink:#edf3ff; --accent:#adc8ff; --button:#2c4063; }
+  :root { --button:#dbe4f2; }
+  :root.dark { --button:#2c4063; }
   body { margin:0; height:100vh; display:flex; flex-direction:column; background:var(--page); color:var(--ink); font:14px system-ui,sans-serif; }
   #map { flex:1; min-height:180px; background:#dfe5ed; }
   .dark .leaflet-basemap-pane { filter:invert(1) hue-rotate(180deg) saturate(.65) brightness(.86); }

@@ -1,24 +1,23 @@
 package it.skynow.app.weather;
 
 import it.skynow.app.R;
-import it.skynow.app.ui.SignalColors;
 
 public enum AirQualityBand {
-    GOOD(20, SignalColors.GREEN, R.string.aqi_good),
-    FAIR(40, SignalColors.LIME, R.string.aqi_fair),
-    MODERATE(60, SignalColors.YELLOW, R.string.aqi_moderate),
-    POOR(80, SignalColors.RED, R.string.aqi_poor),
-    VERY_POOR(100, SignalColors.DEEP_RED, R.string.aqi_very_poor),
-    EXTREME(Integer.MAX_VALUE, SignalColors.PURPLE, R.string.aqi_extreme);
+    GOOD(20, R.color.signal_green, R.string.aqi_good),
+    FAIR(40, R.color.signal_lime, R.string.aqi_fair),
+    MODERATE(60, R.color.signal_yellow, R.string.aqi_moderate),
+    POOR(80, R.color.signal_red, R.string.aqi_poor),
+    VERY_POOR(100, R.color.signal_deep_red, R.string.aqi_very_poor),
+    EXTREME(Integer.MAX_VALUE, R.color.signal_purple, R.string.aqi_extreme);
 
     private static final AirQualityBand[] BANDS = values();
     public final int upper;
-    public final int color;
+    public final int colorRes;
     public final int label;
 
     AirQualityBand(int upper, int color, int label) {
         this.upper = upper;
-        this.color = color;
+        this.colorRes = color;
         this.label = label;
     }
 

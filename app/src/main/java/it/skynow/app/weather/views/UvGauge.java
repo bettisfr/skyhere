@@ -1,7 +1,6 @@
 package it.skynow.app.weather.views;
 
 import it.skynow.app.R;
-import it.skynow.app.ui.SignalColors;
 
 import android.content.Context;
 import android.graphics.Canvas;
@@ -9,8 +8,8 @@ import android.graphics.Paint;
 import android.view.View;
 
 public final class UvGauge extends View {
-    private static final int[] COLORS = {SignalColors.GREEN, SignalColors.YELLOW, SignalColors.ORANGE,
-            SignalColors.RED, SignalColors.PURPLE};
+    private static final int[] COLOR_RES = {R.color.signal_green, R.color.signal_yellow, R.color.signal_orange,
+            R.color.signal_red, R.color.signal_purple};
     private static final int[] LEVELS = {0, 3, 6, 8, 11};
     private final Paint paint = it.skynow.app.ui.SkyFonts.paint(getContext());
     private final double index;
@@ -29,7 +28,7 @@ public final class UvGauge extends View {
         float unit = (bottom - 15 * density) / 12;
         for (int i = 0; i < LEVELS.length; i++) {
             int end = i + 1 < LEVELS.length ? LEVELS[i + 1] : 12;
-            paint.setColor(COLORS[i]);
+            paint.setColor(getContext().getColor(COLOR_RES[i]));
             canvas.drawRoundRect(center - 7 * density, bottom - end * unit,
                     center + 7 * density, bottom - LEVELS[i] * unit - density,
                     2 * density, 2 * density, paint);

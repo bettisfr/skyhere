@@ -156,7 +156,7 @@
                     android:id="@+id/setting_quake_alerts"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:rowTitle="@string/earthquake_alerts"
+                    app:rowTitle="@string/earthquake_alerts_italy"
                     app:showArrow="true" />
 
                 <it.skynow.app.ui.SettingRow

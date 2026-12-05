@@ -14,7 +14,6 @@ import it.skynow.app.astronomy.AuroraForecast;
 import it.skynow.app.astronomy.SkyPosition;
 import it.skynow.app.maps.RadarActivity;
 import it.skynow.app.ui.Formats;
-import it.skynow.app.ui.SignalColors;
 import it.skynow.app.ui.SkyViews;
 import it.skynow.app.weather.ForecastSeries;
 import java.time.Instant;
@@ -177,7 +176,7 @@ final class AuroraSection {
             View bar = line.findViewById(R.id.kp_bar);
             bar.setBackground(kpBarDrawable());
             bar.getBackground().setLevel((int) Math.round(period.kp * 10000 / 9));
-            ((TextView) line.findViewById(R.id.kp_value)).setText("Kp " + formats().number(period.kp, "%.2f") + "/9");
+            ((TextView) line.findViewById(R.id.kp_value)).setText(activity.getString(R.string.aurora_kp_value, formats().number(period.kp, "%.2f")));
             kpTable.addView(line);
         }
         int text = currentDate != null ? R.string.aurora_kp_hint
@@ -189,7 +188,7 @@ final class AuroraSection {
     private android.graphics.drawable.Drawable kpBarDrawable() {
         android.graphics.drawable.ClipDrawable fill = new android.graphics.drawable.ClipDrawable(
                 new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                        new int[]{SignalColors.GREEN, SignalColors.YELLOW, SignalColors.RED}),
+                        new int[]{activity.getColor(R.color.signal_green), activity.getColor(R.color.signal_yellow), activity.getColor(R.color.signal_red)}),
                 Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL);
         return new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
                 views.background(activity.getColor(R.color.sky_selected), 3), fill});

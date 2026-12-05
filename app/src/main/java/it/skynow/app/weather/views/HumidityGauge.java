@@ -1,7 +1,6 @@
 package it.skynow.app.weather.views;
 
 import it.skynow.app.R;
-import it.skynow.app.ui.SignalColors;
 
 import android.animation.ArgbEvaluator;
 import android.content.Context;
@@ -39,7 +38,7 @@ public final class HumidityGauge extends View {
             clip.addRoundRect(track, radius, radius, Path.Direction.CW);
             canvas.save();
             canvas.clipPath(clip);
-            paint.setColor((int) COLORS.evaluate(fraction, SignalColors.YELLOW, SignalColors.BLUE));
+            paint.setColor((int) COLORS.evaluate(fraction, getContext().getColor(R.color.signal_yellow), getContext().getColor(R.color.signal_blue)));
             canvas.drawRect(track.left, level, track.right, track.bottom, paint);
             canvas.restore();
             paint.setColor(getContext().getColor(R.color.sky_humidity_marker));

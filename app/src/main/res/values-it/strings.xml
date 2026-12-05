@@ -424,6 +424,9 @@
     <string name="aurora_alert_text">%1$s è sotto l\'ovale aurorale previsto dalla NOAA e il cielo è buio.</string>
     <string name="aurora_alert_text_here">La tua località è sotto l\'ovale aurorale previsto dalla NOAA e il cielo è buio.</string>
     <string name="earthquake_alerts">Avvisi terremoti</string>
+    <string name="earthquake_alerts_italy">Avvisi terremoti in Italia</string>
+    <string name="earthquake_magnitude_threshold">M ≥ %1$d</string>
+    <string name="aurora_kp_value">Kp %1$s/9</string>
     <string name="earthquake_alert_off">Disattivati</string>
     <string name="earthquake_alert_on">Attivati</string>
     <string name="earthquake_alert_detail">Scossa alle %1$s · A %2$d km</string>

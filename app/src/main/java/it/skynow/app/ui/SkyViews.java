@@ -156,7 +156,7 @@ public final class SkyViews {
     /** A green badge for something observable right now. */
     public TextView observingBadge(String text) {
         TextView badge = styled(R.style.SkyText_Badge_Observing, text);
-        badge.setBackground(background(SignalColors.tint(SignalColors.GREEN), 8));
+        badge.setBackground(background(SignalColors.tint(context.getColor(R.color.signal_green)), 8));
         return badge;
     }
 

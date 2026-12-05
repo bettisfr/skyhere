@@ -69,7 +69,7 @@ public final class EarthquakeTab {
     /** Reads the alert radius and magnitude filter; returns whether either changed. */
     public boolean readPreferences(SharedPreferences preferences) {
         int radius = EarthquakeFeed.alertRadius(preferences);
-        int magnitude = preferences.getInt("earthquakeMinimumMagnitude", 0);
+        int magnitude = preferences.getInt(EarthquakeFeed.MINIMUM_MAGNITUDE_KEY, 0);
         boolean changed = radius != radiusKm || magnitude != minimumMagnitude;
         radiusKm = radius;
         minimumMagnitude = magnitude;
@@ -242,7 +242,7 @@ public final class EarthquakeTab {
     public static String[] magnitudeOptions(Context context) {
         String[] options = new String[MAGNITUDE_THRESHOLDS.length];
         options[0] = context.getString(R.string.earthquake_all_magnitudes);
-        for (int i = 1; i < options.length; i++) options[i] = "M ≥ " + MAGNITUDE_THRESHOLDS[i];
+        for (int i = 1; i < options.length; i++) options[i] = context.getString(R.string.earthquake_magnitude_threshold, MAGNITUDE_THRESHOLDS[i]);
         return options;
     }
 
