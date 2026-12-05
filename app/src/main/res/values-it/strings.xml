@@ -493,4 +493,6 @@
     <string name="fault_activity_investigate">Quaternarie da investigare</string>
     <string name="fault_activity_debated">Dibattute</string>
     <string name="earthquake_map_scope">Ultimi 7 giorni · Entro %1$d km</string>
+    <string name="weather_visibility">Visibilità</string>
+    <string name="weather_freezing_level">Zero termico</string>
 </resources>

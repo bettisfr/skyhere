@@ -221,7 +221,8 @@ public final class WeatherTab {
             metrics(current.optDouble("wind_speed_10m"), current.optDouble("wind_direction_10m"),
                     current.optDouble("relative_humidity_2m"), value(hourly, "dew_point_2m", todayHour),
                     value(hourly, "uv_index", todayHour),
-                    current.optDouble("surface_pressure"));
+                    current.optDouble("surface_pressure"), current.optDouble("visibility"),
+                    current.optDouble("freezing_level_height"));
             airQuality();
             updateItalianMaps();
             details(hourly, daily, 0, todayHour, todayHour + 24, true);
@@ -679,7 +680,8 @@ public final class WeatherTab {
     }
 
 
-    private void metrics(double wind, double direction, double humidity, double dewPoint, double uv, double pressure) {
+    private void metrics(double wind, double direction, double humidity, double dewPoint, double uv, double pressure,
+                         double visibility, double freezingLevel) {
         String pressureValue = formats().pressureReading(pressure);
         android.text.SpannableString pressureWithUnit = new android.text.SpannableString(
                 // A plain space lets the unit move whole to the next line with large text, instead of splitting "hPa".
@@ -690,9 +692,16 @@ public final class WeatherTab {
         String altitude = Double.isFinite(elevation) ? activity.getString(R.string.location_elevation, formats().number(elevation, "%,.0f")) : null;
         LinearLayout pressureTile = gaugeTile(activity.getString(R.string.pressure), pressureWithUnit,
                 altitude, new PressureGauge(activity, pressure, formats()::pressureReading), 60);
+        GaugeTile visibilityTile = new GaugeTile(activity, activity.getString(R.string.weather_visibility))
+                .reading(Double.isFinite(visibility) ? activity.getString(R.string.weather_visibility_km,
+                        formats().number(visibility / 1000, "%.1f")) : "—");
+        GaugeTile freezingTile = new GaugeTile(activity, activity.getString(R.string.weather_freezing_level))
+                .reading(Double.isFinite(freezingLevel) ? activity.getString(R.string.location_elevation,
+                        formats().number(freezingLevel, "%,.0f")) : "—");
+        freezingTile.reading.setTextAppearance(R.style.SkyText_Reading_Small);
         addMetricGrid(windTile(activity.getString(R.string.wind), wind, direction),
                 humidityTile(activity.getString(R.string.humidity), humidity, dewPoint),
-                uvTile(activity.getString(R.string.uv_index), uv), pressureTile);
+                uvTile(activity.getString(R.string.uv_index), uv), pressureTile, visibilityTile.root, freezingTile.root);
     }
 
 
@@ -755,8 +764,7 @@ public final class WeatherTab {
     }
 
 
-    private void addMetricGrid(View first, View second, View third, View fourth) {
-        View[] cards = {first, second, third, fourth};
+    private void addMetricGrid(View... cards) {
         int tileWidth = gridTileWidth();
         int widthSpec = View.MeasureSpec.makeMeasureSpec(tileWidth, View.MeasureSpec.EXACTLY);
         int heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
@@ -766,8 +774,7 @@ public final class WeatherTab {
             height = Math.max(height, card.getMeasuredHeight());
         }
         for (View card : cards) card.setMinimumHeight(height);
-        addMetricRow(first, second);
-        addMetricRow(third, fourth);
+        for (int i = 0; i < cards.length; i += 2) addMetricRow(cards[i], cards[i + 1]);
     }
 
 

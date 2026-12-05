@@ -498,4 +498,7 @@
     <string name="fault_activity_investigate">Quaternary, to investigate</string>
     <string name="fault_activity_debated">Debated</string>
     <string name="earthquake_map_scope">Last 7 days · Within %1$d km</string>
+    <string name="weather_visibility">Visibility</string>
+    <string name="weather_freezing_level">Freezing level</string>
+    <string name="weather_visibility_km" translatable="false">%1$s km</string>
 </resources>

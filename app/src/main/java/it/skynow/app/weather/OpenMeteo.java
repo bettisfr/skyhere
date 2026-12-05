@@ -22,7 +22,7 @@ public final class OpenMeteo {
     private static final int FORECAST_DAYS = 16;
     private static final String ASTRONOMY = "sunrise,sunset,moonrise,moonset,moon_phase";
     private static final java.util.List<String> ASTRONOMY_FIELDS = java.util.Arrays.asList(ASTRONOMY.split(","));
-    private static final String CURRENT = "temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure,is_day";
+    private static final String CURRENT = "temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure,is_day,visibility,freezing_level_height";
     private static final String HOURLY = "temperature_2m,apparent_temperature,weather_code,precipitation,precipitation_probability,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m,dew_point_2m,uv_index,is_day,cloud_cover";
     private static final String DAILY = "weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,moonrise,moonset,moon_phase,uv_index_max,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,relative_humidity_2m_mean";
     private static final DateTimeFormatter WEATHER_TIME = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm", java.util.Locale.ROOT);
@@ -50,6 +50,12 @@ public final class OpenMeteo {
         if (local != null) {
             JSONObject current = local.optJSONObject("current");
             if (current != null && !current.isNull("temperature_2m") && !current.isNull("weather_code")) {
+                JSONObject fallback = forecast.getJSONObject("current");
+                if (current.optString("time").equals(fallback.optString("time"))) {
+                    for (String field : new String[]{"visibility", "freezing_level_height"}) {
+                        if (current.isNull(field) && !fallback.isNull(field)) current.put(field, fallback.get(field));
+                    }
+                }
                 forecast.put("current", current);
             }
             overlay(forecast.getJSONObject("hourly"), local.optJSONObject("hourly"), "");
