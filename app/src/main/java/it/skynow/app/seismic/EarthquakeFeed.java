@@ -20,10 +20,29 @@ import org.json.JSONObject;
 
 public final class EarthquakeFeed {
     public static final String SOURCE = "https://terremoti.ingv.it/";
-    public static final String USGS_SOURCE = "https://earthquake.usgs.gov/earthquakes/";
     public static final int DEFAULT_RADIUS = 50;
     public static final int MAX_RADIUS = 500;
     public static final int RADIUS_STEP_KM = 10;
+
+    public enum Catalog {
+        INGV(SOURCE, "event/"),
+        EMSC("https://www.emsc-csem.org/", "Earthquake_information/earthquake.php?id="),
+        USGS("https://earthquake.usgs.gov/earthquakes/", "eventpage/");
+
+        public final String website;
+        private final String eventPath;
+
+        Catalog(String website, String eventPath) {
+            this.website = website;
+            this.eventPath = eventPath;
+        }
+
+        public static Catalog forLocation(boolean italy, double lat, double lon) {
+            if (italy) return INGV;
+            // Geographic routing for Europe, the Mediterranean and nearby seismic regions.
+            return lat >= 27 && lat <= 72 && lon >= -26 && lon <= 46 ? EMSC : USGS;
+        }
+    }
 
     public static int alertRadius(android.content.SharedPreferences preferences) {
         int saved = preferences.getInt("earthquakeRadius", DEFAULT_RADIUS);
@@ -51,7 +70,7 @@ public final class EarthquakeFeed {
     private static final int PAGE_SIZE = 1000;
     private static final DateTimeFormatter API_TIME = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss")
             .withZone(ZoneOffset.UTC);
-    private static boolean cachedUsgs;
+    private static Catalog cachedCatalog;
     private static double cachedLatitude, cachedLongitude;
     private static int cachedRadius;
     private static long cacheTime;
@@ -98,12 +117,13 @@ public final class EarthquakeFeed {
         }
     }
 
-    public static synchronized List<Event> recent(double lat, double lon, int radius, boolean usgs) throws Exception {
-        if (cachedEvents != null && cachedUsgs == usgs && cachedLatitude == lat && cachedLongitude == lon && cachedRadius == radius
+    public static synchronized List<Event> recent(double lat, double lon, int radius, Catalog catalog) throws Exception {
+        if (cachedEvents != null && cachedCatalog == catalog && cachedLatitude == lat && cachedLongitude == lon && cachedRadius == radius
                 && SystemClock.elapsedRealtime() - cacheTime < 5 * 60_000) return cachedEvents;
 
-        List<Event> events = usgs ? fetchUsgs(lat, lon, radius) : fetch(lat, lon, radius, 7 * 24);
-        cachedUsgs = usgs;
+        List<Event> events = catalog == Catalog.INGV ? fetch(lat, lon, radius, 7 * 24)
+                : fetchGeoJson(lat, lon, radius, catalog);
+        cachedCatalog = catalog;
         cachedLatitude = lat;
         cachedLongitude = lon;
         cachedRadius = radius;
@@ -140,26 +160,44 @@ public final class EarthquakeFeed {
         return events;
     }
 
-    private static List<Event> fetchUsgs(double lat, double lon, int radius) throws Exception {
+    private static List<Event> fetchGeoJson(double lat, double lon, int radius, Catalog catalog) throws Exception {
         Instant end = Instant.now().truncatedTo(ChronoUnit.SECONDS);
-        String query = "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&eventtype=earthquake"
-                + "&orderby=time&starttime=" + end.minus(7, ChronoUnit.DAYS) + "&endtime=" + end
-                + "&latitude=" + lat + "&longitude=" + lon + "&maxradiuskm=" + radius + "&limit=" + PAGE_SIZE;
+        boolean emsc = catalog == Catalog.EMSC;
+        String endpoint = emsc ? "https://www.seismicportal.eu/fdsnws/event/1/query?format=json"
+                : "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&eventtype=earthquake";
+        // EMSC takes angular degrees. Use a slightly wider query, then apply the exact local distance.
+        String radiusParameter = emsc ? "&maxradius=" + radius / 110.0 : "&maxradiuskm=" + radius;
+        String query = endpoint + "&orderby=time&starttime=" + end.minus(7, ChronoUnit.DAYS) + "&endtime=" + end
+                + "&latitude=" + lat + "&longitude=" + lon + radiusParameter + "&limit=" + PAGE_SIZE;
         List<Event> events = new ArrayList<>();
+        float[] distance = new float[1];
         for (int offset = 1; ; offset += PAGE_SIZE) {
-            JSONArray features = new JSONObject(HttpText.read(query + "&offset=" + offset)).getJSONArray("features");
+            String body = HttpText.read(query + "&offset=" + offset);
+            if (body.trim().isEmpty()) return events;
+            JSONArray features = new JSONObject(body).getJSONArray("features");
             for (int i = 0; i < features.length(); i++) {
                 JSONObject feature = features.getJSONObject(i);
                 JSONObject properties = feature.getJSONObject("properties");
                 JSONArray coordinates = feature.getJSONObject("geometry").getJSONArray("coordinates");
-                String id = feature.getString("id");
+                double eventLat = coordinates.getDouble(1);
+                double eventLon = coordinates.getDouble(0);
+                if (emsc) {
+                    if (!"ke".equals(properties.optString("evtype"))) continue;
+                    android.location.Location.distanceBetween(lat, lon, eventLat, eventLon, distance);
+                    if (distance[0] > radius * 1000) continue;
+                }
+                String id = emsc ? properties.optString("source_id") : feature.getString("id");
                 double magnitude = properties.optDouble("mag");
                 if (!id.matches("[a-zA-Z0-9_-]+") || !Double.isFinite(magnitude)) continue;
-                String type = properties.isNull("magType") ? "M" : properties.getString("magType");
-                String zone = properties.isNull("place") ? properties.getString("title") : properties.getString("place");
-                events.add(new Event(id, Instant.ofEpochMilli(properties.getLong("time")),
-                        coordinates.getDouble(1), coordinates.getDouble(0), coordinates.getDouble(2),
-                        type, magnitude, zone, true));
+                String type = properties.optString(emsc ? "magtype" : "magType", "M");
+                if (type.isEmpty()) type = "M";
+                String zone = emsc ? properties.getString("flynn_region")
+                        : properties.isNull("place") ? properties.getString("title") : properties.getString("place");
+                Instant time = emsc ? Instant.parse(properties.getString("time"))
+                        : Instant.ofEpochMilli(properties.getLong("time"));
+                double depth = emsc ? properties.getDouble("depth") : coordinates.getDouble(2);
+                events.add(new Event(id, time, eventLat, eventLon, depth,
+                        type.toUpperCase(Locale.ROOT), magnitude, zone, catalog));
             }
             if (features.length() < PAGE_SIZE) return events;
         }
@@ -170,16 +208,16 @@ public final class EarthquakeFeed {
         public final Instant time;
         public final double latitude, longitude, depth, magnitude;
 
-        public final boolean usgs;
+        public final Catalog catalog;
 
         Event(String[] fields) {
             this(fields[0], Instant.parse(fields[1].endsWith("Z") ? fields[1] : fields[1] + "Z"),
                     Double.parseDouble(fields[2]), Double.parseDouble(fields[3]), Double.parseDouble(fields[4]),
-                    fields[9], Double.parseDouble(fields[10]), fields[12], false);
+                    fields[9], Double.parseDouble(fields[10]), fields[12], Catalog.INGV);
         }
 
         private Event(String id, Instant time, double latitude, double longitude, double depth,
-                      String magnitudeType, double magnitude, String zone, boolean usgs) {
+                      String magnitudeType, double magnitude, String zone, Catalog catalog) {
             this.id = id;
             this.time = time;
             this.latitude = latitude;
@@ -188,10 +226,10 @@ public final class EarthquakeFeed {
             this.magnitudeType = magnitudeType;
             this.magnitude = magnitude;
             this.zone = zone;
-            this.usgs = usgs;
+            this.catalog = catalog;
         }
 
-        public String url() { return usgs ? USGS_SOURCE + "eventpage/" + id : SOURCE + "event/" + id; }
+        public String url() { return catalog.website + catalog.eventPath + id; }
 
         public boolean matchesMagnitude(int minimum) { return minimum == 0 || magnitude >= minimum; }
 

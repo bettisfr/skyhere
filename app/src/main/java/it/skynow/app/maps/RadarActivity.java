@@ -203,17 +203,18 @@ public final class RadarActivity extends Activity {
                 result.put("scope", scope);
                 result.put("mapLabel", getString(R.string.earthquake_map));
                 result.put("loading", getString(R.string.earthquake_loading));
-                result.put("empty", getString(minimum > 0 ? R.string.earthquake_filter_empty : R.string.earthquake_empty));
+                EarthquakeFeed.Catalog catalog = earthquakeCatalog();
+                result.put("empty", minimum > 0 ? getString(R.string.earthquake_filter_empty)
+                        : getString(R.string.earthquake_empty, catalog.name()));
                 result.put("depthLabel", getString(R.string.earthquake_depth));
                 result.put("magnitudeLabel", getString(R.string.earthquake_magnitude));
                 result.put("magnitudeBands", EarthquakeFeed.magnitudeBands(this));
-                boolean usgs = options.getBooleanExtra("usgs", false);
-                result.put("source", usgs ? EarthquakeFeed.USGS_SOURCE : EarthquakeFeed.SOURCE);
-                result.put("sourceName", usgs ? "USGS" : "INGV");
-                if (!usgs) result.put("faults", faultStrings());
+                result.put("source", catalog.website);
+                result.put("sourceName", catalog.name());
+                if (catalog == EarthquakeFeed.Catalog.INGV) result.put("faults", faultStrings());
                 if (selectedEarthquake != null) {
                     result.put("selectedEvent", new JSONObject(selectedEarthquake));
-                    result.put("openEvent", getString(R.string.earthquake_open_event, usgs ? "USGS" : "INGV"));
+                    result.put("openEvent", getString(R.string.earthquake_open_event, catalog.name()));
                 }
                 return result;
             }
@@ -316,6 +317,11 @@ public final class RadarActivity extends Activity {
         runOnUiThread(() -> evaluate("status(" + JSONObject.quote(getString(message)) + ")"));
     }
 
+    private EarthquakeFeed.Catalog earthquakeCatalog() {
+        String catalog = getIntent().getStringExtra("earthquakeCatalog");
+        return catalog == null ? EarthquakeFeed.Catalog.INGV : EarthquakeFeed.Catalog.valueOf(catalog);
+    }
+
     private void loadEarthquakes() {
         Intent options = getIntent();
         try {
@@ -323,7 +329,7 @@ public final class RadarActivity extends Activity {
             int minimum = options.getIntExtra("minimumMagnitude", 0);
             for (EarthquakeFeed.Event event : EarthquakeFeed.recent(options.getDoubleExtra("lat", 42),
                     options.getDoubleExtra("lon", 12), options.getIntExtra("radiusKm", EarthquakeFeed.DEFAULT_RADIUS),
-                    options.getBooleanExtra("usgs", false))) {
+                    earthquakeCatalog())) {
                 if (event.matchesMagnitude(minimum)) events.put(event.mapData());
             }
             runOnUiThread(() -> evaluate("showEarthquakes(" + events + ")"));

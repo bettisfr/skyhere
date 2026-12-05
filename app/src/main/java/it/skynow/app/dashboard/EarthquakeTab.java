@@ -118,6 +118,7 @@ public final class EarthquakeTab {
             status.setText(R.string.earthquake_location_required);
             return;
         }
+        EarthquakeFeed.Catalog catalog = EarthquakeFeed.Catalog.forLocation(italy, lat, lon);
         int radius = radiusKm;
         int magnitude = minimumMagnitude;
         String place = italy ? host.devicePlace() : host.selectedPlace();
@@ -128,17 +129,17 @@ public final class EarthquakeTab {
                         .putExtra("place", place == null ? activity.getString(R.string.current_location) : place)
                         .putExtra("lat", lat).putExtra("lon", lon).putExtra("radiusKm", radius)
                         .putExtra("minimumMagnitude", magnitude)
-                        .putExtra("usgs", !italy).putExtra("timeZone", zone.getId()).putExtra("clock24", host.formats().clock24)));
+                        .putExtra("earthquakeCatalog", catalog.name()).putExtra("timeZone", zone.getId()).putExtra("clock24", host.formats().clock24)));
         map.setVisibility(View.VISIBLE);
         String magnitudeFilter = magnitude == 0 ? activity.getString(R.string.earthquake_all_magnitudes)
                 : activity.getString(R.string.earthquake_minimum_magnitude_value, magnitude);
         scope.setText(activity.getString(italy ? R.string.earthquake_scope : R.string.earthquake_map_scope, radius)
-                + " · " + (italy ? "INGV" : "USGS") + "\n" + magnitudeFilter);
+                + " · " + catalog.name() + "\n" + magnitudeFilter);
         scope.setVisibility(View.VISIBLE);
         status.setText(R.string.earthquake_loading);
         CompletableFuture.supplyAsync(() -> {
             try {
-                return EarthquakeFeed.recent(lat, lon, radius, !italy);
+                return EarthquakeFeed.recent(lat, lon, radius, catalog);
             } catch (Exception error) {
                 android.util.Log.w("SkyHere", "Earthquake events unavailable", error);
                 return null;
@@ -146,7 +147,8 @@ public final class EarthquakeTab {
         }, Background.IO).thenAccept(events -> activity.runOnUiThread(() -> {
             if (activity.isDestroyed() || panel != eventsPanel || request != eventRequest) return;
             if (events == null || events.isEmpty()) {
-                status.setText(events == null ? R.string.earthquake_unavailable : R.string.earthquake_empty);
+                status.setText(events == null ? activity.getString(R.string.earthquake_unavailable)
+                        : activity.getString(R.string.earthquake_empty, catalog.name()));
                 return;
             }
             List<EarthquakeFeed.Event> visible = new ArrayList<>();
@@ -229,7 +231,7 @@ public final class EarthquakeTab {
                     .putExtra("layer", RadarActivity.Layer.EARTHQUAKES.name())
                     .putExtra("place", event.zone)
                     .putExtra("selectedEarthquake", event.mapData().toString())
-                    .putExtra("usgs", event.usgs).putExtra("timeZone", zone.getId()).putExtra("clock24", host.formats().clock24));
+                    .putExtra("earthquakeCatalog", event.catalog.name()).putExtra("timeZone", zone.getId()).putExtra("clock24", host.formats().clock24));
         } catch (org.json.JSONException error) {
             Toast.makeText(activity, activity.getString(R.string.earthquake_unavailable), Toast.LENGTH_SHORT).show();
         }

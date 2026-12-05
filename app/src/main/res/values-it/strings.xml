@@ -371,7 +371,7 @@
     <string name="earthquake_scope">Ultimi 7 giorni · Entro %1$d km dalla posizione attuale</string>
     <string name="earthquake_location_required">Serve la posizione attuale per mostrare i terremoti vicini</string>
     <string name="earthquake_loading">Caricamento eventi INGV…</string>
-    <string name="earthquake_empty">Nessun terremoto in quest’area negli ultimi 7 giorni</string>
+    <string name="earthquake_empty">Nessun terremoto riportato da %1$s in quest’area negli ultimi 7 giorni</string>
     <string name="earthquake_unavailable">Eventi INGV al momento non disponibili</string>
     <string name="earthquake_details">%1$s · A %2$d km · Profondità %3$s km</string>
     <string name="earthquake_depth">Profondità</string>
@@ -386,6 +386,8 @@
     <string name="earthquake_radius">Raggio dei terremoti</string>
     <string name="earthquake_radius_value">%1$d km</string>
     <string name="earthquake_credit">Terremoti · INGV, CC BY 4.0</string>
+    <string name="earthquake_emsc_credit">Terremoti · EMSC</string>
+    <string name="earthquake_usgs_credit">Terremoti · USGS</string>
     <string name="aqi_extreme_short">Estrema</string>
     <string name="air_quality_map_zoom_in">Ingrandisci la mappa per vedere i dati sulla qualità dell’aria</string>
     <string name="air_quality_map_credit">Mappa qualità dell’aria · CAMS / Open-Meteo</string>

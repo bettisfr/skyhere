@@ -351,6 +351,8 @@ public final class SettingsActivity extends Activity {
         addCredit(links, R.string.satellite_credit, SatelliteImagery.EUMETSAT);
         addCredit(links, R.string.satellite_mosaic_credit, SatelliteImagery.SOURCE);
         addCredit(links, R.string.earthquake_credit, EarthquakeFeed.SOURCE);
+        addCredit(links, R.string.earthquake_emsc_credit, EarthquakeFeed.Catalog.EMSC.website);
+        addCredit(links, R.string.earthquake_usgs_credit, EarthquakeFeed.Catalog.USGS.website);
         addCredit(links, R.string.seismogram_credit, SeismogramActivity.SOURCE);
         addCredit(links, R.string.faults_credit, "https://ithaca.isprambiente.it/");
         addCredit(links, R.string.iss_credit, "https://www.amsat.org/keplerian-elements/");

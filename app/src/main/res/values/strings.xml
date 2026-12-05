@@ -375,7 +375,7 @@
     <string name="earthquake_scope">Last 7 days · Within %1$d km of your current location</string>
     <string name="earthquake_location_required">Current location is needed to show nearby earthquakes</string>
     <string name="earthquake_loading">Loading INGV events…</string>
-    <string name="earthquake_empty">No earthquakes in this area in the last 7 days</string>
+    <string name="earthquake_empty">No earthquakes reported by %1$s in this area in the last 7 days</string>
     <string name="earthquake_unavailable">INGV events are currently unavailable</string>
     <string name="earthquake_details">%1$s · %2$d km away · Depth %3$s km</string>
     <string name="earthquake_depth">Depth</string>
@@ -390,6 +390,8 @@
     <string name="earthquake_radius">Earthquake search radius</string>
     <string name="earthquake_radius_value">%1$d km</string>
     <string name="earthquake_credit">Earthquakes · INGV, CC BY 4.0</string>
+    <string name="earthquake_emsc_credit">Earthquakes · EMSC</string>
+    <string name="earthquake_usgs_credit">Earthquakes · USGS</string>
     <string name="aqi_extreme_short">Extreme</string>
     <string name="air_quality_map_zoom_in">Zoom in to see the air quality grid</string>
     <string name="air_quality_map_credit">Air quality map · CAMS / Open-Meteo</string>
