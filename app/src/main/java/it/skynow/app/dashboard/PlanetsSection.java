@@ -102,11 +102,8 @@ final class PlanetsSection {
             PlanetRow planet = new PlanetRow(body, entry, now, entry.findViewById(R.id.planet_magnitude),
                     entry.findViewById(R.id.planet_position), entry.findViewById(R.id.planet_windows));
             planetRows.add(planet);
-            entry.setOnClickListener(v -> {
-                if (planet.observesAt(Instant.now())) {
-                    openTrack.open(name.getText().toString(), body, planet.windows.getText());
-                }
-            });
+            // Today's night path can be opened at any time; "Now" marks a planet observable at the moment.
+            entry.setOnClickListener(v -> openTrack.open(name.getText().toString(), body, planet.windows.getText()));
             list.addView(entry);
         }
         noObservablePlanets = tile.findViewById(R.id.planets_none);
@@ -141,7 +138,7 @@ final class PlanetsSection {
             boolean observingNow = row.observesAt(now);
             anyObservable |= observingNow;
             row.entry.setVisibility(!observablePlanetsOnly || observingNow ? View.VISIBLE : View.GONE);
-            setSkyTrackAvailable(row.entry, row.now, observingNow);
+            row.now.setVisibility(observingNow ? View.VISIBLE : View.GONE);
             row.position.setVisibility(observingNow ? View.VISIBLE : View.GONE);
             if (observingNow) {
                 row.position.setText(activity.getString(R.string.planet_position, Math.round(reading.azimuth) % 360,
@@ -150,11 +147,5 @@ final class PlanetsSection {
         }
         noObservablePlanets.setVisibility(observablePlanetsOnly && !anyObservable ? View.VISIBLE : View.GONE);
         planetWindowDate = today;
-    }
-
-    private void setSkyTrackAvailable(View target, View indicator, boolean available) {
-        target.setClickable(available);
-        target.setFocusable(available);
-        indicator.setVisibility(available ? View.VISIBLE : View.GONE);
     }
 }

@@ -32,7 +32,7 @@ final class VisibilityPointDetails {
         if (event == null) return lines.put(context.getString(R.string.visibility_point_hidden));
         Locale locale = Locale.forLanguageTag(context.getString(R.string.app_language_tag));
         DateTimeFormatter clock = DateTimeFormatter.ofPattern(clock24 ? "HH:mm" : "h:mm a", locale).withZone(zone);
-        lines.put(EclipseCatalog.typeLabel(context, event.type));
+        lines.put(EclipseCatalog.label(context, event));
         lines.put(context.getString(R.string.visible_range, range(context, event.start, event.end, zone, clock)));
         lines.put(context.getString(event.estimatedPeak ? R.string.best_visible : R.string.peak_time,
                 clock.format(event.maximum)));

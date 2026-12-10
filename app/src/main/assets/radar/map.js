@@ -31,6 +31,24 @@ function createWeatherMap(element, center, zoom, options = {}) {
     return map;
 }
 
+// The place's name from OpenStreetMap's Nominatim: the town or the nearest named area, then the country.
+async function locatePlace(latitude, longitude, language) {
+    try {
+        const response = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10'
+            + `&lat=${latitude.toFixed(4)}&lon=${longitude.toFixed(4)}&accept-language=${language}`);
+        if (!response.ok) return null;
+        const result = await response.json();
+        const address = result.address;
+        if (!address) return null;
+        const town = address.city || address.town || address.village || address.municipality || address.county
+            || address.state_district || address.state || address.region;
+        const parts = [town, address.country].filter(Boolean);
+        return parts.length ? [...new Set(parts)].join(', ') : result.name || null;
+    } catch (error) {
+        return null;
+    }
+}
+
 // Draw only the visible pieces of global imagery so deep zoom never stretches a DOM image to world size.
 const GlobalRaster = L.GridLayer.extend({
     initialize(image, latitude, options) {
@@ -39,9 +57,15 @@ const GlobalRaster = L.GridLayer.extend({
         this.northLatitude = latitude;
     },
 
+    // Paint the new image into the tiles already on the map, so an animation never shows them empty.
     setImage(image) {
         this.image = image;
-        return this.redraw();
+        for (const key in this._tiles) {
+            const {el, coords} = this._tiles[key];
+            el.getContext('2d').clearRect(0, 0, el.width, el.height);
+            this.drawTile(el, coords);
+        }
+        return this;
     },
 
     createTile(coords) {
@@ -49,6 +73,11 @@ const GlobalRaster = L.GridLayer.extend({
         const tile = document.createElement('canvas');
         tile.width = size.x;
         tile.height = size.y;
+        return this.drawTile(tile, coords);
+    },
+
+    drawTile(tile, coords) {
+        const size = this.getTileSize();
         const worldSize = this._map.options.crs.scale(coords.z);
         const north = this._map.project([this.northLatitude, 0], coords.z).y;
         const rasterHeight = worldSize - 2 * north;
@@ -65,6 +94,24 @@ const GlobalRaster = L.GridLayer.extend({
             coords.x * size.x * width / worldSize, (top - north) * height / rasterHeight,
             size.x * width / worldSize, (bottom - top) * height / rasterHeight,
             0, top - tileTop, size.x, bottom - top);
+        // Fade the imagery out towards its northern and southern edges instead of ending in a hard line.
+        const fade = rasterHeight * (this.options.edgeFade || 0);
+        if (fade > 0) {
+            const north = this._map.project([this.northLatitude, 0], coords.z).y + inset;
+            const south = worldSize - north;
+            context.globalCompositeOperation = 'destination-out';
+            for (const [edge, inward] of [[north, 1], [south, -1]]) {
+                const near = edge - tileTop;
+                const far = near + inward * fade;
+                if (Math.max(near, far) < 0 || Math.min(near, far) > size.y) continue;
+                const gradient = context.createLinearGradient(0, near, 0, far);
+                gradient.addColorStop(0, 'rgba(0,0,0,1)');
+                gradient.addColorStop(1, 'rgba(0,0,0,0)');
+                context.fillStyle = gradient;
+                context.fillRect(0, Math.min(near, far), size.x, Math.abs(far - near));
+            }
+            context.globalCompositeOperation = 'source-over';
+        }
         return tile;
     },
 });

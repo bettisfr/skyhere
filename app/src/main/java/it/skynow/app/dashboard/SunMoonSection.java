@@ -47,6 +47,9 @@ final class SunMoonSection {
     private final LiveDistance moonDistance = new LiveDistance(HorizonsDistance.Body.MOON);
     private LinearLayout sunTrackHeading, moonTrackHeading;
     private SkyPath sunPath, moonPath;
+    // Today's sunrise and sunset, and the lines under them that count down to the next one.
+    private Instant sunriseAt, sunsetAt;
+    private TextView sunriseCountdown, sunsetCountdown;
     static final int[] MOON_PHASE_NAMES = {R.string.moon_new, R.string.moon_waxing_crescent, R.string.moon_first_quarter,
             R.string.moon_waxing_gibbous, R.string.moon_full, R.string.moon_waning_gibbous,
             R.string.moon_last_quarter, R.string.moon_waning_crescent};
@@ -79,6 +82,7 @@ final class SunMoonSection {
         moonDistance.detach();
         sunTrackHeading = moonTrackHeading = null;
         sunPath = moonPath = null;
+        sunriseCountdown = sunsetCountdown = null;
         page = null;
         data = null;
     }
@@ -89,6 +93,7 @@ final class SunMoonSection {
     }
 
     void tick(Instant now) {
+        updateSunCountdown(now);
         refreshPosition(now, false);
         refreshPosition(now, true);
         sunDistance.refresh();
@@ -103,6 +108,21 @@ final class SunMoonSection {
     public static String solarNoon(JSONObject daily, int index, double longitude, ZoneId zone, Formats formats) {
         LocalDate date = LocalDate.parse(ForecastSeries.text(daily, "time", index));
         return Formats.formatTime(SkyPath.solarNoon(date, longitude, zone), formats.clockFormat());
+    }
+
+    /** Shows how long until today's sunrise, or until sunset once the Sun is up; nothing after sunset. */
+    private void updateSunCountdown(Instant now) {
+        if (sunriseCountdown == null) return;
+        showCountdown(sunriseCountdown, sunriseAt != null && now.isBefore(sunriseAt) ? sunriseAt : null, now);
+        boolean up = sunriseAt == null || !now.isBefore(sunriseAt);
+        showCountdown(sunsetCountdown, up && sunsetAt != null && now.isBefore(sunsetAt) ? sunsetAt : null, now);
+    }
+
+    private void showCountdown(TextView view, Instant event, Instant now) {
+        view.setVisibility(event == null ? View.GONE : View.VISIBLE);
+        if (event == null) return;
+        long minutes = Math.max(1, (java.time.Duration.between(now, event).getSeconds() + 59) / 60);
+        view.setText(activity.getString(R.string.time_until, formats().durationText(minutes)));
     }
 
     /** Fills a rise or set cell from astronomy_rise_set.xml; set times are aligned to the end. */
@@ -123,7 +143,9 @@ final class SunMoonSection {
         boolean above = moon ? moonVisible(now, position) : sunVisible(now, position);
         reading.setVisibility(above ? View.VISIBLE : View.GONE);
         if (above) {
-            reading.setText(widgets.skyCoordinatesText(position.azimuth, 90 - position.zenith));
+            // Shown while the body is up, as seen through the atmosphere: never below the horizon.
+            double elevation = Math.max(0, SkyPosition.apparentElevation(90 - position.zenith));
+            reading.setText(widgets.skyCoordinatesText(position.azimuth, elevation));
         }
         LinearLayout heading = moon ? moonTrackHeading : sunTrackHeading;
         heading.getChildAt(heading.getChildCount() - 1).setVisibility(above ? View.VISIBLE : View.GONE);
@@ -209,6 +231,11 @@ final class SunMoonSection {
                     Formats.formatTime(sunrise, formats().clockFormat()), false);
             bindRiseSet(tile.findViewById(R.id.sun_set), activity.getString(R.string.sunset),
                     Formats.formatTime(sunset, formats().clockFormat()), true);
+            sunriseCountdown = tile.findViewById(R.id.sun_rise).findViewById(R.id.time_day);
+            sunsetCountdown = tile.findViewById(R.id.sun_set).findViewById(R.id.time_day);
+            sunriseAt = sunrise == null ? null : date.atTime(sunrise).atZone(zone).toInstant();
+            sunsetAt = sunset == null ? null : date.atTime(sunset).atZone(zone).toInstant();
+            updateSunCountdown(Instant.now());
         }
         sunPath = new SkyPath(activity, date, zone, Instant.now(), latitude, longitude, false, formats().clock24);
         ((FrameLayout) tile.findViewById(R.id.sun_chart)).addView(sunPath, 0, new FrameLayout.LayoutParams(-1, -1));

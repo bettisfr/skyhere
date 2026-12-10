@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src https://nominatim.openstreetmap.org https://api.open-meteo.com">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="map-theme.css">
+<style>
+  body { height:100vh; margin:0; display:flex; flex-direction:column; color:var(--ink); font-family:system-ui,sans-serif; }
+  #map { flex:1; min-height:0; background:var(--map); }
+  .dark .leaflet-basemap-pane { filter:invert(1) hue-rotate(180deg) saturate(.65) brightness(.86); }
+  #map .leaflet-control-attribution { font-size:10px; }
+  .dark #map .leaflet-control-attribution, .dark .leaflet-bar a { background:var(--card); color:var(--ink); }
+  a { color:var(--accent); }
+  .controls { padding:12px 16px; background:var(--card); font-size:14px; }
+  .legend { display:flex; gap:14px; align-items:center; margin-top:8px; font-size:12px; }
+  .swatch { display:inline-block; width:14px; height:14px; border-radius:3px; vertical-align:-2px; margin-right:5px; border:1px solid #8884; }
+  .sun-marker { font-size:22px; line-height:22px; text-align:center; }
+  .zone-label { text-align:center; font:600 11px/1.15 system-ui,sans-serif; color:#1d2a44;
+    text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff; white-space:nowrap; }
+  .zone-label .hour { font-weight:400; }
+  .dark .zone-label { color:#e6ebf5; text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000; }
+</style>
+</head>
+<body>
+  <div id="map" role="region"></div>
+  <section class="controls">
+    <output id="subsolar"></output>
+    <div class="legend">
+      <span><span class="swatch" style="background:transparent"></span><span id="day"></span></span>
+      <span><span class="swatch" style="background:rgba(10,20,60,.3)"></span><span id="twilight"></span></span>
+      <span><span class="swatch" style="background:rgba(10,20,60,.6)"></span><span id="night"></span></span>
+    </div>
+  </section>
+  <script src="leaflet.js"></script>
+  <script src="map.js"></script>
+  <script src="time-zones.js"></script>
+  <script src="day-night.js"></script>
+</body>
+</html>

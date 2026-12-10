@@ -1,0 +1,232 @@
+package it.skynow.app.dashboard;
+
+import android.app.Activity;
+import android.hardware.GeomagneticField;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import it.skynow.app.R;
+import it.skynow.app.astronomy.SkyPosition;
+import it.skynow.app.ui.CompassView;
+import it.skynow.app.ui.Formats;
+import it.skynow.app.ui.TimeOffsets;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.function.Supplier;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/** The Tools tab: clocks around the world, where it is day and night, and a compass. */
+public final class ToolsTab {
+    public interface Host {
+        /** Places saved in the place picker, as the geocoder returned them. */
+        JSONArray savedPlaces();
+        /** Whether the chosen place is where the phone is. */
+        boolean usingCurrentLocation();
+        void openDayNightMap();
+        void openTimeZoneMap();
+        void openDistanceMap();
+    }
+
+    private final Activity activity;
+    private final Host host;
+    private final Supplier<Formats> formats;
+    private LinearLayout clocks;
+    private TextView subsolar;
+    private CompassView compass;
+    private TextView heading;
+    private TextView bodies;
+    private String place;
+    private ZoneId placeZone;
+    private double latitude;
+    private double longitude;
+    private double declination = Double.NaN;
+    private boolean resumed;
+    private boolean listening;
+    private long lastReadingNanos;
+    private final float[] rotation = new float[9];
+    private final float[] orientation = new float[3];
+
+    private final SensorEventListener sensorListener = new SensorEventListener() {
+        @Override public void onSensorChanged(SensorEvent event) {
+            if (compass == null) return;
+            SensorManager.getRotationMatrixFromVector(rotation, event.values);
+            SensorManager.getOrientation(rotation, orientation);
+            double degrees = Math.toDegrees(orientation[0]);
+            boolean trueNorth = Double.isFinite(declination);
+            if (trueNorth) degrees += declination;
+            degrees = Math.floorMod(Math.round(degrees * 10), 3600) / 10.0;
+            // How far the top edge of the phone points above the horizon.
+            long elevation = Math.round(Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, rotation[7])))));
+            compass.setHeading(degrees);
+            if (lastReadingNanos != 0 && event.timestamp - lastReadingNanos < 150_000_000L) return;
+            lastReadingNanos = event.timestamp;
+            long rounded = Math.floorMod(Math.round(degrees), 360);
+            String text = activity.getString(trueNorth ? R.string.compass_heading : R.string.compass_magnetic,
+                    String.valueOf(rounded), direction(rounded))
+                    + " · " + activity.getString(R.string.compass_elevation, String.valueOf(elevation));
+            boolean lowAccuracy = event.accuracy == SensorManager.SENSOR_STATUS_UNRELIABLE
+                    || event.accuracy == SensorManager.SENSOR_STATUS_ACCURACY_LOW;
+            if (lowAccuracy) text += "\n" + activity.getString(R.string.compass_calibrate);
+            heading.setText(text);
+        }
+
+        @Override public void onAccuracyChanged(Sensor sensor, int accuracy) {}
+    };
+
+    public ToolsTab(Activity activity, Host host, Supplier<Formats> formats) {
+        this.activity = activity;
+        this.host = host;
+        this.formats = formats;
+    }
+
+    public void attach(LinearLayout page, String place, ZoneId zone, double latitude, double longitude, double elevation) {
+        activity.getLayoutInflater().inflate(R.layout.tools_tab, page, true);
+        this.place = place;
+        placeZone = zone;
+        this.latitude = latitude;
+        this.longitude = longitude;
+        clocks = page.findViewById(R.id.tools_clocks);
+        subsolar = page.findViewById(R.id.tools_subsolar);
+        compass = page.findViewById(R.id.tools_compass);
+        heading = page.findViewById(R.id.tools_heading);
+        bodies = page.findViewById(R.id.tools_bodies);
+        compass.setCardinals(activity.getResources().getStringArray(R.array.cardinal_points));
+        page.findViewById(R.id.tools_day_night_open).setOnClickListener(v -> host.openDayNightMap());
+        page.findViewById(R.id.tools_time_zones_open).setOnClickListener(v -> host.openTimeZoneMap());
+        page.findViewById(R.id.tools_distance_open).setOnClickListener(v -> host.openDistanceMap());
+        declination = new GeomagneticField((float) latitude, (float) longitude,
+                Double.isFinite(elevation) ? (float) elevation : 0, System.currentTimeMillis()).getDeclination();
+        tick(Instant.now());
+        startCompass();
+    }
+
+    public void detach() {
+        stopCompass();
+        clocks = null;
+        subsolar = null;
+        compass = null;
+        heading = null;
+        bodies = null;
+    }
+
+    public void onResume() {
+        resumed = true;
+        startCompass();
+    }
+
+    public void onPause() {
+        resumed = false;
+        stopCompass();
+    }
+
+    /** Refreshes the clocks, the Sun's overhead point and the Sun and Moon on the compass; called each minute. */
+    public void tick(Instant now) {
+        if (clocks == null) return;
+        showClocks(now);
+        double[] point = SkyPosition.subsolarPoint(now);
+        subsolar.setText(activity.getString(R.string.day_night_subsolar, latitude(point[0]), longitude(point[1])));
+        SkyPosition sun = SkyPosition.at(now, latitude, longitude, false);
+        SkyPosition moon = SkyPosition.at(now, latitude, longitude, true);
+        boolean sunUp = SkyPosition.apparentElevation(90 - sun.zenith) > -0.83;
+        boolean moonUp = SkyPosition.apparentElevation(90 - moon.zenith) > 0;
+        compass.setBodies(sun.azimuth, sunUp, moon.azimuth, moonUp);
+        bodies.setText(activity.getString(R.string.compass_bodies,
+                bearing(sun.azimuth, SkyPosition.apparentElevation(90 - sun.zenith)),
+                bearing(moon.azimuth, SkyPosition.apparentElevation(90 - moon.zenith))));
+    }
+
+    private void showClocks(Instant now) {
+        clocks.removeAllViews();
+        ZoneId phone = ZoneId.systemDefault();
+        View chosen = clock(now, place, placeZone, phone);
+        boolean current = host.usingCurrentLocation();
+        TextView chosenZone = chosen.findViewById(R.id.clock_zone);
+        chosenZone.setText(activity.getString(current ? R.string.current_location : R.string.clock_selected_place)
+                + " · " + chosenZone.getText());
+        if (current) {
+            TextView chosenName = chosen.findViewById(R.id.clock_name);
+            chosenName.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_current_location, 0, 0, 0);
+            chosenName.setCompoundDrawablePadding(Math.round(6 * activity.getResources().getDisplayMetrics().density));
+            chosenName.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(activity.getColor(R.color.sky_accent)));
+        }
+        if (!phone.getRules().getOffset(now).equals(placeZone.getRules().getOffset(now))) {
+            clock(now, activity.getString(R.string.clock_here), phone, phone);
+        }
+        clock(now, activity.getString(R.string.clock_utc), ZoneId.of("UTC"), phone);
+        JSONArray saved = host.savedPlaces();
+        for (int i = 0; i < saved.length(); i++) {
+            JSONObject item = saved.optJSONObject(i);
+            if (item == null || item.optString("timezone").isEmpty() || item.optString("name").equals(place)) continue;
+            try {
+                clock(now, item.optString("name"), ZoneId.of(item.optString("timezone")), phone);
+            } catch (java.time.DateTimeException unknownZone) {
+                // A zone this phone does not know: leave the place out.
+            }
+        }
+    }
+
+    private View clock(Instant now, String name, ZoneId zone, ZoneId phone) {
+        View row = activity.getLayoutInflater().inflate(R.layout.tools_clock_row, clocks, false);
+        ZonedDateTime there = now.atZone(zone);
+        int offset = there.getOffset().getTotalSeconds();
+        int difference = offset - phone.getRules().getOffset(now).getTotalSeconds();
+        ((TextView) row.findViewById(R.id.clock_name)).setText(name);
+        String zoneName = zone.getId().equals("UTC") ? "UTC" : TimeOffsets.utc(offset) + " · " + zone.getId().replace('_', ' ');
+        ((TextView) row.findViewById(R.id.clock_zone)).setText(zoneName);
+        ((TextView) row.findViewById(R.id.clock_time)).setText(there.format(formats.get().clockFormat()));
+        String change = difference == 0 ? activity.getString(R.string.clock_same_time) : TimeOffsets.difference(difference);
+        LocalDate phoneDate = now.atZone(phone).toLocalDate();
+        if (there.toLocalDate().isAfter(phoneDate)) change += " · " + activity.getString(R.string.clock_next_day);
+        if (there.toLocalDate().isBefore(phoneDate)) change += " · " + activity.getString(R.string.clock_previous_day);
+        TextView differenceView = row.findViewById(R.id.clock_difference);
+        differenceView.setText(change);
+        if (difference != 0) differenceView.setTextColor(activity.getColor(R.color.sky_accent));
+        clocks.addView(row);
+        return row;
+    }
+
+    /** "210° SSW at 12°": direction and height above the horizon, negative below it. */
+    private String bearing(double azimuth, double elevation) {
+        long degrees = Math.floorMod(Math.round(azimuth), 360);
+        long height = Math.round(elevation);
+        return activity.getString(R.string.compass_body, String.valueOf(degrees), direction(degrees),
+                (height < 0 ? "−" : "") + Math.abs(height));
+    }
+
+    private String direction(double azimuth) {
+        String[] directions = activity.getResources().getStringArray(R.array.compass_points);
+        return directions[(int) Math.round(azimuth / 22.5) % directions.length];
+    }
+
+    private String latitude(double degrees) {
+        String[] cardinals = activity.getResources().getStringArray(R.array.cardinal_points);
+        return formats.get().number(Math.abs(degrees), "%.1f") + "° " + (degrees >= 0 ? cardinals[0] : cardinals[2]);
+    }
+
+    private String longitude(double degrees) {
+        String[] cardinals = activity.getResources().getStringArray(R.array.cardinal_points);
+        return formats.get().number(Math.abs(degrees), "%.1f") + "° " + (degrees >= 0 ? cardinals[1] : cardinals[3]);
+    }
+
+    private void startCompass() {
+        if (!resumed || compass == null || listening) return;
+        SensorManager manager = activity.getSystemService(SensorManager.class);
+        Sensor sensor = manager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+        if (sensor == null) sensor = manager.getDefaultSensor(Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR);
+        listening = sensor != null && manager.registerListener(sensorListener, sensor, SensorManager.SENSOR_DELAY_UI);
+        if (!listening) heading.setText(R.string.compass_unavailable);
+    }
+
+    private void stopCompass() {
+        if (listening) activity.getSystemService(SensorManager.class).unregisterListener(sensorListener);
+        listening = false;
+        lastReadingNanos = 0;
+    }
+}

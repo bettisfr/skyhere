@@ -150,6 +150,27 @@ public final class OpenMeteo {
         return ZoneId.of(result.getString("timezone"));
     }
 
+    /** Current temperature, weather code and day flag for several places at once, in their order. */
+    public static JSONArray currentWeather(double[] latitudes, double[] longitudes) throws Exception {
+        StringBuilder lat = new StringBuilder();
+        StringBuilder lon = new StringBuilder();
+        for (int i = 0; i < latitudes.length; i++) {
+            if (i > 0) {
+                lat.append(',');
+                lon.append(',');
+            }
+            lat.append(latitudes[i]);
+            lon.append(longitudes[i]);
+        }
+        String body = HttpText.read("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
+                + "&current=temperature_2m,weather_code,is_day&timezone=auto");
+        // One place comes back as an object, several as an array.
+        JSONArray places = body.trim().startsWith("[") ? new JSONArray(body) : new JSONArray().put(new JSONObject(body));
+        JSONArray current = new JSONArray();
+        for (int i = 0; i < places.length(); i++) current.put(places.getJSONObject(i).optJSONObject("current"));
+        return current;
+    }
+
     private static final String AIR_QUALITY = "https://air-quality-api.open-meteo.com/v1/air-quality?";
 
     public static JSONObject airQuality(double latitude, double longitude) throws Exception {

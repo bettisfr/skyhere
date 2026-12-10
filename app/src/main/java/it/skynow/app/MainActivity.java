@@ -11,6 +11,7 @@ import it.skynow.app.astronomy.IssPasses;
 import it.skynow.app.maps.RadarActivity;
 import it.skynow.app.dashboard.AstronomyTab;
 import it.skynow.app.dashboard.EarthquakeTab;
+import it.skynow.app.dashboard.ToolsTab;
 import it.skynow.app.dashboard.WeatherTab;
 import it.skynow.app.ui.Formats;
 import it.skynow.app.ui.SkyViews;
@@ -48,6 +49,7 @@ public final class MainActivity extends Activity {
     private SkyViews views;
     private Formats formats;
     private EarthquakeTab earthquakes;
+    private ToolsTab tools;
     private AstronomyTab astronomy;
     private WeatherTab weather;
     private final ExecutorService network = Executors.newSingleThreadExecutor();
@@ -70,7 +72,7 @@ public final class MainActivity extends Activity {
     private int appliedLanguage;
 
     private int day = -1;
-    private enum DashboardTab { WEATHER, ASTRONOMY, EARTHQUAKES }
+    private enum DashboardTab { WEATHER, ASTRONOMY, EARTHQUAKES, TOOLS }
     private DashboardTab dashboardTab = DashboardTab.WEATHER;
     private final int[] dashboardOffsets = new int[DashboardTab.values().length];
     private int homeScroll;
@@ -84,6 +86,7 @@ public final class MainActivity extends Activity {
             Instant now = Instant.now();
             astronomy.tick(now);
             weather.tick(now);
+            tools.tick(now);
             main.postDelayed(this, 60000 - Math.floorMod(now.toEpochMilli(), 60000));
         }
     };
@@ -114,6 +117,13 @@ public final class MainActivity extends Activity {
         phoneLocation = new PhoneLocation(this, network);
         locationPicker = new LocationPicker(this, views, getPreferences(MODE_PRIVATE), network,
                 () -> formats, this::selectLocation);
+        tools = new ToolsTab(this, new ToolsTab.Host() {
+            @Override public org.json.JSONArray savedPlaces() { return locationPicker.saved(); }
+            @Override public boolean usingCurrentLocation() { return usingCurrentLocation; }
+            @Override public void openDayNightMap() { openMap(RadarActivity.Layer.DAY_NIGHT); }
+            @Override public void openTimeZoneMap() { openMap(RadarActivity.Layer.TIME_ZONES); }
+            @Override public void openDistanceMap() { openMap(RadarActivity.Layer.DISTANCE); }
+        }, () -> formats);
         earthquakes = new EarthquakeTab(this, views, new EarthquakeTab.Host() {
             @Override public boolean inItaly() { return MainActivity.this.inItaly(); }
             @Override public double selectedLatitude() { return latitude; }
@@ -136,6 +146,8 @@ public final class MainActivity extends Activity {
             @Override public Instant cachedForecastAt() { return cachedForecastAt; }
             @Override public void openMap(RadarActivity.Layer layer) { MainActivity.this.openMap(layer); }
             @Override public void showDay(int index) { MainActivity.this.showDay(index); }
+            @Override public double deviceLatitude() { return deviceLatitude; }
+            @Override public double deviceLongitude() { return deviceLongitude; }
         });
         astronomy = new AstronomyTab(this, views, new AstronomyTab.Host() {
             @Override public Formats formats() { return formats; }
@@ -427,6 +439,7 @@ public final class MainActivity extends Activity {
         requestAstronomyNotificationPermission();
         weather.refreshWarnings();
         astronomy.onResume();
+        tools.onResume();
         updateSkyCoordinates.run();
         if (data == null || choosingLocation || phoneLocation.isFinding() || forecastLoading) return;
         ZonedDateTime localHour = Instant.now().atZone(ZoneId.of(data.optString("timezone", "UTC")))
@@ -438,6 +451,7 @@ public final class MainActivity extends Activity {
     @Override protected void onPause() {
         resumed = false;
         astronomy.onPause();
+        tools.onPause();
         main.removeCallbacks(updateSkyCoordinates);
         super.onPause();
     }
@@ -578,6 +592,7 @@ public final class MainActivity extends Activity {
         placeHeader = null;
         weather.detach();
         earthquakes.detach();
+        tools.detach();
         locationPicker.detach();
         canPullToRefresh = false;
         pullingToRefresh = false;
@@ -624,12 +639,17 @@ public final class MainActivity extends Activity {
                 earthquakes.attach(page);
                 return;
             }
+            if (dashboardTab == DashboardTab.TOOLS) {
+                tools.attach(page, place, ZoneId.of(data.optString("timezone", "UTC")), latitude, longitude,
+                        data.optDouble("elevation"));
+                return;
+            }
         }
         weather.attach(page, data, day, latitude, longitude);
     }
 
     private void bindDashboardNavigation(View screen) {
-        int[] ids = {R.id.tab_weather, R.id.tab_astronomy, R.id.tab_earthquakes};
+        int[] ids = {R.id.tab_weather, R.id.tab_astronomy, R.id.tab_earthquakes, R.id.tab_tools};
         for (DashboardTab tab : DashboardTab.values()) {
             View item = screen.findViewById(ids[tab.ordinal()]);
             item.setSelected(tab == dashboardTab);
@@ -681,10 +701,11 @@ public final class MainActivity extends Activity {
 
     private boolean readDisplayPreferences(android.content.SharedPreferences prefs) {
         Formats selected = new Formats(this, DisplayPreferences.temperatureUnit(prefs), prefs.getBoolean(DisplayPreferences.CLOCK_24, true),
-                prefs.getInt(DisplayPreferences.WIND_UNIT, 0), prefs.getInt(DisplayPreferences.PRESSURE_UNIT, 0));
+                prefs.getInt(DisplayPreferences.WIND_UNIT, 0), prefs.getInt(DisplayPreferences.PRESSURE_UNIT, 0),
+                prefs.getBoolean(DisplayPreferences.DECIMAL_NOW, true));
         boolean changed = formats == null || formats.temperatureUnit != selected.temperatureUnit
                 || formats.clock24 != selected.clock24 || formats.windUnit != selected.windUnit
-                || formats.pressureUnit != selected.pressureUnit;
+                || formats.pressureUnit != selected.pressureUnit || formats.decimalNow != selected.decimalNow;
         changed |= earthquakes.readPreferences(prefs);
         formats = selected;
         return changed;

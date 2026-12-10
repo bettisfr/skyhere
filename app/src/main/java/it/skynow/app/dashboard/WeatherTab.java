@@ -10,6 +10,7 @@ import android.widget.*;
 import it.skynow.app.R;
 import it.skynow.app.maps.RadarActivity;
 import it.skynow.app.ui.Formats;
+import it.skynow.app.ui.TimeOffsets;
 import it.skynow.app.ui.SignalColors;
 import it.skynow.app.ui.GaugeTile;
 import it.skynow.app.ui.SkyViews;
@@ -51,11 +52,16 @@ public final class WeatherTab {
         void openMap(RadarActivity.Layer layer);
         /** Opens the details of forecast day {@code index}. */
         void showDay(int index);
+        /** The phone's position, or NaN while unknown. */
+        double deviceLatitude();
+        double deviceLongitude();
     }
 
     private final Activity activity;
     private final SkyViews views;
     private final Host host;
+    private TextView localTime;
+    private ZoneId localZone;
 
     // The forecast the tab was last attached with.
     private LinearLayout page;
@@ -135,9 +141,16 @@ public final class WeatherTab {
                 views.addSpaced(page, views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.cached_forecast, timestamp)), 4);
             }
             title(activity.getString(R.string.now));
+            localTime = views.styled(R.style.SkyText_Body, "");
+            localTime.setTypeface(localTime.getTypeface(), android.graphics.Typeface.BOLD);
+            localZone = ZoneId.of(data.optString("timezone", "UTC"));
+            page.addView(localTime);
+            updateLocalTime(Instant.now());
             View now = inflate(R.layout.weather_now);
             TextView temperature = now.findViewById(R.id.now_temperature);
-            temperature.setText(formats().tempDecimal(current.optDouble("temperature_2m")));
+            double currentTemperature = current.optDouble("temperature_2m");
+            temperature.setText(formats().decimalNow ? formats().tempDecimal(currentTemperature)
+                    : formats().temp(currentTemperature));
             views.setLabelText(now.findViewById(R.id.now_icon),
                     WeatherCodes.symbol(current.optInt("weather_code"), current.optInt("is_day") == 0));
             TextView condition = now.findViewById(R.id.now_condition);
@@ -249,7 +262,9 @@ public final class WeatherTab {
             if (day == 0) start = todayHour;
             forecast(hourly, start, end, day == 0);
             title(activity.getString(R.string.daily_conditions));
-            addMetricGrid(windTile(activity.getString(R.string.max_wind), value(daily, "wind_speed_10m_max", day),
+            // The day's average wind, like the humidity beside it; the hourly details show the highest.
+            addMetricGrid(windTile(activity.getString(R.string.average_wind),
+                            DailyWeather.hourlySummary(hourly, "wind_speed_10m", date, false),
                             value(daily, "wind_direction_10m_dominant", day)),
                     humidityTile(activity.getString(R.string.average_humidity), value(daily, "relative_humidity_2m_mean", day), Double.NaN),
                     uvTile(activity.getString(R.string.max_uv), value(daily, "uv_index_max", day)), dailySunTimes(daily, day));
@@ -260,11 +275,47 @@ public final class WeatherTab {
     /** Forgets the views of a page that is being replaced. */
     public void detach() {
         warnings.detach();
+        localTime = null;
     }
 
     /** Minute update: expire or start warnings and reload the feed when due. */
     public void tick(Instant now) {
         warnings.tick(now);
+        updateLocalTime(now);
+    }
+
+    /**
+     * When the place's offset from UTC differs from the phone's: its clock, time zone and the difference.
+     * Then how far away it is, unless it is where the phone is.
+     */
+    private void updateLocalTime(Instant now) {
+        if (localTime == null) return;
+        int place = localZone.getRules().getOffset(now).getTotalSeconds();
+        int difference = place - ZoneId.systemDefault().getRules().getOffset(now).getTotalSeconds();
+        long kilometers = -1;
+        double phoneLatitude = host.deviceLatitude();
+        double phoneLongitude = host.deviceLongitude();
+        if (Double.isFinite(phoneLatitude) && Double.isFinite(phoneLongitude)) {
+            float[] meters = new float[1];
+            android.location.Location.distanceBetween(phoneLatitude, phoneLongitude, latitude, longitude, meters);
+            kilometers = Math.round(meters[0] / 1000);
+        }
+        android.text.SpannableStringBuilder line = new android.text.SpannableStringBuilder();
+        if (difference != 0) {
+            line.append(activity.getString(R.string.local_time, now.atZone(localZone).format(formats().clockFormat()),
+                    TimeOffsets.utc(place))).append(" · ");
+            int highlight = line.length();
+            line.append(TimeOffsets.difference(difference));
+            line.setSpan(new android.text.style.ForegroundColorSpan(views.accent), highlight, line.length(),
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        // The distance alone in the same time zone; nothing for the phone's own place.
+        if (kilometers >= 1) {
+            if (line.length() > 0) line.append(" · ");
+            line.append(activity.getString(R.string.distance_away, String.format(formats().appLocale(), "%,d", kilometers)));
+        }
+        localTime.setVisibility(line.length() > 0 ? View.VISIBLE : View.GONE);
+        localTime.setText(line);
     }
 
     /** Lets a manual refresh reload the warnings immediately. */

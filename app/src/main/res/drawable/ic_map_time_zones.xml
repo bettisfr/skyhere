@@ -1,0 +1,9 @@
+<!-- A globe with meridians. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="18dp" android:height="18dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path
+        android:pathData="M12,3 A9,9 0,1 1,11.99,3 Z M12,3 C8.5,6 8.5,18 12,21 M12,3 C15.5,6 15.5,18 12,21 M3,12 H21"
+        android:strokeColor="#FFFFFFFF" android:strokeWidth="1.7"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

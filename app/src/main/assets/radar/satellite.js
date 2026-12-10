@@ -188,7 +188,7 @@ function showFrame(index, preload = false) {
                 opacity: .80, interactive: false, alt: '',
             }).addTo(map);
         } else if (!globalOverlay) {
-            globalOverlay = new GlobalRaster(image, outerLatitude, {opacity: .82, verticalInset: .15}).addTo(map);
+            globalOverlay = new GlobalRaster(image, outerLatitude, {opacity: .82, verticalInset: .15, edgeFade: .04}).addTo(map);
         } else {
             globalOverlay.setImage(image);
         }
@@ -215,6 +215,7 @@ function scheduleFrame() {
     const index = (Number(steps.value) + 1) % frames.length;
     const next = frames[index];
     if (regionalLayer) loadRegionalBlob(regionalFrame(next.time).url).catch(() => {});
+    else loadImage(next.url).catch(() => {});
     timer = setTimeout(() => showFrame(index), 1400);
 }
 

@@ -133,7 +133,7 @@ final class LocationPicker {
         });
     }
 
-    private JSONArray saved() {
+    JSONArray saved() {
         try { return new JSONArray(preferences.getString("saved", "[]")); }
         catch (org.json.JSONException error) { return new JSONArray(); }
     }
@@ -141,10 +141,46 @@ final class LocationPicker {
     private void showSaved(LinearLayout parent) {
         JSONArray items = saved();
         if (items.length() == 0) parent.addView(views.styled(R.style.SkyText_Callout_Muted, activity.getString(R.string.no_saved_locations)));
-        for (int i = 0; i < items.length(); i++) locationRow(parent, items.optJSONObject(i), true, parent);
+        View[] rows = new View[items.length()];
+        double[] latitudes = new double[items.length()];
+        double[] longitudes = new double[items.length()];
+        for (int i = 0; i < items.length(); i++) {
+            JSONObject item = items.optJSONObject(i);
+            rows[i] = locationRow(parent, item, true, parent);
+            latitudes[i] = item.optDouble("latitude");
+            longitudes[i] = item.optDouble("longitude");
+        }
+        if (rows.length > 0) showCurrentWeather(rows, latitudes, longitudes);
     }
 
-    private void locationRow(LinearLayout parent, JSONObject item, boolean savedItem, LinearLayout savedList) {
+    /** Fills in each saved place's current weather: icon and temperature, from one request for all of them. */
+    private void showCurrentWeather(View[] rows, double[] latitudes, double[] longitudes) {
+        network.execute(() -> {
+            JSONArray current;
+            try {
+                current = OpenMeteo.currentWeather(latitudes, longitudes);
+            } catch (Exception error) {
+                android.util.Log.w("SkyHere", "Current weather of saved places unavailable", error);
+                return;
+            }
+            main.post(() -> {
+                for (int i = 0; i < rows.length && i < current.length(); i++) {
+                    JSONObject now = current.optJSONObject(i);
+                    if (now == null || !rows[i].isAttachedToWindow()) continue;
+                    double temperature = now.optDouble("temperature_2m");
+                    if (!Double.isFinite(temperature)) continue;
+                    int code = now.optInt("weather_code");
+                    TextView weather = rows[i].findViewById(R.id.location_weather);
+                    views.setLabelText(weather, WeatherCodes.symbol(code, now.optInt("is_day", 1) == 0)
+                            + " " + formats().temp(temperature));
+                    weather.setContentDescription(formats().temp(temperature) + ", " + WeatherCodes.description(activity, code));
+                    weather.setVisibility(View.VISIBLE);
+                }
+            });
+        });
+    }
+
+    private View locationRow(LinearLayout parent, JSONObject item, boolean savedItem, LinearLayout savedList) {
         String name = item.optString("name");
         String placeDetails = item.optString("admin1");
         String country = item.optString("country");
@@ -191,5 +227,6 @@ final class LocationPicker {
             showSaved(savedList);
         });
         parent.addView(line);
+        return line;
     }
 }

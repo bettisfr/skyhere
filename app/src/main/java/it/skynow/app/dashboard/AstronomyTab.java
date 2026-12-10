@@ -285,6 +285,23 @@ public final class AstronomyTab {
         refreshAstronomyVisibility();
     }
 
+    /**
+     * The length of the day of an equinox or solstice: the forecast's own sunrise and sunset when the day is
+     * in it, so it matches the Sun card and its table, otherwise the app's estimate.
+     */
+    private long seasonDaylight(java.time.LocalDate date, java.time.ZoneId zone) {
+        org.json.JSONObject daily = data == null ? null : data.optJSONObject("daily");
+        if (daily != null) {
+            for (int i = 0; i < it.skynow.app.weather.ForecastSeries.length(daily); i++) {
+                if (!date.toString().equals(it.skynow.app.weather.ForecastSeries.text(daily, "time", i))) continue;
+                long forecast = SunMoonSection.daylightSeconds(daily, i);
+                if (forecast >= 0) return forecast;
+                break;
+            }
+        }
+        return SkyPosition.daylightSeconds(date, zone, latitude);
+    }
+
     private void astronomicalSeasons() {
         ZoneId zone = ZoneId.of(data.optString("timezone", "UTC"));
         LinearLayout seasons = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.astronomy_seasons, page, false);
@@ -315,7 +332,7 @@ public final class AstronomyTab {
             visibilityBadges.add(new VisibilityBadge(eventDate.atStartOfDay(zone).toEpochSecond(),
                     eventDate.plusDays(1).atStartOfDay(zone).toEpochSecond() - 1, badge, null));
             ((TextView) item.findViewById(R.id.season_time)).setText(date.format(local) + " · " + time.format(local));
-            long daylight = SkyPosition.daylightSeconds(eventDate, zone, latitude);
+            long daylight = seasonDaylight(eventDate, zone);
             ((TextView) item.findViewById(R.id.season_day_night)).setText(activity.getString(R.string.season_day_night,
                     formats().durationClock(daylight), formats().durationClock(86_400 - daylight)));
             content.addView(item);

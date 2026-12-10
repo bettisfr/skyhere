@@ -76,6 +76,17 @@ public final class SkyPosition {
                 Math.cos(eccentric) - eccentricity) + perihelion;
     }
 
+    /**
+     * The altitude an observer sees: the geometric altitude raised by atmospheric refraction, about half a
+     * degree at the horizon (Sæmundsson's formula, standard pressure and temperature). Below about -2° the
+     * body cannot be seen and the geometric altitude is returned.
+     */
+    public static double apparentElevation(double geometric) {
+        if (geometric < -1.9) return geometric;
+        double refractionMinutes = 1.02 / Math.tan(Math.toRadians(geometric + 10.3 / (geometric + 5.11)));
+        return geometric + refractionMinutes / 60;
+    }
+
     public static long daylightSeconds(LocalDate date, ZoneId zone, double latitude) {
         double declination = solarDeclinationRadians(date.atTime(12, 0).atZone(zone).toInstant());
         double lat = Math.toRadians(latitude);
@@ -100,6 +111,32 @@ public final class SkyPosition {
         double eccentricity = solarEccentricity(days);
         double longitude = solarLongitude(eccentricAnomaly(anomaly, eccentricity), eccentricity, perihelion);
         return Math.asin(Math.sin(Math.toRadians(meanObliquity(days))) * Math.sin(longitude));
+    }
+
+    /**
+     * Where the Sun is overhead at {@code time}: latitude and longitude in degrees, east positive. NOAA's
+     * solar calculator formulas, good to a few hundredths of a degree.
+     */
+    public static double[] subsolarPoint(Instant time) {
+        double century = (time.toEpochMilli() / 86_400_000.0 + 2440587.5 - 2451545) / 36525;
+        double meanLongitude = Math.toRadians(normalize(280.46646 + century * (36000.76983 + century * 0.0003032)));
+        double anomaly = Math.toRadians(357.52911 + century * (35999.05029 - 0.0001537 * century));
+        double eccentricity = 0.016708634 - century * (0.000042037 + 0.0000001267 * century);
+        double center = Math.sin(anomaly) * (1.914602 - century * (0.004817 + 0.000014 * century))
+                + Math.sin(2 * anomaly) * (0.019993 - 0.000101 * century) + Math.sin(3 * anomaly) * 0.000289;
+        double node = Math.toRadians(125.04 - 1934.136 * century);
+        double apparentLongitude = Math.toRadians(Math.toDegrees(meanLongitude) + center - 0.00569 - 0.00478 * Math.sin(node));
+        double obliquity = Math.toRadians(23 + (26 + (21.448 - century * (46.815 + century * (0.00059 - century * 0.001813))) / 60) / 60
+                + 0.00256 * Math.cos(node));
+        double declination = Math.asin(Math.sin(obliquity) * Math.sin(apparentLongitude));
+        double y = Math.pow(Math.tan(obliquity / 2), 2);
+        double equationMinutes = 4 * Math.toDegrees(y * Math.sin(2 * meanLongitude) - 2 * eccentricity * Math.sin(anomaly)
+                + 4 * eccentricity * y * Math.sin(anomaly) * Math.cos(2 * meanLongitude)
+                - 0.5 * y * y * Math.sin(4 * meanLongitude) - 1.25 * eccentricity * eccentricity * Math.sin(2 * anomaly));
+        double utcMinutes = Math.floorMod(time.toEpochMilli(), 86_400_000L) / 60_000.0;
+        double longitude = (720 - utcMinutes - equationMinutes) / 4;
+        longitude = ((longitude + 180) % 360 + 360) % 360 - 180;
+        return new double[]{Math.toDegrees(declination), longitude};
     }
 
     public static double rotationSpeedKmh(double latitude) {

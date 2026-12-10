@@ -249,7 +249,7 @@ final class EventsSection {
         ArrayList<String> localDetails = new ArrayList<>();
         ZonedDateTime start = event.start.atZone(zone);
         ZonedDateTime end = event.end.atZone(zone);
-        String type = EclipseCatalog.typeLabel(activity, event.type);
+        String type = EclipseCatalog.label(activity, event);
         String when = start.format(formats().shortDate(true));
         View entry = eventEntry(parent, new EclipseIcon(activity, event), type, when, event.start, event.end);
         if (event.isTotal()) {

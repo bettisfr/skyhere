@@ -72,6 +72,13 @@
                     app:showArrow="true" />
 
                 <it.skynow.app.ui.SettingRow
+                    android:id="@+id/setting_decimal_now"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowTitle="@string/current_temperature_format"
+                    app:showArrow="true" />
+
+                <it.skynow.app.ui.SettingRow
                     android:id="@+id/setting_wind"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Tools tab, added to the end of the dashboard page by ToolsTab. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <TextView
+        style="@style/SkyText.SectionTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/tab_tools" />
+
+    <LinearLayout
+        style="@style/SkyCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp">
+
+        <TextView
+            style="@style/SkyText.PanelTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:drawableStart="@drawable/ic_tool_compass"
+                android:text="@string/compass" />
+
+        <it.skynow.app.ui.CompassView
+            android:id="@+id/tools_compass"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+
+        <TextView
+            android:id="@+id/tools_heading"
+            style="@style/SkyText.Subhead"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:paddingTop="8dp" />
+
+        <TextView
+            android:id="@+id/tools_bodies"
+            style="@style/SkyText.Callout.Muted"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:paddingTop="4dp" />
+    </LinearLayout>
+    <!-- Clocks: the chosen place, the phone, UTC and the saved places. -->
+    <LinearLayout
+        style="@style/SkyCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+
+            <TextView
+                style="@style/SkyText.PanelTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawableStart="@drawable/ic_tool_clock"
+                android:text="@string/world_clocks" />
+
+            <Button
+                android:id="@+id/tools_time_zones_open"
+                style="@style/SkyButton.Icon"
+                android:drawableStart="@drawable/ic_map_time_zones"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/aurora_map_short" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tools_clocks"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="4dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        style="@style/SkyCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+
+            <TextView
+                style="@style/SkyText.PanelTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawableStart="@drawable/ic_map_day_night"
+                android:text="@string/day_night" />
+
+            <Button
+                android:id="@+id/tools_day_night_open"
+                style="@style/SkyButton.Icon"
+                android:drawableStart="@drawable/ic_map_day_night"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/aurora_map_short" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tools_subsolar"
+            style="@style/SkyText.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="6dp" />
+    </LinearLayout>
+
+
+    <LinearLayout
+        style="@style/SkyCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+
+            <TextView
+                style="@style/SkyText.PanelTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawableStart="@drawable/ic_map_distance"
+                android:text="@string/distance_title" />
+
+            <Button
+                android:id="@+id/tools_distance_open"
+                style="@style/SkyButton.Icon"
+                android:drawableStart="@drawable/ic_map_distance"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/aurora_map_short" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/SkyText.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="6dp"
+            android:text="@string/distance_summary" />
+    </LinearLayout>
+</merge>

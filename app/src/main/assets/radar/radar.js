@@ -206,9 +206,12 @@ function showFrame(index) {
     const options = {
         maxZoom: maximumMapZoom, maxNativeZoom: 7, noWrap: true, keepBuffer: 1, zIndex: 2, opacity: 0,
     };
+    // RainViewer serves zoom 7 at most: its 512-pixel tiles, drawn one zoom level up, give twice the detail
+    // of 256-pixel ones, and its smoothing softens what is enlarged beyond that.
+    const internationalOptions = {...options, tileSize: 512, zoomOffset: -1, minNativeZoom: 1, maxNativeZoom: 8};
     const utc = at.toISOString();
     const folder = `${utc.slice(0, 10).replace(/-/g, '/')}/${utc.slice(11, 16).replace(':', '')}`;
-    const layer = internationalFrame ? L.tileLayer(internationalFrame.tiles, options)
+    const layer = internationalFrame ? L.tileLayer(internationalFrame.tiles, internationalOptions)
         : new RadarTiles(`${radarRoot}/${folder}/{z}/{x}/{y}/sri.webp`, options);
     radar = layer;
     if (!playing || !displayedRadar) status(strings.loading);

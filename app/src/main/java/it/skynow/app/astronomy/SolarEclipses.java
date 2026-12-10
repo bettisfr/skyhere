@@ -64,9 +64,12 @@ final class SolarEclipses {
         private final double epochUtc, first, last;
         private final double[] x, y, declination, hourAngle, l1, l2;
         private final double partialSlope, centralSlope, deltaT;
+        /** Where the eclipse is central: A annular, T total, H hybrid; P for one that is partial everywhere. */
+        private final String kind;
 
         Elements(LocalDate date, int hour, JSONArray row) throws JSONException {
             this.date = date;
+            kind = row.getString(0).substring(0, 1);
             deltaT = row.getDouble(3);
             epochUtc = date.toEpochDay() * 86400.0 + hour * 3600 - deltaT;
             first = row.getDouble(4) * 3600;
@@ -139,10 +142,12 @@ final class SolarEclipses {
                 }
             }
             boolean clipped = visibleStart - start > .5 || end - visibleEnd > .5;
-            return new EclipseCatalog.Event(type, utc(visibleStart), utc(best), utc(visibleEnd), clipped,
+            EclipseCatalog.Event event = new EclipseCatalog.Event(type, utc(visibleStart), utc(best), utc(visibleEnd), clipped,
                     false, false, Math.abs(best - peak) > .5, bestCoverage, totality, annularity,
                     maximum.horizontal / maximum.sunRadius(), maximum.vertical / maximum.sunRadius(),
                     maximum.moonRadius() / maximum.sunRadius(), date, java.util.Collections.emptyList());
+            if (!"P".equals(kind)) event.centralElsewhere = kind;
+            return event;
         }
 
         private long utc(double seconds) {

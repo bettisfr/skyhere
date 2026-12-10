@@ -2,6 +2,7 @@ package it.skynow.app.maps;
 
 import it.skynow.app.seismic.EarthquakePreferences;
 import it.skynow.app.net.Background;
+import it.skynow.app.net.HttpText;
 import it.skynow.app.R;
 import it.skynow.app.SkyTheme;
 import it.skynow.app.astronomy.AuroraForecast;
@@ -36,7 +37,10 @@ public final class RadarActivity extends Activity {
         AURORA("aurora", R.string.aurora_map_title),
         AIR_QUALITY("aurora", R.string.air_quality_map_title), SATELLITE("satellite", R.string.satellite_title),
         EARTHQUAKES("earthquakes", R.string.earthquake_map_title),
-        ECLIPSE("eclipse", R.string.eclipse_map_title);
+        ECLIPSE("eclipse", R.string.eclipse_map_title),
+        DAY_NIGHT("day-night", R.string.day_night_map_title),
+        TIME_ZONES("day-night", R.string.time_zones_map_title),
+        DISTANCE("measure", R.string.distance_map_title);
 
         final String page;
         final int title;
@@ -91,6 +95,7 @@ public final class RadarActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
+                if (isNoaaInfrared(url)) return infraredWithoutMap(url);
                 if (!"https".equals(url.getScheme()) || !"appassets.androidplatform.net".equals(url.getHost())) return null;
                 String path = url.getPath();
                 String type = mapAssetType(path);
@@ -122,7 +127,8 @@ public final class RadarActivity extends Activity {
             @Override public void onPageFinished(WebView view, String url) {
                 if (!page.equals(url) || isFinishing()) return;
                 view.evaluateJavascript("initialize(" + parameters() + ")", null);
-                if (layer == Layer.AIR_QUALITY || layer == Layer.ECLIPSE || selectedEarthquake != null) return;
+                if (layer == Layer.AIR_QUALITY || layer == Layer.ECLIPSE || layer == Layer.DAY_NIGHT
+                        || layer == Layer.TIME_ZONES || layer == Layer.DISTANCE || selectedEarthquake != null) return;
                 MapLayerLoader loader = new MapLayerLoader(RadarActivity.this, getIntent(), earthquakeCatalog(),
                         userAgent(), code -> runOnUiThread(() -> evaluate(code)));
                 if (layer == Layer.RADAR) Background.IO.execute(loader::loadInternationalRadar);
@@ -146,6 +152,39 @@ public final class RadarActivity extends Activity {
             result.put("updated", getString(R.string.map_updated));
             if (layer == Layer.ECLIPSE) {
                 eclipseMap.parameters(result);
+                return result;
+            }
+            if (layer == Layer.DISTANCE) {
+                result.put("mapLabel", getString(R.string.distance_map));
+                result.put("place", options.getStringExtra("place"));
+                result.put("tapHint", getString(R.string.distance_tap_hint));
+                result.put("bearing", getString(R.string.distance_bearing));
+                result.put("openSea", getString(R.string.day_night_open_sea));
+                result.put("directions", new org.json.JSONArray(java.util.Arrays.asList(getResources().getStringArray(R.array.compass_points))));
+                return result;
+            }
+            if (layer == Layer.DAY_NIGHT || layer == Layer.TIME_ZONES) {
+                result.put("mode", layer == Layer.TIME_ZONES ? "zones" : "light");
+                result.put("mapLabel", getString(layer == Layer.TIME_ZONES ? R.string.time_zones_map : R.string.day_night_map));
+                result.put("day", getString(R.string.day_night_legend_day));
+                result.put("twilight", getString(R.string.day_night_legend_twilight));
+                result.put("night", getString(R.string.day_night_legend_night));
+                result.put("sun", getString(R.string.day_night_sun));
+                result.put("stateDay", getString(R.string.day_night_state_day));
+                result.put("stateCivil", getString(R.string.day_night_state_civil));
+                result.put("stateNautical", getString(R.string.day_night_state_nautical));
+                result.put("stateAstronomical", getString(R.string.day_night_state_astronomical));
+                result.put("stateNight", getString(R.string.day_night_state_night));
+                result.put("solarTime", getString(R.string.day_night_solar_time));
+                result.put("sunrise", getString(R.string.day_night_sunrise));
+                result.put("sunset", getString(R.string.day_night_sunset));
+                result.put("daylight", getString(R.string.day_night_daylight));
+                result.put("polarDay", getString(R.string.day_night_polar_day));
+                result.put("polarNight", getString(R.string.day_night_polar_night));
+                result.put("locating", getString(R.string.day_night_locating));
+                result.put("openSea", getString(R.string.day_night_open_sea));
+                result.put("localTime", getString(R.string.day_night_local_time));
+                result.put("cardinals", new org.json.JSONArray(java.util.Arrays.asList(getResources().getStringArray(R.array.cardinal_points))));
                 return result;
             }
             if (layer == Layer.EARTHQUAKES) {
@@ -283,6 +322,56 @@ public final class RadarActivity extends Activity {
                 .put("lastActivity", getString(R.string.fault_last_activity)).put("activity", activity)
                 .put("kinematics", kinematics)
                 .put("attribution", "<a href=\"https://ithaca.isprambiente.it/\">ISPRA ITHACA</a> · CC BY 4.0");
+    }
+
+    /** A frame of NOAA's infrared mosaic, which has coastlines, borders and a grid drawn into it. */
+    static boolean isNoaaInfrared(Uri url) {
+        String path = url.getPath();
+        return "https".equals(url.getScheme()) && "www.ospo.noaa.gov".equals(url.getHost())
+                && path != null && path.contains("/GMGSI/") && path.endsWith(".gif");
+    }
+
+    /**
+     * The infrared frame with its magenta borders and cyan grid painted over in grey, which become thick bands
+     * when zoomed in; the base map underneath still shows the coastlines. Null leaves the frame as it is.
+     */
+    private final java.util.LinkedHashMap<String, byte[]> cleanedFrames = new java.util.LinkedHashMap<>(16, .75f, true) {
+        @Override protected boolean removeEldestEntry(java.util.Map.Entry<String, byte[]> eldest) { return size() > 10; }
+    };
+
+    private WebResourceResponse infraredWithoutMap(Uri url) {
+        byte[] cached;
+        synchronized (cleanedFrames) { cached = cleanedFrames.get(url.toString()); }
+        if (cached != null) return jpegResponse(cached);
+        try {
+            byte[] gif = HttpText.bytes(url.toString(), 20000);
+            android.graphics.Bitmap frame = android.graphics.BitmapFactory.decodeByteArray(gif, 0, gif.length);
+            if (frame == null) return null;
+            int width = frame.getWidth();
+            int height = frame.getHeight();
+            int[] pixels = new int[width * height];
+            frame.getPixels(pixels, 0, width, 0, 0, width, height);
+            frame.recycle();
+            OverlayCleaner.clean(pixels, width, height);
+            android.graphics.Bitmap cleaned = android.graphics.Bitmap.createBitmap(pixels, width, height,
+                    android.graphics.Bitmap.Config.ARGB_8888);
+            java.io.ByteArrayOutputStream jpeg = new java.io.ByteArrayOutputStream();
+            cleaned.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, jpeg);
+            cleaned.recycle();
+            byte[] bytes = jpeg.toByteArray();
+            synchronized (cleanedFrames) { cleanedFrames.put(url.toString(), bytes); }
+            return jpegResponse(bytes);
+        } catch (Exception | OutOfMemoryError error) {
+            android.util.Log.w("SkyHere", "Infrared frame kept with its map", error);
+            return null;
+        }
+    }
+
+    private static WebResourceResponse jpegResponse(byte[] bytes) {
+        java.util.Map<String, String> headers = new java.util.HashMap<>();
+        headers.put("Access-Control-Allow-Origin", "*");
+        headers.put("Cache-Control", "max-age=3600");
+        return new WebResourceResponse("image/jpeg", null, 200, "OK", headers, new java.io.ByteArrayInputStream(bytes));
     }
 
     private String userAgent() {

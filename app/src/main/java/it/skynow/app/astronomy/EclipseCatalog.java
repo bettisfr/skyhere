@@ -27,6 +27,8 @@ public final class EclipseCatalog {
 
     public static final class Event {
         public final String type;
+        /** For a solar eclipse that is only partial here: A annular, T total or H hybrid where it is central; else null. */
+        public String centralElsewhere;
         public final Instant start;
         public final Instant maximum;
         public final Instant end;
@@ -135,6 +137,20 @@ public final class EclipseCatalog {
     }
 
     private EclipseCatalog() {}
+
+    /** The eclipse's name as seen from the place, with what it is elsewhere when it is only partial here. */
+    public static String label(Context context, Event event) {
+        String name = typeLabel(context, event.type);
+        if (event.centralElsewhere == null || !"Partial solar eclipse".equals(event.type)) return name;
+        int elsewhere;
+        switch (event.centralElsewhere) {
+            case "A": elsewhere = R.string.eclipse_annular_elsewhere; break;
+            case "T": elsewhere = R.string.eclipse_total_elsewhere; break;
+            case "H": elsewhere = R.string.eclipse_hybrid_elsewhere; break;
+            default: return name;
+        }
+        return name + " (" + context.getString(elsewhere) + ")";
+    }
 
     public static String typeLabel(Context context, String type) {
         switch (type) {

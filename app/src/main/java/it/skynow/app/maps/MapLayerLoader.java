@@ -43,7 +43,7 @@ final class MapLayerLoader {
             case EARTHQUAKES -> loadEarthquakes();
             case RAINVIEWER -> loadInternationalRadar();
             case RADAR -> loadLatest();
-            case AIR_QUALITY, ECLIPSE -> { }
+            case AIR_QUALITY, ECLIPSE, DAY_NIGHT, TIME_ZONES, DISTANCE -> { }
         }
     }
 

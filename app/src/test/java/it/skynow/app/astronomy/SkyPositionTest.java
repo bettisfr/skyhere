@@ -52,4 +52,26 @@ public class SkyPositionTest {
         assertEquals(1674.4, SkyPosition.rotationSpeedKmh(0), .5);
         assertEquals(0, SkyPosition.rotationSpeedKmh(90), 1e-6);
     }
+
+    @Test public void refractionRaisesBodiesNearTheHorizon() {
+        // About 29 arcminutes at the horizon, a few arcminutes higher up, none high in the sky.
+        org.junit.Assert.assertEquals(0.48, SkyPosition.apparentElevation(0), 0.02);
+        // Where sunrise is reckoned the Sun's centre is still a fifth of a degree below the horizon.
+        org.junit.Assert.assertEquals(-0.21, SkyPosition.apparentElevation(-0.83), 0.02);
+        org.junit.Assert.assertEquals(10.09, SkyPosition.apparentElevation(10), 0.01);
+        org.junit.Assert.assertEquals(60, SkyPosition.apparentElevation(60), 0.01);
+        org.junit.Assert.assertEquals(-5, SkyPosition.apparentElevation(-5), 0);
+    }
+
+    @Test public void subsolarPointFollowsTheSeasonsAndTheClock() {
+        // June solstice 2026, 08:24 UTC: the Sun over the Tropic of Cancer.
+        double[] solstice = SkyPosition.subsolarPoint(java.time.Instant.parse("2026-06-21T08:24:00Z"));
+        org.junit.Assert.assertEquals(23.44, solstice[0], 0.02);
+        // Noon UTC on 3 November: the Sun runs about 16.4 minutes early, so it has already passed Greenwich, 4.1° west.
+        double[] november = SkyPosition.subsolarPoint(java.time.Instant.parse("2026-11-03T12:00:00Z"));
+        org.junit.Assert.assertEquals(-4.1, november[1], 0.1);
+        // Midnight UTC: the Sun over the antimeridian.
+        double[] midnight = SkyPosition.subsolarPoint(java.time.Instant.parse("2026-04-15T00:00:00Z"));
+        org.junit.Assert.assertEquals(180, Math.abs(midnight[1]), 1);
+    }
 }

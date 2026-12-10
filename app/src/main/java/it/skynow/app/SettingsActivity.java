@@ -91,6 +91,10 @@ public final class SettingsActivity extends Activity {
         choice(screen, R.id.setting_temperature, new String[]{getString(R.string.celsius), getString(R.string.fahrenheit), getString(R.string.kelvin)},
                 () -> DisplayPreferences.temperatureUnit(preferences),
                 index -> preferences.edit().putInt(DisplayPreferences.TEMPERATURE_UNIT, index).apply());
+        choice(screen, R.id.setting_decimal_now,
+                new String[]{getString(R.string.current_temperature_decimal), getString(R.string.current_temperature_whole)},
+                () -> preferences.getBoolean(DisplayPreferences.DECIMAL_NOW, true) ? 0 : 1,
+                index -> preferences.edit().putBoolean(DisplayPreferences.DECIMAL_NOW, index == 0).apply());
         choice(screen, R.id.setting_wind, Formats.WIND_UNITS,
                 () -> preferences.getInt(DisplayPreferences.WIND_UNIT, 0), index -> preferences.edit().putInt(DisplayPreferences.WIND_UNIT, index).apply());
         choice(screen, R.id.setting_pressure, Formats.PRESSURE_UNITS,
@@ -351,6 +355,8 @@ public final class SettingsActivity extends Activity {
         addCredit(links, R.string.earthquake_usgs_credit, EarthquakeFeed.Catalog.USGS.website);
         addCredit(links, R.string.seismogram_credit, SeismogramActivity.SOURCE);
         addCredit(links, R.string.faults_credit, "https://ithaca.isprambiente.it/");
+        addCredit(links, R.string.time_zones_credit, "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/timezones/");
+        addCredit(links, R.string.reverse_geocoding_credit, "https://nominatim.org/");
         addCredit(links, R.string.iss_credit, "https://www.amsat.org/keplerian-elements/");
         addCredit(links, R.string.sgp4_credit, "https://github.com/aholinch/sgp4");
         addCredit(links, R.string.positions_credit, "https://www.stjarnhimlen.se/comp/ppcomp.html");

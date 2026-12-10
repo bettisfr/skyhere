@@ -27,6 +27,9 @@ public final class SkyPath extends View {
     private final float[] elevations = new float[SAMPLES + 1];
     private final float[] hourFractions = new float[HOURS.length];
     private final String[] hourLabels = new String[HOURS.length];
+    /** Unlabelled ticks between the labelled hours. */
+    private static final int[] MINOR_HOURS = {3, 9, 15, 21};
+    private final float[] minorFractions = new float[MINOR_HOURS.length];
     private final long start;
     private final long span;
     private final int minimumSample;
@@ -51,6 +54,9 @@ public final class SkyPath extends View {
             long tick = hour == 24 ? start + span : date.atTime(hour, 0).atZone(zone).toEpochSecond();
             hourFractions[i] = (tick - start) / (float) span;
             hourLabels[i] = clock24 && hour == 24 ? "24:00" : LocalTime.of(hour % 24, 0).format(hourFormat);
+        }
+        for (int i = 0; i < MINOR_HOURS.length; i++) {
+            minorFractions[i] = (date.atTime(MINOR_HOURS[i], 0).atZone(zone).toEpochSecond() - start) / (float) span;
         }
         nowFraction = (now.getEpochSecond() - start) / (float) span;
         nowElevation = elevation(now, latitude, longitude, moon);
@@ -252,6 +258,11 @@ public final class SkyPath extends View {
         float widestHour = 0;
         for (String label : hourLabels) widestHour = Math.max(widestHour, paint.measureText(label));
         int interval = width >= 6 * widestHour ? 1 : width >= 3 * widestHour ? 2 : 4;
+        paint.setColor(outlineColor);
+        for (float fraction : minorFractions) {
+            float x = left + fraction * width;
+            canvas.drawLine(x, bottom, x, bottom + 2 * density, paint);
+        }
         for (int i = 0; i < HOURS.length; i += interval) {
             float x = left + hourFractions[i] * width;
             paint.setColor(outlineColor);

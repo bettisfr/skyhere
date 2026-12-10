@@ -79,5 +79,15 @@
             android:src="@drawable/ic_seismic_wave"
             android:contentDescription="@string/tab_earthquakes"
             android:tooltipText="@string/tab_earthquakes" />
+
+        <ImageButton
+            android:id="@+id/tab_tools"
+            style="@style/SkyDashboardTab"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:src="@drawable/ic_tab_tools"
+            android:contentDescription="@string/tab_tools"
+            android:tooltipText="@string/tab_tools" />
     </LinearLayout>
 </LinearLayout>

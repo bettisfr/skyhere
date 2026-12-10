@@ -28,13 +28,16 @@ public final class Formats {
     public final int windUnit;
     /** Index into {@link #PRESSURE_UNITS}. */
     public final int pressureUnit;
+    /** Whether the current temperature shows its tenths. */
+    public final boolean decimalNow;
 
-    public Formats(Context context, int temperatureUnit, boolean clock24, int windUnit, int pressureUnit) {
+    public Formats(Context context, int temperatureUnit, boolean clock24, int windUnit, int pressureUnit, boolean decimalNow) {
         this.context = context;
         this.temperatureUnit = temperatureUnit;
         this.clock24 = clock24;
         this.windUnit = windUnit;
         this.pressureUnit = pressureUnit;
+        this.decimalNow = decimalNow;
     }
 
     // Locale

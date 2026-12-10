@@ -53,7 +53,7 @@ final class RainViewerRadar {
         JSONArray frames = new JSONArray();
         for (var entry : ordered.entrySet()) {
             frames.put(new JSONObject().put("time", entry.getKey() * 1000)
-                    .put("tiles", TILES + entry.getValue() + "/256/{z}/{x}/{y}/2/0_0.png"));
+                    .put("tiles", TILES + entry.getValue() + "/512/{z}/{x}/{y}/2/1_0.png"));
         }
         return frames;
     }

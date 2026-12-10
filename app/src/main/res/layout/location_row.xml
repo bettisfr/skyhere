@@ -36,6 +36,15 @@
             android:visibility="gone" />
     </LinearLayout>
 
+    <!-- Current weather, for saved places. -->
+    <TextView
+        android:id="@+id/location_weather"
+        style="@style/SkyText.Callout"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="4dp"
+        android:visibility="gone" />
+
     <TextView
         android:id="@+id/location_toggle"
         style="@style/SkyText.Button"
