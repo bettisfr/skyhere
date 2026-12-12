@@ -159,6 +159,10 @@ public final class RadarActivity extends Activity {
                 result.put("place", options.getStringExtra("place"));
                 result.put("tapHint", getString(R.string.distance_tap_hint));
                 result.put("bearing", getString(R.string.distance_bearing));
+                result.put("moreHint", getString(R.string.distance_more_hint));
+                result.put("total", getString(R.string.distance_total));
+                result.put("undo", getString(R.string.distance_undo));
+                result.put("reset", getString(R.string.distance_reset));
                 result.put("openSea", getString(R.string.day_night_open_sea));
                 result.put("directions", new org.json.JSONArray(java.util.Arrays.asList(getResources().getStringArray(R.array.compass_points))));
                 return result;
@@ -170,6 +174,8 @@ public final class RadarActivity extends Activity {
                 result.put("twilight", getString(R.string.day_night_legend_twilight));
                 result.put("night", getString(R.string.day_night_legend_night));
                 result.put("sun", getString(R.string.day_night_sun));
+                result.put("nadir", getString(R.string.day_night_nadir));
+                result.put("parallels", new org.json.JSONArray(java.util.Arrays.asList(getResources().getStringArray(R.array.day_night_parallels))));
                 result.put("stateDay", getString(R.string.day_night_state_day));
                 result.put("stateCivil", getString(R.string.day_night_state_civil));
                 result.put("stateNautical", getString(R.string.day_night_state_nautical));

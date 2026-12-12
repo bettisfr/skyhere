@@ -6,6 +6,7 @@ let map;
 let strings;
 let shade;
 let sunMarker;
+let nadirMarker;
 let timeFormat;
 let zoneFormat;
 let tapCount = 0;
@@ -41,7 +42,16 @@ function offsetLabel(hours) {
     if (hours === 0) return 'UTC';
     const whole = Math.floor(Math.abs(hours));
     const minutes = Math.round((Math.abs(hours) - whole) * 60);
-    return `${hours < 0 ? '−' : '+'}${whole}${minutes ? ':' + String(minutes).padStart(2, '0') : ''}`;
+    return `${hours < 0 ? '−' : '+'}${whole}${minutes ? ':' + String(minutes).padStart(2, '0') : ''} h`;
+}
+
+// Coloured by the offset in use now, like the labels: Natural Earth's own offsets can be out of date, such as
+// Moscow's +4 from before 2014.
+function zoneStyle(feature) {
+    return {
+        color: '#273b6a', weight: .8, opacity: .5,
+        fillColor: zoneColor(currentOffset(feature, Date.now())), fillOpacity: .3,
+    };
 }
 
 // Natural Earth's time zones, as countries and the sea keep them, coloured so that neighbours differ.
@@ -49,12 +59,17 @@ function drawZones() {
     zoneLayer = L.geoJSON(self.timeZones, {
         interactive: false,
         attribution: '<a href="https://www.naturalearthdata.com/">Natural Earth</a>',
-        style: feature => ({
-            color: '#273b6a', weight: .8, opacity: .5,
-            fillColor: zoneColor(feature.properties.zone), fillOpacity: .3,
-        }),
+        style: zoneStyle,
     });
     zoneLabels = L.layerGroup();
+}
+
+// "+1" when it is already tomorrow in a zone and "−1" when still yesterday, against the selected place.
+function dayMark(now, offset) {
+    const there = Date.parse(new Date(now + offset * 3600000).toISOString().slice(0, 10));
+    const here = Date.parse(new Intl.DateTimeFormat('en-CA', {timeZone: strings.timeZone}).format(now));
+    const days = Math.round((there - here) / 86400000);
+    return days === 0 ? '' : `<sup>${days > 0 ? '+' : '−'}${Math.abs(days)}</sup>`;
 }
 
 // One label per offset in view, on the largest piece of it, with the time there now.
@@ -63,7 +78,7 @@ function placeZoneLabels() {
     zoneLabels.clearLayers();
     const now = Date.now();
     const view = map.getBounds();
-    const largest = new Map();
+    const pieces = new Map();
     zoneLayer.eachLayer(layer => {
         const bounds = layer.getBounds();
         if (!bounds.isValid() || !view.intersects(bounds)) return;
@@ -76,20 +91,35 @@ function placeZoneLabels() {
         const height = opposite.y - corner.y;
         if (width < 40 || height < 30) return;
         const offset = currentOffset(layer.feature, now);
-        const area = width * height;
-        if ((largest.get(offset)?.area ?? 0) < area) largest.set(offset, {area, center: visible.getCenter()});
+        if (!pieces.has(offset)) pieces.set(offset, []);
+        pieces.get(offset).push({area: width * height, corner, opposite});
     });
     const placed = [];
-    const ordered = [...largest].sort((a, b) => b[1].area - a[1].area);
-    for (const [offset, {center}] of ordered) {
-        const point = map.latLngToContainerPoint(center);
-        if (placed.some(other => Math.abs(other.x - point.x) < 50 && Math.abs(other.y - point.y) < 32)) continue;
-        placed.push(point);
-        const hour = hourFormat.format(new Date(now + offset * 3600000));
+    const free = point => !placed.some(other => Math.abs(other.x - point.x) < 66 && Math.abs(other.y - point.y) < 44);
+    // Biggest zones first. Each label tries the middle of its zone's largest pieces, then higher and lower in
+    // them, so that narrow neighbouring zones, like the ocean strips, each get a label at a different height.
+    const ordered = [...pieces].map(([offset, list]) => [offset, list.sort((a, b) => b.area - a.area)])
+        .sort((a, b) => b[1][0].area - a[1][0].area);
+    for (const [offset, list] of ordered) {
+        let spot = null;
+        for (const piece of list.slice(0, 4)) {
+            for (const fraction of [.5, .35, .65, .2, .8, .1, .9]) {
+                const point = L.point((piece.corner.x + piece.opposite.x) / 2,
+                    piece.corner.y + (piece.opposite.y - piece.corner.y) * fraction);
+                if (point.y < 24 || point.y > map.getSize().y - 24 || !free(point)) continue;
+                spot = point;
+                break;
+            }
+            if (spot) break;
+        }
+        if (!spot) continue;
+        placed.push(spot);
+        const center = map.containerPointToLatLng(spot);
+        const hour = hourFormat.format(new Date(now + offset * 3600000)) + dayMark(now, offset);
         L.marker(center, {
             interactive: false, keyboard: false,
-            icon: L.divIcon({className: 'zone-label', html: `${offsetLabel(offset)}<br><span class="hour">${hour}</span>`,
-                iconSize: [48, 28], iconAnchor: [24, 14]}),
+            icon: L.divIcon({className: 'zone-label', html: `<span style="--zone:${zoneColor(offset)}">${offsetLabel(offset)}<b>${hour}</b></span>`,
+                iconSize: [64, 40], iconAnchor: [32, 20]}),
         }).addTo(zoneLabels);
     }
 }
@@ -300,6 +330,7 @@ function coordinate(value, positive, negative) {
 function update() {
     const now = Date.now();
     if (zonesMode) {
+        zoneLayer.setStyle(zoneStyle);
         placeZoneLabels();
         document.getElementById('subsolar').textContent = `UTC ${hourFormat.format(now)}`;
         return;
@@ -308,9 +339,48 @@ function update() {
     shade.sun = sun;
     shade.redraw();
     sunMarker.setLatLng(sun);
+    const nadir = antipode(sun);
+    nadirMarker.setLatLng(nadir);
     placeZoneLabels();
-    document.getElementById('subsolar').textContent = `${strings.sun}: ${coordinate(sun[0], strings.cardinals[0], strings.cardinals[2])}, `
-        + `${coordinate(sun[1], strings.cardinals[1], strings.cardinals[3])} · ${timeFormat.format(now)}`;
+    document.getElementById('subsolar').textContent = `${strings.sun}: ${point(sun)} · ${strings.nadir}: ${point(nadir)}`
+        + ` · ${timeFormat.format(now)}`;
+}
+
+// The polar circles, the tropics and the equator, from the Earth's axial tilt, named at the left of the view.
+const tilt = 23.44;
+function drawParallels() {
+    const latitudes = [90 - tilt, tilt, 0, -tilt, -(90 - tilt)];
+    const labels = latitudes.map((latitude, index) => {
+        const line = [[latitude, -540], [latitude, 540]];
+        const dash = index === 2 ? null : '6 5';
+        // A pale halo under each line, so it shows over the dark night shade as well as over daylight.
+        L.polyline(line, {color: '#fff', weight: 4, opacity: .55, dashArray: dash, interactive: false}).addTo(map);
+        L.polyline(line, {
+            color: index === 2 ? '#c0392b' : '#24365e', weight: index === 2 ? 1.8 : 1.5, opacity: 1,
+            dashArray: dash, interactive: false,
+        }).addTo(map);
+        return L.marker([latitude, 0], {
+            interactive: false, keyboard: false,
+            icon: L.divIcon({className: 'parallel-label', html: `<span>${strings.parallels[index]}</span>`,
+                iconSize: [0, 0], iconAnchor: [0, 0]}),
+        }).addTo(map);
+    });
+    const place = () => labels.forEach((label, index) => {
+        const y = map.latLngToContainerPoint([latitudes[index], 0]).y;
+        label.setLatLng(map.containerPointToLatLng([8, y]));
+    });
+    map.on('move zoom', place);
+    place();
+}
+
+// Where it is solar midnight: the point opposite the Sun's.
+function antipode([latitude, longitude]) {
+    return [-latitude, longitude > 0 ? longitude - 180 : longitude + 180];
+}
+
+function point([latitude, longitude]) {
+    return `${coordinate(latitude, strings.cardinals[0], strings.cardinals[2])}, `
+        + coordinate(longitude, strings.cardinals[1], strings.cardinals[3]);
 }
 
 function initialize(config) {
@@ -326,9 +396,11 @@ function initialize(config) {
         hour: '2-digit', minute: '2-digit', hourCycle: config.clock24 ? 'h23' : 'h12', timeZone: config.timeZone,
         timeZoneName: 'short',
     });
-    const zoom = document.getElementById('map').clientWidth > 700 ? 2 : 1;
-    map = createWeatherMap('map', [20, config.lon], zoom, {worldCopyJump: true, minZoom: 1});
     zonesMode = config.mode === 'zones';
+    const zoom = document.getElementById('map').clientWidth > 700 ? 2 : 1;
+    map = createWeatherMap('map', [20, config.lon], zoom, {worldCopyJump: true, minZoom: 1, zoomSnap: .25});
+    // The time zones open one step closer, around the place, where the labels have room.
+    fillWorldVertically(map, zonesMode ? {center: [config.lat, config.lon], extraZoom: 1} : null);
     const cityPane = map.createPane('cityMarker');
     cityPane.style.zIndex = 450;
     if (!zonesMode) {
@@ -338,6 +410,11 @@ function initialize(config) {
         sunMarker = L.marker(shade.sun, {
             pane: 'cityMarker', interactive: false, keyboard: false,
             icon: L.divIcon({className: 'sun-marker', html: '☀️', iconSize: [24, 24], iconAnchor: [12, 12]}),
+        }).addTo(map);
+        drawParallels();
+        nadirMarker = L.marker(antipode(shade.sun), {
+            pane: 'cityMarker', interactive: false, keyboard: false,
+            icon: L.divIcon({className: 'nadir-marker', html: '', iconSize: [18, 18], iconAnchor: [9, 9]}),
         }).addTo(map);
     }
     L.circleMarker([config.lat, config.lon], {

@@ -31,6 +31,11 @@ public final class CompassView extends View {
     private boolean sunUp;
     private double moonAzimuth = Double.NaN;
     private boolean moonUp;
+    // The bubble level: how far the right edge and the top edge of the phone are raised, in degrees.
+    private double tiltRight = Double.NaN;
+    private double tiltUp = Double.NaN;
+    private static final double LEVEL_RANGE = 30;
+    private final int level;
 
     public CompassView(Context context, AttributeSet attributes) {
         super(context, attributes);
@@ -40,6 +45,7 @@ public final class CompassView extends View {
         north = 0xffd84b53;
         sun = 0xfff2b01e;
         moon = 0xff9aa6bd;
+        level = 0xff3fa66a;
         dial.setStyle(Paint.Style.STROKE);
         ticks.setStrokeCap(Paint.Cap.ROUND);
         letters.setTextAlign(Paint.Align.CENTER);
@@ -57,6 +63,14 @@ public final class CompassView extends View {
         if (Double.isNaN(degrees) && Double.isNaN(heading)) return;
         if (!Double.isNaN(degrees) && !Double.isNaN(heading) && Math.abs(degrees - heading) < 0.3) return;
         heading = degrees;
+        invalidate();
+    }
+
+    /** The phone's tilt for the bubble level: right edge and top edge raised, in degrees; NaN hides it. */
+    public void setLevel(double right, double up) {
+        if (!Double.isNaN(tiltRight) && Math.abs(right - tiltRight) < 0.3 && Math.abs(up - tiltUp) < 0.3) return;
+        tiltRight = right;
+        tiltUp = up;
         invalidate();
     }
 
@@ -124,10 +138,47 @@ public final class CompassView extends View {
         marker.setStyle(Paint.Style.FILL);
         marker.setColor(accent);
         canvas.drawPath(pointer, marker);
+        float reticle = reticleRadius(radius);
         ticks.setColor(accent);
         ticks.setStrokeWidth(2 * density);
-        canvas.drawLine(centerX, centerY - radius * 0.45f, centerX, centerY + radius * 0.2f, ticks);
-        canvas.drawCircle(centerX, centerY, 4 * density, marker);
+        canvas.drawLine(centerX, centerY - radius * 0.55f, centerX, centerY - reticle, ticks);
+        drawLevel(canvas, centerX, centerY, reticle, density);
+    }
+
+    private static float reticleRadius(float radius) {
+        return radius * 0.26f;
+    }
+
+    /**
+     * A sight in the middle of the dial with a bubble that floats to the raised side, like a spirit level:
+     * centred when the phone lies flat, on the edge from 30° of tilt.
+     */
+    private void drawLevel(Canvas canvas, float centerX, float centerY, float reticle, float density) {
+        dial.setColor(muted);
+        dial.setStrokeWidth(1 * density);
+        canvas.drawCircle(centerX, centerY, reticle, dial);
+        canvas.drawCircle(centerX, centerY, reticle / 3, dial);
+        canvas.drawLine(centerX - reticle, centerY, centerX + reticle, centerY, dial);
+        canvas.drawLine(centerX, centerY - reticle, centerX, centerY + reticle, dial);
+        if (Double.isNaN(tiltRight) || Double.isNaN(tiltUp)) return;
+        float bubble = 9 * density;
+        float reach = reticle - bubble;
+        float x = (float) (tiltRight / LEVEL_RANGE) * reach;
+        float y = (float) (-tiltUp / LEVEL_RANGE) * reach;
+        float length = (float) Math.hypot(x, y);
+        if (length > reach) {
+            x *= reach / length;
+            y *= reach / length;
+        }
+        boolean flat = Math.hypot(tiltRight, tiltUp) < 2;
+        marker.setStyle(Paint.Style.FILL);
+        marker.setColor(flat ? level : accent);
+        marker.setAlpha(170);
+        canvas.drawCircle(centerX + x, centerY + y, bubble, marker);
+        marker.setAlpha(255);
+        marker.setStyle(Paint.Style.STROKE);
+        marker.setStrokeWidth(1.5f * density);
+        canvas.drawCircle(centerX + x, centerY + y, bubble, marker);
     }
 
     private void drawBody(Canvas canvas, float centerX, float centerY, float radius, double azimuth, boolean up,
@@ -144,7 +195,7 @@ public final class CompassView extends View {
         ticks.setColor(color);
         ticks.setStrokeWidth(1.5f * density);
         ticks.setAlpha(up ? 200 : 90);
-        float inner = 12 * density;
+        float inner = reticleRadius(radius) + 4 * density;
         canvas.drawLine(centerX + (float) (inner * Math.sin(angle)), centerY - (float) (inner * Math.cos(angle)),
                 x - (float) (9 * density * Math.sin(angle)), y + (float) (9 * density * Math.cos(angle)), ticks);
         ticks.setAlpha(255);

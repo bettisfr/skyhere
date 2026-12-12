@@ -31,6 +31,38 @@ function createWeatherMap(element, center, zoom, options = {}) {
     return map;
 }
 
+/**
+ * Keeps a world map at least as tall as its view, so no empty band shows above the north pole or below
+ * the south pole: the lowest zoom is the one where the world fills the height, and panning stops at the
+ * edges of the projection. Needs a map made with a fractional zoomSnap.
+ */
+function fillWorldVertically(map, opening = null) {
+    const edge = 85.0511;
+    const bounds = L.latLngBounds([[-edge, -1e5], [edge, 1e5]]);
+    // The view settles its size over several layouts: keep the opening view until the user moves the map.
+    let touched = false;
+    map.getContainer().addEventListener('pointerdown', () => { touched = true; }, {once: true});
+    const fit = () => {
+        const height = map.getSize().y;
+        if (height <= 0) return;
+        const zoom = Math.max(0, Math.ceil(Math.log2(height / 256) * 4) / 4);
+        // Not setMinZoom: it starts an animated zoom that would finish after, and undo, the view set below.
+        map.options.minZoom = zoom;
+        map.fire('zoomlevelschange');
+        if (opening && !touched) {
+            map.setView(opening.center, zoom + opening.extraZoom, {animate: false});
+        } else if (map.getZoom() < zoom) {
+            map.setZoom(zoom, {animate: false});
+        }
+        map.panInsideBounds(bounds, {animate: false});
+    };
+    fit();
+    // Only once the view fills the height: limited earlier, Leaflet would start an animated zoom of its own.
+    map.setMaxBounds(bounds);
+    map.options.maxBoundsViscosity = 1;
+    map.on('resize', fit);
+}
+
 // The place's name from OpenStreetMap's Nominatim: the town or the nearest named area, then the country.
 async function locatePlace(latitude, longitude, language) {
     try {

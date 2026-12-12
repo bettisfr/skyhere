@@ -302,8 +302,21 @@ public final class WeatherTab {
         }
         android.text.SpannableStringBuilder line = new android.text.SpannableStringBuilder();
         if (difference != 0) {
-            line.append(activity.getString(R.string.local_time, now.atZone(localZone).format(formats().clockFormat()),
-                    TimeOffsets.utc(place))).append(" · ");
+            java.time.ZonedDateTime there = now.atZone(localZone);
+            java.time.LocalDate phoneDate = now.atZone(ZoneId.systemDefault()).toLocalDate();
+            // Say so when it is already tomorrow or still yesterday there.
+            String day = there.toLocalDate().isAfter(phoneDate) ? activity.getString(R.string.clock_next_day)
+                    : there.toLocalDate().isBefore(phoneDate) ? activity.getString(R.string.clock_previous_day) : null;
+            String clock = there.format(formats().clockFormat());
+            line.append(activity.getString(R.string.local_time, clock, TimeOffsets.utc(place)));
+            if (day != null) {
+                int end = line.toString().indexOf(clock) + clock.length();
+                String note = " (" + day + ")";
+                line.insert(end, note);
+                line.setSpan(new android.text.style.ForegroundColorSpan(views.accent), end, end + note.length(),
+                        android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+            line.append(" · ");
             int highlight = line.length();
             line.append(TimeOffsets.difference(difference));
             line.setSpan(new android.text.style.ForegroundColorSpan(views.accent), highlight, line.length(),

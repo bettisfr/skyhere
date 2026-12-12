@@ -1,13 +1,11 @@
 'use strict';
 
-// Distance between two points: A starts on the chosen place, a tap puts B, and both can be dragged.
+// Distance along a path of points: A starts on the chosen place, each tap adds a point, and all can be dragged.
 let map;
 let strings;
-let ends = [];
-let route;
-let label;
-let names = ['', ''];
-let lookups = [0, 0];
+let points = [];
+let legs;
+let legLines = [];
 
 function radians(degrees) { return degrees * Math.PI / 180; }
 function degrees(radians) { return radians * 180 / Math.PI; }
@@ -101,52 +99,90 @@ function wrapped(latlng) {
     return L.latLng(latlng.lat, ((latlng.lng + 180) % 360 + 360) % 360 - 180);
 }
 
-function endIcon(letter) {
-    return L.divIcon({className: '', html: `<div class="end ${letter.toLowerCase()}">${letter}</div>`, iconSize: [24, 24], iconAnchor: [12, 12]});
+function letter(index) {
+    return index < 26 ? String.fromCharCode(65 + index) : String(index + 1);
 }
 
-function lookUp(index) {
-    const point = wrapped(ends[index].getLatLng());
-    const lookup = ++lookups[index];
-    names[index] = '';
+function pointIcon(index) {
+    const kind = index === 0 ? 'first' : index === points.length - 1 ? 'last' : 'middle';
+    return L.divIcon({className: '', html: `<div class="end ${kind}">${letter(index)}</div>`, iconSize: [24, 24], iconAnchor: [12, 12]});
+}
+
+function lookUp(point) {
+    const position = wrapped(point.marker.getLatLng());
+    const lookup = ++point.lookup;
+    point.name = '';
     show();
-    locatePlace(point.lat, point.lng, strings.language).then(name => {
-        if (lookup !== lookups[index]) return;
-        names[index] = name || strings.openSea;
+    locatePlace(position.lat, position.lng, strings.language).then(name => {
+        if (lookup !== point.lookup || !points.includes(point)) return;
+        point.name = name || strings.openSea;
         show();
     });
 }
 
+// After a point is added or removed: letters and colours, and one line and length label per leg.
+function rebuild() {
+    points.forEach((point, index) => point.marker.setIcon(pointIcon(index)));
+    legs.clearLayers();
+    legLines = [];
+    for (let i = 1; i < points.length; i++) {
+        legLines.push({
+            line: L.polyline([], {color: '#d84b53', weight: 3, opacity: .9, dashArray: '8 6', interactive: false}).addTo(legs),
+            length: L.tooltip({permanent: true, direction: 'center', className: 'length', interactive: false}),
+        });
+    }
+    show();
+}
+
+// Updates the legs, their lengths and the summary below the map. Runs on every drag step, so it only moves
+// what exists: replacing a marker's icon mid-drag would break the drag.
 function show() {
     const distance = document.getElementById('distance');
     const details = document.getElementById('details');
     const named = document.getElementById('ends');
-    if (ends.length < 2) {
+    document.getElementById('undo').disabled = points.length < 2;
+    document.getElementById('reset').disabled = points.length < 2;
+    let total = 0;
+    const rows = [`A · ${points[0].name || '…'}`];
+    let lastBearing = 0;
+    for (let i = 1; i < points.length; i++) {
+        const from = points[i - 1].marker.getLatLng();
+        const to = points[i].marker.getLatLng();
+        const {meters, bearing} = geodesic(wrapped(from), wrapped(to));
+        total += meters;
+        lastBearing = bearing;
+        const line = greatCircle(from, to);
+        const leg = legLines[i - 1];
+        leg.line.setLatLngs(line);
+        leg.length.setLatLng(line[Math.floor(line.length / 2)]).setContent(lengthText(meters));
+        if (!legs.hasLayer(leg.length)) leg.length.addTo(legs);
+        rows.push(`${letter(i)} · ${points[i].name || '…'} · ${lengthText(meters)}`);
+    }
+    named.textContent = rows.join('\n');
+    if (points.length < 2) {
         distance.textContent = strings.tapHint;
         details.textContent = '';
-        named.textContent = names[0] ? `A · ${names[0]}` : '';
         return;
     }
-    const from = wrapped(ends[0].getLatLng());
-    const to = wrapped(ends[1].getLatLng());
-    const {meters, bearing} = geodesic(from, to);
-    distance.textContent = lengthText(meters);
-    details.textContent = `${number(meters / 1609.344, meters < 16093 ? 2 : 0)} mi · ${number(meters / 1852, meters < 18520 ? 2 : 0)} NM · `
-        + strings.bearing.replace('%1$s', `${Math.round(bearing) % 360}° ${direction(bearing)}`);
-    named.textContent = [`A · ${names[0] || '…'}`, `B · ${names[1] || '…'}`].join('\n');
-    named.style.whiteSpace = 'pre-line';
-    const line = greatCircle(ends[0].getLatLng(), ends[1].getLatLng());
-    route.setLatLngs(line);
-    label.setLatLng(line[Math.floor(line.length / 2)]).setContent(lengthText(meters));
-    if (!map.hasLayer(label)) label.addTo(map);
+    distance.textContent = lengthText(total);
+    const miles = `${number(total / 1609.344, total < 16093 ? 2 : 0)} mi · ${number(total / 1852, total < 18520 ? 2 : 0)} NM`;
+    details.textContent = points.length === 2
+        ? `${miles} · ${strings.bearing.replace('%1$s', `${Math.round(lastBearing) % 360}° ${direction(lastBearing)}`)}\n${strings.moreHint}`
+        : `${strings.total.replace('%1$s', points.length - 1)} · ${miles}`;
 }
 
-function addEnd(latlng, index) {
-    const marker = L.marker(latlng, {draggable: true, icon: endIcon(index === 0 ? 'A' : 'B'), autoPan: true}).addTo(map);
-    marker.on('drag', show);
-    marker.on('dragend', () => lookUp(index));
-    ends[index] = marker;
-    lookUp(index);
+function addPoint(latlng) {
+    const point = {name: '', lookup: 0};
+    point.marker = L.marker(latlng, {draggable: true, icon: pointIcon(points.length), autoPan: true}).addTo(map);
+    point.marker.on('drag', show);
+    point.marker.on('dragend', () => lookUp(point));
+    points.push(point);
+    return point;
+}
+
+function removePoint(point) {
+    point.marker.remove();
+    points.splice(points.indexOf(point), 1);
 }
 
 function initialize(config) {
@@ -154,20 +190,26 @@ function initialize(config) {
     document.documentElement.lang = config.language;
     document.documentElement.classList.toggle('dark', config.dark);
     document.getElementById('map').setAttribute('aria-label', config.mapLabel);
-    map = createWeatherMap('map', [config.lat, config.lon], 4, {worldCopyJump: false, minZoom: 1});
-    route = L.polyline([], {color: '#d84b53', weight: 3, opacity: .9, dashArray: '8 6', interactive: false}).addTo(map);
-    label = L.tooltip({permanent: true, direction: 'center', className: 'length', interactive: false});
-    addEnd(L.latLng(config.lat, config.lon), 0);
-    names[0] = config.place;
-    lookups[0]++;
+    map = createWeatherMap('map', [config.lat, config.lon], 4, {worldCopyJump: false, minZoom: 1, zoomSnap: .25});
+    fillWorldVertically(map);
+    legs = L.layerGroup().addTo(map);
+    addPoint(L.latLng(config.lat, config.lon)).name = config.place;
     map.on('click', ({latlng}) => {
-        if (ends[1]) {
-            ends[1].setLatLng(latlng);
-            lookUp(1);
-        } else {
-            addEnd(latlng, 1);
-        }
-        show();
+        const point = addPoint(latlng);
+        rebuild();
+        lookUp(point);
     });
-    show();
+    const undo = document.getElementById('undo');
+    const reset = document.getElementById('reset');
+    undo.textContent = config.undo;
+    reset.textContent = config.reset;
+    undo.addEventListener('click', () => {
+        if (points.length > 1) removePoint(points[points.length - 1]);
+        rebuild();
+    });
+    reset.addEventListener('click', () => {
+        while (points.length > 1) removePoint(points[points.length - 1]);
+        rebuild();
+    });
+    rebuild();
 }

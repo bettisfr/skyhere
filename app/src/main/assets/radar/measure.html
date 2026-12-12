@@ -14,11 +14,20 @@
   .dark #map .leaflet-control-attribution, .dark .leaflet-bar a { background:var(--card); color:var(--ink); }
   a { color:var(--accent); }
   .controls { padding:12px 16px; background:var(--card); font-size:14px; line-height:1.45; }
-  #distance { font-size:20px; font-weight:600; }
+  #distance { font-size:20px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .muted { opacity:.75; }
   .end { display:grid; place-content:center; width:24px; height:24px; border-radius:50%; background:#273b6a; color:#fff;
     border:3px solid #fff; box-sizing:border-box; font:700 12px system-ui,sans-serif; box-shadow:0 1px 4px #0006; }
-  .end.b { background:#d84b53; }
+  .end.middle { background:#6d7f9f; }
+  .end.last { background:#d84b53; }
+  #ends { white-space:pre-line; max-height:7.5em; overflow-y:auto; }
+  #details { white-space:pre-line; }
+  .summary { display:flex; align-items:center; gap:8px; }
+  .summary #distance { flex:1; min-width:0; }
+  .actions { display:flex; gap:8px; }
+  .actions button { font:600 14px system-ui,sans-serif; color:var(--accent); background:transparent;
+    border:1.5px solid var(--accent); border-radius:18px; padding:6px 12px; }
+  .actions button:disabled { opacity:.35; }
   .length { background:var(--card); color:var(--ink); border:none; border-radius:6px; padding:2px 7px;
     font:600 13px system-ui,sans-serif; box-shadow:0 1px 4px #0004; }
   .length::before { display:none; }
@@ -27,7 +36,10 @@
 <body>
   <div id="map" role="region"></div>
   <section class="controls" aria-live="polite">
-    <div id="distance"></div>
+    <div class="summary">
+      <div id="distance"></div>
+      <div class="actions"><button id="undo" type="button"></button><button id="reset" type="button"></button></div>
+    </div>
     <div id="details" class="muted"></div>
     <div id="ends"></div>
   </section>

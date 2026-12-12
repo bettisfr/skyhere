@@ -17,10 +17,20 @@
   .legend { display:flex; gap:14px; align-items:center; margin-top:8px; font-size:12px; }
   .swatch { display:inline-block; width:14px; height:14px; border-radius:3px; vertical-align:-2px; margin-right:5px; border:1px solid #8884; }
   .sun-marker { font-size:22px; line-height:22px; text-align:center; }
-  .zone-label { text-align:center; font:600 11px/1.15 system-ui,sans-serif; color:#1d2a44;
-    text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff; white-space:nowrap; }
-  .zone-label .hour { font-weight:400; }
-  .dark .zone-label { color:#e6ebf5; text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000; }
+  .nadir-marker { box-sizing:border-box; border-radius:50%; background:#1b2440; border:3px solid #f2b01e;
+    box-shadow:0 0 0 1px rgba(255,255,255,.7); }
+  .parallel-label span { position:absolute; left:0; bottom:3px; white-space:nowrap; padding:2px 5px; border-radius:6px;
+    background:rgba(255,255,255,.85); font:600 11px/1 system-ui,sans-serif; color:#1d2a44; }
+  .dark .parallel-label span { background:rgba(22,28,44,.85); color:#e6ebf5; }
+  .zone-label { display:flex; align-items:center; justify-content:center; }
+  .zone-label span { box-sizing:border-box; padding:2px 6px; border-radius:8px; text-align:center; white-space:nowrap;
+    background:color-mix(in srgb, var(--zone, #fff) 45%, #fff); border:1.5px solid var(--zone, rgba(29,42,68,.35)); box-shadow:0 1px 3px rgba(0,0,0,.25);
+    color:#1d2a44; font:700 13px/1.15 system-ui,sans-serif; }
+  .zone-label sup { font-size:9px; margin-left:1px; color:#c0392b; }
+  .dark .zone-label sup { color:#ff8a7a; }
+  .zone-label b { display:block; font-weight:500; font-size:12px; color:#3f5687; }
+  .dark .zone-label span { background:color-mix(in srgb, var(--zone, #161c2c) 35%, #161c2c); border-color:rgba(230,235,245,.35); color:#eef2fa; }
+  .dark .zone-label b { color:#aebfe6; }
 </style>
 </head>
 <body>

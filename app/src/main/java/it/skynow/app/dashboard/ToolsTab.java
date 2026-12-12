@@ -65,15 +65,21 @@ public final class ToolsTab {
             // How far the top edge of the phone points above the horizon.
             long elevation = Math.round(Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, rotation[7])))));
             compass.setHeading(degrees);
+            // The world's up direction in the phone's frame: its x and y parts tilt the bubble.
+            compass.setLevel(Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, rotation[6])))),
+                    Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, rotation[7])))));
             if (lastReadingNanos != 0 && event.timestamp - lastReadingNanos < 150_000_000L) return;
             lastReadingNanos = event.timestamp;
             long rounded = Math.floorMod(Math.round(degrees), 360);
-            String text = activity.getString(trueNorth ? R.string.compass_heading : R.string.compass_magnetic,
-                    String.valueOf(rounded), direction(rounded))
-                    + " · " + activity.getString(R.string.compass_elevation, String.valueOf(elevation));
+            android.text.SpannableStringBuilder text = new android.text.SpannableStringBuilder();
+            emphasize(text, activity.getString(trueNorth ? R.string.compass_heading : R.string.compass_magnetic,
+                    String.valueOf(rounded), direction(rounded)), String.valueOf(rounded) + "°");
+            text.append("  ·  ");
+            emphasize(text, activity.getString(R.string.compass_elevation, String.valueOf(elevation)),
+                    elevation + "°");
             boolean lowAccuracy = event.accuracy == SensorManager.SENSOR_STATUS_UNRELIABLE
                     || event.accuracy == SensorManager.SENSOR_STATUS_ACCURACY_LOW;
-            if (lowAccuracy) text += "\n" + activity.getString(R.string.compass_calibrate);
+            if (lowAccuracy) text.append("\n").append(activity.getString(R.string.compass_calibrate));
             heading.setText(text);
         }
 
@@ -131,7 +137,10 @@ public final class ToolsTab {
         if (clocks == null) return;
         showClocks(now);
         double[] point = SkyPosition.subsolarPoint(now);
-        subsolar.setText(activity.getString(R.string.day_night_subsolar, latitude(point[0]), longitude(point[1])));
+        // The antipode of the subsolar point, where it is solar midnight.
+        double nadirLongitude = point[1] > 0 ? point[1] - 180 : point[1] + 180;
+        subsolar.setText(activity.getString(R.string.day_night_subsolar, latitude(point[0]), longitude(point[1]),
+                latitude(-point[0]), longitude(nadirLongitude)));
         SkyPosition sun = SkyPosition.at(now, latitude, longitude, false);
         SkyPosition moon = SkyPosition.at(now, latitude, longitude, true);
         boolean sunUp = SkyPosition.apparentElevation(90 - sun.zenith) > -0.83;
@@ -163,13 +172,24 @@ public final class ToolsTab {
         JSONArray saved = host.savedPlaces();
         for (int i = 0; i < saved.length(); i++) {
             JSONObject item = saved.optJSONObject(i);
-            if (item == null || item.optString("timezone").isEmpty() || item.optString("name").equals(place)) continue;
+            if (item == null || item.optString("timezone").isEmpty() || isPlaceShown(item)) continue;
             try {
                 clock(now, item.optString("name"), ZoneId.of(item.optString("timezone")), phone);
             } catch (java.time.DateTimeException unknownZone) {
                 // A zone this phone does not know: leave the place out.
             }
         }
+    }
+
+    /** Whether a saved place is the one already at the top: the same name, or within a few kilometres. */
+    private boolean isPlaceShown(JSONObject item) {
+        if (item.optString("name").equalsIgnoreCase(place)) return true;
+        double savedLatitude = item.optDouble("latitude");
+        double savedLongitude = item.optDouble("longitude");
+        if (!Double.isFinite(savedLatitude) || !Double.isFinite(savedLongitude)) return false;
+        float[] meters = new float[1];
+        android.location.Location.distanceBetween(latitude, longitude, savedLatitude, savedLongitude, meters);
+        return meters[0] < 5000;
     }
 
     private View clock(Instant now, String name, ZoneId zone, ZoneId phone) {
@@ -198,6 +218,20 @@ public final class ToolsTab {
         long height = Math.round(elevation);
         return activity.getString(R.string.compass_body, String.valueOf(degrees), direction(degrees),
                 (height < 0 ? "−" : "") + Math.abs(height));
+    }
+
+    /** Appends a reading with its number in large bold accent type. */
+    private void emphasize(android.text.SpannableStringBuilder text, String reading, String number) {
+        int start = text.length();
+        text.append(reading);
+        int at = reading.indexOf(number);
+        if (at < 0) return;
+        int from = start + at;
+        int to = from + number.length();
+        int flags = android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
+        text.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), from, to, flags);
+        text.setSpan(new android.text.style.RelativeSizeSpan(1.5f), from, to, flags);
+        text.setSpan(new android.text.style.ForegroundColorSpan(activity.getColor(R.color.sky_accent)), from, to, flags);
     }
 
     private String direction(double azimuth) {
