@@ -206,24 +206,52 @@ function elevationAt(time, latitude, longitude) {
         + Math.cos(radians(latitude)) * Math.cos(radians(sunLatitude)) * Math.cos(radians(longitude - sunLongitude))));
 }
 
-// Sunrise and sunset in the point's solar day, found by scanning it every two minutes.
-function sunTimes(now, latitude, longitude) {
-    const day = 86400000;
-    const shift = longitude / 360 * day;
-    const start = Math.floor((now + shift) / day) * day - shift;
+// Find the two boundaries of the tapped point's civil date, including days with offset changes.
+function civilDayBounds(now, zone) {
+    const format = new Intl.DateTimeFormat('sv-SE', {
+        timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit',
+    });
+    const date = format.format(now);
+    const search = (low, high, reached) => {
+        while (high - low > 1) {
+            const middle = Math.floor((low + high) / 2);
+            if (reached(format.format(middle))) high = middle;
+            else low = middle;
+        }
+        return high;
+    };
+    const margin = 36 * 3600000;
+    return [
+        search(now - margin, now, value => value >= date),
+        search(now, now + margin, value => value > date),
+    ];
+}
+
+function sunTimes(start, end, latitude, longitude) {
     const step = 120000;
     let rise = null;
     let set = null;
-    let above = 0;
+    let daylight = 0;
     let previous = elevationAt(start, latitude, longitude) + 0.833;
-    for (let time = start + step; time <= start + day; time += step) {
+    for (let cursor = start; cursor < end;) {
+        const time = Math.min(cursor + step, end);
         const value = elevationAt(time, latitude, longitude) + 0.833;
-        if (value > 0) above += step;
-        if (previous <= 0 && value > 0 && rise === null) rise = time - step * value / (value - previous);
-        if (previous > 0 && value <= 0 && set === null) set = time - step * value / (value - previous);
+        if ((previous > 0) !== (value > 0)) {
+            const crossing = time - (time - cursor) * value / (value - previous);
+            if (value > 0) {
+                rise ??= crossing;
+                daylight += time - crossing;
+            } else {
+                set ??= crossing;
+                daylight += crossing - cursor;
+            }
+        } else if (value > 0) {
+            daylight += time - cursor;
+        }
         previous = value;
+        cursor = time;
     }
-    return {rise, set, daylight: above};
+    return {rise, set, daylight};
 }
 
 function skyState(elevation) {
@@ -246,7 +274,6 @@ function showPoint(latlng) {
     const elevation = elevationAt(now, latitude, longitude);
     const solar = new Date(now + longitude / 360 * 86400000);
     const solarClock = `${String(solar.getUTCHours()).padStart(2, '0')}:${String(solar.getUTCMinutes()).padStart(2, '0')}`;
-    const times = sunTimes(now, latitude, longitude);
     const content = document.createElement('div');
     const line = (text, bold) => {
         const element = document.createElement('div');
@@ -260,22 +287,24 @@ function showPoint(latlng) {
     if (!zonesMode) line(skyState(elevation), true);
     line(`${coordinate(latitude, strings.cardinals[0], strings.cardinals[2])}, ${coordinate(longitude, strings.cardinals[1], strings.cardinals[3])}`);
     const clock = line(strings.solarTime.replace('%1$s', solarClock));
-    let sun = null;
-    const showSun = format => {
-        if (times.rise === null && times.set === null) return;
+    const sun = zonesMode ? null : line('');
+    const daylight = zonesMode ? null : line('');
+    const showSun = (start, end, format) => {
+        const times = sunTimes(start, end, latitude, longitude);
         const parts = [];
         if (times.rise !== null) parts.push(strings.sunrise.replace('%1$s', format.format(times.rise)));
         if (times.set !== null) parts.push(strings.sunset.replace('%1$s', format.format(times.set)));
         sun.textContent = parts.join(' · ');
+        daylight.textContent = parts.length ? strings.daylight.replace('%1$s', duration(times.daylight))
+            : times.daylight > 0 ? strings.polarDay : strings.polarNight;
     };
     if (zonesMode) {
         clock.textContent = '';
-    } else if (times.rise !== null || times.set !== null) {
-        sun = line('');
-        showSun(zoneFormat);
-        line(strings.daylight.replace('%1$s', duration(times.daylight)));
     } else {
-        line(times.daylight > 0 ? strings.polarDay : strings.polarNight);
+        const day = 86400000;
+        const shift = longitude / 360 * day;
+        const start = Math.floor((now + shift) / day) * day - shift;
+        showSun(start, start + day, zoneFormat);
     }
     const popup = L.popup({maxWidth: 270}).setLatLng(latlng).setContent(content).openOn(map);
     const tap = ++tapCount;
@@ -293,7 +322,10 @@ function showPoint(latlng) {
         localClock.textContent = strings.localTime.replace('%1$s', local.format(now)).replace('%2$s', offsetName(zone, now));
         clock.before(localClock);
         if (zonesMode) clock.textContent = zone.replace(/_/g, ' ');
-        if (sun) showSun(local);
+        if (sun) {
+            const [start, end] = civilDayBounds(now, zone);
+            showSun(start, end, local);
+        }
         popup.update();
     });
 }

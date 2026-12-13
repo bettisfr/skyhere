@@ -99,6 +99,8 @@ public final class MainActivity extends Activity {
     private ZonedDateTime forecastHour;
     private boolean usingCurrentLocation;
     private TextView placeHeader;
+    private double phoneDeclination = Double.NaN;
+    private long selectedPlaceId;
     private double deviceLatitude = Double.NaN;
     private double deviceLongitude = Double.NaN;
     private String deviceCountry = "";
@@ -155,6 +157,8 @@ public final class MainActivity extends Activity {
         });
         SkyTheme.applySystemBars(this);
         android.content.SharedPreferences prefs = getPreferences(MODE_PRIVATE);
+        selectedPlaceId = prefs.getLong("placeId", 0);
+        selectedPlaceId = prefs.getLong("placeId", 0);
         place = prefs.getString("place", "Bastia Umbra");
         latitude = Double.parseDouble(prefs.getString("latitude", "43.066"));
         longitude = Double.parseDouble(prefs.getString("longitude", "12.548"));
@@ -168,6 +172,8 @@ public final class MainActivity extends Activity {
             selectedCountry = state.getString("forecastCountry", "");
             usingCurrentLocation = state.getBoolean("forecastUsesGps");
             locationNotice = state.getString("forecastLocationNotice");
+            phoneDeclination = state.getDouble("phoneDeclination", Double.NaN);
+            selectedPlaceId = state.getLong("selectedPlaceId");
             deviceLatitude = state.getDouble("deviceLatitude", Double.NaN);
             deviceLongitude = state.getDouble("deviceLongitude", Double.NaN);
             deviceCountry = state.getString("deviceCountry", "");
@@ -254,6 +260,8 @@ public final class MainActivity extends Activity {
         state.putString("forecastCountry", selectedCountry);
         state.putBoolean("forecastUsesGps", usingCurrentLocation);
         state.putString("forecastLocationNotice", locationNotice);
+        state.putDouble("phoneDeclination", phoneDeclination);
+        state.putLong("selectedPlaceId", selectedPlaceId);
         state.putDouble("deviceLatitude", deviceLatitude);
         state.putDouble("deviceLongitude", deviceLongitude);
         state.putString("deviceCountry", deviceCountry);
@@ -287,6 +295,7 @@ public final class MainActivity extends Activity {
         if (data == null) {
             ForecastCache cache = ForecastCache.read(this);
             if (cache != null) {
+                selectedPlaceId = 0;
                 place = cache.place;
                 latitude = cache.latitude;
                 longitude = cache.longitude;
@@ -306,7 +315,9 @@ public final class MainActivity extends Activity {
     }
 
     private void acceptPhoneLocation(PhoneLocation.Fix fix, boolean manual) {
-        astronomy.setMagneticDeclination(fix.declination());
+        phoneDeclination = fix.declination();
+        selectedPlaceId = 0;
+        astronomy.setMagneticDeclination(phoneDeclination);
         latitude = fix.latitude();
         longitude = fix.longitude();
         deviceLatitude = latitude;
@@ -382,6 +393,7 @@ public final class MainActivity extends Activity {
         phoneLocation.cancel();
         usingCurrentLocation = false;
         android.content.SharedPreferences prefs = getPreferences(MODE_PRIVATE);
+        selectedPlaceId = prefs.getLong("placeId", 0);
         place = prefs.getString("place", "Bastia Umbra");
         latitude = Double.parseDouble(prefs.getString("latitude", "43.066"));
         longitude = Double.parseDouble(prefs.getString("longitude", "12.548"));
@@ -639,8 +651,8 @@ public final class MainActivity extends Activity {
                 return;
             }
             if (dashboardTab == DashboardTab.TOOLS) {
-                tools.attach(page, place, ZoneId.of(data.optString("timezone", "UTC")), latitude, longitude,
-                        data.optDouble("elevation"));
+                tools.attach(page, place, selectedPlaceId, ZoneId.of(data.optString("timezone", "UTC")),
+                        latitude, longitude, phoneDeclination);
                 return;
             }
         }
@@ -726,11 +738,12 @@ public final class MainActivity extends Activity {
         locationNotice = null;
         usingCurrentLocation = false;
         place = item.optString("name");
+        selectedPlaceId = item.optLong("id");
         latitude = item.optDouble("latitude");
         longitude = item.optDouble("longitude");
         selectedCountry = item.optString("country_code");
         selectedRegion = item.optString("admin1");
-        getPreferences(MODE_PRIVATE).edit().putString("place", place)
+        getPreferences(MODE_PRIVATE).edit().putString("place", place).putLong("placeId", selectedPlaceId)
                 .putString("latitude", Double.toString(latitude)).putString("longitude", Double.toString(longitude))
                 .putString("countryCode", selectedCountry).apply();
         load();

@@ -1,7 +1,6 @@
 package it.skynow.app.dashboard;
 
 import android.app.Activity;
-import android.hardware.GeomagneticField;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
@@ -43,6 +42,7 @@ public final class ToolsTab {
     private TextView heading;
     private TextView bodies;
     private String place;
+    private long placeId;
     private ZoneId placeZone;
     private double latitude;
     private double longitude;
@@ -92,9 +92,11 @@ public final class ToolsTab {
         this.formats = formats;
     }
 
-    public void attach(LinearLayout page, String place, ZoneId zone, double latitude, double longitude, double elevation) {
+    public void attach(LinearLayout page, String place, long placeId, ZoneId zone, double latitude, double longitude,
+                       double phoneDeclination) {
         activity.getLayoutInflater().inflate(R.layout.tools_tab, page, true);
         this.place = place;
+        this.placeId = placeId;
         placeZone = zone;
         this.latitude = latitude;
         this.longitude = longitude;
@@ -107,8 +109,7 @@ public final class ToolsTab {
         page.findViewById(R.id.tools_day_night_open).setOnClickListener(v -> host.openDayNightMap());
         page.findViewById(R.id.tools_time_zones_open).setOnClickListener(v -> host.openTimeZoneMap());
         page.findViewById(R.id.tools_distance_open).setOnClickListener(v -> host.openDistanceMap());
-        declination = new GeomagneticField((float) latitude, (float) longitude,
-                Double.isFinite(elevation) ? (float) elevation : 0, System.currentTimeMillis()).getDeclination();
+        declination = phoneDeclination;
         tick(Instant.now());
         startCompass();
     }
@@ -187,9 +188,10 @@ public final class ToolsTab {
         for (View row : rows) clocks.addView(row);
     }
 
-    /** Whether a saved place is the one already at the top: the same name, or within a few kilometres. */
+    /** Whether a saved place is the one already at the top: the same geocoder ID, or nearby when an ID is unavailable. */
     private boolean isPlaceShown(JSONObject item) {
-        if (item.optString("name").equalsIgnoreCase(place)) return true;
+        long savedId = item.optLong("id");
+        if (placeId != 0 && savedId != 0) return placeId == savedId;
         double savedLatitude = item.optDouble("latitude");
         double savedLongitude = item.optDouble("longitude");
         if (!Double.isFinite(savedLatitude) || !Double.isFinite(savedLongitude)) return false;
