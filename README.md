@@ -123,3 +123,7 @@ To use Firebase Cloud Messaging, register the Android application ID for the bui
 You can register both apps in the same Firebase project to test pushes on the debug build. A build without Firebase configuration uses the direct INGV check for earthquake alerts.
 
 On the Raspberry Pi, [the INGV publisher](tools/ingv-fcm.py) can be run as a systemd service with Python 3, `google-auth`, and `requests`. Set `FIREBASE_PROJECT_ID` to the same Firebase project and `GOOGLE_APPLICATION_CREDENTIALS` to the path of the service account credential file. Keep the service account credentials on the Pi, outside the repository and APK. Configure a persistent `--state` path for the SQLite database of previously seen INGV event IDs. `--dry-run` checks the INGV feed without publishing.
+
+## License
+
+This program is free software: you can redistribute it and/or modify it under the terms of the [GNU General Public License version 3](LICENSE) or, at your option, any later version. Bundled third-party components keep their own licences, listed above.
