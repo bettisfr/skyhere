@@ -410,7 +410,20 @@ function update() {
     if (zonesMode) {
         zoneLayer.setStyle(zoneStyle);
         placeZoneLabels();
-        document.getElementById('subsolar').textContent = `UTC ${hourFormat.format(now)}`;
+        // UTC on the left; the selected place's zone and time on the right.
+        const bar = document.getElementById('subsolar');
+        bar.classList.add('zone-bar');
+        const utc = document.createElement('span');
+        utc.textContent = `UTC ${hourFormat.format(now)}`;
+        const local = document.createElement('span');
+        const placeClock = new Intl.DateTimeFormat(strings.language, {
+            hour: '2-digit', minute: '2-digit', hourCycle: strings.clock24 ? 'h23' : 'h12', timeZone: strings.timeZone,
+        });
+        local.textContent = `${strings.place ? strings.place + ' · ' : ''}${offsetName(strings.timeZone, now)} `;
+        const time = document.createElement('b');
+        time.textContent = placeClock.format(now);
+        local.append(time);
+        bar.replaceChildren(utc, local);
         return;
     }
     const sun = subsolarPoint(now);
