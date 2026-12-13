@@ -179,6 +179,12 @@ public final class ToolsTab {
                 // A zone this phone does not know: leave the place out.
             }
         }
+        // Earliest time first; rows at the same time keep their order, the chosen place first.
+        java.util.List<View> rows = new java.util.ArrayList<>();
+        for (int i = 0; i < clocks.getChildCount(); i++) rows.add(clocks.getChildAt(i));
+        rows.sort(java.util.Comparator.comparingInt(row -> (Integer) row.getTag()));
+        clocks.removeAllViews();
+        for (View row : rows) clocks.addView(row);
     }
 
     /** Whether a saved place is the one already at the top: the same name, or within a few kilometres. */
@@ -197,6 +203,7 @@ public final class ToolsTab {
         ZonedDateTime there = now.atZone(zone);
         int offset = there.getOffset().getTotalSeconds();
         int difference = offset - phone.getRules().getOffset(now).getTotalSeconds();
+        row.setTag(offset);
         ((TextView) row.findViewById(R.id.clock_name)).setText(name);
         String zoneName = zone.getId().equals("UTC") ? "UTC" : TimeOffsets.utc(offset) + " · " + zone.getId().replace('_', ' ');
         ((TextView) row.findViewById(R.id.clock_zone)).setText(zoneName);

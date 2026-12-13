@@ -1,17 +1,8 @@
 plugins {
     id 'com.android.application' version '8.7.3'
-    id 'com.google.gms.google-services' version '4.4.2' apply false
-}
-
-if (file('src/release/google-services.json').isFile() || file('src/debug/google-services.json').isFile()) {
-    apply plugin: 'com.google.gms.google-services'
-    googleServices {
-        missingGoogleServicesStrategy = com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy.WARN
-    }
 }
 
 dependencies {
-    implementation 'com.google.firebase:firebase-messaging:24.1.2'
     testImplementation 'junit:junit:4.13.2'
     // The android.jar stubs throw for org.json; use the reference implementation in JVM tests.
     testImplementation 'org.json:json:20240303'
@@ -35,8 +26,9 @@ android {
         minSdk 26
         targetSdk 35
         versionCode 14
-        versionName(gitBuild ? "${releaseVersion}+${gitBuild}" : releaseVersion)
-        resValue 'string', 'sky_version_name', versionName
+        // Releases carry the plain version, so tools such as Obtainium match it to the GitHub tag.
+        versionName releaseVersion
+        resValue 'string', 'sky_version_name', releaseVersion
         resValue 'string', 'sky_version_date', buildDate
         resValue 'bool', 'check_for_release_updates', 'true'
     }
@@ -51,6 +43,11 @@ android {
         debug {
             applicationIdSuffix '.debug'
             resValue 'bool', 'check_for_release_updates', 'false'
+            // Debug builds also name the commit they were built from.
+            if (gitBuild) {
+                versionNameSuffix "+${gitBuild}"
+                resValue 'string', 'sky_version_name', "${releaseVersion}+${gitBuild}"
+            }
         }
     }
 }

@@ -66,7 +66,7 @@ The first signed GitHub release uses a different signing key from previous debug
 
 - ISS alerts are enabled by default at the start of a visible pass. You can also choose 5, 10, or 15 minutes of advance notice. Tapping an alert opens the pass’s sky track.
 - Solar eclipse, lunar eclipse, and transit alerts are enabled by default at the start of local visibility. Each has its own setting for 15 minutes, one hour, or one day of advance notice. Tapping an alert opens its section in Astronomy.
-- Earthquake alerts are enabled by default. A Raspberry Pi checks the INGV catalog once a minute and publishes newly listed events through Firebase Cloud Messaging. SkyHere filters events on the phone using the last detected location in Italy and the **Earthquakes** settings for radius and minimum magnitude. Tapping an alert opens the epicenter map. Android also schedules a direct INGV check every 15 minutes as a fallback. Both paths share event IDs to avoid duplicate alerts. Android can defer background checks.
+- Earthquake alerts are enabled by default. The phone checks the INGV catalog directly about every 15 minutes, with no server of its own, and alerts for newly listed events near the last detected location in Italy that match the **Earthquakes** settings for radius and minimum magnitude. Tapping an alert opens the epicenter map. Android can defer background checks, so an alert can arrive later than the event.
 - Allow Android notifications to receive alerts. Exact alarm access lets Android deliver the locally scheduled astronomy alerts at the selected time.
 
 ## Data sources
@@ -101,8 +101,6 @@ Use JDK 17 and Android SDK Platform 35. The app runs on Android 8.0 (API 26) or 
 
 Release and Debug are built from the same application module and source code. The debug build installs as **SkyHere Debug** (`it.skynow.app.debug`). It can run beside the GitHub release (`it.skynow.app`) on the same phone. The two apps keep separate settings and permissions. Attach Android Studio’s debugger to the `it.skynow.app.debug` process.
 
-For a ready-made development build, download [SkyHere-Debug.apk](https://github.com/bettisfr/skyhere/releases/latest/download/SkyHere-Debug.apk) and open it on your Android device. Debug updates are installed manually.
-
 To build and install Debug on a connected device or running emulator:
 
 ```sh
@@ -110,19 +108,6 @@ To build and install Debug on a connected device or running emulator:
 ```
 
 The installable debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. You can copy it to an Android device to install it for testing.
-
-### Earthquake push setup
-
-To use Firebase Cloud Messaging, register the Android application ID for the build you want to configure.
-
-| Build | Application ID | Firebase configuration |
-| --- | --- | --- |
-| Release | `it.skynow.app` | `app/src/release/google-services.json` |
-| Debug | `it.skynow.app.debug` | `app/src/debug/google-services.json` |
-
-You can register both apps in the same Firebase project to test pushes on the debug build. A build without Firebase configuration uses the direct INGV check for earthquake alerts.
-
-On the Raspberry Pi, [the INGV publisher](tools/ingv-fcm.py) can be run as a systemd service with Python 3, `google-auth`, and `requests`. Set `FIREBASE_PROJECT_ID` to the same Firebase project and `GOOGLE_APPLICATION_CREDENTIALS` to the path of the service account credential file. Keep the service account credentials on the Pi, outside the repository and APK. Configure a persistent `--state` path for the SQLite database of previously seen INGV event IDs. `--dry-run` checks the INGV feed without publishing.
 
 ## License
 

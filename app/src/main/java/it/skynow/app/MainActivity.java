@@ -433,7 +433,6 @@ public final class MainActivity extends Activity {
         super.onResume();
         resumed = true;
         if (getResources().getBoolean(R.bool.check_for_release_updates)) GitHubUpdates.checkAutomatically(this);
-        EarthquakeAlerts.syncSubscription(this);
         EarthquakeAlertCheck.updateSchedule(this);
         AuroraAlerts.updateSchedule(this);
         requestAstronomyNotificationPermission();

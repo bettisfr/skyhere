@@ -16,11 +16,6 @@ import android.location.Location;
 import android.net.Uri;
 import android.os.Build;
 
-import com.google.firebase.FirebaseApp;
-import com.google.firebase.messaging.FirebaseMessaging;
-import com.google.firebase.messaging.FirebaseMessagingService;
-import com.google.firebase.messaging.RemoteMessage;
-
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -33,16 +28,17 @@ import it.skynow.app.SkyLanguage;
 import it.skynow.app.maps.RadarActivity;
 import it.skynow.app.seismic.EarthquakeFeed;
 
-public final class EarthquakeAlerts extends FirebaseMessagingService {
-    private static final String TOPIC = "terremoti-ingv";
+/**
+ * Earthquake alerts for the last place found in Italy: {@link EarthquakeAlertCheck} reads the INGV catalog in the
+ * background and this class filters and shows the new events.
+ */
+public final class EarthquakeAlerts {
     private static final String CHANNEL = "earthquake_alerts";
+
+    private EarthquakeAlerts() {}
 
     static SharedPreferences settings(Context context) {
         return context.getSharedPreferences(CHANNEL, Context.MODE_PRIVATE);
-    }
-
-    public static boolean configured(Context context) {
-        return !FirebaseApp.getApps(context).isEmpty();
     }
 
     public static boolean enabled(Context context) {
@@ -52,12 +48,6 @@ public final class EarthquakeAlerts extends FirebaseMessagingService {
     public static void setEnabled(Context context, boolean enabled) {
         settings(context).edit().putBoolean("enabled", enabled).apply();
         EarthquakeAlertCheck.updateSchedule(context);
-        if (enabled) syncSubscription(context);
-        else if (configured(context)) FirebaseMessaging.getInstance().unsubscribeFromTopic(TOPIC);
-    }
-
-    public static void syncSubscription(Context context) {
-        if (enabled(context) && configured(context)) FirebaseMessaging.getInstance().subscribeToTopic(TOPIC);
     }
 
     public static void setLocation(Context context, double latitude, double longitude, String country) {
@@ -66,24 +56,9 @@ public final class EarthquakeAlerts extends FirebaseMessagingService {
         EarthquakeAlertCheck.updateSchedule(context);
     }
 
-    @Override public void onNewToken(String token) {
-        syncSubscription(this);
-    }
-
-    @Override public void onMessageReceived(RemoteMessage message) {
-        try {
-            Map<String, String> fields = message.getData();
-            if ("ingv_earthquake".equals(fields.get("type"))) {
-                deliver(this, EarthquakeFeed.fromAlert(fields));
-            }
-        } catch (RuntimeException invalidEvent) {
-            android.util.Log.w("SkyHere", "Invalid INGV notification", invalidEvent);
-        }
-    }
-
     static SharedPreferences filters(Context context) {
         String name = new ComponentName(context, MainActivity.class).getShortClassName();
-        return context.getSharedPreferences(name.startsWith(".") ? name.substring(1) : name, MODE_PRIVATE);
+        return context.getSharedPreferences(name.startsWith(".") ? name.substring(1) : name, Context.MODE_PRIVATE);
     }
 
     static boolean canDeliver(Context context) {
