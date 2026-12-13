@@ -68,10 +68,13 @@ public final class SkyPath extends View {
             if (elevations[i] < elevations[minimum]) minimum = i;
             if (elevations[i] > elevations[maximum]) maximum = i;
         }
-        minimumSample = minimum;
-        maximumSample = maximum;
-        minimumFraction = extremumFraction(minimum);
-        maximumFraction = extremumFraction(maximum);
+        // A turning point inside the day beats a lower or higher value at its edge: the Sun's lowest point
+        // is at solar midnight, a few minutes after 00:00 in Italy, yet near the December solstice it is
+        // lower still at 24:00, only because each night is a little deeper than the last.
+        minimumSample = turningPoint(true, minimum);
+        maximumSample = turningPoint(false, maximum);
+        minimumFraction = extremumFraction(minimumSample);
+        maximumFraction = extremumFraction(maximumSample);
         DateTimeFormatter minuteFormat = DateTimeFormatter.ofPattern(clock24 ? "HH:mm" : "h:mm a", Locale.US)
                 .withZone(zone);
         minimumTime = extremumTime(minimumFraction, minuteFormat, clock24);
@@ -81,6 +84,18 @@ public final class SkyPath extends View {
         extremumGuide.setStyle(Paint.Style.STROKE);
         extremumGuide.setPathEffect(new DashPathEffect(new float[]{3 * density, 3 * density}, 0));
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+    }
+
+    /** The lowest (or highest) sample whose neighbors both rise (or fall); {@code edge} when there is none. */
+    private int turningPoint(boolean lowest, int edge) {
+        int best = -1;
+        for (int i = 1; i < SAMPLES; i++) {
+            float value = elevations[i];
+            boolean turns = lowest ? value <= elevations[i - 1] && value <= elevations[i + 1]
+                    : value >= elevations[i - 1] && value >= elevations[i + 1];
+            if (turns && (best < 0 || (lowest ? value < elevations[best] : value > elevations[best]))) best = i;
+        }
+        return best < 0 ? edge : best;
     }
 
     private float extremumFraction(int sample) {
