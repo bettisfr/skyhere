@@ -64,6 +64,15 @@
                 android:text="@string/world_clocks" />
 
             <Button
+                android:id="@+id/tools_clock_add"
+                style="@style/SkyButton.Icon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="@string/clock_add_place"
+                android:text="@string/clock_add_place_short" />
+
+            <Button
                 android:id="@+id/tools_time_zones_open"
                 style="@style/SkyButton.Icon"
                 android:drawableStart="@drawable/ic_map_time_zones"

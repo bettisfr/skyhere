@@ -526,6 +526,10 @@
     <string name="local_time">Ora locale %1$s · %2$s</string>
     <string name="distance_away">Distanza: %1$s km</string>
     <string name="tab_tools">Strumenti</string>
+    <string name="clock_remove_place">Rimuovere %1$s dalle località salvate?</string>
+    <string name="clock_add_place">Aggiungi un luogo</string>
+    <string name="clock_add_place_short">+ Luogo</string>
+    <string name="clock_add_place_hint">Cerca un luogo per il suo orologio</string>
     <string name="world_clocks">Ore nel mondo</string>
     <string name="clock_here">Il tuo telefono</string>
     <string name="clock_utc">Tempo coordinato universale</string>
@@ -564,6 +568,10 @@
     <string name="day_night_polar_night">Oggi il Sole non sorge</string>
     <string name="day_night_locating">Cerco il luogo…</string>
     <string name="day_night_open_sea">Mare aperto</string>
+    <string name="time_zone_popup_zone">Fuso %1$s</string>
+    <string name="time_zone_popup_time">Ora locale %1$s</string>
+    <string name="time_zone_popup_difference">%1$s rispetto a %2$s</string>
+    <string name="time_zone_popup_same">Stessa ora di %1$s</string>
     <string name="day_night_local_time">Ora locale %1$s (%2$s)</string>
     <string name="clock_selected_place">Luogo selezionato</string>
     <string name="time_zones_map_title">Fusi orari</string>

@@ -95,7 +95,8 @@ function placeZoneLabels() {
         pieces.get(offset).push({area: width * height, corner, opposite});
     });
     const placed = [];
-    const free = point => !placed.some(other => Math.abs(other.x - point.x) < 66 && Math.abs(other.y - point.y) < 44);
+    const free = point => !placed.some(other => Math.abs(other.x - point.x) < 74 && Math.abs(other.y - point.y) < 60);
+    const here = offsetMinutes(strings.timeZone, now);
     // Biggest zones first. Each label tries the middle of its zone's largest pieces, then higher and lower in
     // them, so that narrow neighbouring zones, like the ocean strips, each get a label at a different height.
     const ordered = [...pieces].map(([offset, list]) => [offset, list.sort((a, b) => b.area - a.area)])
@@ -116,10 +117,14 @@ function placeZoneLabels() {
         placed.push(spot);
         const center = map.containerPointToLatLng(spot);
         const hour = hourFormat.format(new Date(now + offset * 3600000)) + dayMark(now, offset);
+        // The zone, the time there and how far it is from the selected place ("=" when it is the same).
+        const away = Math.round(offset * 60) - here;
+        const zoneName = offset === 0 ? 'UTC' : 'UTC' + offsetLabel(offset).replace(' h', '');
         L.marker(center, {
             interactive: false, keyboard: false,
-            icon: L.divIcon({className: 'zone-label', html: `<span style="--zone:${zoneColor(offset)}">${offsetLabel(offset)}<b>${hour}</b></span>`,
-                iconSize: [64, 40], iconAnchor: [32, 20]}),
+            icon: L.divIcon({className: 'zone-label', html: `<span style="--zone:${zoneColor(offset)}"><i>${zoneName}</i>`
+                    + `${hour}<em>${away === 0 ? '=' : hoursText(away)}</em></span>`,
+                iconSize: [72, 56], iconAnchor: [36, 28]}),
         }).addTo(zoneLabels);
     }
 }
@@ -318,10 +323,29 @@ function showPoint(latlng) {
         const local = new Intl.DateTimeFormat(strings.language, {
             hour: '2-digit', minute: '2-digit', hourCycle: strings.clock24 ? 'h23' : 'h12', timeZone: zone,
         });
+        if (zonesMode) {
+            // The time zone map: the zone, the time there and how far it is from the selected place.
+            const here = offsetMinutes(strings.timeZone, now);
+            const there = offsetMinutes(zone, now);
+            const zoneLine = document.createElement('div');
+            zoneLine.textContent = strings.zoneName.replace('%1$s', `${zone.replace(/_/g, ' ')} · ${offsetName(zone, now)}`);
+            const timeLine = document.createElement('div');
+            timeLine.style.fontWeight = '600';
+            const days = dayDifference(now, zone);
+            timeLine.textContent = strings.zoneLocalTime.replace('%1$s', local.format(now))
+                + (days > 0 ? ` · ${strings.nextDay}` : days < 0 ? ` · ${strings.previousDay}` : '');
+            const differenceLine = document.createElement('div');
+            const minutes = there - here;
+            differenceLine.textContent = minutes === 0 ? strings.zoneSame.replace('%1$s', strings.place || '')
+                : strings.zoneDifference.replace('%1$s', hoursText(minutes)).replace('%2$s', strings.place || '');
+            name.after(zoneLine, timeLine, differenceLine);
+            clock.textContent = '';
+            popup.update();
+            return;
+        }
         const localClock = document.createElement('div');
         localClock.textContent = strings.localTime.replace('%1$s', local.format(now)).replace('%2$s', offsetName(zone, now));
         clock.before(localClock);
-        if (zonesMode) clock.textContent = zone.replace(/_/g, ' ');
         if (sun) {
             const [start, end] = civilDayBounds(now, zone);
             showSun(start, end, local);
@@ -342,6 +366,28 @@ async function pointTimeZone(latitude, longitude) {
     } catch (error) {
         return null;
     }
+}
+
+// A zone's offset from UTC at a time, in minutes.
+function offsetMinutes(zone, time) {
+    const parts = new Intl.DateTimeFormat('en', {timeZone: zone, timeZoneName: 'longOffset'}).formatToParts(time);
+    const match = (parts.find(part => part.type === 'timeZoneName')?.value || '').match(/GMT([+-])(\d{2}):(\d{2})/);
+    if (!match) return 0;
+    const minutes = Number(match[2]) * 60 + Number(match[3]);
+    return match[1] === '-' ? -minutes : minutes;
+}
+
+// Whether it is already tomorrow (1) or still yesterday (−1) in a zone, against the selected place.
+function dayDifference(time, zone) {
+    const day = name => Date.parse(new Intl.DateTimeFormat('en-CA', {timeZone: name}).format(time));
+    return Math.round((day(zone) - day(strings.timeZone)) / 86400000);
+}
+
+// "+8 h", "−5 h 30 min".
+function hoursText(minutes) {
+    const size = Math.abs(minutes);
+    const text = size % 60 === 0 ? `${size / 60} h` : `${Math.floor(size / 60)} h ${size % 60} min`;
+    return `${minutes < 0 ? '−' : '+'}${text}`;
 }
 
 // "UTC+1", "UTC−5", "UTC+5:30" for a zone at a time.

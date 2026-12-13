@@ -31,6 +31,10 @@ public final class ToolsTab {
         void openDayNightMap();
         void openTimeZoneMap();
         void openDistanceMap();
+        /** Searches a place and saves it, adding its clock. */
+        void addClockPlace();
+        /** Removes a saved place, and so its clock. */
+        void removeSavedPlace(JSONObject place);
     }
 
     private final Activity activity;
@@ -108,6 +112,7 @@ public final class ToolsTab {
         compass.setCardinals(activity.getResources().getStringArray(R.array.cardinal_points));
         page.findViewById(R.id.tools_day_night_open).setOnClickListener(v -> host.openDayNightMap());
         page.findViewById(R.id.tools_time_zones_open).setOnClickListener(v -> host.openTimeZoneMap());
+        page.findViewById(R.id.tools_clock_add).setOnClickListener(v -> host.addClockPlace());
         page.findViewById(R.id.tools_distance_open).setOnClickListener(v -> host.openDistanceMap());
         declination = phoneDeclination;
         tick(Instant.now());
@@ -175,7 +180,19 @@ public final class ToolsTab {
             JSONObject item = saved.optJSONObject(i);
             if (item == null || item.optString("timezone").isEmpty() || isPlaceShown(item)) continue;
             try {
-                clock(now, item.optString("name"), ZoneId.of(item.optString("timezone")), phone);
+                View row = clock(now, item.optString("name"), ZoneId.of(item.optString("timezone")), phone);
+                // A long press removes the place, here and from the saved places.
+                row.setOnLongClickListener(v -> {
+                    new android.app.AlertDialog.Builder(activity)
+                            .setMessage(activity.getString(R.string.clock_remove_place, item.optString("name")))
+                            .setPositiveButton(R.string.remove, (dialog, which) -> {
+                                host.removeSavedPlace(item);
+                                tick(Instant.now());
+                            })
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show();
+                    return true;
+                });
             } catch (java.time.DateTimeException unknownZone) {
                 // A zone this phone does not know: leave the place out.
             }

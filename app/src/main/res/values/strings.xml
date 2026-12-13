@@ -532,6 +532,10 @@
     <string name="local_time">Local time %1$s · %2$s</string>
     <string name="distance_away">Distance: %1$s km</string>
     <string name="tab_tools">Tools</string>
+    <string name="clock_remove_place">Remove %1$s from saved places?</string>
+    <string name="clock_add_place">Add a place</string>
+    <string name="clock_add_place_short">+ Place</string>
+    <string name="clock_add_place_hint">Search a place for its clock</string>
     <string name="world_clocks">World clocks</string>
     <string name="clock_here">Your phone</string>
     <string name="clock_utc">Coordinated Universal Time</string>
@@ -570,6 +574,10 @@
     <string name="day_night_polar_night">The Sun does not rise today</string>
     <string name="day_night_locating">Finding the place…</string>
     <string name="day_night_open_sea">Open sea</string>
+    <string name="time_zone_popup_zone">Time zone %1$s</string>
+    <string name="time_zone_popup_time">Local time %1$s</string>
+    <string name="time_zone_popup_difference">%1$s from %2$s</string>
+    <string name="time_zone_popup_same">Same time as %1$s</string>
     <string name="day_night_local_time">Local time %1$s (%2$s)</string>
     <string name="clock_selected_place">Selected place</string>
     <string name="time_zones_map_title">Time zones</string>

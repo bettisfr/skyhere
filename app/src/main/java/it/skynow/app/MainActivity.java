@@ -125,6 +125,10 @@ public final class MainActivity extends Activity {
             @Override public void openDayNightMap() { openMap(RadarActivity.Layer.DAY_NIGHT); }
             @Override public void openTimeZoneMap() { openMap(RadarActivity.Layer.TIME_ZONES); }
             @Override public void openDistanceMap() { openMap(RadarActivity.Layer.DISTANCE); }
+            @Override public void removeSavedPlace(org.json.JSONObject place) { locationPicker.remove(place); }
+            @Override public void addClockPlace() {
+                locationPicker.addPlace(() -> tools.tick(java.time.Instant.now()));
+            }
         }, () -> formats);
         earthquakes = new EarthquakeTab(this, views, new EarthquakeTab.Host() {
             @Override public boolean inItaly() { return MainActivity.this.inItaly(); }

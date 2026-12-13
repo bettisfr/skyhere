@@ -190,6 +190,13 @@ public final class RadarActivity extends Activity {
                 result.put("locating", getString(R.string.day_night_locating));
                 result.put("openSea", getString(R.string.day_night_open_sea));
                 result.put("localTime", getString(R.string.day_night_local_time));
+                result.put("place", options.getStringExtra("place"));
+                result.put("zoneName", getString(R.string.time_zone_popup_zone));
+                result.put("zoneLocalTime", getString(R.string.time_zone_popup_time));
+                result.put("zoneDifference", getString(R.string.time_zone_popup_difference));
+                result.put("zoneSame", getString(R.string.time_zone_popup_same));
+                result.put("nextDay", getString(R.string.clock_next_day));
+                result.put("previousDay", getString(R.string.clock_previous_day));
                 result.put("cardinals", new org.json.JSONArray(java.util.Arrays.asList(getResources().getStringArray(R.array.cardinal_points))));
                 return result;
             }

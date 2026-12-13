@@ -74,7 +74,7 @@ final class LocationPicker {
                 shortcuts.setVisibility(query.isEmpty() ? View.VISIBLE : View.GONE);
                 results.removeAllViews();
                 if (query.length() < 2) return;
-                pendingSearch = () -> search(entry, results, query, savedList);
+                pendingSearch = () -> search(entry, results, query, savedList, select);
                 main.postDelayed(pendingSearch, 300);
             }
         });
@@ -82,7 +82,7 @@ final class LocationPicker {
             if (action != android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) return false;
             if (pendingSearch != null) main.removeCallbacks(pendingSearch);
             String query = entry.getText().toString().trim();
-            if (query.length() >= 2) search(entry, results, query, savedList);
+            if (query.length() >= 2) search(entry, results, query, savedList, select);
             return true;
         });
         entry.requestFocus();
@@ -108,7 +108,71 @@ final class LocationPicker {
         currentLocationWeather = null;
     }
 
-    private void search(EditText entry, LinearLayout results, String query, LinearLayout savedList) {
+    /**
+     * A full-screen search whose chosen place is saved, not opened: the world clocks list saved places.
+     * {@code added} runs once it is saved.
+     */
+    void addPlace(Runnable added) {
+        android.app.Dialog dialog = new android.app.Dialog(activity, R.style.SkyHereTheme);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(activity);
+        LinearLayout page = new LinearLayout(activity);
+        page.setOrientation(LinearLayout.VERTICAL);
+        int pad = views.dp(16);
+        page.setPadding(pad, pad, pad, pad);
+        scroll.addView(page);
+        View picker = activity.getLayoutInflater().inflate(R.layout.location_search, page, false);
+        page.addView(picker);
+        picker.findViewById(R.id.search_shortcuts).setVisibility(View.GONE);
+        EditText entry = picker.findViewById(R.id.search_entry);
+        entry.setHint(R.string.clock_add_place_hint);
+        TextView clear = picker.findViewById(R.id.search_clear);
+        clear.setOnClickListener(v -> entry.setText(""));
+        LinearLayout results = picker.findViewById(R.id.search_results);
+        Consumer<JSONObject> save = item -> {
+            activity.getSystemService(InputMethodManager.class).hideSoftInputFromWindow(entry.getWindowToken(), 0);
+            JSONArray stored = saved();
+            JSONArray updated = new JSONArray();
+            for (int i = 0; i < stored.length(); i++) {
+                JSONObject other = stored.optJSONObject(i);
+                if (other.optLong("id") != item.optLong("id")) updated.put(other);
+            }
+            updated.put(item);
+            preferences.edit().putString("saved", updated.toString()).apply();
+            dialog.dismiss();
+            added.run();
+        };
+        Runnable[] pending = new Runnable[1];
+        picker.findViewById(R.id.search_back).setOnClickListener(v -> dialog.dismiss());
+        entry.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence text, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence text, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable text) {
+                if (pending[0] != null) main.removeCallbacks(pending[0]);
+                String query = text.toString().trim();
+                clear.setVisibility(text.length() == 0 ? View.GONE : View.VISIBLE);
+                results.removeAllViews();
+                if (query.length() < 2) return;
+                pending[0] = () -> search(entry, results, query, null, save);
+                main.postDelayed(pending[0], 300);
+            }
+        });
+        dialog.setOnDismissListener(ignored -> {
+            if (pending[0] != null) main.removeCallbacks(pending[0]);
+        });
+        dialog.setContentView(scroll);
+        android.view.Window window = dialog.getWindow();
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        dialog.show();
+        window.setLayout(-1, -1);
+        SkyTheme.applySystemBars(window, activity, views.surfaceColor);
+        entry.requestFocus();
+    }
+
+    private void search(EditText entry, LinearLayout results, String query, LinearLayout savedList,
+                        Consumer<JSONObject> open) {
         if (!results.isAttachedToWindow()) return;
         results.removeAllViews();
         results.addView(views.loadingStatus(activity.getString(R.string.searching)));
@@ -120,7 +184,7 @@ final class LocationPicker {
                     results.removeAllViews();
                     if (items == null || items.length() == 0) results.addView(views.styled(R.style.SkyText_Callout_Muted, activity.getString(R.string.no_locations_found)));
                     if (items != null) for (int i = 0; i < items.length(); i++) {
-                        locationRow(results, items.optJSONObject(i), false, savedList);
+                        locationRow(results, items.optJSONObject(i), false, savedList, open);
                     }
                 });
             } catch (Exception error) {
@@ -138,6 +202,17 @@ final class LocationPicker {
         catch (org.json.JSONException error) { return new JSONArray(); }
     }
 
+    /** Removes a saved place, matched by its geocoder ID. */
+    void remove(JSONObject place) {
+        JSONArray stored = saved();
+        JSONArray updated = new JSONArray();
+        for (int i = 0; i < stored.length(); i++) {
+            JSONObject other = stored.optJSONObject(i);
+            if (other.optLong("id") != place.optLong("id")) updated.put(other);
+        }
+        preferences.edit().putString("saved", updated.toString()).apply();
+    }
+
     private void showSaved(LinearLayout parent) {
         JSONArray items = saved();
         if (items.length() == 0) parent.addView(views.styled(R.style.SkyText_Callout_Muted, activity.getString(R.string.no_saved_locations)));
@@ -146,7 +221,7 @@ final class LocationPicker {
         double[] longitudes = new double[items.length()];
         for (int i = 0; i < items.length(); i++) {
             JSONObject item = items.optJSONObject(i);
-            rows[i] = locationRow(parent, item, true, parent);
+            rows[i] = locationRow(parent, item, true, parent, select);
             latitudes[i] = item.optDouble("latitude");
             longitudes[i] = item.optDouble("longitude");
         }
@@ -180,7 +255,9 @@ final class LocationPicker {
         });
     }
 
-    private View locationRow(LinearLayout parent, JSONObject item, boolean savedItem, LinearLayout savedList) {
+    /** A place; tapping it runs {@code open}. Without {@code savedList} it has no Save button. */
+    private View locationRow(LinearLayout parent, JSONObject item, boolean savedItem, LinearLayout savedList,
+                             Consumer<JSONObject> open) {
         String name = item.optString("name");
         String placeDetails = item.optString("admin1");
         String country = item.optString("country");
@@ -196,10 +273,10 @@ final class LocationPicker {
             detail.setText(placeDetails);
             detail.setVisibility(View.VISIBLE);
         }
-        View open = line.findViewById(R.id.location_open);
-        open.setOnClickListener(v -> {
-            activity.getSystemService(InputMethodManager.class).hideSoftInputFromWindow(open.getWindowToken(), 0);
-            select.accept(item);
+        View opener = line.findViewById(R.id.location_open);
+        opener.setOnClickListener(v -> {
+            activity.getSystemService(InputMethodManager.class).hideSoftInputFromWindow(opener.getWindowToken(), 0);
+            open.accept(item);
         });
         long id = item.optLong("id");
         JSONArray previous = saved();
@@ -208,6 +285,11 @@ final class LocationPicker {
             if (previous.optJSONObject(i).optLong("id") == id) alreadySaved = true;
         }
         TextView toggle = line.findViewById(R.id.location_toggle);
+        if (savedList == null) {
+            toggle.setVisibility(View.GONE);
+            parent.addView(line);
+            return line;
+        }
         toggle.setText(savedItem ? R.string.remove : alreadySaved ? R.string.saved : R.string.save);
         toggle.setEnabled(savedItem || !alreadySaved);
         toggle.setOnClickListener(v -> {
