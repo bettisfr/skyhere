@@ -45,49 +45,49 @@
         android:background="@color/sky_card"
         android:gravity="center_vertical"
         android:paddingStart="8dp"
-        android:paddingTop="6dp"
+        android:paddingTop="4dp"
         android:paddingEnd="8dp"
-        android:paddingBottom="6dp">
+        android:paddingBottom="4dp">
 
-        <ImageButton
+        <TextView
             android:id="@+id/tab_weather"
             style="@style/SkyDashboardTab"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:src="@drawable/ic_tab_weather"
-            android:contentDescription="@string/tab_weather"
+            android:drawableTop="@drawable/ic_tab_weather"
+            android:text="@string/tab_weather"
             android:tooltipText="@string/tab_weather" />
 
-        <ImageButton
+        <TextView
             android:id="@+id/tab_astronomy"
             style="@style/SkyDashboardTab"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:src="@drawable/ic_tab_astronomy"
-            android:contentDescription="@string/astronomy"
+            android:drawableTop="@drawable/ic_tab_astronomy"
+            android:text="@string/astronomy"
             android:tooltipText="@string/astronomy" />
 
         <!-- Shown only where INGV data cover the phone's location. -->
-        <ImageButton
+        <TextView
             android:id="@+id/tab_earthquakes"
             style="@style/SkyDashboardTab"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:src="@drawable/ic_seismic_wave"
-            android:contentDescription="@string/tab_earthquakes"
+            android:drawableTop="@drawable/ic_tab_earthquakes"
+            android:text="@string/tab_earthquakes"
             android:tooltipText="@string/tab_earthquakes" />
 
-        <ImageButton
+        <TextView
             android:id="@+id/tab_tools"
             style="@style/SkyDashboardTab"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:src="@drawable/ic_tab_tools"
-            android:contentDescription="@string/tab_tools"
+            android:drawableTop="@drawable/ic_tab_tools"
+            android:text="@string/tab_tools"
             android:tooltipText="@string/tab_tools" />
     </LinearLayout>
 </LinearLayout>
