@@ -26,6 +26,7 @@ function setVisibilityPlace(id, name) {
 function initialize(config) {
     document.documentElement.lang = config.language;
     document.documentElement.classList.toggle('dark', config.dark);
+    applyMapStyle(config);
     document.getElementById('map').setAttribute('aria-label', config.mapLabel);
     const solar = config.kind === 'solar';
     const lunar = config.kind === 'lunar';

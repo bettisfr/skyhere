@@ -74,6 +74,7 @@ function initialize(config) {
     updateFrameTicks(timeline, frameCount);
     document.documentElement.lang = config.language;
     document.documentElement.classList.toggle('dark', config.dark);
+    applyMapStyle(config);
     label.textContent = config.observed;
     document.getElementById('lightning-label').textContent = config.lightning;
     document.getElementById('latest').textContent = config.latest;

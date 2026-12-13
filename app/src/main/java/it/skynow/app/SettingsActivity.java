@@ -84,6 +84,11 @@ public final class SettingsActivity extends Activity {
             SkyLanguage.savePreference(this, index);
             recreate();
         });
+        // In the order of MapStyle.NAMES.
+        choice(screen, R.id.setting_map_style, new String[]{getString(R.string.map_style_standard),
+                getString(R.string.map_style_soft), getString(R.string.map_style_gray)},
+                () -> it.skynow.app.maps.MapStyle.preference(this),
+                index -> it.skynow.app.maps.MapStyle.savePreference(this, index));
         choice(screen, R.id.setting_clock, new String[]{getString(R.string.clock_12), getString(R.string.clock_24)},
                 () -> preferences.getBoolean(DisplayPreferences.CLOCK_24, true) ? 1 : 0,
                 index -> preferences.edit().putBoolean(DisplayPreferences.CLOCK_24, index == 1).apply());

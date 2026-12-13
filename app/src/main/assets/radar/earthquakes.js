@@ -20,6 +20,7 @@ function initialize(parameters) {
     config = parameters;
     document.documentElement.lang = config.language;
     document.documentElement.classList.toggle('dark', config.dark);
+    applyMapStyle(config);
     document.getElementById('map').setAttribute('aria-label', config.mapLabel);
     document.getElementById('scope').textContent = config.scope;
     const source = document.getElementById('source');

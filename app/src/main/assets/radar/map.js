@@ -18,6 +18,11 @@ function showMapUpdate(config, receivedAt = Date.now()) {
     updated.hidden = false;
 }
 
+// The base map style chosen in the settings: OpenStreetMap's colors, softened or gray (see map-theme.css).
+function applyMapStyle(config) {
+    if (config.mapStyle) document.documentElement.classList.add('map-' + config.mapStyle);
+}
+
 function createWeatherMap(element, center, zoom, options = {}) {
     const map = L.map(element, {minZoom: 0, maxZoom: maximumMapZoom, ...options}).setView(center, zoom);
     map.attributionControl.setPrefix(false);

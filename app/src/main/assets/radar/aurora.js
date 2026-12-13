@@ -17,6 +17,7 @@ function initialize(config) {
     strings = config;
     document.documentElement.lang = config.language;
     document.documentElement.classList.toggle('dark', config.dark);
+    applyMapStyle(config);
     const legend = document.querySelector('.legend');
     legend.setAttribute('aria-label', config.intensity);
     if (config.airQuality) {

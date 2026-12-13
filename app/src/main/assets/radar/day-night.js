@@ -478,6 +478,7 @@ function initialize(config) {
     strings = config;
     document.documentElement.lang = config.language;
     document.documentElement.classList.toggle('dark', config.dark);
+    applyMapStyle(config);
     document.getElementById('map').setAttribute('aria-label', config.mapLabel);
     for (const key of ['day', 'twilight', 'night']) document.getElementById(key).textContent = config[key];
     timeFormat = new Intl.DateTimeFormat(config.language, {

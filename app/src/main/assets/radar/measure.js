@@ -189,6 +189,7 @@ function initialize(config) {
     strings = config;
     document.documentElement.lang = config.language;
     document.documentElement.classList.toggle('dark', config.dark);
+    applyMapStyle(config);
     document.getElementById('map').setAttribute('aria-label', config.mapLabel);
     map = createWeatherMap('map', [config.lat, config.lon], 4, {worldCopyJump: false, minZoom: 1, zoomSnap: .25});
     fillWorldVertically(map);
