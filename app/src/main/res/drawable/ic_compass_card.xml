@@ -1,0 +1,9 @@
+<!-- A compass: a pale face, a red north half and a dark south half of the needle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="23dp" android:height="23dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M16,2.5a13.5,13.5 0,1 1,0 27a13.5,13.5 0,1 1,0 -27"
+        android:fillColor="#E4ECF8" android:strokeColor="#6D86B3" android:strokeWidth="1.6" />
+    <path android:pathData="M20.5,9.5L17.6,17.6L14.4,14.4Z" android:fillColor="#D5573F" />
+    <path android:pathData="M11.5,22.5L14.4,14.4L17.6,17.6Z" android:fillColor="#34476D" />
+</vector>

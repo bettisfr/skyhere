@@ -18,7 +18,9 @@
             style="@style/SkyText.PanelTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:drawableStart="@drawable/ic_tool_compass"
+            android:drawableStart="@drawable/ic_compass_card"
+            android:drawablePadding="7dp"
+            android:drawableTint="@null"
                 android:text="@string/compass" />
 
         <it.skynow.app.ui.CompassView
@@ -60,7 +62,9 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:drawableStart="@drawable/ic_tool_clock"
+                android:drawableStart="@drawable/ic_clock_card"
+                android:drawablePadding="7dp"
+                android:drawableTint="@null"
                 android:text="@string/world_clocks" />
 
             <Button
@@ -105,7 +109,9 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:drawableStart="@drawable/ic_map_day_night"
+                android:drawableStart="@drawable/ic_day_night_card"
+                android:drawablePadding="7dp"
+                android:drawableTint="@null"
                 android:text="@string/day_night" />
 
             <Button
@@ -141,7 +147,9 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:drawableStart="@drawable/ic_map_distance"
+                android:drawableStart="@drawable/ic_distance_card"
+                android:drawablePadding="7dp"
+                android:drawableTint="@null"
                 android:text="@string/distance_title" />
 
             <Button
