@@ -602,4 +602,6 @@
     <string name="map_style_standard">Standard</string>
     <string name="map_style_soft">Soft</string>
     <string name="map_style_gray">Gray</string>
+    <string name="distance_growing">moving away</string>
+    <string name="distance_shrinking">coming closer</string>
 </resources>

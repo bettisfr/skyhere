@@ -13,6 +13,8 @@
     <color name="sky_card_outline">#00000000</color>
     <color name="sky_text">#edf3ff</color>
     <color name="sky_muted">#b0bed4</color>
+    <color name="sky_distance_away">#5fd08a</color>
+    <color name="sky_distance_closer">#ff7a6e</color>
     <color name="sky_accent">#adc8ff</color>
     <color name="sky_freezing_level_line">#64C9F0</color>
     <color name="sky_selected">#3b5278</color>
