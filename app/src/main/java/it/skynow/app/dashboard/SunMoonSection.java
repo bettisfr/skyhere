@@ -332,6 +332,7 @@ final class SunMoonSection {
     private final class LiveDistance {
         private final HorizonsDistance.Body body;
         private TextView value;
+        private TextView trend;
         private View column;
         private long attempt;
         private boolean loading;
@@ -344,11 +345,13 @@ final class SunMoonSection {
         void bind(View reading) {
             column = reading;
             value = reading.findViewById(R.id.distance_value);
+            trend = reading.findViewById(R.id.distance_trend);
             refresh();
         }
 
         void detach() {
             value = null;
+            trend = null;
             column = null;
         }
 
@@ -384,30 +387,19 @@ final class SunMoonSection {
             double km = table == null ? Double.NaN : table.kmAt(now);
             column.setVisibility(Double.isFinite(km) ? View.VISIBLE : View.GONE);
             if (!Double.isFinite(km)) return;
-            String text = String.format(formats().appLocale(), "%,d km", Math.round(km));
-            // Whether the body is moving away (a green up arrow) or coming closer (a red down arrow), from the
-            // distance an hour later, or an hour earlier at the end of the table.
+            value.setText(String.format(formats().appLocale(), "%,d km", Math.round(km)));
+            // Whether the body is moving away (green, up) or coming closer (red, down), from the distance an
+            // hour later, or an hour earlier at the end of the table.
             Instant later = now.plusSeconds(3600);
             Instant earlier = now.minusSeconds(3600);
             double change = table.covers(later) ? table.kmAt(later) - km
                     : table.covers(earlier) ? km - table.kmAt(earlier) : Double.NaN;
-            if (!Double.isFinite(change) || change == 0) {
-                value.setText(text);
-                value.setContentDescription(null);
-                return;
-            }
+            boolean known = Double.isFinite(change) && change != 0;
+            trend.setVisibility(known ? View.VISIBLE : View.GONE);
+            if (!known) return;
             boolean away = change > 0;
-            android.text.SpannableStringBuilder shown = new android.text.SpannableStringBuilder(text).append(' ');
-            int start = shown.length();
-            shown.append(away ? "▲" : "▼");
-            shown.setSpan(new android.text.style.ForegroundColorSpan(activity.getColor(
-                    away ? R.color.sky_distance_away : R.color.sky_distance_closer)), start, shown.length(),
-                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            shown.setSpan(new android.text.style.RelativeSizeSpan(0.7f), start, shown.length(),
-                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            value.setText(shown);
-            value.setContentDescription(text + ", " + activity.getString(away ? R.string.distance_growing
-                    : R.string.distance_shrinking));
+            trend.setText(activity.getString(away ? R.string.distance_growing_arrow : R.string.distance_shrinking_arrow));
+            trend.setTextColor(activity.getColor(away ? R.color.sky_distance_away : R.color.sky_distance_closer));
         }
     }
 

@@ -596,6 +596,6 @@
     <string name="map_style_standard">Standard</string>
     <string name="map_style_soft">Tenue</string>
     <string name="map_style_gray">Grigia</string>
-    <string name="distance_growing">in allontanamento</string>
-    <string name="distance_shrinking">in avvicinamento</string>
+    <string name="distance_growing_arrow">▲ in allontanamento</string>
+    <string name="distance_shrinking_arrow">▼ in avvicinamento</string>
 </resources>
