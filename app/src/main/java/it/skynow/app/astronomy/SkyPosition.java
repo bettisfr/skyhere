@@ -96,6 +96,14 @@ public final class SkyPosition {
         return Math.round(86_400 * Math.acos(Math.max(-1, Math.min(1, cosine))) / Math.PI);
     }
 
+    /**
+     * The tilt of Earth's axis at {@code time}, in degrees: the Sun's declination swings between minus and plus
+     * this over the year.
+     */
+    public static double obliquityDegrees(java.time.Instant time) {
+        return meanObliquity(time.getEpochSecond() / 86_400.0 + 2_440_587.5 - 2_451_545.0);
+    }
+
     private static double meanObliquity(double days) {
         return 23.4393 - 3.563e-7 * days;
     }

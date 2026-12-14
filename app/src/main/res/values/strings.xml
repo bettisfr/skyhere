@@ -396,7 +396,7 @@
     <string name="air_quality_map_zoom_in">Zoom in to see the air quality grid</string>
     <string name="air_quality_map_credit">Air quality map · CAMS / Open-Meteo</string>
     <string name="air_quality_eea_credit">Air quality map · European Environment Agency</string>
-    <string name="solar_declination">Solar declination · %1$s°</string>
+    <string name="solar_declination">Solar declination · %1$s° (min %2$s° ~ max %3$s°)</string>
     <string name="settings_notifications">Notifications</string>
     <string name="iss_alerts">ISS alerts</string>
     <string name="iss_alert_off">Off</string>

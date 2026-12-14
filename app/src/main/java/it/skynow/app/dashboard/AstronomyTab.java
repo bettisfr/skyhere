@@ -343,8 +343,11 @@ public final class AstronomyTab {
                 formats().number(latitude, "%.4f"), formats().number(longitude, "%.4f")));
         ((TextView) seasons.findViewById(R.id.seasons_rotation)).setText(activity.getString(R.string.earth_rotation_speed,
                 formats().number(SkyPosition.rotationSpeedKmh(latitude), "%,.0f")));
+        // With the year's range, so the value can be read: the declination swings between ± the axial tilt.
+        double tilt = SkyPosition.obliquityDegrees(Instant.now());
         ((TextView) seasons.findViewById(R.id.seasons_declination)).setText(activity.getString(R.string.solar_declination,
-                formats().number(SkyPosition.solarDeclinationDegrees(Instant.now()), "%.2f")));
+                formats().number(SkyPosition.solarDeclinationDegrees(Instant.now()), "%.2f"),
+                formats().number(-tilt, "%.2f"), formats().number(tilt, "%+.2f")));
         page.addView(seasons);
         refreshAstronomyVisibility();
     }

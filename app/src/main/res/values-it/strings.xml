@@ -392,7 +392,7 @@
     <string name="air_quality_map_zoom_in">Ingrandisci la mappa per vedere i dati sulla qualità dell’aria</string>
     <string name="air_quality_map_credit">Mappa qualità dell’aria · CAMS / Open-Meteo</string>
     <string name="air_quality_eea_credit">Mappa qualità dell’aria · Agenzia europea dell’ambiente</string>
-    <string name="solar_declination">Declinazione solare · %1$s°</string>
+    <string name="solar_declination">Declinazione solare · %1$s° (min %2$s° ~ max %3$s°)</string>
     <string name="settings_notifications">Notifiche</string>
     <string name="iss_alerts">Avvisi ISS</string>
     <string name="iss_alert_off">Disattivati</string>
