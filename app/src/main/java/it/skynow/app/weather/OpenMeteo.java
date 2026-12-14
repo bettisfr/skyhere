@@ -173,9 +173,26 @@ public final class OpenMeteo {
 
     private static final String AIR_QUALITY = "https://air-quality-api.open-meteo.com/v1/air-quality?";
 
+    private static final String[] AIR_QUALITY_FIELDS =
+            {"european_aqi", "pm2_5", "pm10", "ozone", "nitrogen_dioxide", "sulphur_dioxide"};
+
+    /** The current air quality, or null when the service has no reading for the place. */
     public static JSONObject airQuality(double latitude, double longitude) throws Exception {
-        return read(AIR_QUALITY + "latitude=" + latitude + "&longitude=" + longitude
-                + "&current=european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,sulphur_dioxide").getJSONObject("current");
+        JSONObject current = read(AIR_QUALITY + "latitude=" + latitude + "&longitude=" + longitude
+                + "&current=" + String.join(",", AIR_QUALITY_FIELDS)).getJSONObject("current");
+        return hasAirQualityReading(current) ? current : null;
+    }
+
+    /**
+     * False when every value is zero: the service sends zeros while its model run is missing, and real air,
+     * ozone in particular, is never that clean.
+     */
+    static boolean hasAirQualityReading(JSONObject current) {
+        for (String field : AIR_QUALITY_FIELDS) {
+            double value = current.optDouble(field);
+            if (Double.isFinite(value) && value != 0) return true;
+        }
+        return false;
     }
 
     private static JSONObject read(String address) throws Exception {
