@@ -32,6 +32,8 @@ public final class SkyPath extends View {
     private final float[] minorFractions = new float[MINOR_HOURS.length];
     private final long start;
     private final long span;
+    /** The elevations from one sample before the day to one after it. */
+    private final float[] extended = new float[SAMPLES + 3];
     private final int minimumSample;
     private final int maximumSample;
     private final float minimumFraction;
@@ -62,19 +64,25 @@ public final class SkyPath extends View {
         nowElevation = elevation(now, latitude, longitude, moon);
         int minimum = 0;
         int maximum = 0;
-        for (int i = 0; i <= SAMPLES; i++) {
+        // One sample before the day and one after it too, so that a turning point between the first two
+        // samples, or the last two, is found.
+        for (int i = -1; i <= SAMPLES + 1; i++) {
             Instant time = Instant.ofEpochSecond(start + span * i / SAMPLES);
-            elevations[i] = elevation(time, latitude, longitude, moon);
+            extended[i + 1] = elevation(time, latitude, longitude, moon);
+            if (i < 0 || i > SAMPLES) continue;
+            elevations[i] = extended[i + 1];
             if (elevations[i] < elevations[minimum]) minimum = i;
             if (elevations[i] > elevations[maximum]) maximum = i;
         }
         // A turning point inside the day beats a lower or higher value at its edge: the Sun's lowest point
         // is at solar midnight, a few minutes after 00:00 in Italy, yet near the December solstice it is
         // lower still at 24:00, only because each night is a little deeper than the last.
-        minimumSample = turningPoint(true, minimum);
-        maximumSample = turningPoint(false, maximum);
-        minimumFraction = extremumFraction(minimumSample);
-        maximumFraction = extremumFraction(maximumSample);
+        float[] lowest = turningPoint(true, minimum);
+        float[] highest = turningPoint(false, maximum);
+        minimumSample = (int) lowest[0];
+        maximumSample = (int) highest[0];
+        minimumFraction = lowest[1];
+        maximumFraction = highest[1];
         DateTimeFormatter minuteFormat = DateTimeFormatter.ofPattern(clock24 ? "HH:mm" : "h:mm a", Locale.US)
                 .withZone(zone);
         minimumTime = extremumTime(minimumFraction, minuteFormat, clock24);
@@ -86,26 +94,31 @@ public final class SkyPath extends View {
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
 
-    /** The lowest (or highest) sample whose neighbors both rise (or fall); {@code edge} when there is none. */
-    private int turningPoint(boolean lowest, int edge) {
+    /**
+     * The lowest (or highest) turning point within the day, as its nearest sample and its fraction of the day,
+     * found from each sample and its neighbors, the samples just outside the day included; {@code edge} when
+     * there is none, such as for a Moon still rising at midnight.
+     */
+    private float[] turningPoint(boolean lowest, int edge) {
         int best = -1;
-        for (int i = 1; i < SAMPLES; i++) {
-            float value = elevations[i];
-            boolean turns = lowest ? value <= elevations[i - 1] && value <= elevations[i + 1]
-                    : value >= elevations[i - 1] && value >= elevations[i + 1];
-            if (turns && (best < 0 || (lowest ? value < elevations[best] : value > elevations[best]))) best = i;
+        float bestFraction = 0;
+        for (int i = 0; i <= SAMPLES; i++) {
+            float before = extended[i];
+            float value = extended[i + 1];
+            float after = extended[i + 2];
+            boolean turns = lowest ? value <= before && value <= after : value >= before && value >= after;
+            if (!turns) continue;
+            // Where a parabola through the three samples turns: past midnight, the turn belongs to the next day.
+            float curvature = before - 2 * value + after;
+            float offset = curvature == 0 ? 0 : Math.max(-0.5f, Math.min(0.5f, (before - after) / (2 * curvature)));
+            float fraction = (i + offset) / SAMPLES;
+            if (fraction < 0 || fraction > 1) continue;
+            if (best < 0 || (lowest ? value < elevations[best] : value > elevations[best])) {
+                best = i;
+                bestFraction = fraction;
+            }
         }
-        return best < 0 ? edge : best;
-    }
-
-    private float extremumFraction(int sample) {
-        if (sample == 0 || sample == SAMPLES) return sample / (float) SAMPLES;
-        float before = elevations[sample - 1];
-        float middle = elevations[sample];
-        float after = elevations[sample + 1];
-        float curvature = before - 2 * middle + after;
-        float offset = curvature == 0 ? 0 : (before - after) / (2 * curvature);
-        return (sample + Math.max(-0.5f, Math.min(0.5f, offset))) / SAMPLES;
+        return best < 0 ? new float[]{edge, edge / (float) SAMPLES} : new float[]{best, bestFraction};
     }
 
     private String extremumTime(float fraction, DateTimeFormatter format, boolean clock24) {
