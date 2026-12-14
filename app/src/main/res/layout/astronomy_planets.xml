@@ -12,6 +12,14 @@
         android:gravity="center_vertical"
         android:paddingBottom="8dp">
 
+        <!-- Icon and name laid out like the other astronomy titles (astronomy_title.xml). -->
+        <ImageView
+            android:layout_width="23dp"
+            android:layout_height="23dp"
+            android:layout_marginEnd="7dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_planets_astronomy" />
+
         <TextView
             style="@style/SkyText.Subhead"
             android:layout_width="0dp"

@@ -1,0 +1,13 @@
+<!-- A ringed planet, for the planets card, in the palette of the other astronomy titles. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="23dp" android:height="23dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M4.5,21.5c-2.3,-2.6 6,-8.4 13,-11.1c6.9,-2.7 11.8,-2.6 10.2,0.4"
+        android:strokeColor="#B88A52" android:strokeWidth="2" android:strokeLineCap="round" />
+    <path android:pathData="M16,7.5a8.5,8.5 0,1 1,0 17a8.5,8.5 0,1 1,0 -17"
+        android:fillColor="#E9B872" />
+    <path android:pathData="M8.2,19.2c3,-0.6 9,-2.6 15.4,-6.4" android:strokeColor="#D4975A"
+        android:strokeWidth="1.6" android:strokeLineCap="round" />
+    <path android:pathData="M27.7,10.8c1.6,3 -4.9,8.2 -11.8,10.9c-6.9,2.7 -11.6,2.4 -11.4,-0.2"
+        android:strokeColor="#B88A52" android:strokeWidth="2" android:strokeLineCap="round" />
+</vector>

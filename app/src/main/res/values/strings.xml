@@ -209,7 +209,7 @@
     <string name="mercury">Mercury</string>
     <string name="venus">Venus</string>
     <string name="sun">Sun</string>
-    <string name="planets">Planets visible to the naked eye</string>
+    <string name="planets">Planets</string>
     <string name="uranus">Uranus</string>
     <string name="uranus_binoculars">Binoculars recommended</string>
     <string name="planets_visible_only">Visible now only</string>

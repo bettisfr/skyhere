@@ -208,7 +208,7 @@
     <string name="mercury">Mercurio</string>
     <string name="venus">Venere</string>
     <string name="sun">Sole</string>
-    <string name="planets">Pianeti visibili a occhio nudo</string>
+    <string name="planets">Pianeti</string>
     <string name="uranus">Urano</string>
     <string name="uranus_binoculars">Binocolo consigliato</string>
     <string name="planets_visible_only">Solo visibili ora</string>
