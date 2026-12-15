@@ -311,7 +311,7 @@ async function showAirQualityCells(model) {
         }));
         if (aqiRequest !== request || request.signal.aborted) return;
         const valid = cells.flat().filter(location => Number.isFinite(location.current?.european_aqi)
-            && Number.isFinite(location.current?.time));
+            && location.current.european_aqi > 0 && Number.isFinite(location.current?.time));
         if (!valid.length) throw new Error('No air quality values');
         airQualityLayer.clearLayers();
         for (const location of valid) addAqiCell(location, model.cellSize);
@@ -323,7 +323,12 @@ async function showAirQualityCells(model) {
         showMapUpdate(strings);
         status('');
     } catch (error) {
-        if (aqiRequest === request) status(strings.unavailable);
+        if (aqiRequest === request) {
+            if (model === europeanAqi) return showAirQualityCells(globalAqi);
+            airQualityLayer.clearLayers();
+            loadedAqiBounds = null;
+            status(strings.unavailable);
+        }
     } finally {
         clearTimeout(timeout);
         if (aqiRequest === request) aqiRequest = null;

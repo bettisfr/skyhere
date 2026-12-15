@@ -13,11 +13,11 @@
   --ink:#edf3ff;
   --accent:#adc8ff;
   --card:#1c2a40;
-  --map:#19283d;
   --muted:#b0bed4;
 }
-/* Base map styles of the settings. These outrank each page's own .dark rule. */
+:root.dark-basemap { --map:#19283d; }
+/* Base map styles of the settings. These outrank each page's own dark basemap rule. */
 :root.map-soft .leaflet-basemap-pane { filter:saturate(.35) brightness(1.04) contrast(.9); }
 :root.map-gray .leaflet-basemap-pane { filter:grayscale(1) brightness(1.03) contrast(.9); }
-:root.dark.map-soft .leaflet-basemap-pane { filter:invert(1) hue-rotate(180deg) saturate(.3) brightness(.86); }
-:root.dark.map-gray .leaflet-basemap-pane { filter:grayscale(1) invert(1) brightness(.86); }
+:root.dark-basemap.map-soft .leaflet-basemap-pane { filter:invert(1) hue-rotate(180deg) saturate(.3) brightness(.86); }
+:root.dark-basemap.map-gray .leaflet-basemap-pane { filter:grayscale(1) invert(1) brightness(.86); }

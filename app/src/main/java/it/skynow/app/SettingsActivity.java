@@ -89,6 +89,10 @@ public final class SettingsActivity extends Activity {
                 getString(R.string.map_style_soft), getString(R.string.map_style_gray)},
                 () -> it.skynow.app.maps.MapStyle.preference(this),
                 index -> it.skynow.app.maps.MapStyle.savePreference(this, index));
+        choice(screen, R.id.setting_light_map_in_dark_theme,
+                new String[]{getString(R.string.map_dark_tiles), getString(R.string.map_light_tiles)},
+                () -> it.skynow.app.maps.MapStyle.lightInDarkTheme(this) ? 1 : 0,
+                index -> it.skynow.app.maps.MapStyle.saveLightInDarkTheme(this, index == 1));
         choice(screen, R.id.setting_clock, new String[]{getString(R.string.clock_12), getString(R.string.clock_24)},
                 () -> preferences.getBoolean(DisplayPreferences.CLOCK_24, true) ? 1 : 0,
                 index -> preferences.edit().putBoolean(DisplayPreferences.CLOCK_24, index == 1).apply());

@@ -149,6 +149,7 @@ public final class RadarActivity extends Activity {
             result.put("clock24", options.getBooleanExtra("clock24", true));
             result.put("dark", SkyTheme.isDark(this));
             result.put("mapStyle", MapStyle.name(this));
+            result.put("darkBasemap", SkyTheme.isDark(this) && !MapStyle.lightInDarkTheme(this));
             result.put("language", getString(R.string.app_language_tag));
             result.put("updated", getString(R.string.map_updated));
             if (layer == Layer.ECLIPSE) {

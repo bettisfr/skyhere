@@ -18,6 +18,16 @@ public final class MapStyle {
         context.getSharedPreferences("appearance", Context.MODE_PRIVATE).edit().putInt("mapStyle", style).apply();
     }
 
+    public static boolean lightInDarkTheme(Context context) {
+        return context.getSharedPreferences("appearance", Context.MODE_PRIVATE)
+                .getBoolean("lightMapInDarkTheme", false);
+    }
+
+    public static void saveLightInDarkTheme(Context context, boolean enabled) {
+        context.getSharedPreferences("appearance", Context.MODE_PRIVATE).edit()
+                .putBoolean("lightMapInDarkTheme", enabled).apply();
+    }
+
     public static String name(Context context) {
         return NAMES[preference(context)];
     }

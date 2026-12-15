@@ -604,4 +604,7 @@
     <string name="map_style_gray">Gray</string>
     <string name="distance_growing_arrow">▲ moving away</string>
     <string name="distance_shrinking_arrow">▼ coming closer</string>
+    <string name="light_map_in_dark_theme">Light maps in dark theme</string>
+    <string name="map_dark_tiles">Dark map</string>
+    <string name="map_light_tiles">Light map</string>
 </resources>

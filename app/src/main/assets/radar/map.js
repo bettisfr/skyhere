@@ -20,6 +20,7 @@ function showMapUpdate(config, receivedAt = Date.now()) {
 
 // The base map style chosen in the settings: OpenStreetMap's colors, softened or gray (see map-theme.css).
 function applyMapStyle(config) {
+    document.documentElement.classList.toggle('dark-basemap', config.darkBasemap);
     if (config.mapStyle) document.documentElement.classList.add('map-' + config.mapStyle);
 }
 

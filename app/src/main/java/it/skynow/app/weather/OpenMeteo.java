@@ -178,9 +178,22 @@ public final class OpenMeteo {
 
     /** The current air quality, or null when the service has no reading for the place. */
     public static JSONObject airQuality(double latitude, double longitude) throws Exception {
-        JSONObject current = read(AIR_QUALITY + "latitude=" + latitude + "&longitude=" + longitude
-                + "&current=" + String.join(",", AIR_QUALITY_FIELDS)).getJSONObject("current");
-        return hasAirQualityReading(current) ? current : null;
+        String query = AIR_QUALITY + "latitude=" + latitude + "&longitude=" + longitude
+                + "&current=" + String.join(",", AIR_QUALITY_FIELDS);
+        try {
+            JSONObject current = read(query).optJSONObject("current");
+            if (hasUsableAirQualityIndex(current)) return current;
+        } catch (Exception unavailable) {
+            android.util.Log.w("SkyHere", "Default air quality model unavailable", unavailable);
+        }
+        JSONObject global = read(query + "&domains=cams_global").optJSONObject("current");
+        return hasUsableAirQualityIndex(global) ? global : null;
+    }
+
+    private static boolean hasUsableAirQualityIndex(JSONObject current) {
+        if (current == null) return false;
+        double index = current.optDouble("european_aqi");
+        return Double.isFinite(index) && index >= 0 && hasAirQualityReading(current);
     }
 
     /**

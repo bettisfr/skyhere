@@ -37,6 +37,7 @@ function initialize(parameters) {
     config = parameters;
     document.documentElement.lang = config.language;
     document.documentElement.classList.toggle('dark', config.dark);
+    document.documentElement.classList.toggle('dark-basemap', config.darkBasemap);
     steps.setAttribute('aria-label', config.timelineLabel);
     play.setAttribute('aria-label', config.play);
     modes.setAttribute('aria-label', config.modeLabel);
