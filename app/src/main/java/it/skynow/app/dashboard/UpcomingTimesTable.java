@@ -353,7 +353,7 @@ final class UpcomingTimesTable {
         }
         for (String time : readings) {
             TextView value = views.label(time, 12, color);
-            value.setGravity(Gravity.END);
+            value.setGravity(phase != null ? Gravity.START : Gravity.END);
             if (phase == null) value.setPadding(views.dp(6), 0, 0, 0);
             line.addView(value, new LinearLayout.LayoutParams(0, -2, 1));
         }

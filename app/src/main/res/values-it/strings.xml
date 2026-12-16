@@ -601,4 +601,10 @@
     <string name="light_map_in_dark_theme">Mappe chiare nel tema scuro</string>
     <string name="map_dark_tiles">Mappa scura</string>
     <string name="map_light_tiles">Mappa chiara</string>
+    <string name="weather_maps">Mappe e webcam</string>
+    <string name="weather_webcams">Webcam</string>
+    <string name="weather_webcams_nearby">Webcam vicine</string>
+    <string name="weather_webcams_open">Apri webcam</string>
+    <string name="weather_webcams_catalog">Selezione di webcam pubbliche</string>
+    <string name="weather_webcams_italy">Italia</string>
 </resources>

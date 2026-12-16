@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src https://tile.openstreetmap.org data:">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="map-theme.css">
+<style>
+  body { margin:0; height:100vh; display:flex; flex-direction:column; color:var(--ink); background:var(--page); font:14px system-ui,sans-serif; }
+  #map { flex:1; min-height:0; background:var(--map); }
+  .dark-basemap .leaflet-basemap-pane { filter:invert(1) hue-rotate(180deg) saturate(.65) brightness(.86); }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip, .leaflet-bar a, #map .leaflet-control-attribution { background:var(--card); color:var(--ink); }
+  #map a { color:var(--accent); }
+  .camera-pin { color:#405c91; }
+  .dark .camera-pin { color:#90afe8; }
+  .camera-pin svg { display:block; filter:drop-shadow(0 1px 2px #0006); }
+  .camera-pin:focus-visible { outline:2px solid var(--accent); border-radius:8px; }
+  #map .camera-popup a {
+    display:inline-flex; align-items:center; gap:7px; min-height:44px; margin-top:8px;
+    padding-inline:12px; box-sizing:border-box; border-radius:12px;
+    background:var(--accent); color:var(--card); text-decoration:none; font-weight:600;
+  }
+  #map .camera-popup a::after { content:'↗'; font-size:15px; }
+  #map .camera-popup a:active { opacity:.78; }
+  footer { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 16px; color:var(--muted); text-align:center; }
+  #italy { padding:7px 12px; border:1px solid var(--accent); border-radius:12px;
+    background:var(--card); color:var(--accent); font:inherit; }
+</style>
+</head>
+<body>
+  <div id="map" role="region"></div>
+  <footer><span id="catalog"></span><button id="italy" type="button"></button></footer>
+  <script src="leaflet.js"></script>
+  <script src="map.js"></script>
+  <script src="webcams.js"></script>
+</body>
+</html>

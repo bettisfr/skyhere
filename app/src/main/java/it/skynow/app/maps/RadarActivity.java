@@ -40,7 +40,8 @@ public final class RadarActivity extends Activity {
         ECLIPSE("eclipse", R.string.eclipse_map_title),
         DAY_NIGHT("day-night", R.string.day_night_map_title),
         TIME_ZONES("day-night", R.string.time_zones_map_title),
-        DISTANCE("measure", R.string.distance_map_title);
+        DISTANCE("measure", R.string.distance_map_title),
+        WEBCAMS("webcams", R.string.weather_webcams_nearby);
 
         final String page;
         final int title;
@@ -127,8 +128,14 @@ public final class RadarActivity extends Activity {
             @Override public void onPageFinished(WebView view, String url) {
                 if (!page.equals(url) || isFinishing()) return;
                 view.evaluateJavascript("initialize(" + parameters() + ")", null);
+                if (layer == Layer.WEBCAMS) {
+                    network.execute(() -> WebcamCatalog.refresh(RadarActivity.this, catalog ->
+                            runOnUiThread(() -> evaluate("showWebcams(" + catalog + ")"))));
+                    return;
+                }
                 if (layer == Layer.AIR_QUALITY || layer == Layer.ECLIPSE || layer == Layer.DAY_NIGHT
-                        || layer == Layer.TIME_ZONES || layer == Layer.DISTANCE || selectedEarthquake != null) return;
+                        || layer == Layer.TIME_ZONES || layer == Layer.DISTANCE
+                        || selectedEarthquake != null) return;
                 MapLayerLoader loader = new MapLayerLoader(RadarActivity.this, getIntent(), earthquakeCatalog(),
                         userAgent(), code -> runOnUiThread(() -> evaluate(code)));
                 if (layer == Layer.RADAR) Background.IO.execute(loader::loadInternationalRadar);
@@ -152,6 +159,12 @@ public final class RadarActivity extends Activity {
             result.put("darkBasemap", SkyTheme.isDark(this) && !MapStyle.lightInDarkTheme(this));
             result.put("language", getString(R.string.app_language_tag));
             result.put("updated", getString(R.string.map_updated));
+            if (layer == Layer.WEBCAMS) {
+                result.put("webcams", WebcamCatalog.local(this));
+                result.put("webcamOpen", getString(R.string.weather_webcams_open));
+                result.put("webcamCatalog", getString(R.string.weather_webcams_catalog));
+                result.put("webcamItaly", getString(R.string.weather_webcams_italy));
+            }
             if (layer == Layer.ECLIPSE) {
                 eclipseMap.parameters(result);
                 return result;

@@ -336,16 +336,19 @@ public final class WeatherTab {
         warnings.resetRefreshThrottle();
     }
 
+    private void addWeatherMaps() {
+        title(activity.getString(R.string.weather_maps));
+        View section = inflate(R.layout.weather_maps);
+        section.findViewById(R.id.weather_radar).setOnClickListener(v ->
+                host.openMap(host.inItaly() ? RadarActivity.Layer.RADAR : RadarActivity.Layer.RAINVIEWER));
+        section.findViewById(R.id.weather_satellite).setOnClickListener(v -> host.openMap(RadarActivity.Layer.SATELLITE));
+        section.findViewById(R.id.weather_webcams).setOnClickListener(v ->
+                host.openMap(RadarActivity.Layer.WEBCAMS));
+        page.addView(section);
+    }
+
     private void forecast(JSONObject hourly, int start, int end, boolean now) {
-        if (day < 0) {
-            View heading = inflate(R.layout.weather_hourly_heading);
-            heading.findViewById(R.id.hourly_radar).setOnClickListener(v ->
-                    host.openMap(host.inItaly() ? RadarActivity.Layer.RADAR : RadarActivity.Layer.RAINVIEWER));
-            heading.findViewById(R.id.hourly_satellite).setOnClickListener(v -> host.openMap(RadarActivity.Layer.SATELLITE));
-            page.addView(heading);
-        } else {
-            title(activity.getString(R.string.hourly_forecast));
-        }
+        title(activity.getString(R.string.hourly_forecast));
         LinearLayout box = views.card();
         LinearLayout hours = views.carousel(box);
         int hourWidth = -1;
@@ -377,6 +380,7 @@ public final class WeatherTab {
     }
 
     private void details(JSONObject hourly, JSONObject daily, int index, int start, int end, boolean now) {
+        addWeatherMaps();
         title(activity.getString(R.string.hourly_details));
         hourlyDetails = new HourlyDetails(activity, views, formats())
                 .create(page, hourly, daily, index, start, end, now, data.optDouble("elevation"));

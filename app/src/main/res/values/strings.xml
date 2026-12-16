@@ -607,4 +607,10 @@
     <string name="light_map_in_dark_theme">Light maps in dark theme</string>
     <string name="map_dark_tiles">Dark map</string>
     <string name="map_light_tiles">Light map</string>
+    <string name="weather_maps">Maps and webcams</string>
+    <string name="weather_webcams">Webcam</string>
+    <string name="weather_webcams_nearby">Nearby webcams</string>
+    <string name="weather_webcams_open">Open webcam</string>
+    <string name="weather_webcams_catalog">Selected public webcams</string>
+    <string name="weather_webcams_italy">Italy</string>
 </resources>
