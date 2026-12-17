@@ -44,5 +44,15 @@
     {"name": "Spello · Piazza Kennedy", "source": "Umbria Webcam", "lat": 42.9881, "lon": 12.6701, "url": "https://umbriawebcam.it/webcam/spello/it", "liveUrl": "https://www.youtube.com/watch?v=rOfoziAmmKk"},
     {"name": "Spoleto · Ponte delle Torri", "source": "Umbria Webcam", "lat": 42.7328, "lon": 12.7429, "url": "https://umbriawebcam.it/webcam/spoleto-ponte-torri/it"},
     {"name": "Todi · Piazza del Popolo", "source": "Umbria Webcam", "lat": 42.7824, "lon": 12.4068, "url": "https://umbriawebcam.it/webcam/todi-1/it", "liveUrl": "https://www.youtube.com/watch?v=Nrbz5ZkFL6U"},
-    {"name": "Todi · Santa Maria della Consolazione", "source": "Umbria Webcam", "lat": 42.7775, "lon": 12.4027, "url": "https://umbriawebcam.it/webcam/todi/it"}
+    {"name": "Todi · Santa Maria della Consolazione", "source": "Umbria Webcam", "lat": 42.7775, "lon": 12.4027, "url": "https://umbriawebcam.it/webcam/todi/it"},
+    {"name": "Lido di Camaiore · Alpi Apuane", "source": "LiveCamItalia", "lat": 43.9, "lon": 10.22, "url": "https://www.youtube.com/watch?v=i9olBiWnmkA", "liveUrl": "https://www.youtube.com/watch?v=i9olBiWnmkA"},
+    {"name": "Lido di Camaiore · Riviera della Versilia", "source": "LiveCamItalia", "lat": 43.896, "lon": 10.225, "url": "https://www.youtube.com/watch?v=5aGDLh5rJBo", "liveUrl": "https://www.youtube.com/watch?v=5aGDLh5rJBo"},
+    {"name": "Santa Cesarea Terme · Canale d’Otranto", "source": "LiveCamItalia", "lat": 40.036, "lon": 18.458, "url": "https://www.youtube.com/watch?v=yifiJNYlRMI", "liveUrl": "https://www.youtube.com/watch?v=yifiJNYlRMI"},
+    {"name": "Montalcino · Camigliano", "source": "LiveCamItalia", "lat": 43.025, "lon": 11.383, "url": "https://www.youtube.com/watch?v=t_kuiocBz0U", "liveUrl": "https://www.youtube.com/watch?v=t_kuiocBz0U"},
+    {"name": "Rimini · Torre Pedrera", "source": "LiveCamItalia", "lat": 44.109, "lon": 12.51, "url": "https://www.youtube.com/watch?v=ZZrEQ2Y5kec", "liveUrl": "https://www.youtube.com/watch?v=ZZrEQ2Y5kec"},
+    {"name": "Limone Piemonte · San Giovanni", "source": "LiveCamItalia", "lat": 44.187, "lon": 7.596, "url": "https://www.youtube.com/watch?v=0qChs9PkjgA", "liveUrl": "https://www.youtube.com/watch?v=0qChs9PkjgA"},
+    {"name": "Mondovì · Alpi del Mare e Mondolé", "source": "LiveCamItalia", "lat": 44.39, "lon": 7.823, "url": "https://www.youtube.com/watch?v=h5chI0fu32w", "liveUrl": "https://www.youtube.com/watch?v=h5chI0fu32w"},
+    {"name": "Brescia · Castello, Colle Cidneo", "source": "LiveCamItalia", "lat": 45.543, "lon": 10.225, "url": "https://www.youtube.com/watch?v=3IgiNLzSS2w", "liveUrl": "https://www.youtube.com/watch?v=3IgiNLzSS2w"},
+    {"name": "Genova · Nervi e Sant’Ilario", "source": "LiveCamItalia", "lat": 44.383, "lon": 9.054, "url": "https://www.youtube.com/watch?v=b66MhBy9J3o", "liveUrl": "https://www.youtube.com/watch?v=b66MhBy9J3o"},
+    {"name": "Sauze di Cesana · Grangesises", "source": "LiveCamItalia", "lat": 44.949, "lon": 6.863, "url": "https://www.youtube.com/watch?v=_QnRnQEKGnU", "liveUrl": "https://www.youtube.com/watch?v=_QnRnQEKGnU"}
 ]
