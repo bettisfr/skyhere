@@ -40,7 +40,7 @@
     {"name": "Panicale · Lago Trasimeno", "source": "Umbria Webcam", "lat": 43.0287, "lon": 12.0995, "url": "https://umbriawebcam.it/webcam/panicale/it"},
     {"name": "Perugia · Corso Vannucci", "source": "Umbria Webcam", "lat": 43.1105, "lon": 12.389, "url": "https://umbriawebcam.it/webcam/perugia/it"},
     {"name": "Perugia · Piazza IV Novembre", "source": "Umbria Webcam", "lat": 43.1122, "lon": 12.3892, "url": "https://umbriawebcam.it/webcam/perugia-1/it"},
-    {"name": "Spello · Piazza Kennedy", "source": "Umbria Webcam", "lat": 42.9881, "lon": 12.6701, "url": "https://umbriawebcam.it/webcam/spello/it"},
+    {"name": "Spello · Piazza Kennedy", "source": "Umbria Webcam", "lat": 42.9881, "lon": 12.6701, "url": "https://umbriawebcam.it/webcam/spello/it", "liveUrl": "https://www.youtube.com/watch?v=rOfoziAmmKk"},
     {"name": "Spoleto · Ponte delle Torri", "source": "Umbria Webcam", "lat": 42.7328, "lon": 12.7429, "url": "https://umbriawebcam.it/webcam/spoleto-ponte-torri/it"},
     {"name": "Todi · Piazza del Popolo", "source": "Umbria Webcam", "lat": 42.7824, "lon": 12.4068, "url": "https://umbriawebcam.it/webcam/todi-1/it", "liveUrl": "https://www.youtube.com/watch?v=Nrbz5ZkFL6U"},
     {"name": "Todi · Santa Maria della Consolazione", "source": "Umbria Webcam", "lat": 42.7775, "lon": 12.4027, "url": "https://umbriawebcam.it/webcam/todi/it"}
