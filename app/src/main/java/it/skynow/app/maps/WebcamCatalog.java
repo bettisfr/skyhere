@@ -55,13 +55,18 @@ final class WebcamCatalog {
         for (int i = 0; i < catalog.length(); i++) {
             var camera = catalog.getJSONObject(i);
             double lat = camera.getDouble("lat"), lon = camera.getDouble("lon");
-            var url = android.net.Uri.parse(camera.getString("url"));
             if (!Double.isFinite(lat) || Math.abs(lat) > 85 || !Double.isFinite(lon) || Math.abs(lon) > 180
-                    || !"https".equals(url.getScheme()) || url.getHost() == null
+                    || !isHttps(camera.getString("url"))
                     || camera.getString("name").trim().isEmpty() || camera.getString("source").trim().isEmpty()) {
                 throw new JSONException("Invalid webcam at index " + i);
             }
+            if (!isHttps(camera.optString("liveUrl"))) camera.remove("liveUrl");
         }
         return catalog;
+    }
+
+    private static boolean isHttps(String value) {
+        var uri = android.net.Uri.parse(value);
+        return "https".equals(uri.getScheme()) && uri.getHost() != null && !uri.getHost().isEmpty();
     }
 }

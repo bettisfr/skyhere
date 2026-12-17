@@ -162,6 +162,7 @@ public final class RadarActivity extends Activity {
             if (layer == Layer.WEBCAMS) {
                 result.put("webcams", WebcamCatalog.local(this));
                 result.put("webcamOpen", getString(R.string.weather_webcams_open));
+                result.put("webcamLive", getString(R.string.weather_webcams_live));
                 result.put("webcamCatalog", getString(R.string.weather_webcams_catalog));
                 result.put("webcamItaly", getString(R.string.weather_webcams_italy));
             }
