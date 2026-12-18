@@ -606,5 +606,7 @@
     <string name="weather_webcams_nearby">Webcam vicine</string>
     <string name="weather_webcams_live">Guarda in diretta</string>
     <string name="weather_webcams_catalog">Selezione di webcam pubbliche</string>
+    <string name="weather_webcams_loading">Caricamento webcam…</string>
+    <string name="weather_webcams_unavailable">Webcam non disponibili, controlla la connessione</string>
     <string name="weather_webcams_italy">Italia</string>
 </resources>

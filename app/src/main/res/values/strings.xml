@@ -612,5 +612,7 @@
     <string name="weather_webcams_nearby">Nearby webcams</string>
     <string name="weather_webcams_live">Watch live</string>
     <string name="weather_webcams_catalog">Selected public webcams</string>
+    <string name="weather_webcams_loading">Loading webcams…</string>
+    <string name="weather_webcams_unavailable">Webcams unavailable, check the connection</string>
     <string name="weather_webcams_italy">Italy</string>
 </resources>

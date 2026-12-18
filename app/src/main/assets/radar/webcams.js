@@ -8,7 +8,7 @@ function initialize(options) {
     document.documentElement.lang = config.language;
     document.documentElement.classList.toggle('dark', config.dark);
     applyMapStyle(config);
-    document.getElementById('catalog').textContent = config.webcamCatalog;
+    document.getElementById('catalog').textContent = config.webcams.length ? config.webcamCatalog : config.webcamLoading;
     center = L.latLng(Math.max(-85, Math.min(85, config.lat)), config.lon);
     map = createWeatherMap('map', center, 12);
     const italy = document.getElementById('italy');
@@ -59,5 +59,14 @@ function showWebcams(catalog) {
     }
     document.getElementById('italy').disabled = !nationalBounds.isValid();
     if (initialView && farthest > 0) map.setView(center, Math.min(13, map.getBoundsZoom(center.toBounds(farthest * 2600))));
-    initialView = false;
+    // Before the first download the list is empty: frame the cameras once they arrive.
+    if (catalog.length) {
+        initialView = false;
+        document.getElementById('catalog').textContent = config.webcamCatalog;
+    }
+}
+
+/** The download failed: the saved list, if any, stays on the map; with none, say so. */
+function catalogUnavailable() {
+    if (!markers.getLayers().length) document.getElementById('catalog').textContent = config.webcamUnavailable;
 }

@@ -6,56 +6,39 @@ import org.json.JSONArray;
 import org.json.JSONException;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.function.Consumer;
 
 import it.skynow.app.net.HttpText;
 
+/**
+ * The webcams on the map. The list lives in the repository (data/webcams.json), not in the app: it is downloaded
+ * each time the map opens, so cameras can be added or fixed without a release. The last list downloaded is kept
+ * for when there is no connection.
+ */
 final class WebcamCatalog {
-    private static final String ASSET = "radar/webcams.json";
-    private static final String URL = "https://raw.githubusercontent.com/bettisfr/skyhere/main/app/src/main/assets/" + ASSET;
-    private static final long REFRESH_INTERVAL_MS = 60 * 60 * 1000;
+    private static final String URL = "https://raw.githubusercontent.com/bettisfr/skyhere/main/data/webcams.json";
 
     private WebcamCatalog() {}
 
+    /** The last list downloaded, or an empty one before the first download. */
     static JSONArray local(Context context) {
-        var cache = context.getSharedPreferences("webcam_catalog", Context.MODE_PRIVATE);
-        String saved = cache.getLong("checked", 0) >= installedAt(context) ? cache.getString("json", "") : "";
         try {
-            return parse(saved);
-        } catch (JSONException ignored) {
-            try (var stream = context.getAssets().open(ASSET)) {
-                var bytes = new java.io.ByteArrayOutputStream();
-                byte[] buffer = new byte[4096];
-                for (int count; (count = stream.read(buffer)) != -1; ) bytes.write(buffer, 0, count);
-                return parse(new String(bytes.toByteArray(), StandardCharsets.UTF_8));
-            } catch (IOException | JSONException unavailable) {
-                return new JSONArray();
-            }
+            return parse(context.getSharedPreferences("webcam_catalog", Context.MODE_PRIVATE).getString("json", ""));
+        } catch (JSONException none) {
+            return new JSONArray();
         }
     }
 
-    static void refresh(Context context, Consumer<JSONArray> updated) {
-        var cache = context.getSharedPreferences("webcam_catalog", Context.MODE_PRIVATE);
-        long now = System.currentTimeMillis();
-        long last = cache.getLong("checked", 0);
-        if (last >= installedAt(context) && now >= last && now - last < REFRESH_INTERVAL_MS) return;
+    /** Downloads the list; on success saves it and hands it on, otherwise reports the failure. */
+    static void refresh(Context context, Consumer<JSONArray> updated, Runnable failed) {
         try {
             String body = HttpText.read(URL, 5000, "Accept", "application/json");
             JSONArray catalog = parse(body);
-            cache.edit().putString("json", body).putLong("checked", now).apply();
+            context.getSharedPreferences("webcam_catalog", Context.MODE_PRIVATE).edit().putString("json", body).apply();
             updated.accept(catalog);
         } catch (IOException | JSONException unavailable) {
             android.util.Log.w("SkyHere", "Webcam catalog unavailable", unavailable);
-        }
-    }
-
-    @SuppressWarnings("deprecation") // The int overload also works on Android 8.
-    private static long installedAt(Context context) {
-        try {
-            return context.getPackageManager().getPackageInfo(context.getPackageName(), 0).lastUpdateTime;
-        } catch (android.content.pm.PackageManager.NameNotFoundException unavailable) {
-            return 0;
+            failed.run();
         }
     }
 

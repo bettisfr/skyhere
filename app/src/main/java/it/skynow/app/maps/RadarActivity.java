@@ -129,8 +129,9 @@ public final class RadarActivity extends Activity {
                 if (!page.equals(url) || isFinishing()) return;
                 view.evaluateJavascript("initialize(" + parameters() + ")", null);
                 if (layer == Layer.WEBCAMS) {
-                    network.execute(() -> WebcamCatalog.refresh(RadarActivity.this, catalog ->
-                            runOnUiThread(() -> evaluate("showWebcams(" + catalog + ")"))));
+                    network.execute(() -> WebcamCatalog.refresh(RadarActivity.this,
+                            catalog -> runOnUiThread(() -> evaluate("showWebcams(" + catalog + ")")),
+                            () -> runOnUiThread(() -> evaluate("catalogUnavailable()"))));
                     return;
                 }
                 if (layer == Layer.AIR_QUALITY || layer == Layer.ECLIPSE || layer == Layer.DAY_NIGHT
@@ -163,6 +164,8 @@ public final class RadarActivity extends Activity {
                 result.put("webcams", WebcamCatalog.local(this));
                 result.put("webcamLive", getString(R.string.weather_webcams_live));
                 result.put("webcamCatalog", getString(R.string.weather_webcams_catalog));
+                result.put("webcamLoading", getString(R.string.weather_webcams_loading));
+                result.put("webcamUnavailable", getString(R.string.weather_webcams_unavailable));
                 result.put("webcamItaly", getString(R.string.weather_webcams_italy));
             }
             if (layer == Layer.ECLIPSE) {
