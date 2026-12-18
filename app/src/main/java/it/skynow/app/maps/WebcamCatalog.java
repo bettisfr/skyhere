@@ -19,7 +19,8 @@ final class WebcamCatalog {
     private WebcamCatalog() {}
 
     static JSONArray local(Context context) {
-        String saved = context.getSharedPreferences("webcam_catalog", Context.MODE_PRIVATE).getString("json", "");
+        var cache = context.getSharedPreferences("webcam_catalog", Context.MODE_PRIVATE);
+        String saved = cache.getLong("checked", 0) >= installedAt(context) ? cache.getString("json", "") : "";
         try {
             return parse(saved);
         } catch (JSONException ignored) {
@@ -38,7 +39,7 @@ final class WebcamCatalog {
         var cache = context.getSharedPreferences("webcam_catalog", Context.MODE_PRIVATE);
         long now = System.currentTimeMillis();
         long last = cache.getLong("checked", 0);
-        if (now >= last && now - last < REFRESH_INTERVAL_MS) return;
+        if (last >= installedAt(context) && now >= last && now - last < REFRESH_INTERVAL_MS) return;
         try {
             String body = HttpText.read(URL, 5000, "Accept", "application/json");
             JSONArray catalog = parse(body);
@@ -46,6 +47,15 @@ final class WebcamCatalog {
             updated.accept(catalog);
         } catch (IOException | JSONException unavailable) {
             android.util.Log.w("SkyHere", "Webcam catalog unavailable", unavailable);
+        }
+    }
+
+    @SuppressWarnings("deprecation") // The int overload also works on Android 8.
+    private static long installedAt(Context context) {
+        try {
+            return context.getPackageManager().getPackageInfo(context.getPackageName(), 0).lastUpdateTime;
+        } catch (android.content.pm.PackageManager.NameNotFoundException unavailable) {
+            return 0;
         }
     }
 

@@ -610,7 +610,6 @@
     <string name="weather_maps">Maps and webcams</string>
     <string name="weather_webcams">Webcam</string>
     <string name="weather_webcams_nearby">Nearby webcams</string>
-    <string name="weather_webcams_open">Open webcam</string>
     <string name="weather_webcams_live">Watch live</string>
     <string name="weather_webcams_catalog">Selected public webcams</string>
     <string name="weather_webcams_italy">Italy</string>

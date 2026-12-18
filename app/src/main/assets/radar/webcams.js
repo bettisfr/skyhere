@@ -38,17 +38,15 @@ function showWebcams(catalog) {
         title.textContent = camera.name;
         const info = document.createElement('div');
         info.textContent = camera.source + ' · ' + distance.format(km) + ' km';
-        const link = document.createElement('a');
-        link.href = camera.url;
-        link.textContent = config.webcamOpen;
         popup.append(title, info);
-        if (camera.liveUrl) {
+        const video = [camera.liveUrl, camera.url].find(url =>
+            typeof url === 'string' && /^https:\/\/(?:www\.)?(?:youtube\.com\/(?:watch\?|live\/)|youtu\.be\/)/i.test(url));
+        if (video) {
             const live = document.createElement('a');
-            live.href = camera.liveUrl;
+            live.href = video;
             live.textContent = config.webcamLive;
             popup.append(live);
         }
-        popup.append(link);
         const icon = L.divIcon({className: 'camera-pin',
             html: `<svg width="26" height="32" viewBox="0 0 26 32" aria-hidden="true">
                 <path d="M13 1.5a11 11 0 0 0-11 11c0 6 6.8 11.6 11 17.5 4.2-5.9 11-11.5 11-17.5a11 11 0 0 0-11-11Z"
