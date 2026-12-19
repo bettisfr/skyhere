@@ -24,7 +24,6 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.SystemClock;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.view.Gravity;
@@ -36,7 +35,6 @@ import org.json.JSONObject;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ExecutorService;
@@ -44,7 +42,6 @@ import java.util.concurrent.ExecutorService;
 public final class MainActivity extends Activity {
     private static final int LOCATION_PERMISSION = 1;
     private static final int ASTRONOMY_NOTIFICATION_PERMISSION = 2;
-    private static final long FORECAST_REFRESH_MS = 5 * 60 * 1000;
     private static final int REFRESH_PULL_DP = 72;
     private SkyViews views;
     private Formats formats;
@@ -93,10 +90,7 @@ public final class MainActivity extends Activity {
     private PhoneLocation phoneLocation;
     private String locationNotice;
     private ForecastLoader forecastLoader;
-    private boolean forecastLoading;
     private Instant cachedForecastAt;
-    private long forecastAttemptAt;
-    private ZonedDateTime forecastHour;
     private boolean usingCurrentLocation;
     private TextView placeHeader;
     private double phoneDeclination = Double.NaN;
@@ -161,11 +155,7 @@ public final class MainActivity extends Activity {
         });
         SkyTheme.applySystemBars(this);
         android.content.SharedPreferences prefs = getPreferences(MODE_PRIVATE);
-        selectedPlaceId = prefs.getLong("placeId", 0);
-        selectedPlaceId = prefs.getLong("placeId", 0);
-        place = prefs.getString("place", "Bastia Umbra");
-        latitude = Double.parseDouble(prefs.getString("latitude", "43.066"));
-        longitude = Double.parseDouble(prefs.getString("longitude", "12.548"));
+        applyPlace(SelectedPlace.read(prefs));
         appliedTheme = SkyTheme.preference(this);
         appliedLanguage = SkyLanguage.preference(this);
         readDisplayPreferences(prefs);
@@ -282,7 +272,6 @@ public final class MainActivity extends Activity {
         phoneLocation.cancel();
         manualRefresh = manual;
         forecastLoader.invalidate();
-        forecastLoading = false;
         if (!phoneLocation.hasPermission()) {
             if (askPermission) {
                 getPreferences(MODE_PRIVATE).edit().putBoolean("askedForLocation", true).apply();
@@ -297,7 +286,7 @@ public final class MainActivity extends Activity {
         choosingLocation = false;
         day = -1;
         if (data == null) {
-            ForecastCache cache = ForecastCache.read(this);
+            ForecastCache cache = forecastLoader.cached();
             if (cache != null) {
                 selectedPlaceId = 0;
                 place = cache.place;
@@ -397,12 +386,7 @@ public final class MainActivity extends Activity {
         phoneLocation.cancel();
         usingCurrentLocation = false;
         android.content.SharedPreferences prefs = getPreferences(MODE_PRIVATE);
-        selectedPlaceId = prefs.getLong("placeId", 0);
-        place = prefs.getString("place", "Bastia Umbra");
-        latitude = Double.parseDouble(prefs.getString("latitude", "43.066"));
-        longitude = Double.parseDouble(prefs.getString("longitude", "12.548"));
-        selectedCountry = prefs.getString("countryCode", prefs.contains("place") ? "" : "IT");
-        selectedRegion = "";
+        applyPlace(SelectedPlace.read(prefs));
         locationNotice = reason;
         load();
     }
@@ -429,7 +413,7 @@ public final class MainActivity extends Activity {
         day = -1;
         homeScroll = 0;
         choosingLocation = false;
-        ForecastCache cache = ForecastCache.read(this);
+        ForecastCache cache = forecastLoader.cached();
         boolean hasCache = cache != null && cache.matches(latitude, longitude, usingCurrentLocation);
         if (hasCache) {
             showCachedForecast(cache);
@@ -456,11 +440,8 @@ public final class MainActivity extends Activity {
         astronomy.onResume();
         tools.onResume();
         updateSkyCoordinates.run();
-        if (data == null || choosingLocation || phoneLocation.isFinding() || forecastLoading) return;
-        ZonedDateTime localHour = Instant.now().atZone(ZoneId.of(data.optString("timezone", "UTC")))
-                .truncatedTo(ChronoUnit.HOURS);
-        if (SystemClock.elapsedRealtime() - forecastAttemptAt >= FORECAST_REFRESH_MS
-                || !localHour.equals(forecastHour)) requestForecast(true);
+        if (data == null || choosingLocation || phoneLocation.isFinding() || forecastLoader.isLoading()) return;
+        if (forecastLoader.refreshDue(data)) requestForecast(true);
     }
 
     @Override protected void onPause() {
@@ -496,19 +477,11 @@ public final class MainActivity extends Activity {
             refreshIndicator.setAlpha(1f);
             refreshIndicator.setVisibility(manual ? View.VISIBLE : View.GONE);
         }
-        forecastLoading = true;
-        forecastAttemptAt = SystemClock.elapsedRealtime();
-        if (data != null) {
-            forecastHour = Instant.now().atZone(ZoneId.of(data.optString("timezone", "UTC"))).truncatedTo(ChronoUnit.HOURS);
-        }
         double lat = latitude;
         double lon = longitude;
-        forecastLoader.request(lat, lon, result -> {
+        forecastLoader.request(lat, lon, data, result -> {
             JSONObject response = result.forecast();
-            forecastLoading = false;
             manualRefresh = false;
-            forecastHour = Instant.now().atZone(ZoneId.of(response.optString("timezone", "UTC")))
-                    .truncatedTo(ChronoUnit.HOURS);
             int offset = refreshing && !manual && scroll != null && !astronomy.hasPendingEventSection()
                     ? scroll.getScrollY() : 0;
             if (refreshing && day >= 0 && data != null) {
@@ -537,7 +510,6 @@ public final class MainActivity extends Activity {
                 if (offset > 0) updated.post(() -> updated.scrollTo(0, offset));
             }
         }, () -> {
-            forecastLoading = false;
             manualRefresh = false;
             if (refreshIndicator != null) refreshIndicator.setVisibility(View.GONE);
             if (manual && !choosingLocation) {
@@ -556,7 +528,7 @@ public final class MainActivity extends Activity {
             case MotionEvent.ACTION_DOWN:
                 astronomy.setPendingEventSection(null);
                 canPullToRefresh = day < 0 && !choosingLocation && refreshIndicator != null
-                        && !forecastLoading && !phoneLocation.isFinding()
+                        && !forecastLoader.isLoading() && !phoneLocation.isFinding()
                         && !scroll.canScrollVertically(-1);
                 pullStartX = event.getX();
                 pullStartY = event.getY();
@@ -567,7 +539,7 @@ public final class MainActivity extends Activity {
                 float dy = event.getY() - pullStartY;
                 int slop = ViewConfiguration.get(this).getScaledTouchSlop();
                 if (!pullingToRefresh) {
-                    if (forecastLoading || scroll.canScrollVertically(-1) || dy < -slop
+                    if (forecastLoader.isLoading() || scroll.canScrollVertically(-1) || dy < -slop
                             || (dx > slop && dx >= dy)) {
                         canPullToRefresh = false;
                         break;
@@ -588,7 +560,7 @@ public final class MainActivity extends Activity {
                 canPullToRefresh = false;
                 if (!pullingToRefresh) break;
                 pullingToRefresh = false;
-                if (event.getActionMasked() == MotionEvent.ACTION_UP && !forecastLoading
+                if (event.getActionMasked() == MotionEvent.ACTION_UP && !forecastLoader.isLoading()
                         && event.getY() - pullStartY >= views.dp(REFRESH_PULL_DP)) {
                     dashboardOffsets[dashboardTab.ordinal()] = 0;
                     currentLocation(true, true);
@@ -741,16 +713,19 @@ public final class MainActivity extends Activity {
         phoneLocation.cancel();
         locationNotice = null;
         usingCurrentLocation = false;
-        place = item.optString("name");
-        selectedPlaceId = item.optLong("id");
-        latitude = item.optDouble("latitude");
-        longitude = item.optDouble("longitude");
-        selectedCountry = item.optString("country_code");
-        selectedRegion = item.optString("admin1");
-        getPreferences(MODE_PRIVATE).edit().putString("place", place).putLong("placeId", selectedPlaceId)
-                .putString("latitude", Double.toString(latitude)).putString("longitude", Double.toString(longitude))
-                .putString("countryCode", selectedCountry).apply();
+        SelectedPlace selected = SelectedPlace.from(item);
+        applyPlace(selected);
+        selected.save(getPreferences(MODE_PRIVATE));
         load();
+    }
+
+    private void applyPlace(SelectedPlace selected) {
+        selectedPlaceId = selected.id();
+        place = selected.name();
+        latitude = selected.latitude();
+        longitude = selected.longitude();
+        selectedCountry = selected.country();
+        selectedRegion = selected.region();
     }
 
     private void updateCurrentLocationShortcut() {

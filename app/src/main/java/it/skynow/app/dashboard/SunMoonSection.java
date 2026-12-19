@@ -28,6 +28,8 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.CompletableFuture;
 import org.json.JSONObject;
+import it.skynow.app.weather.ForecastData;
+import it.skynow.app.weather.ForecastDay;
 
 final class SunMoonSection {
     private final Activity activity;
@@ -38,7 +40,7 @@ final class SunMoonSection {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final UpcomingTimesTable upcomingTimes;
     private LinearLayout page;
-    private JSONObject data;
+    private ForecastData forecast;
     private double latitude;
     private double longitude;
     private TextView sunCoordinates;
@@ -68,10 +70,10 @@ final class SunMoonSection {
 
     void attach(LinearLayout page, JSONObject data, double latitude, double longitude) {
         this.page = page;
-        this.data = data;
+        this.forecast = new ForecastData(data);
         this.latitude = latitude;
         this.longitude = longitude;
-        JSONObject daily = data.optJSONObject("daily");
+        JSONObject daily = forecast.daily();
         sun(daily, 0);
         moon(daily, 0);
     }
@@ -84,7 +86,7 @@ final class SunMoonSection {
         sunPath = moonPath = null;
         sunriseCountdown = sunsetCountdown = null;
         page = null;
-        data = null;
+        forecast = null;
     }
 
     void refreshPosition(Instant now, boolean moon) {
@@ -154,9 +156,9 @@ final class SunMoonSection {
     }
 
     boolean sunVisible(Instant now, SkyPosition position) {
-        if (data != null) {
-            JSONObject daily = data.optJSONObject("daily");
-            ZoneId zone = ZoneId.of(data.optString("timezone", "UTC"));
+        if (forecast != null) {
+            JSONObject daily = forecast.daily();
+            ZoneId zone = forecast.zone();
             String date = now.atZone(zone).toLocalDate().toString();
             for (int i = 0; i < length(daily); i++) {
                 if (!date.equals(at(daily, "time", i))) continue;
@@ -177,9 +179,9 @@ final class SunMoonSection {
     }
 
     boolean moonVisible(Instant now, SkyPosition position) {
-        if (data == null) return position.zenith < 90;
-        JSONObject daily = data.optJSONObject("daily");
-        ZoneId zone = ZoneId.of(data.optString("timezone", "UTC"));
+        if (forecast == null) return position.zenith < 90;
+        JSONObject daily = forecast.daily();
+        ZoneId zone = forecast.zone();
         String today = now.atZone(zone).toLocalDate().toString();
         int days = length(daily);
         if (days == 0 || today.compareTo(at(daily, "time", 0)) < 0
@@ -214,12 +216,13 @@ final class SunMoonSection {
         LinearLayout tile = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.astronomy_sun, page, false);
         sunTrackHeading = addSkyTrackHeading(tile, R.drawable.ic_sun_astronomy, activity.getString(R.string.sun),
                 () -> openTrack.accept(false));
-        long seconds = daylightSeconds(daily, index);
-        LocalTime sunrise = Formats.localTime(at(daily, "sunrise", index));
-        LocalTime sunset = Formats.localTime(at(daily, "sunset", index));
+        ForecastDay selected = forecast.day(index);
+        long seconds = selected.daylightSeconds();
+        LocalTime sunrise = selected.sunrise() == null ? null : selected.sunrise().toLocalTime();
+        LocalTime sunset = selected.sunset() == null ? null : selected.sunset().toLocalTime();
         boolean polar = isPolarDaylight(seconds);
-        LocalDate date = LocalDate.parse(at(daily, "time", index));
-        ZoneId zone = ZoneId.of(data.optString("timezone", "UTC"));
+        LocalDate date = selected.date();
+        ZoneId zone = forecast.zone();
         int twilight = SkyPath.civilTwilightMinutes(date, latitude);
         if (polar) {
             TextView status = tile.findViewById(R.id.sun_polar);
@@ -269,12 +272,12 @@ final class SunMoonSection {
                                         Formats formats) {
         double maximum = SkyPosition.maximumSolarElevation(date, zone, latitude, longitude);
         if (seconds > 0) maximum = Math.max(0, maximum);
-        return maximum < 0 && Math.round(maximum) == 0 ? "<0°" : formats.number(maximum, "%.0f") + "°";
+        return maximum < 0 && Math.round(maximum * 10) == 0 ? "<0°" : formats.number(maximum, "%.1f") + "°";
     }
 
     private void moon(JSONObject daily, int index) {
-        LocalDate date = LocalDate.parse(at(daily, "time", index));
-        ZoneId zone = ZoneId.of(data.optString("timezone", "UTC"));
+        LocalDate date = forecast.day(index).date();
+        ZoneId zone = forecast.zone();
         double phase = moonPhaseForToday(daily, index, date, zone);
         LinearLayout tile = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.astronomy_moon, page, false);
         moonTrackHeading = addSkyTrackHeading(tile, R.drawable.ic_moon_astronomy, activity.getString(R.string.moon),
@@ -480,10 +483,7 @@ final class SunMoonSection {
     }
 
     public static long daylightSeconds(JSONObject daily, int index) {
-        String rise = at(daily, "sunrise", index);
-        String set = at(daily, "sunset", index);
-        if (rise.length() < 16 || set.length() < 16) return -1;
-        return Duration.between(LocalDateTime.parse(rise), LocalDateTime.parse(set)).getSeconds();
+        return ForecastDay.daylightSeconds(daily, index);
     }
 
     public static boolean isPolarDaylight(long seconds) {

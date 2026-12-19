@@ -32,6 +32,8 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 import org.json.JSONObject;
+import it.skynow.app.weather.ForecastData;
+import it.skynow.app.weather.ForecastDay;
 
 /** The Weather dashboard tab: current conditions, warnings, hourly and 10-day forecasts, and a day's details. */
 public final class WeatherTab {
@@ -65,7 +67,7 @@ public final class WeatherTab {
 
     // The forecast the tab was last attached with.
     private LinearLayout page;
-    private JSONObject data;
+    private ForecastData forecast;
     private int day = -1;
     private double latitude;
     private double longitude;
@@ -112,13 +114,13 @@ public final class WeatherTab {
     public void attach(LinearLayout page, JSONObject data, int day, double latitude, double longitude) {
         this.page = page;
         hourlyDetails = null;
-        this.data = data;
+        this.forecast = new ForecastData(data);
         this.day = day;
         this.latitude = latitude;
         this.longitude = longitude;
-        JSONObject current = data.optJSONObject("current");
-        JSONObject hourly = data.optJSONObject("hourly");
-        JSONObject daily = data.optJSONObject("daily");
+        JSONObject current = forecast.current();
+        JSONObject hourly = forecast.hourly();
+        JSONObject daily = forecast.daily();
         int todayHour = currentHour(current, hourly);
         String today = at(daily, "time", 0);
         double rainRemaining = DailyWeather.remainingMaximum(hourly, "precipitation_probability", todayHour, today);
@@ -126,7 +128,7 @@ public final class WeatherTab {
         DailyWeather[] summaries = new DailyWeather[forecastDays];
         for (int index = 0; index < forecastDays; index++) {
             String date = at(daily, "time", index);
-            double dailyCode = value(daily, "weather_code", index);
+            double dailyCode = forecast.day(index).weatherCode();
             int fallback = index == 0 ? current.optInt("weather_code") : (int) dailyCode;
             summaries[index] = DailyWeather.summarize(hourly, index == 0 ? todayHour : 0, date, fallback);
         }
@@ -135,7 +137,7 @@ public final class WeatherTab {
             if (locationNotice != null) page.addView(views.styled(R.style.SkyText_Caption_Muted, locationNotice));
             Instant cachedForecastAt = host.cachedForecastAt();
             if (cachedForecastAt != null) {
-                ZoneId zone = ZoneId.of(data.optString("timezone", "UTC"));
+                ZoneId zone = forecast.zone();
                 ZonedDateTime updated = cachedForecastAt.atZone(zone);
                 String timestamp = updated.format(formats().shortDate(true)) + " · " + updated.format(formats().clockFormat());
                 views.addSpaced(page, views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.cached_forecast, timestamp)), 4);
@@ -143,7 +145,7 @@ public final class WeatherTab {
             title(activity.getString(R.string.now));
             localTime = views.styled(R.style.SkyText_Body, "");
             localTime.setTypeface(localTime.getTypeface(), android.graphics.Typeface.BOLD);
-            localZone = ZoneId.of(data.optString("timezone", "UTC"));
+            localZone = forecast.zone();
             page.addView(localTime);
             updateLocalTime(Instant.now());
             View now = inflate(R.layout.weather_now);
@@ -158,7 +160,7 @@ public final class WeatherTab {
             TextView feelsLike = now.findViewById(R.id.now_feels_like);
             feelsLike.setText(activity.getString(R.string.feels_like_value, formats().temp(current.optDouble("apparent_temperature"))));
             ((TextView) now.findViewById(R.id.now_extremes)).setText(activity.getString(R.string.high_low,
-                    formats().temp(value(daily, "temperature_2m_max", 0)), formats().temp(value(daily, "temperature_2m_min", 0))));
+                    formats().temp(forecast.day(0).temperatureMax()), formats().temp(forecast.day(0).temperatureMin())));
             if (views.largeText()) {
                 // Large text: the description goes under the temperature, aligned to the start.
                 LinearLayout summary = now.findViewById(R.id.now_summary);
@@ -188,7 +190,7 @@ public final class WeatherTab {
                     values.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
                     values.setPadding(0, views.dp(5), 0, 0);
                 }
-                double probability = index == 0 ? rainRemaining : value(daily, "precipitation_probability_max", index);
+                double probability = index == 0 ? rainRemaining : forecast.day(index).precipitationProbability();
                 double displayedProbability = Math.floor(Math.min(probability, 100) / 10) * 10;
                 TextView chance = tile.findViewById(R.id.day_chance);
                 chance.setText(displayedProbability > 0 ? formats().percent(displayedProbability) : "");
@@ -265,9 +267,9 @@ public final class WeatherTab {
             // The day's average wind, like the humidity beside it; the hourly details show the highest.
             addMetricGrid(windTile(activity.getString(R.string.average_wind),
                             DailyWeather.hourlySummary(hourly, "wind_speed_10m", date, false),
-                            value(daily, "wind_direction_10m_dominant", day)),
-                    humidityTile(activity.getString(R.string.average_humidity), value(daily, "relative_humidity_2m_mean", day), Double.NaN),
-                    uvTile(activity.getString(R.string.max_uv), value(daily, "uv_index_max", day)), dailySunTimes(daily, day));
+                            forecast.day(day).windDirection()),
+                    humidityTile(activity.getString(R.string.average_humidity), forecast.day(day).humidity(), Double.NaN),
+                    uvTile(activity.getString(R.string.max_uv), forecast.day(day).uv()), dailySunTimes(daily, day));
             details(hourly, daily, day, start, end, day == 0);
         }
     }
@@ -383,7 +385,7 @@ public final class WeatherTab {
         addWeatherMaps();
         title(activity.getString(R.string.hourly_details));
         hourlyDetails = new HourlyDetails(activity, views, formats())
-                .create(page, hourly, daily, index, start, end, now, data.optDouble("elevation"));
+                .create(page, hourly, daily, index, start, end, now, forecast.elevation());
         page.addView(hourlyDetails);
     }
 
@@ -414,7 +416,7 @@ public final class WeatherTab {
                 pressureValue + " " + formats().pressureUnitLabel());
         pressureWithUnit.setSpan(new android.text.style.RelativeSizeSpan(13f / 25),
                 pressureValue.length(), pressureWithUnit.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        double elevation = data.optDouble("elevation");
+        double elevation = forecast.elevation();
         String altitude = Double.isFinite(elevation) ? activity.getString(R.string.location_elevation, formats().number(elevation, "%,.0f")) : null;
         LinearLayout pressureTile = gaugeTile(activity.getString(R.string.pressure), pressureWithUnit,
                 altitude, new PressureGauge(activity, pressure, formats()::pressureReading), 60);
@@ -574,7 +576,8 @@ public final class WeatherTab {
 
     private LinearLayout dailySunTimes(JSONObject daily, int index) {
         LinearLayout tile = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.weather_sun_times, page, false);
-        long seconds = SunMoonSection.daylightSeconds(daily, index);
+        ForecastDay selected = forecast.day(index);
+        long seconds = selected.daylightSeconds();
         boolean polar = SunMoonSection.isPolarDaylight(seconds);
         if (polar) {
             TextView status = tile.findViewById(R.id.sun_status);
@@ -583,7 +586,7 @@ public final class WeatherTab {
         }
         ((TextView) tile.findViewById(R.id.sun_rise)).setText(polar ? "—" : formats().clock(at(daily, "sunrise", index)));
         ((TextView) tile.findViewById(R.id.sun_noon)).setText(SunMoonSection.solarNoon(daily, index, longitude,
-                ZoneId.of(data.optString("timezone", "UTC")), formats()));
+                forecast.zone(), formats()));
         ((TextView) tile.findViewById(R.id.sun_set)).setText(polar ? "—" : formats().clock(at(daily, "sunset", index)));
         return tile;
     }
@@ -595,10 +598,10 @@ public final class WeatherTab {
 
 
     private int currentHour(JSONObject current, JSONObject hourly) {
-        LocalDateTime localHour = LocalDateTime.now(ZoneId.of(data.optString("timezone", "UTC")))
+        LocalDateTime localHour = LocalDateTime.now(forecast.zone())
                 .truncatedTo(ChronoUnit.HOURS);
         String time = current.optString("time");
-        String today = at(data.optJSONObject("daily"), "time", 0);
+        String today = at(forecast.daily(), "time", 0);
         if (localHour.toLocalDate().toString().equals(today)) {
             String hour = localHour.format(DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH", Locale.US));
             for (int i = 0; i < length(hourly); i++) {
@@ -618,7 +621,7 @@ public final class WeatherTab {
 
 
     private String range(JSONObject daily, int index) {
-        return formats().temp(value(daily, "temperature_2m_max", index)) + "/" + formats().temp(value(daily, "temperature_2m_min", index));
+        return formats().temp(forecast.day(index).temperatureMax()) + "/" + formats().temp(forecast.day(index).temperatureMin());
     }
 
 
