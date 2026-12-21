@@ -8,7 +8,6 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
-import android.content.ComponentName;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -22,7 +21,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Map;
 
-import it.skynow.app.MainActivity;
 import it.skynow.app.R;
 import it.skynow.app.SkyLanguage;
 import it.skynow.app.maps.RadarActivity;
@@ -57,8 +55,7 @@ public final class EarthquakeAlerts {
     }
 
     static SharedPreferences filters(Context context) {
-        String name = new ComponentName(context, MainActivity.class).getShortClassName();
-        return context.getSharedPreferences(name.startsWith(".") ? name.substring(1) : name, Context.MODE_PRIVATE);
+        return DisplayPreferences.mainPreferences(context);
     }
 
     static boolean canDeliver(Context context) {

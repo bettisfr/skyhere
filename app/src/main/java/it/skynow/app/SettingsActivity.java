@@ -33,9 +33,11 @@ import it.skynow.app.astronomy.HorizonsDistance;
 import it.skynow.app.astronomy.OrbitalApsides;
 import it.skynow.app.maps.SatelliteImagery;
 import it.skynow.app.notifications.AstronomyEventAlerts;
+import it.skynow.app.notifications.CalendarEventAlerts;
 import it.skynow.app.notifications.IssAlerts;
 import it.skynow.app.notifications.AuroraAlerts;
 import it.skynow.app.notifications.EarthquakeAlerts;
+import it.skynow.app.notifications.WeatherAlerts;
 import it.skynow.app.seismic.EarthquakeFeed;
 import it.skynow.app.seismic.SeismogramActivity;
 
@@ -138,10 +140,18 @@ public final class SettingsActivity extends Activity {
                 });
             });
         }
+        subpage(screen, R.id.setting_calendar_alerts, null, panel -> addCalendarSettings(panel, eventOptions));
         choice(screen, R.id.setting_aurora,
                 new String[]{getString(R.string.aurora_alert_off), getString(R.string.aurora_alert_on)},
                 () -> AuroraAlerts.enabled(this) ? 1 : 0, index -> {
                     AuroraAlerts.setEnabled(this, index != 0);
+                    if (index != 0) allowAstronomyNotifications();
+                });
+        choice(screen, R.id.setting_weather_alerts,
+                new String[]{getString(R.string.weather_alert_off), getString(R.string.weather_alert_yellow),
+                        getString(R.string.weather_alert_orange), getString(R.string.weather_alert_red)},
+                () -> WeatherAlerts.option(this), index -> {
+                    WeatherAlerts.setOption(this, index);
                     if (index != 0) allowAstronomyNotifications();
                 });
         choice(screen, R.id.setting_quake_alerts,
@@ -166,6 +176,26 @@ public final class SettingsActivity extends Activity {
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() {
         back();
+    }
+
+    private void addCalendarSettings(LinearLayout panel, String[] eventOptions) {
+        addExactAlarmSetting(panel);
+        LinearLayout rows = (LinearLayout) getLayoutInflater().inflate(R.layout.settings_section, panel, false);
+        rows.setClipToOutline(true);
+        panel.addView(rows);
+        for (CalendarEventAlerts.Kind kind : CalendarEventAlerts.Kind.values()) {
+            String[] options = eventOptions;
+            SettingRow row = new SettingRow(this).setTitle(kind.title).showArrow(true)
+                    .setValue(options[CalendarEventAlerts.option(this, kind)]);
+            row.onClick(() -> new android.app.AlertDialog.Builder(this).setTitle(kind.title)
+                    .setSingleChoiceItems(options, CalendarEventAlerts.option(this, kind), (dialog, index) -> {
+                        CalendarEventAlerts.setOption(this, kind, index);
+                        row.setValue(options[index]);
+                        dialog.dismiss();
+                        if (index != 0) allowAstronomyNotifications();
+                    }).setNegativeButton(android.R.string.cancel, null).show());
+            rows.addView(row);
+        }
     }
 
     private void addExactAlarmSetting(LinearLayout panel) {
@@ -350,6 +380,7 @@ public final class SettingsActivity extends Activity {
         addCredit(links, R.string.weather_data, "https://open-meteo.com/");
         addCredit(links, R.string.place_search_credit, "https://open-meteo.com/en/docs/geocoding-api");
         addCredit(links, R.string.warning_credit, "https://meteoalarm.org/");
+        addCredit(links, R.string.warning_umbria_credit, "https://cfumbria.regione.umbria.it/");
         addCredit(links, R.string.radar_credit, "https://mappe.protezionecivile.gov.it/it/mappe-e-dashboard-rischi/piattaforma-radar/");
         addCredit(links, R.string.map_tiles_credit, "https://www.openstreetmap.org/copyright");
         addCredit(links, R.string.leaflet_credit, "https://leafletjs.com/");

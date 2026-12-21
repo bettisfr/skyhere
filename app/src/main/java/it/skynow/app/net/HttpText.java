@@ -61,6 +61,7 @@ public final class HttpText {
     }
 
     private static HttpURLConnection open(String address, int timeoutMs, String... headers) throws IOException {
+        checkInterrupted();
         if (headers.length % 2 != 0) throw new IllegalArgumentException("Headers must be name/value pairs");
         HttpURLConnection connection = (HttpURLConnection) new URL(address).openConnection();
         connection.setConnectTimeout(timeoutMs);
@@ -73,7 +74,16 @@ public final class HttpText {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         byte[] buffer = new byte[8192];
         int count;
-        while ((count = stream.read(buffer)) != -1) bytes.write(buffer, 0, count);
+        while (true) {
+            checkInterrupted();
+            count = stream.read(buffer);
+            if (count == -1) break;
+            bytes.write(buffer, 0, count);
+        }
         return bytes.toByteArray();
+    }
+
+    private static void checkInterrupted() throws java.io.InterruptedIOException {
+        if (Thread.currentThread().isInterrupted()) throw new java.io.InterruptedIOException("Request cancelled");
     }
 }

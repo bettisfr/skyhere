@@ -47,6 +47,8 @@ public final class WeatherTab {
         boolean inItaly();
         /** Administrative region of the forecast location, or empty while unknown. */
         String selectedRegion();
+        double selectedLatitude();
+        double selectedLongitude();
         /** A note about how the location was chosen, or null. */
         String locationNotice();
         /** When the shown forecast was cached, or null for a fresh one. */

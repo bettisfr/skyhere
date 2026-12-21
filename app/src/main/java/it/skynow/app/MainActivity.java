@@ -6,6 +6,8 @@ import it.skynow.app.notifications.AstronomyEventAlerts;
 import it.skynow.app.notifications.IssAlerts;
 import it.skynow.app.notifications.AuroraAlerts;
 import it.skynow.app.notifications.EarthquakeAlerts;
+import it.skynow.app.notifications.WeatherAlerts;
+import it.skynow.app.notifications.CalendarEventAlerts;
 import it.skynow.app.notifications.EarthquakeAlertCheck;
 import it.skynow.app.astronomy.IssPasses;
 import it.skynow.app.maps.RadarActivity;
@@ -49,7 +51,7 @@ public final class MainActivity extends Activity {
     private ToolsTab tools;
     private AstronomyTab astronomy;
     private WeatherTab weather;
-    private final ExecutorService network = Executors.newSingleThreadExecutor();
+    private final ExecutorService network = Executors.newFixedThreadPool(3);
     private LinearLayout page;
     private ScrollView scroll;
     private ProgressBar refreshIndicator;
@@ -142,6 +144,8 @@ public final class MainActivity extends Activity {
             @Override public Formats formats() { return formats; }
             @Override public boolean inItaly() { return MainActivity.this.inItaly(); }
             @Override public String selectedRegion() { return selectedRegion; }
+            @Override public double selectedLatitude() { return latitude; }
+            @Override public double selectedLongitude() { return longitude; }
             @Override public String locationNotice() { return locationNotice; }
             @Override public Instant cachedForecastAt() { return cachedForecastAt; }
             @Override public void openMap(RadarActivity.Layer layer) { MainActivity.this.openMap(layer); }
@@ -180,7 +184,8 @@ public final class MainActivity extends Activity {
         } else {
             astronomy.setPendingEventSection(getIntent().getStringExtra(AstronomyEventAlerts.OPEN_EVENT_SECTION));
             if (astronomy.hasPendingEventSection() || getIntent().getBooleanExtra("openIssAlerts", false)
-                    || getIntent().getBooleanExtra(AuroraAlerts.OPEN_ASTRONOMY, false)) {
+                    || getIntent().getBooleanExtra(AuroraAlerts.OPEN_ASTRONOMY, false)
+                    || getIntent().getBooleanExtra(CalendarEventAlerts.OPEN_CALENDAR, false)) {
                 dashboardTab = DashboardTab.ASTRONOMY;
             }
             currentLocation(!prefs.getBoolean("askedForLocation", false));
@@ -194,6 +199,20 @@ public final class MainActivity extends Activity {
     }
 
     private void openAstronomyNotification(Intent intent) {
+        if (intent.getBooleanExtra(CalendarEventAlerts.OPEN_CALENDAR, false)) {
+            day = -1;
+            dashboardTab = DashboardTab.ASTRONOMY;
+            dashboardOffsets[dashboardTab.ordinal()] = 0;
+            if (data != null) render();
+            return;
+        }
+        if (intent.getBooleanExtra(WeatherAlerts.OPEN_WEATHER, false)) {
+            day = -1;
+            dashboardTab = DashboardTab.WEATHER;
+            dashboardOffsets[dashboardTab.ordinal()] = 0;
+            if (data != null) render();
+            return;
+        }
         String section = intent.getStringExtra(AstronomyEventAlerts.OPEN_EVENT_SECTION);
         if (section == null) {
             openIssNotification(intent);
@@ -340,6 +359,7 @@ public final class MainActivity extends Activity {
                     EarthquakeAlerts.setLocation(this, lat, lon, country);
                 }
                 if (region != null) selectedRegion = region;
+                WeatherAlerts.setLocation(this, selectedCountry, selectedRegion, lat, lon);
                 weather.refreshWarnings();
                 weather.renderWarnings(Instant.now());
                 earthquakes.refresh();
@@ -424,6 +444,7 @@ public final class MainActivity extends Activity {
             page.addView(placeTitle());
             page.addView(views.loadingStatus(getString(R.string.loading_forecast)));
         }
+        WeatherAlerts.setLocation(this, selectedCountry, selectedRegion, latitude, longitude);
         requestForecast(hasCache, manual);
         if ((usingCurrentLocation && devicePlace == null) || selectedCountry.isEmpty()
                 || (inItaly() && selectedRegion.isEmpty())) resolveLocation(latitude, longitude);
@@ -434,6 +455,7 @@ public final class MainActivity extends Activity {
         resumed = true;
         if (getResources().getBoolean(R.bool.check_for_release_updates)) GitHubUpdates.checkAutomatically(this);
         EarthquakeAlertCheck.updateSchedule(this);
+        WeatherAlerts.updateSchedule(this);
         AuroraAlerts.updateSchedule(this);
         requestAstronomyNotificationPermission();
         weather.refreshWarnings();
@@ -455,7 +477,7 @@ public final class MainActivity extends Activity {
     private void requestAstronomyNotificationPermission() {
         if (android.os.Build.VERSION.SDK_INT < 33 || !resumed || data == null
                 || choosingLocation || phoneLocation.isFinding()
-                || (!IssAlerts.anyEnabled(this) && !EarthquakeAlerts.enabled(this) && !AuroraAlerts.enabled(this))
+                || (!IssAlerts.anyEnabled(this) && !EarthquakeAlerts.enabled(this) && !AuroraAlerts.enabled(this) && WeatherAlerts.option(this) == 0)
                 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;
         android.content.SharedPreferences prefs = getPreferences(MODE_PRIVATE);
         if (prefs.getBoolean("askedForAstronomyNotifications", false)) return;
@@ -659,9 +681,13 @@ public final class MainActivity extends Activity {
 
     private void openMap(RadarActivity.Layer layer) {
         if (data == null) return;
-        startActivity(new android.content.Intent(this, RadarActivity.class)
+        Intent map = new Intent(this, RadarActivity.class)
                 .putExtra("layer", layer.name()).putExtra("place", place).putExtra("lat", latitude).putExtra("lon", longitude)
-                .putExtra("timeZone", data.optString("timezone", "UTC")).putExtra("clock24", formats.clock24));
+                .putExtra("timeZone", data.optString("timezone", "UTC")).putExtra("clock24", formats.clock24);
+        if (layer == RadarActivity.Layer.TIME_ZONES) {
+            map.putExtra("clockPlaces", locationPicker.saved().toString()).putExtra("clockPlaceId", selectedPlaceId);
+        }
+        startActivity(map);
     }
 
     private boolean inItaly() {

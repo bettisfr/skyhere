@@ -1,6 +1,9 @@
 package it.skynow.app.ui;
 
 import android.content.SharedPreferences;
+import android.content.ComponentName;
+import android.content.Context;
+import it.skynow.app.MainActivity;
 
 public final class DisplayPreferences {
     public static final String TEMPERATURE_UNIT = "temperatureUnit";
@@ -11,6 +14,11 @@ public final class DisplayPreferences {
     public static final String DECIMAL_NOW = "decimalNow";
 
     private DisplayPreferences() {}
+
+    public static SharedPreferences mainPreferences(Context context) {
+        String name = new ComponentName(context, MainActivity.class).getShortClassName();
+        return context.getSharedPreferences(name.startsWith(".") ? name.substring(1) : name, Context.MODE_PRIVATE);
+    }
 
     public static int temperatureUnit(SharedPreferences preferences) {
         int unit = preferences.getInt(TEMPERATURE_UNIT, preferences.getBoolean("fahrenheit", false) ? 1 : 0);

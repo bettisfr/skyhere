@@ -15,12 +15,15 @@
         <receiver android:name=".notifications.IssAlerts" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
         <service android:name=".notifications.IssAlertRefresh" android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
         <service android:name=".notifications.AuroraAlertCheck" android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service android:name=".notifications.WeatherAlertCheck" android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
         <service android:name=".notifications.EarthquakeAlertCheck" android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />

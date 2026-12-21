@@ -12,6 +12,7 @@ import android.os.SystemClock;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import org.json.JSONObject;
+import it.skynow.app.net.LatestRequest;
 
 /** Delivers only the latest forecast request. Requests and invalidation are owned by the UI thread. */
 final class ForecastLoader {
@@ -23,13 +24,11 @@ final class ForecastLoader {
 
     private static final long REFRESH_INTERVAL_MS = 5 * 60 * 1000;
     private final Activity activity;
-    private final Executor network;
-    private int generation;
-    private boolean loading;
+    private final LatestRequest<Result> request;
     private long attemptedAt;
     private ZonedDateTime forecastHour;
 
-    boolean isLoading() { return loading; }
+    boolean isLoading() { return request.isLoading(); }
 
     boolean refreshDue(JSONObject forecast) {
         return SystemClock.elapsedRealtime() - attemptedAt >= REFRESH_INTERVAL_MS
@@ -45,42 +44,27 @@ final class ForecastLoader {
 
     ForecastLoader(Activity activity, Executor network) {
         this.activity = activity;
-        this.network = network;
+        request = new LatestRequest<>(network, activity::runOnUiThread);
     }
 
     void invalidate() {
-        generation++;
-        loading = false;
+        request.cancel();
     }
 
     void request(double lat, double lon, JSONObject previous, Consumer<Result> ready, Runnable unavailable) {
-        int request = ++generation;
-        loading = true;
         if (previous != null) forecastHour = hour(previous);
         attemptedAt = SystemClock.elapsedRealtime();
-        network.execute(() -> {
-            Result result;
-            try {
-                JSONObject forecast = OpenMeteo.forecast(lat, lon);
-                result = new Result(forecast, forecast.toString(), Instant.now());
-            } catch (Exception error) {
-                android.util.Log.w("MeteoLocale", "Forecast request failed", error);
-                deliver(request, unavailable);
-                return;
-            }
-            deliver(request, () -> {
-                forecastHour = hour(result.forecast());
-                ready.accept(result);
-            });
-        });
-    }
-
-    private void deliver(int request, Runnable callback) {
-        activity.runOnUiThread(() -> {
-            if (request == generation && !activity.isDestroyed()) {
-                loading = false;
-                callback.run();
-            }
+        request.start(() -> {
+            JSONObject forecast = OpenMeteo.forecast(lat, lon);
+            return new Result(forecast, forecast.toString(), Instant.now());
+        }, result -> {
+            if (activity.isDestroyed()) return;
+            forecastHour = hour(result.forecast());
+            ready.accept(result);
+        }, error -> {
+            if (activity.isDestroyed()) return;
+            android.util.Log.w("MeteoLocale", "Forecast request failed", error);
+            unavailable.run();
         });
     }
 }

@@ -272,7 +272,7 @@
     <string name="phone_direction_unavailable">Orientation sensor unavailable</string>
     <string name="phone_direction_reading">Azimuth %1$s · Elevation %2$d°</string>
     <string name="phone_direction_magnetic">Magnetic azimuth %1$s · Elevation %2$d°</string>
-    <string name="regional_warning_validity">%1$s · %2$s – %3$s · MeteoAlarm</string>
+    <string name="regional_warning_validity">%1$s · %2$s – %3$s · %4$s</string>
     <!-- MeteoAlarm publishes warning titles in English, e.g. "Yellow Wind Warning". When
          translate_warning_titles is true they are rebuilt from the words below. -->
     <bool name="translate_warning_titles">false</bool>
@@ -288,6 +288,11 @@
     <string name="warning_hazard_high_temperature">high temperature</string>
     <string name="warning_hazard_low_temperature">low temperature</string>
     <string name="warning_hazard_coastal_event">coastal event</string>
+    <string name="warning_hazard_hydrogeological">hydrogeological risk</string>
+    <string name="warning_hazard_river_flooding">river flooding</string>
+    <string name="warning_hazard_snow">snow</string>
+    <string name="warning_hazard_ice">ice</string>
+    <string name="warning_umbria_credit">Weather warnings · Umbria Civil Protection</string>
     <string name="warning_hazard_flooding">flooding</string>
     <string name="aurora">Aurora</string>
     <string name="aurora_map">Aurora map</string>
@@ -615,4 +620,23 @@
     <string name="weather_webcams_loading">Loading webcams…</string>
     <string name="weather_webcams_unavailable">Webcams unavailable, check the connection</string>
     <string name="weather_webcams_italy">Italy</string>
+    <string name="weather_alerts">Weather warnings</string>
+    <string name="weather_alert_off">Off</string>
+    <string name="weather_alert_yellow">Yellow and above</string>
+    <string name="weather_alert_orange">Orange and above</string>
+    <string name="weather_alert_red">Red only</string>
+    <string name="calendar_event_alerts">Solar and orbital events</string>
+    <string name="shortest_day">Shortest day</string>
+    <string name="longest_day">Longest day</string>
+    <string name="earliest_sunrise">Earliest sunrise</string>
+    <string name="latest_sunrise">Latest sunrise</string>
+    <string name="earliest_sunset">Earliest sunset</string>
+    <string name="latest_sunset">Latest sunset</string>
+    <string name="lunar_perigee">Lunar perigee</string>
+    <string name="lunar_apogee">Lunar apogee</string>
+    <string name="earth_perihelion">Earth’s perihelion</string>
+    <string name="earth_aphelion">Earth’s aphelion</string>
+    <string name="calendar_daylight">Daylight %1$d h %2$02d min</string>
+    <string name="shortest_day_solstice">Shortest day · Winter solstice</string>
+    <string name="longest_day_solstice">Longest day · Summer solstice</string>
 </resources>

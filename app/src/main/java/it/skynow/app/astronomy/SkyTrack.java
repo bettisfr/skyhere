@@ -1,6 +1,7 @@
 package it.skynow.app.astronomy;
 
 import it.skynow.app.R;
+import it.skynow.app.ui.SkyReticle;
 
 import android.content.Context;
 import android.graphics.Canvas;
@@ -207,26 +208,9 @@ public final class SkyTrack extends View {
         if (!Double.isFinite(aimAzimuth) || !Double.isFinite(aimElevation) || aimElevation < 0) return;
         double angle = Math.toRadians(aimAzimuth);
         float distance = radius * (float) Math.max(0, 1 - aimElevation / 90);
-        canvas.save();
-        canvas.translate(centerX + distance * (float) Math.sin(angle), centerY - distance * (float) Math.cos(angle));
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(4 * density);
-        paint.setColor(getContext().getColor(R.color.sky_card));
-        drawReticle(canvas);
-        paint.setStrokeWidth(1.8f * density);
-        paint.setColor(getContext().getColor(R.color.sky_text));
-        drawReticle(canvas);
-        canvas.restore();
-    }
-
-    private void drawReticle(Canvas canvas) {
-        float inner = 4 * density;
-        float outer = 12 * density;
-        canvas.drawCircle(0, 0, 8 * density, paint);
-        canvas.drawLine(-outer, 0, -inner, 0, paint);
-        canvas.drawLine(inner, 0, outer, 0, paint);
-        canvas.drawLine(0, -outer, 0, -inner, paint);
-        canvas.drawLine(0, inner, 0, outer, paint);
+        SkyReticle.draw(canvas, paint, centerX + distance * (float) Math.sin(angle),
+                centerY - distance * (float) Math.cos(angle), density, getContext().getColor(R.color.sky_card),
+                getContext().getColor(R.color.sky_text));
     }
 
     private void drawDirection(Canvas canvas, int accent) {

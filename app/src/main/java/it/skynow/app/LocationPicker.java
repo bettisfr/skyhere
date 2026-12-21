@@ -15,6 +15,7 @@ import it.skynow.app.ui.Formats;
 import it.skynow.app.ui.SkyViews;
 import it.skynow.app.weather.OpenMeteo;
 import it.skynow.app.weather.WeatherCodes;
+import it.skynow.app.net.LatestRequest;
 import java.util.Locale;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
@@ -26,7 +27,9 @@ final class LocationPicker {
     private final Activity activity;
     private final SkyViews views;
     private final SharedPreferences preferences;
-    private final Executor network;
+    private final LatestRequest<JSONArray> placeSearch;
+    private final LatestRequest<JSONArray> clockSearch;
+    private final LatestRequest<JSONArray> savedWeather;
     private final Supplier<Formats> formats;
     private final Consumer<JSONObject> select;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -39,7 +42,9 @@ final class LocationPicker {
         this.activity = activity;
         this.views = views;
         this.preferences = preferences;
-        this.network = network;
+        placeSearch = new LatestRequest<>(network, activity::runOnUiThread);
+        clockSearch = new LatestRequest<>(network, activity::runOnUiThread);
+        savedWeather = new LatestRequest<>(network, activity::runOnUiThread);
         this.formats = formats;
         this.select = select;
     }
@@ -68,13 +73,14 @@ final class LocationPicker {
             @Override public void beforeTextChanged(CharSequence text, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence text, int start, int before, int count) {}
             @Override public void afterTextChanged(Editable text) {
+                placeSearch.cancel();
                 if (pendingSearch != null) main.removeCallbacks(pendingSearch);
                 String query = text.toString().trim();
                 clear.setVisibility(text.length() == 0 ? View.GONE : View.VISIBLE);
                 shortcuts.setVisibility(query.isEmpty() ? View.VISIBLE : View.GONE);
                 results.removeAllViews();
                 if (query.length() < 2) return;
-                pendingSearch = () -> search(entry, results, query, savedList, select);
+                pendingSearch = () -> search(placeSearch, entry, results, query, savedList, select);
                 main.postDelayed(pendingSearch, 300);
             }
         });
@@ -82,7 +88,7 @@ final class LocationPicker {
             if (action != android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) return false;
             if (pendingSearch != null) main.removeCallbacks(pendingSearch);
             String query = entry.getText().toString().trim();
-            if (query.length() >= 2) search(entry, results, query, savedList, select);
+            if (query.length() >= 2) search(placeSearch, entry, results, query, savedList, select);
             return true;
         });
         entry.requestFocus();
@@ -102,6 +108,9 @@ final class LocationPicker {
     }
 
     void detach() {
+        placeSearch.cancel();
+        clockSearch.cancel();
+        savedWeather.cancel();
         if (pendingSearch != null) main.removeCallbacks(pendingSearch);
         pendingSearch = null;
         currentLocationTitle = null;
@@ -113,6 +122,7 @@ final class LocationPicker {
      * {@code added} runs once it is saved.
      */
     void addPlace(Runnable added) {
+        clockSearch.cancel();
         android.app.Dialog dialog = new android.app.Dialog(activity, R.style.SkyHereTheme);
         dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
         android.widget.ScrollView scroll = new android.widget.ScrollView(activity);
@@ -148,16 +158,18 @@ final class LocationPicker {
             @Override public void beforeTextChanged(CharSequence text, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence text, int start, int before, int count) {}
             @Override public void afterTextChanged(Editable text) {
+                clockSearch.cancel();
                 if (pending[0] != null) main.removeCallbacks(pending[0]);
                 String query = text.toString().trim();
                 clear.setVisibility(text.length() == 0 ? View.GONE : View.VISIBLE);
                 results.removeAllViews();
                 if (query.length() < 2) return;
-                pending[0] = () -> search(entry, results, query, null, save);
+                pending[0] = () -> search(clockSearch, entry, results, query, null, save);
                 main.postDelayed(pending[0], 300);
             }
         });
         dialog.setOnDismissListener(ignored -> {
+            clockSearch.cancel();
             if (pending[0] != null) main.removeCallbacks(pending[0]);
         });
         dialog.setContentView(scroll);
@@ -171,29 +183,25 @@ final class LocationPicker {
         entry.requestFocus();
     }
 
-    private void search(EditText entry, LinearLayout results, String query, LinearLayout savedList,
+    private void search(LatestRequest<JSONArray> request, EditText entry, LinearLayout results, String query, LinearLayout savedList,
                         Consumer<JSONObject> open) {
         if (!results.isAttachedToWindow()) return;
         results.removeAllViews();
         results.addView(views.loadingStatus(activity.getString(R.string.searching)));
-        network.execute(() -> {
-            try {
-                JSONArray items = OpenMeteo.search(query, formats().appLocale().getLanguage()).optJSONArray("results");
-                activity.runOnUiThread(() -> {
-                    if (!results.isAttachedToWindow() || !query.equals(entry.getText().toString().trim())) return;
-                    results.removeAllViews();
-                    if (items == null || items.length() == 0) results.addView(views.styled(R.style.SkyText_Callout_Muted, activity.getString(R.string.no_locations_found)));
-                    if (items != null) for (int i = 0; i < items.length(); i++) {
-                        locationRow(results, items.optJSONObject(i), false, savedList, open);
-                    }
-                });
-            } catch (Exception error) {
-                activity.runOnUiThread(() -> {
-                    if (!results.isAttachedToWindow() || !query.equals(entry.getText().toString().trim())) return;
-                    results.removeAllViews();
-                    results.addView(views.styled(R.style.SkyText_Callout_Muted, activity.getString(R.string.search_unavailable)));
-                });
+        String language = formats().appLocale().getLanguage();
+        request.start(() -> OpenMeteo.search(query, language).optJSONArray("results"), items -> {
+            if (activity.isDestroyed() || !results.isAttachedToWindow()
+                    || !query.equals(entry.getText().toString().trim())) return;
+            results.removeAllViews();
+            if (items == null || items.length() == 0) results.addView(views.styled(R.style.SkyText_Callout_Muted, activity.getString(R.string.no_locations_found)));
+            if (items != null) for (int i = 0; i < items.length(); i++) {
+                locationRow(results, items.optJSONObject(i), false, savedList, open);
             }
+        }, error -> {
+            if (activity.isDestroyed() || !results.isAttachedToWindow()
+                    || !query.equals(entry.getText().toString().trim())) return;
+            results.removeAllViews();
+            results.addView(views.styled(R.style.SkyText_Callout_Muted, activity.getString(R.string.search_unavailable)));
         });
     }
 
@@ -214,6 +222,7 @@ final class LocationPicker {
     }
 
     private void showSaved(LinearLayout parent) {
+        savedWeather.cancel();
         JSONArray items = saved();
         if (items.length() == 0) parent.addView(views.styled(R.style.SkyText_Callout_Muted, activity.getString(R.string.no_saved_locations)));
         View[] rows = new View[items.length()];
@@ -230,29 +239,21 @@ final class LocationPicker {
 
     /** Fills in each saved place's current weather: icon and temperature, from one request for all of them. */
     private void showCurrentWeather(View[] rows, double[] latitudes, double[] longitudes) {
-        network.execute(() -> {
-            JSONArray current;
-            try {
-                current = OpenMeteo.currentWeather(latitudes, longitudes);
-            } catch (Exception error) {
-                android.util.Log.w("SkyHere", "Current weather of saved places unavailable", error);
-                return;
+        savedWeather.start(() -> OpenMeteo.currentWeather(latitudes, longitudes), current -> {
+            if (activity.isDestroyed()) return;
+            for (int i = 0; i < rows.length && i < current.length(); i++) {
+                JSONObject now = current.optJSONObject(i);
+                if (now == null || !rows[i].isAttachedToWindow()) continue;
+                double temperature = now.optDouble("temperature_2m");
+                if (!Double.isFinite(temperature)) continue;
+                int code = now.optInt("weather_code");
+                TextView weather = rows[i].findViewById(R.id.location_weather);
+                views.setLabelText(weather, WeatherCodes.symbol(code, now.optInt("is_day", 1) == 0)
+                        + " " + formats().temp(temperature));
+                weather.setContentDescription(formats().temp(temperature) + ", " + WeatherCodes.description(activity, code));
+                weather.setVisibility(View.VISIBLE);
             }
-            main.post(() -> {
-                for (int i = 0; i < rows.length && i < current.length(); i++) {
-                    JSONObject now = current.optJSONObject(i);
-                    if (now == null || !rows[i].isAttachedToWindow()) continue;
-                    double temperature = now.optDouble("temperature_2m");
-                    if (!Double.isFinite(temperature)) continue;
-                    int code = now.optInt("weather_code");
-                    TextView weather = rows[i].findViewById(R.id.location_weather);
-                    views.setLabelText(weather, WeatherCodes.symbol(code, now.optInt("is_day", 1) == 0)
-                            + " " + formats().temp(temperature));
-                    weather.setContentDescription(formats().temp(temperature) + ", " + WeatherCodes.description(activity, code));
-                    weather.setVisibility(View.VISIBLE);
-                }
-            });
-        });
+        }, error -> android.util.Log.w("SkyHere", "Current weather of saved places unavailable", error));
     }
 
     /** A place; tapping it runs {@code open}. Without {@code savedList} it has no Save button. */

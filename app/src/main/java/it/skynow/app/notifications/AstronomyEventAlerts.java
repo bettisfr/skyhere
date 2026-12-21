@@ -43,10 +43,12 @@ public final class AstronomyEventAlerts {
         return IssAlerts.settings(context).getInt("option_" + kind.name(), 1);
     }
 
-    public static synchronized void setOption(Context context, Kind kind, int option) {
-        IssAlerts.settings(context).edit().putInt("option_" + kind.name(), option).apply();
-        IssAlerts.cancelAlarm(context, kind.id);
-        IssAlerts.stopJobIfDisabled(context);
+    public static void setOption(Context context, Kind kind, int option) {
+        synchronized (IssAlerts.class) {
+            IssAlerts.settings(context).edit().putInt("option_" + kind.name(), option).apply();
+            IssAlerts.cancelAlarm(context, kind.id);
+            IssAlerts.stopJobIfDisabled(context);
+        }
     }
 
     static boolean anyEnabled(Context context) {
@@ -104,7 +106,7 @@ public final class AstronomyEventAlerts {
             }
         }
         synchronized (IssAlerts.class) {
-            if (selection != option(context, kind)
+            if (selection != option(context, kind) || !zone.getId().equals(prefs.getString("zone", "UTC"))
                     || latitude != Double.parseDouble(prefs.getString("lat", "NaN"))
                     || longitude != Double.parseDouble(prefs.getString("lon", "NaN"))) return;
             if (start == null) {
@@ -133,19 +135,23 @@ public final class AstronomyEventAlerts {
 
     /** Shows the alert for an event alarm received by {@link IssAlerts}, unless it was turned off since. */
     static void show(Context context, Intent alarm, Kind kind, long minutes) {
-        if (option(context, kind) == 0) return;
-        String eventType = alarm.getStringExtra("title");
-        String title = kind == Kind.TRANSIT ? context.getString(R.string.transit_of,
-                context.getString("Mercury".equals(eventType) ? R.string.mercury : R.string.venus))
-                : EclipseCatalog.typeLabel(context, eventType);
-        String message = minutes > 0 ? context.getResources().getQuantityString(
-                R.plurals.astronomy_event_soon, (int) minutes, minutes)
-                : context.getString(R.string.astronomy_event_now);
-        String place = alarm.getStringExtra(IssAlerts.PLACE);
-        if (place != null && !place.isEmpty()) message = place + " · " + message;
-        Intent destination = IssAlerts.destination(context, alarm).putExtra(OPEN_EVENT_SECTION, kind.name());
-        IssAlerts.post(context, "astronomy_" + kind.name().toLowerCase(java.util.Locale.ROOT), kind.title,
-                kind.id, title, message, destination, alarm);
-        IssAlerts.remember(context, shownKey(kind), alarm.getLongExtra("rise", 0));
+        synchronized (IssAlerts.class) {
+            long start = alarm.getLongExtra("rise", 0);
+            if (option(context, kind) == 0 || !IssAlerts.matchesPlace(context, alarm)
+                    || start <= IssAlerts.settings(context).getLong(shownKey(kind), 0)) return;
+            String eventType = alarm.getStringExtra("title");
+            String title = kind == Kind.TRANSIT ? context.getString(R.string.transit_of,
+                    context.getString("Mercury".equals(eventType) ? R.string.mercury : R.string.venus))
+                    : EclipseCatalog.typeLabel(context, eventType);
+            String message = minutes > 0 ? context.getResources().getQuantityString(
+                    R.plurals.astronomy_event_soon, (int) minutes, minutes)
+                    : context.getString(R.string.astronomy_event_now);
+            String place = alarm.getStringExtra(IssAlerts.PLACE);
+            if (place != null && !place.isEmpty()) message = place + " · " + message;
+            Intent destination = IssAlerts.destination(context, alarm).putExtra(OPEN_EVENT_SECTION, kind.name());
+            IssAlerts.post(context, "astronomy_" + kind.name().toLowerCase(java.util.Locale.ROOT), kind.title,
+                    kind.id, title, message, destination, alarm);
+            IssAlerts.remember(context, shownKey(kind), start);
+        }
     }
 }

@@ -15,6 +15,7 @@ let zonesMode = false;
 let zoneLayer;
 let zoneLabels;
 let hourFormat;
+const clockMarkers = [];
 
 const zoneColors = ['#7fa6d6', '#e0b25c', '#8cc084', '#d68f8f'];
 
@@ -95,7 +96,9 @@ function placeZoneLabels() {
         pieces.get(offset).push({area: width * height, corner, opposite});
     });
     const placed = [];
-    const free = point => !placed.some(other => Math.abs(other.x - point.x) < 74 && Math.abs(other.y - point.y) < 60);
+    const occupied = clockMarkers.map(marker => map.latLngToContainerPoint(marker.getLatLng()));
+    const free = point => !placed.some(other => Math.abs(other.x - point.x) < 74 && Math.abs(other.y - point.y) < 60)
+        && !occupied.some(other => Math.abs(other.x - point.x) < 85 && Math.abs(other.y - 15 - point.y) < 45);
     const here = offsetMinutes(strings.timeZone, now);
     // Biggest zones first. Each label tries the middle of its zone's largest pieces, then higher and lower in
     // them, so that narrow neighbouring zones, like the ocean strips, each get a label at a different height.
@@ -272,7 +275,7 @@ function duration(milliseconds) {
     return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')} min`;
 }
 
-function showPoint(latlng) {
+function showPoint(latlng, savedPlace = null) {
     const latitude = latlng.lat;
     const longitude = ((latlng.lng + 180) % 360 + 360) % 360 - 180;
     const now = Date.now();
@@ -287,7 +290,7 @@ function showPoint(latlng) {
         content.append(element);
         return element;
     };
-    const name = line(strings.locating, true);
+    const name = line(savedPlace ? savedPlace.name : strings.locating, true);
     name.style.fontSize = '15px';
     if (!zonesMode) line(skyState(elevation), true);
     line(`${coordinate(latitude, strings.cardinals[0], strings.cardinals[2])}, ${coordinate(longitude, strings.cardinals[1], strings.cardinals[3])}`);
@@ -314,11 +317,12 @@ function showPoint(latlng) {
     const popup = L.popup({maxWidth: 270}).setLatLng(latlng).setContent(content).openOn(map);
     const tap = ++tapCount;
     const current = () => tap === tapCount && map.hasLayer(popup);
-    locatePlace(latitude, longitude, strings.language).then(place => {
+    if (!savedPlace) locatePlace(latitude, longitude, strings.language).then(place => {
         if (current()) name.textContent = place || strings.openSea;
         if (current()) popup.update();
     });
-    pointTimeZone(latitude, longitude).then(zone => {
+    const zoneLookup = savedPlace ? Promise.resolve(savedPlace.timezone) : pointTimeZone(latitude, longitude);
+    zoneLookup.then(zone => {
         if (!zone || !current()) return;
         const local = new Intl.DateTimeFormat(strings.language, {
             hour: '2-digit', minute: '2-digit', hourCycle: strings.clock24 ? 'h23' : 'h12', timeZone: zone,
@@ -509,9 +513,45 @@ function initialize(config) {
             icon: L.divIcon({className: 'nadir-marker', html: '', iconSize: [18, 18], iconAnchor: [9, 9]}),
         }).addTo(map);
     }
-    L.circleMarker([config.lat, config.lon], {
-        pane: 'cityMarker', radius: 6, color: '#fff', weight: 3, fillColor: '#273b6a', fillOpacity: 1, interactive: false,
-    }).addTo(map);
+    if (zonesMode) {
+        const clockPane = map.createPane('clockMarkers');
+        clockPane.style.zIndex = 625;
+        const chosen = {name: config.place, timezone: config.timeZone, latitude: config.lat, longitude: config.lon};
+        const positions = [[chosen.latitude, chosen.longitude]];
+        const addClock = (place, selected) => {
+            if (!Number.isFinite(place.latitude) || !Number.isFinite(place.longitude) || !place.name || !place.timezone) return;
+            try {
+                new Intl.DateTimeFormat(config.language, {timeZone: place.timezone});
+            } catch (error) {
+                return;
+            }
+            const position = [place.latitude, place.longitude];
+            const label = document.createElement('span');
+            label.textContent = place.name;
+            const marker = L.circleMarker(position, {
+                pane: 'clockMarkers', bubblingMouseEvents: false, radius: selected ? 8 : 7, color: '#fff', weight: 2.5,
+                fillColor: selected ? '#273b6a' : '#c53b50', fillOpacity: 1,
+            }).addTo(map);
+            marker.bindTooltip(label, {permanent: true, direction: 'top', offset: [0, -6], className: 'clock-place-label'});
+            marker.on('click', event => showPoint(event.latlng, place));
+            clockMarkers.push(marker);
+            positions.push(position);
+        };
+        addClock(chosen, true);
+        for (const place of config.clockPlaces || []) {
+            if (!place || !Number.isFinite(place.latitude) || !Number.isFinite(place.longitude)) continue;
+            const samePlace = config.clockPlaceId && place.id ? config.clockPlaceId === place.id
+                : map.distance([config.lat, config.lon], [place.latitude, place.longitude]) < 5000;
+            if (!samePlace) addClock(place, false);
+        }
+        if (positions.some(position => !map.getBounds().contains(position))) {
+            map.fitBounds(L.latLngBounds(positions), {padding: [35, 35], maxZoom: map.getZoom()});
+        }
+    } else {
+        L.circleMarker([config.lat, config.lon], {
+            pane: 'cityMarker', radius: 6, color: '#fff', weight: 3, fillColor: '#273b6a', fillOpacity: 1, interactive: false,
+        }).addTo(map);
+    }
     map.on('click', ({latlng}) => showPoint(latlng));
     hourFormat = new Intl.DateTimeFormat(config.language, {
         hour: '2-digit', minute: '2-digit', hourCycle: config.clock24 ? 'h23' : 'h12', timeZone: 'UTC',

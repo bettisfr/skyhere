@@ -9,7 +9,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.FutureTask;
 import java.net.URLEncoder;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -30,14 +30,21 @@ public final class OpenMeteo {
     public static JSONObject forecast(double latitude, double longitude) throws Exception {
         // The regional model covers Italy and surrounding land, and only provides three days.
         boolean nearItaly = latitude >= 35.4 && latitude <= 47.2 && longitude >= 6.5 && longitude <= 19.0;
-        CompletableFuture<JSONObject> best = request(latitude, longitude, "best_match", FORECAST_DAYS);
-        CompletableFuture<JSONObject> ecmwf = request(latitude, longitude, "ecmwf_ifs", FORECAST_DAYS);
-        CompletableFuture<JSONObject> regional = nearItaly
+        FutureTask<JSONObject> best = request(latitude, longitude, "best_match", FORECAST_DAYS);
+        FutureTask<JSONObject> ecmwf = request(latitude, longitude, "ecmwf_ifs", FORECAST_DAYS);
+        FutureTask<JSONObject> regional = nearItaly
                 ? request(latitude, longitude, "italia_meteo_arpae_icon_2i", 3)
-                : CompletableFuture.completedFuture(null);
-        JSONObject bestMatch = best.join();
-        JSONObject global = ecmwf.join();
-        JSONObject local = regional.join();
+                : null;
+        JSONObject bestMatch, global, local;
+        try {
+            bestMatch = best.get();
+            global = ecmwf.get();
+            local = regional == null ? null : regional.get();
+        } finally {
+            best.cancel(true);
+            ecmwf.cancel(true);
+            if (regional != null) regional.cancel(true);
+        }
         if (bestMatch == null && global == null) throw new IOException("Open-Meteo forecast unavailable");
         JSONObject forecast = bestMatch != null ? bestMatch : global;
         if (global != null && bestMatch != null) {
@@ -64,8 +71,8 @@ public final class OpenMeteo {
         return forecast;
     }
 
-    private static CompletableFuture<JSONObject> request(double latitude, double longitude, String model, int days) {
-        return CompletableFuture.supplyAsync(() -> {
+    private static FutureTask<JSONObject> request(double latitude, double longitude, String model, int days) {
+        FutureTask<JSONObject> task = new FutureTask<>(() -> {
             try {
                 JSONObject forecast = read("https://api.open-meteo.com/v1/forecast?latitude=" + latitude
                         + "&longitude=" + longitude + "&timezone=auto&timeformat=unixtime&forecast_days=" + days
@@ -78,7 +85,9 @@ public final class OpenMeteo {
                 android.util.Log.w("MeteoLocale", "Forecast model unavailable: " + model, error);
             }
             return null;
-        }, Background.IO);
+        });
+        Background.IO.execute(task);
+        return task;
     }
 
     private static void formatForecastTimes(JSONObject forecast) throws org.json.JSONException {

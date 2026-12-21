@@ -57,13 +57,33 @@ public final class IssAlerts extends BroadcastReceiver {
         stopJobIfDisabled(context);
     }
 
-    /** Whether any ISS, eclipse or transit alert is on. */
+    /** Whether any of the astronomical alerts is enabled. */
     public static boolean anyEnabled(Context context) {
-        return option(context) != 0 || AstronomyEventAlerts.anyEnabled(context);
+        return option(context) != 0 || AstronomyEventAlerts.anyEnabled(context) || CalendarEventAlerts.anyEnabled(context);
     }
 
     static void stopJobIfDisabled(Context context) {
-        if (!anyEnabled(context)) context.getSystemService(JobScheduler.class).cancel(JOB);
+        if (anyEnabled(context)) return;
+        JobScheduler scheduler = context.getSystemService(JobScheduler.class);
+        scheduler.cancel(JOB);
+        scheduler.cancel(JOB + 1);
+    }
+
+    private static void ensurePeriodicSchedule(Context context) {
+        JobScheduler scheduler = context.getSystemService(JobScheduler.class);
+        if (scheduler.getPendingJob(JOB) == null) {
+            scheduler.schedule(new JobInfo.Builder(JOB, new ComponentName(context, IssAlertRefresh.class))
+                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                    .setPeriodic(12 * 60 * 60 * 1000L).setPersisted(true).build());
+        }
+    }
+
+    /** Local calendar alarms can be rebuilt even when the device has no network connection. */
+    static void refreshSoon(Context context) {
+        if (!anyEnabled(context) || settings(context).getString("lat", "").isEmpty()) return;
+        ensurePeriodicSchedule(context);
+        context.getSystemService(JobScheduler.class).schedule(new JobInfo.Builder(JOB + 1,
+                new ComponentName(context, IssAlertRefresh.class)).build());
     }
 
     /** Remembers the forecast place and reschedules the ISS, eclipse and transit alerts for it. */
@@ -72,24 +92,21 @@ public final class IssAlerts extends BroadcastReceiver {
         Context app = context.getApplicationContext();
         SharedPreferences prefs = settings(app);
         if (!Double.toString(lat).equals(prefs.getString("lat", ""))
-                || !Double.toString(lon).equals(prefs.getString("lon", ""))) {
+                || !Double.toString(lon).equals(prefs.getString("lon", ""))
+                || !zone.equals(prefs.getString("zone", ""))) {
             cancelPasses(app);
             AstronomyEventAlerts.cancelAll(app);
+            CalendarEventAlerts.cancelAll(app);
         }
         prefs.edit().putString("lat", Double.toString(lat)).putString("lon", Double.toString(lon))
                 .putString("elevation", Double.toString(Double.isFinite(elevation) ? elevation : 0))
                 .putString("zone", zone).putString("place", place).apply();
-        JobScheduler scheduler = app.getSystemService(JobScheduler.class);
-        if (scheduler.getPendingJob(JOB) == null) {
-            scheduler.schedule(new JobInfo.Builder(JOB, new ComponentName(app, IssAlertRefresh.class))
-                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                    .setPeriodic(12 * 60 * 60 * 1000L).setPersisted(true).build());
-        }
+        ensurePeriodicSchedule(app);
         WORKER.execute(() -> {
             try {
                 refresh(app);
-            } catch (IOException error) {
-                android.util.Log.w("SkyHere", "ISS alerts could not be refreshed", error);
+            } catch (Exception error) {
+                android.util.Log.w("SkyHere", "Astronomy alerts could not be refreshed", error);
             }
         });
     }
@@ -100,17 +117,20 @@ public final class IssAlerts extends BroadcastReceiver {
         int option = option(context);
         String lat = prefs.getString("lat", "");
         String lon = prefs.getString("lon", "");
+        String zone = prefs.getString("zone", "UTC");
         if (!anyEnabled(context) || lat.isEmpty() || lon.isEmpty()) return;
         double latitude = Double.parseDouble(lat);
         double longitude = Double.parseDouble(lon);
         Instant now = Instant.now();
+        CalendarEventAlerts.refresh(context, latitude, longitude, now);
         AstronomyEventAlerts.refresh(context, latitude, longitude, now);
         if (option == 0) return;
         double elevation = Double.parseDouble(prefs.getString("elevation", "0"));
         List<IssPasses.Pass> passes = IssPasses.upcoming(context, latitude, longitude, elevation, now);
         synchronized (IssAlerts.class) {
             if (option != option(context) || !lat.equals(prefs.getString("lat", ""))
-                    || !lon.equals(prefs.getString("lon", ""))) return;
+                    || !lon.equals(prefs.getString("lon", ""))
+                    || !zone.equals(prefs.getString("zone", "UTC"))) return;
             cancelPasses(context);
             long nowMillis = System.currentTimeMillis();
             long shownRise = prefs.getLong("shownRise", 0);
@@ -180,11 +200,15 @@ public final class IssAlerts extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
         context = SkyLanguage.withPreference(context);
         if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())
-                || AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED.equals(intent.getAction())) {
-            if (!anyEnabled(context)) return;
-            context.getSystemService(JobScheduler.class).schedule(new JobInfo.Builder(JOB + 1,
-                    new ComponentName(context, IssAlertRefresh.class))
-                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).build());
+                || Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) {
+            WeatherAlerts.updateSchedule(context);
+            EarthquakeAlertCheck.updateSchedule(context);
+            AuroraAlerts.updateSchedule(context);
+            refreshSoon(context);
+            return;
+        }
+        if (AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED.equals(intent.getAction())) {
+            refreshSoon(context);
             return;
         }
         int id = intent.getIntExtra("id", -1);
@@ -194,19 +218,36 @@ public final class IssAlerts extends BroadcastReceiver {
         if (Build.VERSION.SDK_INT >= 33
                 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
         long minutes = (intent.getLongExtra("rise", 0) - now + 59) / 60;
+        String calendarKind = intent.getStringExtra(CalendarEventAlerts.KIND);
+        if (calendarKind != null) {
+            CalendarEventAlerts.show(context, intent, CalendarEventAlerts.Kind.valueOf(calendarKind));
+            return;
+        }
         String kind = intent.getStringExtra(AstronomyEventAlerts.KIND);
         if (kind != null) {
             AstronomyEventAlerts.show(context, intent, AstronomyEventAlerts.Kind.valueOf(kind), minutes);
             return;
         }
-        if (option(context) == 0) return;
-        String message = minutes > 0 ? context.getResources().getQuantityString(R.plurals.iss_alert_soon, (int) minutes, minutes)
-                : context.getString(R.string.iss_alert_now);
-        Intent destination = destination(context, intent).putExtra("openIssAlerts", true)
-                .putExtra(TRACK, intent.getDoubleArrayExtra(TRACK));
-        post(context, CHANNEL, R.string.iss_alerts, id, context.getString(R.string.iss_alerts), message,
-                destination, intent);
-        remember(context, "shownRise", intent.getLongExtra("rise", 0));
+        synchronized (IssAlerts.class) {
+            long start = intent.getLongExtra("rise", 0);
+            if (option(context) == 0 || !matchesPlace(context, intent)
+                    || start <= settings(context).getLong("shownRise", 0)) return;
+            String message = minutes > 0 ? context.getResources().getQuantityString(R.plurals.iss_alert_soon, (int) minutes, minutes)
+                    : context.getString(R.string.iss_alert_now);
+            Intent destination = destination(context, intent).putExtra("openIssAlerts", true)
+                    .putExtra(TRACK, intent.getDoubleArrayExtra(TRACK));
+            post(context, CHANNEL, R.string.iss_alerts, id, context.getString(R.string.iss_alerts), message,
+                    destination, intent);
+            remember(context, "shownRise", start);
+        }
+    }
+
+    static boolean matchesPlace(Context context, Intent alarm) {
+        double[] observer = alarm.getDoubleArrayExtra(OBSERVER);
+        SharedPreferences prefs = settings(context);
+        return observer != null && observer.length >= 2 && prefs.getString("zone", "UTC").equals(alarm.getStringExtra(TIME_ZONE))
+                && observer[0] == Double.parseDouble(prefs.getString("lat", "NaN"))
+                && observer[1] == Double.parseDouble(prefs.getString("lon", "NaN"));
     }
 
     /** Records the start of the latest event alerted under {@code key}, so rescheduling does not alert it again. */
@@ -234,8 +275,12 @@ public final class IssAlerts extends BroadcastReceiver {
         if (start != 0) destination.setData(android.net.Uri.parse("skyhere:iss/" + id + "/" + start));
         PendingIntent open = PendingIntent.getActivity(context, id, destination,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        manager.notify(id, new Notification.Builder(context, channel)
+        Notification.Builder notification = new Notification.Builder(context, channel)
                 .setSmallIcon(R.drawable.ic_weather_notification).setContentTitle(title)
-                .setContentText(message).setContentIntent(open).setAutoCancel(true).build());
+                .setContentText(message).setContentIntent(open).setAutoCancel(true);
+        if (alarm.hasExtra(CalendarEventAlerts.KIND)) {
+            notification.setStyle(new Notification.BigTextStyle().bigText(message).setBigContentTitle(title));
+        }
+        manager.notify(id, notification.build());
     }
 }

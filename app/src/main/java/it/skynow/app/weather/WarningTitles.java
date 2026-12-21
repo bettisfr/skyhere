@@ -47,6 +47,10 @@ public final class WarningTitles {
             case "high temperature warning": return R.string.warning_hazard_high_temperature;
             case "low temperature warning": return R.string.warning_hazard_low_temperature;
             case "coastal event warning": return R.string.warning_hazard_coastal_event;
+            case "hydrogeological risk warning": return R.string.warning_hazard_hydrogeological;
+            case "river flooding warning": return R.string.warning_hazard_river_flooding;
+            case "snow warning": return R.string.warning_hazard_snow;
+            case "ice warning": return R.string.warning_hazard_ice;
             case "flooding warning": return R.string.warning_hazard_flooding;
             default: return 0;
         }

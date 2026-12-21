@@ -139,6 +139,13 @@
             <LinearLayout style="@style/SettingsSection">
 
                 <it.skynow.app.ui.SettingRow
+                    android:id="@+id/setting_weather_alerts"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowTitle="@string/weather_alerts"
+                    app:showArrow="true" />
+
+                <it.skynow.app.ui.SettingRow
                     android:id="@+id/setting_iss"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -164,6 +171,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:rowTitle="@string/transit_alerts"
+                    app:showArrow="true" />
+
+                <it.skynow.app.ui.SettingRow
+                    android:id="@+id/setting_calendar_alerts"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowTitle="@string/calendar_event_alerts"
                     app:showArrow="true" />
 
                 <it.skynow.app.ui.SettingRow

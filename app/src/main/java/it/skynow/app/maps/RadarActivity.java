@@ -187,6 +187,11 @@ public final class RadarActivity extends Activity {
             }
             if (layer == Layer.DAY_NIGHT || layer == Layer.TIME_ZONES) {
                 result.put("mode", layer == Layer.TIME_ZONES ? "zones" : "light");
+                String clockPlaces = options.getStringExtra("clockPlaces");
+                if (layer == Layer.TIME_ZONES && clockPlaces != null) {
+                    result.put("clockPlaces", new org.json.JSONArray(clockPlaces));
+                    result.put("clockPlaceId", options.getLongExtra("clockPlaceId", 0));
+                }
                 result.put("mapLabel", getString(layer == Layer.TIME_ZONES ? R.string.time_zones_map : R.string.day_night_map));
                 result.put("day", getString(R.string.day_night_legend_day));
                 result.put("twilight", getString(R.string.day_night_legend_twilight));

@@ -95,20 +95,13 @@ public final class MeteoAlarm {
         }
     }
 
-    public static final class Warning {
-        public final String area, event, code;
-        public final Instant start, expires;
+    public static final class Warning extends WeatherWarning {
+        public final String code;
 
         Warning(String area, String event, String code, Instant start, Instant expires) {
-            this.area = area;
-            this.event = event;
+            super(area, event, "MeteoAlarm", "https://meteoalarm.org/"
+                    + (code.isEmpty() ? "?region=IT" : "?geocode=EMMA_ID:" + code), start, expires);
             this.code = code;
-            this.start = start;
-            this.expires = expires;
-        }
-
-        public String url() {
-            return "https://meteoalarm.org/" + (code.isEmpty() ? "?region=IT" : "?geocode=EMMA_ID:" + code);
         }
     }
 }

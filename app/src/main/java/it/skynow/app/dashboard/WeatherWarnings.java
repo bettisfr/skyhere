@@ -15,7 +15,10 @@ import it.skynow.app.ui.SignalColors;
 import it.skynow.app.ui.SkyViews;
 import it.skynow.app.weather.MeteoAlarm;
 import it.skynow.app.weather.WarningTitles;
+import it.skynow.app.weather.WeatherWarning;
+import it.skynow.app.weather.RegionalWarnings;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -31,7 +34,8 @@ final class WeatherWarnings {
     private final WeatherTab.Host host;
     private final Handler main = new Handler(Looper.getMainLooper());
     private LinearLayout regionalWarnings;
-    private List<MeteoAlarm.Warning> warnings = List.of();
+    private List<WeatherWarning> warnings = List.of();
+    private Request requested;
     private long warningsAttempt;
     private boolean warningsLoading;
     private Instant nextWarningChange;
@@ -62,23 +66,55 @@ final class WeatherWarnings {
         warningsAttempt = 0;
     }
 
+    private record Request(String region, double latitude, double longitude, LocalDate date) {
+        boolean sameLocation(Request other) {
+            return other != null && region.equals(other.region)
+                    && latitude == other.latitude && longitude == other.longitude;
+        }
+    }
+
+    private Request selection() {
+        if (!host.inItaly() || host.selectedRegion().isEmpty()) return null;
+        String region = MeteoAlarm.regionKey(host.selectedRegion());
+        boolean umbria = region.equals("umbria");
+        return new Request(region, umbria ? host.selectedLatitude() : 0,
+                umbria ? host.selectedLongitude() : 0, LocalDate.now(ITALY));
+    }
+
+    private List<WeatherWarning> fetch(Request request) {
+        try {
+            return RegionalWarnings.fetch(request.region, request.latitude, request.longitude, request.date).warnings();
+        } catch (Exception error) {
+            android.util.Log.w("MeteoAlarm", "Warning feed unavailable", error);
+            return null;
+        }
+    }
+
     void refresh() {
+        Request selected = selection();
+        if (selected == null) {
+            requested = null;
+            warningsLoading = false;
+            warnings = List.of();
+            if (regionalWarnings != null) regionalWarnings.removeAllViews();
+            return;
+        }
         long elapsed = SystemClock.elapsedRealtime();
-        if (!host.inItaly() || host.selectedRegion().isEmpty() || warningsLoading
-                || (warningsAttempt != 0 && elapsed - warningsAttempt < REFRESH_INTERVAL_MS)) return;
+        if (selected.equals(requested)) {
+            if (warningsLoading || (warningsAttempt != 0 && elapsed - warningsAttempt < REFRESH_INTERVAL_MS)) return;
+        } else if (!selected.sameLocation(requested)) {
+            warnings = List.of();
+        }
+        boolean changed = !selected.equals(requested);
+        requested = selected;
+        if (changed) render(Instant.now());
         warningsAttempt = elapsed;
         warningsLoading = true;
-        CompletableFuture.supplyAsync(() -> {
-            try {
-                return MeteoAlarm.warnings();
-            } catch (Exception error) {
-                android.util.Log.w("MeteoAlarm", "Warning feed unavailable", error);
-                return null;
-            }
-        }, Background.IO).thenAccept(result -> main.post(() -> {
-            if (activity.isDestroyed()) return;
+        CompletableFuture.supplyAsync(() -> fetch(selected), Background.IO).thenAccept(result -> main.post(() -> {
+            if (activity.isDestroyed() || requested != selected) return;
             warningsLoading = false;
-            warnings = result == null ? List.of() : result;
+            // Keep the last valid bulletin until its own expiry when the feed temporarily fails.
+            if (result != null) warnings = result;
             render(Instant.now());
         }));
     }
@@ -88,13 +124,12 @@ final class WeatherWarnings {
         nextWarningChange = null;
         if (regionalWarnings == null) return;
         regionalWarnings.removeAllViews();
-        if (!host.inItaly() || host.selectedRegion().isEmpty()) return;
-        String region = MeteoAlarm.regionKey(host.selectedRegion());
+        if (requested == null || !requested.equals(selection())) return;
         Formats formats = host.formats();
         DateTimeFormatter validity = DateTimeFormatter.ofPattern("EEE d MMM, " + (formats.clock24 ? "HH:mm" : "h:mm a"), formats.appLocale())
                 .withZone(ITALY);
-        for (MeteoAlarm.Warning warning : warnings) {
-            if (!MeteoAlarm.regionKey(warning.area).equals(region) || !now.isBefore(warning.expires)) continue;
+        for (WeatherWarning warning : warnings) {
+            if (!now.isBefore(warning.expires)) continue;
             boolean active = !now.isBefore(warning.start);
             Instant change = active ? warning.expires : warning.start;
             if (nextWarningChange == null || change.isBefore(nextWarningChange)) {
@@ -112,7 +147,7 @@ final class WeatherWarnings {
                 ((LinearLayout) banner.findViewById(R.id.warning_title_row)).addView(views.nowBadge(), badgeSize);
             }
             ((TextView) banner.findViewById(R.id.warning_details)).setText(activity.getString(R.string.regional_warning_validity,
-                    warning.area, validity.format(warning.start), validity.format(warning.expires)));
+                    warning.area, validity.format(warning.start), validity.format(warning.expires), warning.source));
             banner.setOnClickListener(v -> activity.startActivity(new Intent(Intent.ACTION_VIEW,
                     Uri.parse(warning.url()))));
             regionalWarnings.addView(banner);

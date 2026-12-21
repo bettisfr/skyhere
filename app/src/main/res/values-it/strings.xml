@@ -270,7 +270,7 @@
     <string name="phone_direction_unavailable">Sensore di orientamento non disponibile</string>
     <string name="phone_direction_reading">Azimut %1$s · Elevazione %2$d°</string>
     <string name="phone_direction_magnetic">Azimut magnetico %1$s · Elevazione %2$d°</string>
-    <string name="regional_warning_validity">%1$s · %2$s – %3$s · MeteoAlarm</string>
+    <string name="regional_warning_validity">%1$s · %2$s – %3$s · %4$s</string>
     <bool name="translate_warning_titles">true</bool>
     <string name="warning_title">Allerta %1$s per %2$s</string>
     <string name="warning_level_yellow">gialla</string>
@@ -284,6 +284,11 @@
     <string name="warning_hazard_high_temperature">temperature elevate</string>
     <string name="warning_hazard_low_temperature">temperature basse</string>
     <string name="warning_hazard_coastal_event">fenomeni costieri</string>
+    <string name="warning_hazard_hydrogeological">rischio idrogeologico</string>
+    <string name="warning_hazard_river_flooding">piene dei fiumi</string>
+    <string name="warning_hazard_snow">neve</string>
+    <string name="warning_hazard_ice">ghiaccio e gelo</string>
+    <string name="warning_umbria_credit">Allerte meteo · Protezione Civile Umbria</string>
     <string name="warning_hazard_flooding">alluvioni</string>
     <string name="aurora">Aurora</string>
     <string name="aurora_map">Mappa aurora</string>
@@ -609,4 +614,23 @@
     <string name="weather_webcams_loading">Caricamento webcam…</string>
     <string name="weather_webcams_unavailable">Webcam non disponibili, controlla la connessione</string>
     <string name="weather_webcams_italy">Italia</string>
+    <string name="weather_alerts">Allerte meteo</string>
+    <string name="weather_alert_off">Disattivate</string>
+    <string name="weather_alert_yellow">Gialla e superiori</string>
+    <string name="weather_alert_orange">Arancione e superiori</string>
+    <string name="weather_alert_red">Solo rossa</string>
+    <string name="calendar_event_alerts">Eventi solari e orbitali</string>
+    <string name="shortest_day">Giorno più corto</string>
+    <string name="longest_day">Giorno più lungo</string>
+    <string name="earliest_sunrise">Alba più anticipata</string>
+    <string name="latest_sunrise">Alba più posticipata</string>
+    <string name="earliest_sunset">Tramonto più anticipato</string>
+    <string name="latest_sunset">Tramonto più posticipato</string>
+    <string name="lunar_perigee">Perigeo lunare</string>
+    <string name="lunar_apogee">Apogeo lunare</string>
+    <string name="earth_perihelion">Perielio terrestre</string>
+    <string name="earth_aphelion">Afelio terrestre</string>
+    <string name="calendar_daylight">Dì %1$d h %2$02d min</string>
+    <string name="shortest_day_solstice">Giorno più corto · Solstizio d’inverno</string>
+    <string name="longest_day_solstice">Giorno più lungo · Solstizio d’estate</string>
 </resources>
