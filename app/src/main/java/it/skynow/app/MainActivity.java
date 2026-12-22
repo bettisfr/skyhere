@@ -30,7 +30,6 @@ import android.os.Bundle;
 import android.graphics.Color;
 import android.view.Gravity;
 import android.view.MotionEvent;
-import android.view.ViewConfiguration;
 import android.view.View;
 import android.widget.*;
 import org.json.JSONObject;
@@ -44,7 +43,6 @@ import java.util.concurrent.ExecutorService;
 public final class MainActivity extends Activity {
     private static final int LOCATION_PERMISSION = 1;
     private static final int ASTRONOMY_NOTIFICATION_PERMISSION = 2;
-    private static final int REFRESH_PULL_DP = 72;
     private SkyViews views;
     private Formats formats;
     private EarthquakeTab earthquakes;
@@ -54,12 +52,15 @@ public final class MainActivity extends Activity {
     private final ExecutorService network = Executors.newFixedThreadPool(3);
     private LinearLayout page;
     private ScrollView scroll;
-    private ProgressBar refreshIndicator;
     private boolean manualRefresh;
-    private boolean canPullToRefresh;
-    private boolean pullingToRefresh;
-    private float pullStartX;
-    private float pullStartY;
+    private final PullToRefresh pullToRefresh = new PullToRefresh(new PullToRefresh.Host() {
+        @Override public boolean canRefresh() { return day < 0 && !choosingLocation && !phoneLocation.isFinding(); }
+        @Override public boolean isLoading() { return forecastLoader.isLoading(); }
+        @Override public void refresh() {
+            dashboardOffsets[dashboardTab.ordinal()] = 0;
+            currentLocation(true, true);
+        }
+    });
     private JSONObject data;
     private final CurrentPlace location = new CurrentPlace();
     private static final int SETTINGS_REQUEST = 403;
@@ -334,7 +335,7 @@ public final class MainActivity extends Activity {
         phoneLocation.cancel();
         manualRefresh = false;
         if (manual && data != null) {
-            if (refreshIndicator != null) refreshIndicator.setVisibility(View.GONE);
+            pullToRefresh.showRefreshing(false);
             Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
             return;
         }
@@ -430,10 +431,7 @@ public final class MainActivity extends Activity {
             weather.resetRefreshThrottles();
             if (dashboardTab == DashboardTab.SKY) astronomy.resetRefreshThrottles();
         }
-        if (refreshIndicator != null) {
-            refreshIndicator.setAlpha(1f);
-            refreshIndicator.setVisibility(manual ? View.VISIBLE : View.GONE);
-        }
+        pullToRefresh.showRefreshing(manual);
         double lat = location.latitude();
         double lon = location.longitude();
         forecastLoader.request(lat, lon, data, result -> {
@@ -468,7 +466,7 @@ public final class MainActivity extends Activity {
             }
         }, () -> {
             manualRefresh = false;
-            if (refreshIndicator != null) refreshIndicator.setVisibility(View.GONE);
+            pullToRefresh.showRefreshing(false);
             if (manual && !choosingLocation) {
                 Toast.makeText(this, R.string.forecast_unavailable, Toast.LENGTH_SHORT).show();
             }
@@ -481,54 +479,8 @@ public final class MainActivity extends Activity {
     }
 
     @Override public boolean dispatchTouchEvent(MotionEvent event) {
-        switch (event.getActionMasked()) {
-            case MotionEvent.ACTION_DOWN:
-                astronomy.setPendingEventSection(null);
-                canPullToRefresh = day < 0 && !choosingLocation && refreshIndicator != null
-                        && !forecastLoader.isLoading() && !phoneLocation.isFinding()
-                        && !scroll.canScrollVertically(-1);
-                pullStartX = event.getX();
-                pullStartY = event.getY();
-                break;
-            case MotionEvent.ACTION_MOVE:
-                if (!canPullToRefresh && !pullingToRefresh) break;
-                float dx = Math.abs(event.getX() - pullStartX);
-                float dy = event.getY() - pullStartY;
-                int slop = ViewConfiguration.get(this).getScaledTouchSlop();
-                if (!pullingToRefresh) {
-                    if (forecastLoader.isLoading() || scroll.canScrollVertically(-1) || dy < -slop
-                            || (dx > slop && dx >= dy)) {
-                        canPullToRefresh = false;
-                        break;
-                    }
-                    if (dy <= slop) break;
-                    pullingToRefresh = true;
-                    MotionEvent cancel = MotionEvent.obtain(event);
-                    cancel.setAction(MotionEvent.ACTION_CANCEL);
-                    super.dispatchTouchEvent(cancel);
-                    cancel.recycle();
-                }
-                refreshIndicator.setAlpha(Math.max(0f, Math.min(1f, dy / views.dp(REFRESH_PULL_DP))));
-                refreshIndicator.setVisibility(View.VISIBLE);
-                return true;
-            case MotionEvent.ACTION_POINTER_DOWN:
-            case MotionEvent.ACTION_CANCEL:
-            case MotionEvent.ACTION_UP:
-                canPullToRefresh = false;
-                if (!pullingToRefresh) break;
-                pullingToRefresh = false;
-                if (event.getActionMasked() == MotionEvent.ACTION_UP && !forecastLoader.isLoading()
-                        && event.getY() - pullStartY >= views.dp(REFRESH_PULL_DP)) {
-                    dashboardOffsets[dashboardTab.ordinal()] = 0;
-                    currentLocation(true, true);
-                } else {
-                    refreshIndicator.setVisibility(View.GONE);
-                }
-                return true;
-            default:
-                break;
-        }
-        return super.dispatchTouchEvent(event);
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) astronomy.setPendingEventSection(null);
+        return pullToRefresh.onTouch(event, super::dispatchTouchEvent) || super.dispatchTouchEvent(event);
     }
 
     private void layout() {
@@ -538,8 +490,6 @@ public final class MainActivity extends Activity {
         earthquakes.detach();
         tools.detach();
         locationPicker.detach();
-        canPullToRefresh = false;
-        pullingToRefresh = false;
         boolean dashboard = data != null && !choosingLocation;
         View screen;
         if (day >= 0 && !choosingLocation) {
@@ -562,8 +512,7 @@ public final class MainActivity extends Activity {
         scroll = screen.findViewById(R.id.page_scroll);
         page = screen.findViewById(R.id.page);
         // The refresh indicator is for a shown forecast only.
-        refreshIndicator = dashboard ? screen.findViewById(R.id.refresh_indicator) : null;
-        if (refreshIndicator != null) refreshIndicator.setVisibility(manualRefresh ? View.VISIBLE : View.GONE);
+        pullToRefresh.attach(scroll, dashboard ? screen.findViewById(R.id.refresh_indicator) : null, manualRefresh);
         setContentView(screen);
         updateAppBackCallback();
     }
@@ -740,10 +689,4 @@ public final class MainActivity extends Activity {
 
     private static int length(JSONObject data) { return ForecastSeries.length(data); }
     private static String at(JSONObject data, String key, int index) { return ForecastSeries.text(data, key, index); }
-
-    private TextView title(String text) {
-        TextView title = views.sectionTitle(text);
-        page.addView(title);
-        return title;
-    }
 }
