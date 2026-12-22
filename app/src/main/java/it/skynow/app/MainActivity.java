@@ -189,8 +189,17 @@ public final class MainActivity extends Activity {
     /** Events need only the place and its time zone, which the notification carries. */
     private void showEventsWithoutForecast(NotificationTarget target) {
         double[] observer = target.observer();
-        if (observer != null && observer.length == 2) location.observeFrom(observer[0], observer[1]);
+        if (observer != null && observer.length == 2) {
+            String name = target.place() == null || target.place().isEmpty() ? location.name() : target.place();
+            location.select(new SelectedPlace(0, name, observer[0], observer[1], "", ""), location.notice());
+        }
         astronomy.setNotificationZone(target.zone());
+        // Without a position on its way, the forecast has to be asked for this place.
+        if (phoneLocation.isFinding()) showEventsPage();
+        else load();
+    }
+
+    private void showEventsPage() {
         layout();
         page.addView(placeTitle());
         astronomy.attachEvents(page, scroll, location.latitude(), location.longitude(), location.name());
@@ -260,7 +269,10 @@ public final class MainActivity extends Activity {
                 weather.refreshWarnings();
                 weather.renderWarnings(Instant.now());
                 earthquakes.refresh();
-                if (!gps) getPreferences(MODE_PRIVATE).edit().putString("countryCode", found.country()).apply();
+                SelectedPlace saved = SelectedPlace.read(getPreferences(MODE_PRIVATE));
+                if (!gps && saved.latitude() == lat && saved.longitude() == lon) {
+                    getPreferences(MODE_PRIVATE).edit().putString("countryCode", found.country()).apply();
+                }
             }
             if (location.namesPhone(found)) {
                 // The forecast may have been saved for alerts before the new place had a name.
@@ -299,7 +311,9 @@ public final class MainActivity extends Activity {
 
     private void fallbackLocation(String reason) {
         phoneLocation.cancel();
-        location.select(SelectedPlace.read(getPreferences(MODE_PRIVATE)), reason);
+        // The events of a notification stay on the place they were announced for.
+        if (astronomy.notificationZone() != null) location.setNotice(reason);
+        else location.select(SelectedPlace.read(getPreferences(MODE_PRIVATE)), reason);
         load();
     }
 
@@ -331,6 +345,9 @@ public final class MainActivity extends Activity {
             showCachedForecast(cache);
             ScrollView target = scroll;
             if (offset > 0) target.post(() -> target.scrollTo(0, offset));
+        } else if (astronomy.notificationZone() != null) {
+            if (location.fromPhone()) astronomy.setNotificationZone(ZoneId.systemDefault());
+            showEventsPage();
         } else {
             layout();
             page.addView(placeTitle());
@@ -425,7 +442,13 @@ public final class MainActivity extends Activity {
             if (manual && !choosingLocation) {
                 Toast.makeText(this, R.string.forecast_unavailable, Toast.LENGTH_SHORT).show();
             }
-            if (refreshing || choosingLocation || astronomy.notificationZone() != null) return;
+            if (refreshing || choosingLocation) return;
+            if (astronomy.notificationZone() != null) {
+                // Keep the events, under the place's name, and offer to try again.
+                page.addView(views.styled(R.style.SkyText_Caption_Muted, getString(R.string.forecast_unavailable)), 1);
+                page.addView(views.button(getString(R.string.retry), this::load), 2);
+                return;
+            }
             layout();
             page.addView(placeTitle());
             page.addView(views.label(getString(R.string.forecast_unavailable), 20, views.ink));
@@ -576,6 +599,7 @@ public final class MainActivity extends Activity {
 
     private void selectLocation(JSONObject item) {
         phoneLocation.cancel();
+        astronomy.setNotificationZone(null);
         SelectedPlace selected = SelectedPlace.from(item);
         location.select(selected, null);
         selected.save(getPreferences(MODE_PRIVATE));

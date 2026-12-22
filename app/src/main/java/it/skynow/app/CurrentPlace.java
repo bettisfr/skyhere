@@ -77,10 +77,8 @@ final class CurrentPlace {
         phoneWeather = null;
     }
 
-    /** Moves to the observer of a notification, before any forecast is loaded. */
-    void observeFrom(double latitude, double longitude) {
-        this.latitude = latitude;
-        this.longitude = longitude;
+    void setNotice(String notice) {
+        this.notice = notice;
     }
 
     void setPhoneWeather(JSONObject weather) {
