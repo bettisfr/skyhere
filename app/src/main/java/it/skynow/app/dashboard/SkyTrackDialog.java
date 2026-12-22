@@ -55,7 +55,9 @@ final class SkyTrackDialog {
             double north = -phoneRotation[5];
             double horizontal = Math.hypot(east, north);
             double altitudeAngle = Math.toDegrees(Math.atan2(-phoneRotation[8], horizontal));
-            double heading = Math.toDegrees(Math.atan2(east, north));
+            // Lying flat, the camera faces no direction: the top of the phone tells where it would point once raised.
+            boolean flat = altitudeAngle < -75;
+            double heading = Math.toDegrees(flat ? Math.atan2(phoneRotation[1], phoneRotation[4]) : Math.atan2(east, north));
             boolean trueNorth = Double.isFinite(magneticDeclination);
             if (trueNorth) heading += magneticDeclination;
             boolean unreliable = event.accuracy == SensorManager.SENSOR_STATUS_UNRELIABLE;
@@ -68,7 +70,7 @@ final class SkyTrackDialog {
             long elevation = Math.round(altitudeAngle);
             long azimuth = Math.floorMod(Math.round(heading), 360);
             boolean lowAccuracy = unreliable || event.accuracy == SensorManager.SENSOR_STATUS_ACCURACY_LOW;
-            String direction = unreliable || Math.abs(elevation) == 90 ? "—" : azimuth + "° " + widgets.compassDirection(azimuth);
+            String direction = unreliable || elevation == 90 ? "—" : azimuth + "° " + widgets.compassDirection(azimuth);
             String reading = activity.getString(trueNorth ? R.string.phone_direction_reading : R.string.phone_direction_magnetic,
                     direction, elevation);
             if (lowAccuracy) reading += "\n" + activity.getString(R.string.phone_compass_low_accuracy);
@@ -200,10 +202,11 @@ final class SkyTrackDialog {
         startPhoneOrientation();
     }
 
+    /** The sky chart of a daily track or an ISS pass; {@code body} is what moves along it. */
     void addSkyTrack(LinearLayout panel, List<? extends SkyTrajectory.Point> points, SkyTrajectory.Point start,
                              SkyTrajectory.Point peak, SkyTrajectory.Point end, SkyTrajectory.Point now,
-                             SkyTrajectory.Point brightest) {
-        addSkyChart(panel, points, start, peak, end, now, brightest);
+                             SkyTrajectory.Point brightest, String body) {
+        addSkyChart(panel, points, start, peak, end, now, brightest, body);
         addSkyTrackLegendItem(panel, activity.getString(R.string.sky_track_now), activity.getColor(SkyTrack.NOW_COLOR_RES), 10);
     }
 
@@ -213,8 +216,8 @@ final class SkyTrackDialog {
      */
     void addEventTrack(LinearLayout panel, SkyEventPath path, String[] bodies, ZoneId zone, LocalDate date) {
         SkyTrajectory.Point now = path.during(Instant.now().getEpochSecond());
-        addSkyChart(panel, path.points, path.start, path.best, path.end, now, null);
-        aimedSkyTrack.setCompanion(path.companionPoints, path.companion);
+        addSkyChart(panel, path.points, path.start, path.best, path.end, now, null, path.body);
+        aimedSkyTrack.setCompanion(path.companionPoints, path.companion, path.companionBody);
         // Most events are days away: explain the live marker only when it is on the chart.
         if (now != null) {
             addSkyTrackLegendItem(panel, activity.getString(R.string.sky_track_now), activity.getColor(SkyTrack.NOW_COLOR_RES), 10);
@@ -238,11 +241,11 @@ final class SkyTrackDialog {
 
     private void addSkyChart(LinearLayout panel, List<? extends SkyTrajectory.Point> points, SkyTrajectory.Point start,
                              SkyTrajectory.Point peak, SkyTrajectory.Point end, SkyTrajectory.Point now,
-                             SkyTrajectory.Point brightest) {
+                             SkyTrajectory.Point brightest, String body) {
         String[] cardinal = {widgets.compassDirection(0), widgets.compassDirection(90), widgets.compassDirection(180), widgets.compassDirection(270)};
         activity.getLayoutInflater().inflate(R.layout.sky_track_details, panel, true);
         skyTrackCoordinates = panel.findViewById(R.id.track_now);
-        aimedSkyTrack = new SkyTrack(activity, points, start, peak, end, now, brightest, cardinal);
+        aimedSkyTrack = new SkyTrack(activity, points, start, peak, end, now, brightest, cardinal, body);
         int chartSize = Math.min(380, activity.getResources().getConfiguration().screenWidthDp - 52);
         ((android.widget.FrameLayout) panel.findViewById(R.id.track_chart)).addView(aimedSkyTrack,
                 new android.widget.FrameLayout.LayoutParams(-1, views.dp(chartSize)));

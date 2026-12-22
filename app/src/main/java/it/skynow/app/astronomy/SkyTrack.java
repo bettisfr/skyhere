@@ -12,6 +12,7 @@ import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.view.View;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public final class SkyTrack extends View {
@@ -21,9 +22,20 @@ public final class SkyTrack extends View {
     public static final int BRIGHTEST_COLOR_RES = R.color.signal_purple;
     public static final int NOW_COLOR_RES = R.color.signal_blue;
     public static final int COMPANION_COLOR_RES = R.color.signal_purple;
+    /** The space station, as what moves along a path. */
+    public static final String ISS = DiagramBodies.ISS;
     private static final float MAX_ZOOM = 4;
     private static final float EVENT_MARKER_RADIUS = 4.5f;
-    private static final float NOW_MARKER_RADIUS = 6.5f;
+    private static final float BODY_RADIUS = 8;
+    /** Radius of a body with its ring, in dp. */
+    private static final float BODY_REACH = BODY_RADIUS + 4;
+    private static final int PATH_COLOR = 0xffffe6a6;
+    private static final int COMPANION_PATH_COLOR = 0xffc9a9e0;
+    private final SkyDome dome;
+    private final DiagramBodies bodies;
+    /** What moves along the path. */
+    private final String body;
+    private String companionBody;
     private final List<? extends SkyTrajectory.Point> points;
     private final SkyTrajectory.Point start, peak, end, brightest;
     private SkyTrajectory.Point now;
@@ -44,8 +56,11 @@ public final class SkyTrack extends View {
 
     public SkyTrack(Context context, List<? extends SkyTrajectory.Point> points,
                     SkyTrajectory.Point start, SkyTrajectory.Point peak, SkyTrajectory.Point end,
-                    SkyTrajectory.Point now, SkyTrajectory.Point brightest, String[] compass) {
+                    SkyTrajectory.Point now, SkyTrajectory.Point brightest, String[] compass, String body) {
         super(context);
+        this.body = body;
+        dome = new SkyDome(context, "Sun".equals(body));
+        bodies = new DiagramBodies(context);
         this.points = points;
         this.start = start;
         this.peak = peak;
@@ -131,7 +146,8 @@ public final class SkyTrack extends View {
     }
 
     /** Draws the path of the other body of a conjunction, marked where it is at the best moment. */
-    public void setCompanion(List<SkyTrajectory.Point> path, SkyTrajectory.Point position) {
+    public void setCompanion(List<SkyTrajectory.Point> path, SkyTrajectory.Point position, String body) {
+        companionBody = body;
         companionPoints = path;
         companion = position;
         postInvalidateOnAnimation();
@@ -153,51 +169,46 @@ public final class SkyTrack extends View {
         canvas.clipRect(0, 0, getWidth(), getHeight());
         canvas.translate(offsetX, offsetY);
         canvas.scale(zoom, zoom);
-        int accent = getContext().getColor(R.color.sky_accent);
-        int muted = getContext().getColor(R.color.sky_muted);
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(getContext().getColor(R.color.sky_subtle));
-        canvas.drawCircle(centerX, centerY, radius, paint);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(density);
-        paint.setColor((muted & 0x00ffffff) | 0x55000000);
-        for (int i = 1; i <= 3; i++) canvas.drawCircle(centerX, centerY, radius * i / 3, paint);
-        canvas.drawLine(centerX - radius, centerY, centerX + radius, centerY, paint);
-        canvas.drawLine(centerX, centerY - radius, centerX, centerY + radius, paint);
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(muted);
-        paint.setTextSize(12 * density);
-        paint.setTextAlign(Paint.Align.CENTER);
-        for (int i = 0; i < compass.length; i++) {
-            double angle = Math.PI / 2 * i;
-            float x = centerX + (radius + 14 * density) * (float) Math.sin(angle);
-            float y = centerY - (radius + 14 * density) * (float) Math.cos(angle);
-            canvas.drawText(compass[i], x, y - (paint.ascent() + paint.descent()) / 2, paint);
-        }
-        paint.setTextSize(10 * density);
-        canvas.drawText("90°", centerX + 12 * density, centerY - 4 * density, paint);
-        canvas.drawText("60°", centerX + 12 * density, centerY - radius / 3 - 4 * density, paint);
-        canvas.drawText("30°", centerX + 12 * density, centerY - radius * 2 / 3 - 4 * density, paint);
-
-        drawPath(canvas, companionPoints, getContext().getColor(COMPANION_COLOR_RES), 2);
-        drawPath(canvas, points, accent, 3);
+        dome.draw(canvas, centerX, centerY, radius, compass);
+        drawPath(canvas, companionPoints, COMPANION_PATH_COLOR, 2);
+        drawPath(canvas, points, PATH_COLOR & 0x40ffffff, 8);
+        drawPath(canvas, points, PATH_COLOR, 2.5f);
+        drawDirection(canvas);
         paint.setStyle(Paint.Style.FILL);
         marker(canvas, brightest, getContext().getColor(BRIGHTEST_COLOR_RES), 8.5f);
-        marker(canvas, companion, getContext().getColor(COMPANION_COLOR_RES), EVENT_MARKER_RADIUS);
+        // Two bodies closer than their drawings stay plain points, so that both can be seen.
+        boolean apart = companion == null || companion.elevation < 0 || separation(peak, companion) > 2 * BODY_REACH;
+        if (companionBody == null || !apart) marker(canvas, companion, getContext().getColor(COMPANION_COLOR_RES), EVENT_MARKER_RADIUS);
+        else drawBody(canvas, companion, companionBody, COMPANION_COLOR_RES);
         marker(canvas, start, getContext().getColor(START_COLOR_RES), EVENT_MARKER_RADIUS);
         marker(canvas, end, getContext().getColor(END_COLOR_RES), EVENT_MARKER_RADIUS);
-        marker(canvas, peak, getContext().getColor(MAX_COLOR_RES), EVENT_MARKER_RADIUS);
-        if (peak != null) {
+        // The body itself is drawn where it is now, otherwise at the best moment.
+        boolean bodyAtPeak = now == null && apart;
+        if (bodyAtPeak) drawBody(canvas, peak, body, MAX_COLOR_RES);
+        else marker(canvas, peak, getContext().getColor(MAX_COLOR_RES), EVENT_MARKER_RADIUS);
+        if (peak != null && !bodyAtPeak) {
             // Keep both event colors visible when maximum occurs at a boundary.
             if (end != null && peak.time == end.time) halfMarker(canvas, peak, getContext().getColor(END_COLOR_RES));
             else if (start != null && peak.time == start.time) halfMarker(canvas, peak, getContext().getColor(START_COLOR_RES));
         }
-        drawDirection(canvas, accent);
         paint.setStyle(Paint.Style.FILL);
-        if (brightest != null) marker(canvas, now, getContext().getColor(R.color.sky_card), NOW_MARKER_RADIUS + 1.5f);
-        marker(canvas, now, getContext().getColor(NOW_COLOR_RES), NOW_MARKER_RADIUS);
+        drawBody(canvas, now, body, NOW_COLOR_RES);
         drawAim(canvas);
         canvas.restore();
+    }
+
+    /** Index of a point of the path away from every mark, or -1. */
+    private int clearPoint() {
+        for (int eighths : new int[]{2, 4, 6, 3, 5, 1, 7}) {
+            int index = points.size() * eighths / 8;
+            if (index < 1) continue;
+            boolean clear = true;
+            for (SkyTrajectory.Point mark : new SkyTrajectory.Point[]{start, peak, end, now, brightest, companion}) {
+                clear &= separation(points.get(index), mark) > BODY_REACH + 5;
+            }
+            if (clear) return index;
+        }
+        return -1;
     }
 
     private void drawPath(Canvas canvas, List<? extends SkyTrajectory.Point> samples, int color, float width) {
@@ -221,21 +232,48 @@ public final class SkyTrack extends View {
     }
 
     private void drawAim(Canvas canvas) {
-        if (!Double.isFinite(aimAzimuth) || !Double.isFinite(aimElevation) || aimElevation < 0) return;
+        if (!Double.isFinite(aimAzimuth) || !Double.isFinite(aimElevation)) return;
+        if (aimElevation < 0) {
+            drawAimBelowHorizon(canvas);
+            return;
+        }
         double angle = Math.toRadians(aimAzimuth);
         float distance = radius * (float) Math.max(0, 1 - aimElevation / 90);
         SkyReticle.draw(canvas, paint, centerX + distance * (float) Math.sin(angle),
-                centerY - distance * (float) Math.cos(angle), density, getContext().getColor(R.color.sky_card),
-                getContext().getColor(R.color.sky_text));
+                centerY - distance * (float) Math.cos(angle), density, dome.color(), 0xffffffff);
     }
 
-    private void drawDirection(Canvas canvas, int accent) {
-        boolean issPass = brightest != null;
-        if (points.size() < 2 || (!issPass && now == null)) return;
-        int next = issPass ? points.size() / 2 : 1;
-        if (!issPass) {
+    /** While the phone points below the horizon, an arrow at the rim shows which way it faces. */
+    private void drawAimBelowHorizon(Canvas canvas) {
+        canvas.save();
+        canvas.rotate((float) aimAzimuth, centerX, centerY);
+        canvas.translate(centerX, centerY - radius);
+        path.rewind();
+        path.moveTo(0, 2 * density);
+        path.lineTo(-8 * density, 18 * density);
+        path.lineTo(0, 14 * density);
+        path.lineTo(8 * density, 18 * density);
+        path.close();
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(4 * density);
+        paint.setColor(dome.color());
+        canvas.drawPath(path, paint);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(0xffffffff);
+        canvas.drawPath(path, paint);
+        canvas.restore();
+    }
+
+    /** An arrow on the way the body moves: ahead of it when it is in sight, otherwise along its path. */
+    private void drawDirection(Canvas canvas) {
+        boolean onPath = now == null;
+        if (points.size() < 2) return;
+        int next = onPath ? clearPoint() : 1;
+        if (next < 1) return;
+        if (!onPath) {
             while (next < points.size() - 1 && points.get(next).time < now.time) next++;
         }
+        if (!points.get(next).plotted || !points.get(next - 1).plotted) return;
         SkyTrajectory.Point before = points.get(next - 1);
         SkyTrajectory.Point after = points.get(next);
         float dx = x(after) - x(before);
@@ -243,20 +281,20 @@ public final class SkyTrack extends View {
         if (Math.hypot(dx, dy) < 0.01) return;
 
         canvas.save();
-        float anchorX = issPass ? (x(before) + x(after)) / 2 : x(now);
-        float anchorY = issPass ? (y(before) + y(after)) / 2 : y(now);
+        float anchorX = onPath ? (x(before) + x(after)) / 2 : x(now);
+        float anchorY = onPath ? (y(before) + y(after)) / 2 : y(now);
         canvas.translate(anchorX, anchorY);
         canvas.rotate((float) Math.toDegrees(Math.atan2(dy, dx)));
-        canvas.translate((issPass ? -2.5f : 8) * density, 0);
+        canvas.translate((onPath ? -2.5f : BODY_RADIUS + 7) * density, 0);
         path.rewind();
         path.moveTo(0, -4 * density);
         path.lineTo(5 * density, 0);
         path.lineTo(0, 4 * density);
         paint.setStyle(Paint.Style.STROKE);
-        paint.setColor(getContext().getColor(R.color.sky_subtle));
+        paint.setColor(dome.color());
         paint.setStrokeWidth(4.5f * density);
         canvas.drawPath(path, paint);
-        paint.setColor(issPass ? accent : getContext().getColor(NOW_COLOR_RES));
+        paint.setColor(PATH_COLOR);
         paint.setStrokeWidth(2.3f * density);
         canvas.drawPath(path, paint);
         canvas.restore();
@@ -276,8 +314,46 @@ public final class SkyTrack extends View {
 
     private void marker(Canvas canvas, SkyTrajectory.Point sample, int color, float size) {
         if (sample == null || sample.elevation < 0) return;
+        paint.setColor(0xffffffff);
+        canvas.drawCircle(x(sample), y(sample), (size + 1.3f) * density, paint);
         paint.setColor(color);
         canvas.drawCircle(x(sample), y(sample), size * density, paint);
+    }
+
+    /** Draws the body in a ring of the colour its line has in the legend, shared with the event points it covers. */
+    private void drawBody(Canvas canvas, SkyTrajectory.Point sample, String name, int colorRes) {
+        if (sample == null || sample.elevation < 0) return;
+        marker(canvas, sample, getContext().getColor(colorRes), BODY_REACH - 1.3f);
+        if (colorRes != COMPANION_COLOR_RES) {
+            List<Integer> covered = new ArrayList<>();
+            if (separation(sample, start) < BODY_REACH) covered.add(START_COLOR_RES);
+            if (separation(sample, peak) < BODY_REACH) covered.add(MAX_COLOR_RES);
+            if (separation(sample, end) < BODY_REACH) covered.add(END_COLOR_RES);
+            if (separation(sample, brightest) < BODY_REACH) covered.add(BRIGHTEST_COLOR_RES);
+            if (!covered.contains(colorRes)) covered.add(colorRes);
+            float size = (BODY_REACH - 1.3f) * density;
+            float sweep = 360f / covered.size();
+            for (int i = 0; i < covered.size(); i++) {
+                paint.setColor(getContext().getColor(covered.get(i)));
+                canvas.drawArc(x(sample) - size, y(sample) - size, x(sample) + size, y(sample) + size,
+                        90 + i * sweep, sweep, true, paint);
+            }
+        }
+        paint.setColor(SkyDome.NIGHT);
+        canvas.drawCircle(x(sample), y(sample), BODY_RADIUS * density, paint);
+        canvas.save();
+        canvas.translate(x(sample), y(sample));
+        canvas.scale(density, density);
+        // Saturn's and Uranus's rings are wider than their discs.
+        boolean rings = name.equalsIgnoreCase("Saturn") || name.equalsIgnoreCase("Uranus");
+        bodies.drawPlain(canvas, name, rings ? BODY_RADIUS * .6f : BODY_RADIUS - 1);
+        canvas.restore();
+    }
+
+    /** Distance on the chart between two points, in dp; infinite without one of them. */
+    private double separation(SkyTrajectory.Point first, SkyTrajectory.Point second) {
+        if (first == null || second == null) return Double.POSITIVE_INFINITY;
+        return Math.hypot(x(first) - x(second), y(first) - y(second)) / density;
     }
 
     private void halfMarker(Canvas canvas, SkyTrajectory.Point sample, int color) {

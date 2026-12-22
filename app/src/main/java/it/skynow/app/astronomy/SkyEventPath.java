@@ -20,11 +20,15 @@ public final class SkyEventPath {
     public final List<SkyTrajectory.Point> companionPoints = new ArrayList<>();
     /** The other body at the best moment, or null. */
     public final SkyTrajectory.Point companion;
+    /** Names of the target and of the other body, null without one. */
+    public final String body, companionBody;
 
     private SkyEventPath(String target, String other, Instant from, Instant peak, Instant to,
                          double latitude, double longitude) {
         observer = new Observer(latitude, longitude, 0);
         this.target = SkyTarget.of(target);
+        body = target;
+        companionBody = other;
         long first = from.getEpochSecond();
         long last = to.getEpochSecond();
         for (int i = 0; i <= SAMPLES; i++) points.add(at(first + (last - first) * i / SAMPLES));

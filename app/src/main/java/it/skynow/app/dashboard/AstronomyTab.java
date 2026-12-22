@@ -287,7 +287,8 @@ public final class AstronomyTab {
             if (observingWindows != null) {
                 views.addSpaced(panel, views.styled(R.style.SkyText_Caption_Accent, observingWindows.toString()), 6);
             }
-            skyTrack.addSkyTrack(panel, track.points, track.rise, track.peak, track.set, track.now, null);
+            skyTrack.addSkyTrack(panel, track.points, track.rise, track.peak, track.set, track.now, null,
+                    planet != null ? planet.name() : moon ? "Moon" : "Sun");
             if (track.peak == null) {
                 int message = nightOnly ? R.string.sky_track_no_night_path : R.string.sky_track_no_path;
                 panel.addView(views.styled(R.style.SkyText_Body_Muted, activity.getString(message)));

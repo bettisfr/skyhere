@@ -141,7 +141,7 @@ final class IssSection {
             liveSize.topMargin = views.dp(6);
             panel.addView(live, liveSize);
             skyTrack.trackIss(pass, live);
-            skyTrack.addSkyTrack(panel, pass.track, pass.rise, pass.peak, pass.set, null, pass.brightest);
+            skyTrack.addSkyTrack(panel, pass.track, pass.rise, pass.peak, pass.set, null, pass.brightest, SkyTrack.ISS);
             skyTrack.addSkyTrackPoint(panel, R.string.iss_track_start, pass.rise, activity.getColor(SkyTrack.START_COLOR_RES), zone, date);
             skyTrack.addSkyTrackPoint(panel, R.string.iss_track_peak, pass.peak, activity.getColor(SkyTrack.MAX_COLOR_RES), zone, date);
             skyTrack.addSkyTrackPoint(panel, R.string.iss_track_brightest, pass.brightest, activity.getColor(SkyTrack.BRIGHTEST_COLOR_RES), zone, date);

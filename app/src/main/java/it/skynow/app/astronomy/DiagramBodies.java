@@ -13,6 +13,8 @@ import java.util.Map;
 
 /** Draws the Sun, Moon, planets and stars of the event diagrams, in units of dp. Sizes keep the real order, not the scale. */
 final class DiagramBodies {
+    /** Name of the International Space Station among the bodies. */
+    static final String ISS = "ISS";
     static final float SUN = 19, EARTH = 9;
     private static final int ICON = 32;
 
@@ -56,6 +58,7 @@ final class DiagramBodies {
             case "Sun" -> sun(canvas, x, y, radius);
             case "Earth" -> earth(canvas, x, y, radius);
             case "Moon" -> moon(canvas, x, y, radius);
+            case ISS -> station(canvas, x, y, radius);
             default -> {
                 PlanetIcon planet = planet(body);
                 if (planet == null) star(canvas, x, y, radius, context.getColor(R.color.solar_event_disk));
@@ -69,6 +72,12 @@ final class DiagramBodies {
                 }
             }
         }
+    }
+
+    /** Draws a body at the origin, without the glow around the Sun. */
+    void drawPlain(Canvas canvas, String body, float radius) {
+        if (body.equals("Sun")) disc(canvas, 0, 0, radius);
+        else draw(canvas, body, 0, 0, radius);
     }
 
     /** Darkens the half of a body that faces away from the Sun at {@code sunX}, {@code sunY}. */
@@ -104,6 +113,11 @@ final class DiagramBodies {
 
     private void sun(Canvas canvas, float x, float y, float radius) {
         glow(canvas, x, y, radius * 1.6f, 0x80f2b84f);
+        disc(canvas, x, y, radius);
+    }
+
+    private void disc(Canvas canvas, float x, float y, float radius) {
+        paint.setColor(0xff000000);
         paint.setShader(new RadialGradient(x, y, radius, new int[]{0xffffe08a, 0xfff6bd52, 0xffe9a03c},
                 new float[]{0, .65f, 1}, Shader.TileMode.CLAMP));
         canvas.drawCircle(x, y, radius, paint);
@@ -136,6 +150,26 @@ final class DiagramBodies {
         paint.setColor(0xffdfe3ea);
         canvas.drawCircle(x - 2 * r, y + 8 * r, 1.4f * r, paint);
         canvas.drawCircle(x + 7 * r, y - 3 * r, 1.1f * r, paint);
+        canvas.restoreToCount(saved);
+    }
+
+    /** The space station: a truss with four pairs of solar panels and the modules across it. */
+    private void station(Canvas canvas, float x, float y, float radius) {
+        int saved = canvas.save();
+        canvas.translate(x, y);
+        canvas.rotate(-30);
+        canvas.scale(radius / 10, radius / 10);
+        paint.setColor(0xffe9b04a);
+        for (int side = -1; side <= 1; side += 2) {
+            for (float along : new float[]{5.2f, 8.4f}) {
+                canvas.drawRect(side * along - 1.2f, -5.6f, side * along + 1.2f, -.9f, paint);
+                canvas.drawRect(side * along - 1.2f, .9f, side * along + 1.2f, 5.6f, paint);
+            }
+        }
+        paint.setColor(0xffe8edf5);
+        canvas.drawRect(-9.6f, -.6f, 9.6f, .6f, paint);
+        canvas.drawRoundRect(-1.5f, -5, 1.5f, 5, 1.4f, 1.4f, paint);
+        canvas.drawRoundRect(-3.2f, 1.2f, 3.2f, 3.2f, 1, 1, paint);
         canvas.restoreToCount(saved);
     }
 
