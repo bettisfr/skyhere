@@ -12,17 +12,11 @@ import it.skynow.app.maps.RadarActivity;
 import it.skynow.app.ui.Formats;
 import it.skynow.app.ui.TimeOffsets;
 import it.skynow.app.ui.SignalColors;
-import it.skynow.app.ui.GaugeTile;
 import it.skynow.app.ui.SkyViews;
 import it.skynow.app.weather.AirQualityBand;
 import it.skynow.app.weather.DailyWeather;
 import it.skynow.app.weather.ForecastSeries;
 import it.skynow.app.weather.WeatherCodes;
-import it.skynow.app.weather.views.FreezingLevelGauge;
-import it.skynow.app.weather.views.HumidityGauge;
-import it.skynow.app.weather.views.PressureGauge;
-import it.skynow.app.weather.views.UvGauge;
-import it.skynow.app.weather.views.WindIndicator;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -107,8 +101,6 @@ public final class WeatherTab {
         return title;
     }
 
-
-
     /**
      * Builds the dashboard ({@code day} < 0) or the details of forecast day {@code day}
      * at the end of {@code page}.
@@ -123,6 +115,7 @@ public final class WeatherTab {
         JSONObject current = forecast.current();
         JSONObject hourly = forecast.hourly();
         JSONObject daily = forecast.daily();
+        ConditionTiles tiles = new ConditionTiles(activity, views, formats(), page, this::openHourlyDetails);
         int todayHour = currentHour(current, hourly);
         String today = at(daily, "time", 0);
         double rainRemaining = DailyWeather.remainingMaximum(hourly, "precipitation_probability", todayHour, today);
@@ -213,11 +206,11 @@ public final class WeatherTab {
                 page.addView(tile);
             }
             title(activity.getString(R.string.current_conditions));
-            metrics(current.optDouble("wind_speed_10m"), current.optDouble("wind_direction_10m"),
+            tiles.addCurrent(current.optDouble("wind_speed_10m"), current.optDouble("wind_direction_10m"),
                     current.optDouble("relative_humidity_2m"), value(hourly, "dew_point_2m", todayHour),
                     value(hourly, "uv_index", todayHour),
                     current.optDouble("surface_pressure"), current.optDouble("visibility"),
-                    current.optDouble("freezing_level_height"));
+                    current.optDouble("freezing_level_height"), forecast.elevation());
             airQuality();
             details(hourly, daily, 0, todayHour, todayHour + 24, true);
         } else {
@@ -267,11 +260,9 @@ public final class WeatherTab {
             forecast(hourly, start, end, day == 0);
             title(activity.getString(R.string.daily_conditions));
             // The day's average wind, like the humidity beside it; the hourly details show the highest.
-            addMetricGrid(windTile(activity.getString(R.string.average_wind),
-                            DailyWeather.hourlySummary(hourly, "wind_speed_10m", date, false),
-                            forecast.day(day).windDirection()),
-                    humidityTile(activity.getString(R.string.average_humidity), forecast.day(day).humidity(), Double.NaN),
-                    uvTile(activity.getString(R.string.max_uv), forecast.day(day).uv()), dailySunTimes(daily, day));
+            tiles.addDaily(DailyWeather.hourlySummary(hourly, "wind_speed_10m", date, false),
+                    forecast.day(day).windDirection(), forecast.day(day).humidity(), forecast.day(day).uv(),
+                    dailySunTimes(daily, day));
             details(hourly, daily, day, start, end, day == 0);
         }
     }
@@ -374,7 +365,6 @@ public final class WeatherTab {
         page.addView(box);
     }
 
-
     public void refreshWarnings() {
         warnings.refresh();
     }
@@ -391,189 +381,21 @@ public final class WeatherTab {
         page.addView(hourlyDetails);
     }
 
-    private void linkHourlyDetails(View tile, int buttonId) {
-        tile.setOnClickListener(v -> {
-            View box = hourlyDetails;
-            if (box == null || !box.isAttachedToWindow()) return;
-            box.findViewById(buttonId).performClick();
-            box.post(() -> {
-                if (!box.isAttachedToWindow()) return;
-                android.graphics.Rect target = new android.graphics.Rect(0, 0, box.getWidth(), box.getHeight());
-                box.requestRectangleOnScreen(target, false);
-            });
+    /** Shows the chart of button {@code buttonId} of the hourly details and scrolls to it. */
+    private void openHourlyDetails(int buttonId) {
+        View box = hourlyDetails;
+        if (box == null || !box.isAttachedToWindow()) return;
+        box.findViewById(buttonId).performClick();
+        box.post(() -> {
+            if (!box.isAttachedToWindow()) return;
+            android.graphics.Rect target = new android.graphics.Rect(0, 0, box.getWidth(), box.getHeight());
+            box.requestRectangleOnScreen(target, false);
         });
     }
-
 
     private void airQuality() {
         new AirQualityCard(activity, views, formats(), () -> host.openMap(RadarActivity.Layer.AIR_QUALITY))
                 .attach(page, latitude, longitude);
-    }
-
-    private void metrics(double wind, double direction, double humidity, double dewPoint, double uv, double pressure,
-                         double visibility, double freezingLevel) {
-        String pressureValue = formats().pressureReading(pressure);
-        android.text.SpannableString pressureWithUnit = new android.text.SpannableString(
-                // A plain space lets the unit move whole to the next line with large text, instead of splitting "hPa".
-                pressureValue + " " + formats().pressureUnitLabel());
-        pressureWithUnit.setSpan(new android.text.style.RelativeSizeSpan(13f / 25),
-                pressureValue.length(), pressureWithUnit.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        double elevation = forecast.elevation();
-        String altitude = Double.isFinite(elevation) ? activity.getString(R.string.location_elevation, formats().number(elevation, "%,.0f")) : null;
-        LinearLayout pressureTile = gaugeTile(activity.getString(R.string.pressure), pressureWithUnit,
-                altitude, new PressureGauge(activity, pressure, formats()::pressureReading), 60);
-        GaugeTile visibilityTile = new GaugeTile(activity, activity.getString(R.string.weather_visibility))
-                .reading(Double.isFinite(visibility) ? activity.getString(R.string.weather_visibility_km,
-                        formats().number(visibility / 1000, "%.1f")) : "—");
-        if (Double.isFinite(visibility)) {
-            visibilityTile.detail(activity.getString(visibilityLabel(visibility)));
-        }
-        Integer visibilityColor = Double.isFinite(visibility) && visibility < 2000 ? activity.getColor(R.color.signal_orange) : null;
-        addMetricIcon(visibilityTile, R.drawable.ic_weather_visibility, visibilityColor);
-        GaugeTile freezingTile = new GaugeTile(activity, activity.getString(R.string.weather_freezing_level)).reading("—");
-        if (Double.isFinite(freezingLevel)) {
-            String height = formats().number(freezingLevel, "%,.0f");
-            android.text.SpannableString reading = new android.text.SpannableString(
-                    activity.getString(R.string.location_elevation, height));
-            reading.setSpan(new android.text.style.RelativeSizeSpan(13f / 25), height.length(), reading.length(),
-                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            freezingTile.reading(reading);
-            freezingTile.detail(activity.getString(freezingLevelLabel(Math.round(freezingLevel))));
-        }
-        freezingTile.gauge(new FreezingLevelGauge(activity, freezingLevel), views.dp(38), views.dp(58));
-        LinearLayout windTile = windTile(activity.getString(R.string.wind), wind, direction);
-        LinearLayout humidityTile = humidityTile(activity.getString(R.string.humidity), humidity, dewPoint);
-        LinearLayout uvTile = uvTile(activity.getString(R.string.uv_index), uv);
-        linkHourlyDetails(windTile, R.id.details_wind);
-        linkHourlyDetails(humidityTile, R.id.details_humidity);
-        linkHourlyDetails(uvTile, R.id.details_uv);
-        linkHourlyDetails(pressureTile, R.id.details_pressure);
-        linkHourlyDetails(visibilityTile.root, R.id.details_visibility);
-        linkHourlyDetails(freezingTile.root, R.id.details_freezing);
-        addMetricGrid(windTile, humidityTile, uvTile, pressureTile, visibilityTile.root, freezingTile.root);
-    }
-
-    private static int visibilityLabel(double metres) {
-        if (metres < 1000) return R.string.weather_visibility_very_poor;
-        if (metres < 4000) return R.string.weather_visibility_poor;
-        if (metres < 10000) return R.string.weather_visibility_moderate;
-        if (metres < 20000) return R.string.weather_visibility_good;
-        if (metres <= 40000) return R.string.weather_visibility_very_good;
-        return R.string.weather_visibility_excellent;
-    }
-
-    private static int freezingLevelLabel(long metres) {
-        if (metres < 0) return R.string.weather_freezing_below_sea;
-        if (metres == 0) return R.string.weather_freezing_at_sea;
-        if (metres < 1000) return R.string.weather_freezing_low;
-        if (metres < 2000) return R.string.weather_freezing_mid;
-        if (metres < 4000) return R.string.weather_freezing_high;
-        return R.string.weather_freezing_very_high;
-    }
-
-    private void addMetricIcon(GaugeTile tile, int icon, Integer color) {
-        ImageView image = new ImageView(activity);
-        image.setImageResource(icon);
-        if (color != null) image.setColorFilter(color);
-        image.setScaleType(ImageView.ScaleType.CENTER);
-        image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        tile.gauge(image, views.dp(38), views.dp(58));
-    }
-
-
-    private LinearLayout windTile(String title, double speed, double direction) {
-        GaugeTile wind = new GaugeTile(activity, title).reading(formats().windSpeed(speed, true));
-        wind.reading.setTextAppearance(R.style.SkyText_Reading_Small);
-        wind.detail.setPadding(0, 0, 0, 0);
-        if (Double.isFinite(direction)) {
-            String[] compass = formats().italian() ? new String[]{"N", "NE", "E", "SE", "S", "SO", "O", "NO"}
-                    : new String[]{"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
-            int index = Math.floorMod((int) Math.round(direction / 45), compass.length);
-            int bearing = Math.floorMod((int) Math.round(direction), 360);
-            wind.detail(activity.getString(R.string.from_bearing, compass[index], bearing));
-        }
-        int force = Double.isFinite(speed) ? WindIndicator.beaufortForce(speed) : -1;
-        if (force >= 0) {
-            String name = activity.getResources().getStringArray(R.array.wind_beaufort_names)[force];
-            TextView caption = views.styled(R.style.SkyText_Caption_Muted,
-                    activity.getString(R.string.wind_beaufort_caption, name, force));
-            views.addSpaced(wind.root, caption, 4);
-        }
-        int gaugeSize = views.dp(58);
-        return wind.gauge(new WindIndicator(activity, direction, speed), gaugeSize, gaugeSize).root;
-    }
-
-
-    private LinearLayout humidityTile(String title, double humidity, double dewPoint) {
-        String detail = Double.isFinite(dewPoint) ? activity.getString(R.string.dew_point, formats().temp(dewPoint)) : null;
-        return gaugeTile(title, formats().percent(humidity), detail, new HumidityGauge(activity, humidity), 38);
-    }
-
-
-    private LinearLayout uvTile(String title, double index) {
-        String level = null;
-        if (Double.isFinite(index)) {
-            int rounded = (int) Math.round(index);
-            if (rounded >= 11) level = activity.getString(R.string.uv_extreme);
-            else if (rounded >= 8) level = activity.getString(R.string.uv_very_high);
-            else if (rounded >= 6) level = activity.getString(R.string.uv_high);
-            else if (rounded >= 3) level = activity.getString(R.string.uv_moderate);
-            else level = activity.getString(R.string.uv_low);
-        }
-        return gaugeTile(title, formats().number(index, "%.1f"), level, new UvGauge(activity, index), 38);
-    }
-
-
-    private LinearLayout gaugeTile(String title, CharSequence value, String detail, View gauge, int gaugeWidth) {
-        return new GaugeTile(activity, title).reading(value).detail(detail)
-                .gauge(gauge, views.dp(gaugeWidth), views.dp(58)).root;
-    }
-
-
-    private LinearLayout metric(String title, String value) {
-        LinearLayout tile = views.card();
-        tile.addView(views.styled(R.style.SkyText_Body_Muted, title));
-        TextView reading = views.label(value, 20, views.ink);
-        reading.setPadding(0, views.dp(8), 0, 0);
-        tile.addView(reading);
-        return tile;
-    }
-
-
-    private void addMetricGrid(View... cards) {
-        int tileWidth = gridTileWidth();
-        int widthSpec = View.MeasureSpec.makeMeasureSpec(tileWidth, View.MeasureSpec.EXACTLY);
-        int heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
-        int height = views.dp(100);
-        for (View card : cards) {
-            card.measure(widthSpec, heightSpec);
-            height = Math.max(height, card.getMeasuredHeight());
-        }
-        for (View card : cards) card.setMinimumHeight(height);
-        for (int i = 0; i < cards.length; i += 2) addMetricRow(cards[i], cards[i + 1]);
-    }
-
-
-    /** Width of a tile in the two-column conditions grid, or of the page when tiles are stacked. */
-    private int gridTileWidth() {
-        int width = views.dp(activity.getResources().getConfiguration().screenWidthDp)
-                - page.getPaddingLeft() - page.getPaddingRight();
-        return Math.max(1, views.stackedCards() ? width : (width - activity.getResources().getDimensionPixelSize(R.dimen.sky_metric_gap)) / 2);
-    }
-
-    private void addMetricRow(View first, View second) {
-        if (views.stackedCards()) {
-            views.addSpaced(page, first, 9);
-            views.addSpaced(page, second, 9);
-            return;
-        }
-        LinearLayout tiles = views.row();
-        tiles.setGravity(Gravity.TOP);
-        tiles.addView(first, new LinearLayout.LayoutParams(0, -1, 1));
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, -1, 1);
-        params.leftMargin = activity.getResources().getDimensionPixelSize(R.dimen.sky_metric_gap);
-        tiles.addView(second, params);
-        views.addSpaced(page, tiles, 9);
     }
 
     private LinearLayout dailySunTimes(JSONObject daily, int index) {
@@ -593,11 +415,9 @@ public final class WeatherTab {
         return tile;
     }
 
-
     private String weatherNote(DailyWeather summary) {
         return activity.getString(R.string.forecast_weather_event, description(summary.eventCode), formats().clock(summary.eventTime));
     }
-
 
     private int currentHour(JSONObject current, JSONObject hourly) {
         LocalDateTime localHour = LocalDateTime.now(forecast.zone())
@@ -615,17 +435,14 @@ public final class WeatherTab {
         return 0;
     }
 
-
     private String date(JSONObject daily, int index) {
         if (index == 0) return activity.getString(R.string.today);
         return LocalDate.parse(at(daily, "time", index)).format(DateTimeFormatter.ofPattern(formats().italian() ? "EEEE d MMM" : "EEEE, MMM d", formats().appLocale()));
     }
 
-
     private String range(JSONObject daily, int index) {
         return formats().temp(forecast.day(index).temperatureMax()) + "/" + formats().temp(forecast.day(index).temperatureMin());
     }
-
 
     private String rainChance(JSONObject data, String key, int index) {
         double chance = value(data, key, index);
