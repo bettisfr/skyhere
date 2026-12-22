@@ -660,6 +660,9 @@
     <string name="event_quadrature_explanation_west">Seen from Earth, the directions of the Sun and the planet form a 90° angle. In western quadrature the planet is visible mainly in the second half of the night.</string>
     <string name="event_diagram_earth">Earth</string>
     <string name="event_diagram_not_to_scale">Not to scale</string>
+    <string name="event_diagram_as_seen">As seen</string>
+    <string name="event_diagram_evening">Visible in the evening</string>
+    <string name="event_diagram_morning">Visible in the morning</string>
     <string name="event_conjunction_meaning">What is a conjunction?</string>
     <string name="event_conjunction_explanation">Two celestial bodies appear very close together in the sky as seen from Earth, although they may be far apart in space.</string>
     <string name="event_occultation_meaning">What is an occultation?</string>

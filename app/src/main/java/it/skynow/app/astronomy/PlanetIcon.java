@@ -9,15 +9,20 @@ import android.view.View;
 public final class PlanetIcon extends View {
     private static final float SATURN_TILT = -24;
     private static final float URANUS_TILT = -76;
-    private final Planets.Body body;
+    final Planets.Body body;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path disc = new Path();
 
     public PlanetIcon(Context context, Planets.Body body) {
         super(context);
         this.body = body;
-        disc.addCircle(16, 16, body == Planets.Body.SATURN ? 9 : body == Planets.Body.URANUS ? 10.5f : 13, Path.Direction.CW);
+        disc.addCircle(16, 16, discRadius(body), Path.Direction.CW);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+    }
+
+    /** Radius of the planet's disc, without rings, in an icon 32 units wide. */
+    static float discRadius(Planets.Body body) {
+        return body == Planets.Body.SATURN ? 9 : body == Planets.Body.URANUS ? 10.5f : 13;
     }
 
     @Override protected void onDraw(Canvas canvas) {

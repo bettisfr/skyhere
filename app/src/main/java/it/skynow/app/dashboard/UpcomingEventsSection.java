@@ -253,8 +253,9 @@ final class UpcomingEventsSection {
         views.addSpaced(panel, views.styled(R.style.SkyText_Caption,
                 activity.getString(diagram.kind.explanation)), 8);
         diagram.setBackground(views.background(activity.getColor(R.color.sky_subtle), 12));
+        diagram.setClipToOutline(true);
         LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1,
-                views.dp(diagram.kind == EventDiagram.Kind.SHOWER ? 145 : 160));
+                views.dp(diagram.height()));
         size.topMargin = views.dp(10);
         panel.addView(diagram, size);
     }

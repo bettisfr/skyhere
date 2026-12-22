@@ -654,6 +654,9 @@
     <string name="event_quadrature_explanation_west">Visti dalla Terra, il Sole e il pianeta formano un angolo di 90°. In quadratura occidentale il pianeta è visibile soprattutto nella seconda parte della notte.</string>
     <string name="event_diagram_earth">Terra</string>
     <string name="event_diagram_not_to_scale">Schema non in scala</string>
+    <string name="event_diagram_as_seen">Come appare</string>
+    <string name="event_diagram_evening">Visibile la sera</string>
+    <string name="event_diagram_morning">Visibile al mattino</string>
     <string name="event_conjunction_meaning">Cos’è una congiunzione?</string>
     <string name="event_conjunction_explanation">Due corpi celesti appaiono molto vicini nel cielo visti dalla Terra, anche se possono trovarsi a grande distanza nello spazio.</string>
     <string name="event_occultation_meaning">Cos’è un’occultazione?</string>

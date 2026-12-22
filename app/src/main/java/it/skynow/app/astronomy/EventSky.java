@@ -1,0 +1,176 @@
+package it.skynow.app.astronomy;
+
+import android.graphics.Canvas;
+import android.graphics.DashPathEffect;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import java.util.Random;
+
+/** Draws how an event looks to an observer: a window on the sky beside its geometry, in units of dp. */
+final class EventSky {
+    private static final int LINE = 0xb3dbe6ff;
+    private final DiagramBodies bodies;
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    EventSky(DiagramBodies bodies) {
+        this.bodies = bodies;
+    }
+
+    void draw(Canvas canvas, EventDiagram.Kind kind, RectF window, String[] subjects, double angle, String angleLabel) {
+        int saved = open(canvas, window, kind == EventDiagram.Kind.TRANSIT || kind == EventDiagram.Kind.SOLAR_ECLIPSE
+                ? 0xff1a2338 : 0xff0f1a33);
+        float x = window.centerX();
+        float y = window.centerY();
+        switch (kind) {
+            case CONJUNCTION -> conjunction(canvas, window, subjects, angle, angleLabel);
+            case OCCULTATION -> occultation(canvas, window, subjects[1]);
+            case TRANSIT -> {
+                bodies.draw(canvas, "Sun", x, y, window.width() * .36f);
+                float chord = y - window.width() * .11f;
+                dashed(canvas, x - window.width() * .34f, chord + 5, x + window.width() * .34f, chord - 5, 0x99703a10);
+                paint.setColor(0xff1b1420);
+                canvas.drawCircle(x + 9, chord - 1.3f, 3.6f, paint);
+            }
+            case SOLAR_ECLIPSE -> {
+                float radius = window.width() * .29f;
+                bodies.draw(canvas, "Sun", x, y, radius);
+                paint.setColor(0xff1a2338);
+                canvas.drawCircle(x + radius * .5f, y - radius * .28f, radius * .97f, paint);
+            }
+            case LUNAR_ECLIPSE -> lunarEclipse(canvas, window);
+            default -> { }
+        }
+        canvas.restoreToCount(saved);
+    }
+
+    /** The night sky of a meteor shower, with the meteors leaving the radiant. */
+    void shower(Canvas canvas, RectF window, String radiant) {
+        int saved = open(canvas, window, 0xff0f1a33);
+        float x = window.left + window.width() * .42f;
+        float y = window.top + window.height() * .36f;
+        // Direction, distance from the radiant and length: the farther from it, the longer the trail.
+        float[][] meteors = {{-160, 40, 34}, {-128, 24, 20}, {-32, 34, 26}, {-8, 72, 52}, {22, 38, 34}, {27, 112, 50},
+                {66, 30, 28}, {112, 32, 34}, {146, 58, 48}, {176, 82, 44}};
+        for (float[] meteor : meteors) {
+            double direction = Math.toRadians(meteor[0]);
+            float dx = (float) Math.cos(direction);
+            float dy = (float) Math.sin(direction);
+            float headX = x + dx * (meteor[1] + meteor[2]);
+            float headY = y + dy * (meteor[1] + meteor[2]);
+            float tailX = x + dx * meteor[1];
+            float tailY = y + dy * meteor[1];
+            paint.setColor(0xff000000);
+            paint.setShader(new LinearGradient(tailX, tailY, headX, headY, 0x00ffffff, 0xfffff3cf, Shader.TileMode.CLAMP));
+            paint.setStrokeWidth(2);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            canvas.drawLine(tailX, tailY, headX, headY, paint);
+            paint.setShader(null);
+            bodies.glow(canvas, headX, headY, 5, 0xccfff3cf);
+        }
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(1.3f);
+        paint.setColor(LINE);
+        paint.setPathEffect(new DashPathEffect(new float[]{3, 3}, 0));
+        canvas.drawCircle(x, y, 10, paint);
+        paint.setPathEffect(null);
+        paint.setStyle(Paint.Style.FILL);
+        text(canvas, radiant, x, y + 25, 12);
+        Path hills = new Path();
+        hills.moveTo(window.left, window.bottom);
+        hills.lineTo(window.left, window.bottom - 20);
+        hills.quadTo(window.left + window.width() * .22f, window.bottom - 40, window.left + window.width() * .46f, window.bottom - 16);
+        hills.quadTo(window.left + window.width() * .74f, window.bottom - 36, window.right, window.bottom - 14);
+        hills.lineTo(window.right, window.bottom);
+        hills.close();
+        paint.setColor(0xff070d1c);
+        canvas.drawPath(hills, paint);
+        canvas.restoreToCount(saved);
+    }
+
+    private void conjunction(Canvas canvas, RectF window, String[] subjects, double angle, String angleLabel) {
+        float x = window.centerX();
+        float y = window.centerY() - 8;
+        // Closer pairs are drawn closer, within what the window can show.
+        float half = (float) Math.max(12, Math.min(27, 10 + angle * 3));
+        float dx = half * .85f;
+        float dy = half * .53f;
+        dashed(canvas, x - dx, y + dy, x + dx, y - dy, LINE);
+        inSky(canvas, subjects[0], x - dx, y + dy);
+        inSky(canvas, subjects[1], x + dx, y - dy);
+        text(canvas, angleLabel, x, window.bottom - 10, 14);
+    }
+
+    private void inSky(Canvas canvas, String body, float x, float y) {
+        if (body.equals("Moon")) {
+            bodies.glow(canvas, x, y, 20, 0x66dfe6f5);
+            bodies.draw(canvas, body, x, y, 10);
+        } else {
+            bodies.glow(canvas, x, y, 12, 0x99fff0cf);
+            bodies.draw(canvas, body, x, y, 5);
+        }
+    }
+
+    private void occultation(Canvas canvas, RectF window, String hidden) {
+        float radius = window.width() * .31f;
+        float x = window.centerX() + 9;
+        float y = window.centerY();
+        float pathY = y - radius * .3f;
+        float limb = x - (float) Math.sqrt(radius * radius - (y - pathY) * (y - pathY));
+        dashed(canvas, window.left, pathY, window.right, pathY, LINE);
+        bodies.glow(canvas, limb - 2, pathY, 13, 0x99fff0cf);
+        bodies.draw(canvas, hidden, limb - 2, pathY, 5.5f);
+        bodies.draw(canvas, "Moon", x, y, radius);
+        dashed(canvas, limb + 3, pathY, x + (x - limb), pathY, 0x80303a52);
+    }
+
+    private void lunarEclipse(Canvas canvas, RectF window) {
+        float radius = window.width() * .29f;
+        float x = window.centerX();
+        float y = window.centerY();
+        bodies.glow(canvas, x, y, radius * 1.5f, 0x40dfe6f5);
+        bodies.draw(canvas, "Moon", x, y, radius);
+        int saved = canvas.save();
+        Path disc = new Path();
+        disc.addCircle(x, y, radius, Path.Direction.CW);
+        canvas.clipPath(disc);
+        // Earth's shadow is about 2.7 times as wide as the Moon.
+        paint.setColor(0xd98a3420);
+        canvas.drawCircle(x + radius * 2.15f, y - radius * .9f, radius * 2.7f, paint);
+        canvas.restoreToCount(saved);
+    }
+
+    /** Clips to the window and fills it with a starry sky. */
+    private int open(Canvas canvas, RectF window, int color) {
+        int saved = canvas.save();
+        Path shape = new Path();
+        shape.addRoundRect(window, 10, 10, Path.Direction.CW);
+        canvas.clipPath(shape);
+        canvas.drawColor(color);
+        Random random = new Random(7);
+        int stars = Math.round(window.width() * window.height() / 420);
+        for (int i = 0; i < stars; i++) {
+            paint.setColor(random.nextInt(3) == 0 ? 0xb3ffffff : 0x59ffffff);
+            canvas.drawCircle(window.left + random.nextFloat() * window.width(),
+                    window.top + random.nextFloat() * window.height(), .5f + random.nextFloat() * .5f, paint);
+        }
+        return saved;
+    }
+
+    private void dashed(Canvas canvas, float fromX, float fromY, float toX, float toY, int color) {
+        paint.setColor(color);
+        paint.setStrokeWidth(1.2f);
+        paint.setPathEffect(new DashPathEffect(new float[]{3, 3}, 0));
+        canvas.drawLine(fromX, fromY, toX, toY, paint);
+        paint.setPathEffect(null);
+    }
+
+    private void text(Canvas canvas, String text, float x, float y, float size) {
+        paint.setColor(0xffeaf0ff);
+        paint.setTextSize(size);
+        paint.setTextAlign(Paint.Align.CENTER);
+        canvas.drawText(text, x, y, paint);
+    }
+}
