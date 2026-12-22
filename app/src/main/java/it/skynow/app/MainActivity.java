@@ -2,14 +2,11 @@ package it.skynow.app;
 
 import it.skynow.app.ui.DisplayPreferences;
 import it.skynow.app.update.GitHubUpdates;
-import it.skynow.app.notifications.AstronomyEventAlerts;
 import it.skynow.app.notifications.IssAlerts;
 import it.skynow.app.notifications.AuroraAlerts;
 import it.skynow.app.notifications.EarthquakeAlerts;
 import it.skynow.app.notifications.WeatherAlerts;
-import it.skynow.app.notifications.CalendarEventAlerts;
 import it.skynow.app.notifications.EarthquakeAlertCheck;
-import it.skynow.app.astronomy.IssPasses;
 import it.skynow.app.maps.RadarActivity;
 import it.skynow.app.dashboard.AstronomyTab;
 import it.skynow.app.dashboard.EarthquakeTab;
@@ -35,7 +32,6 @@ import android.widget.*;
 import org.json.JSONObject;
 import java.time.Instant;
 import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.util.Locale;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ExecutorService;
@@ -68,7 +64,6 @@ public final class MainActivity extends Activity {
     private int appliedLanguage;
 
     private int day = -1;
-    private enum DashboardTab { WEATHER, SKY, EVENTS, EARTHQUAKES, TOOLS }
     private DashboardTab dashboardTab = DashboardTab.WEATHER;
     private final int[] dashboardOffsets = new int[DashboardTab.values().length];
     private int homeScroll;
@@ -159,86 +154,46 @@ public final class MainActivity extends Activity {
             }
             load();
         } else {
-            astronomy.setPendingEventSection(getIntent().getStringExtra(AstronomyEventAlerts.OPEN_EVENT_SECTION));
-            if (astronomy.hasPendingEventSection() || getIntent().getBooleanExtra("openIssAlerts", false)) {
-                dashboardTab = DashboardTab.EVENTS;
-            } else if (getIntent().getBooleanExtra(AuroraAlerts.OPEN_ASTRONOMY, false)
-                    || getIntent().getBooleanExtra(CalendarEventAlerts.OPEN_CALENDAR, false)) {
-                dashboardTab = DashboardTab.SKY;
+            NotificationTarget target = NotificationTarget.from(getIntent());
+            if (target != null) {
+                // Before the location: a cached forecast is shown at once, on this tab.
+                astronomy.setPendingEventSection(target.section());
+                dashboardTab = target.tab();
             }
             currentLocation(!prefs.getBoolean("askedForLocation", false));
-            openAstronomyNotification(getIntent());
+            openNotification(target);
         }
     }
 
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        openAstronomyNotification(intent);
+        openNotification(NotificationTarget.from(intent));
     }
 
-    private void openAstronomyNotification(Intent intent) {
-        if (intent.getBooleanExtra(CalendarEventAlerts.OPEN_CALENDAR, false)) {
-            day = -1;
-            dashboardTab = DashboardTab.SKY;
-            dashboardOffsets[dashboardTab.ordinal()] = 0;
-            if (data != null) render();
-            return;
-        }
-        if (intent.getBooleanExtra(WeatherAlerts.OPEN_WEATHER, false)) {
-            day = -1;
-            dashboardTab = DashboardTab.WEATHER;
-            dashboardOffsets[dashboardTab.ordinal()] = 0;
-            if (data != null) render();
-            return;
-        }
-        String section = intent.getStringExtra(AstronomyEventAlerts.OPEN_EVENT_SECTION);
-        if (section == null) {
-            openIssNotification(intent);
-            return;
-        }
-        astronomy.setPendingEventSection(section);
+    private void openNotification(NotificationTarget target) {
+        if (target == null) return;
+        if (target.section() != null) astronomy.setPendingEventSection(target.section());
         day = -1;
-        dashboardTab = DashboardTab.EVENTS;
-        if (data != null) {
-            render();
-        } else {
-            double[] observer = intent.getDoubleArrayExtra(IssAlerts.OBSERVER);
-            if (observer != null && observer.length == 2) {
-                location.observeFrom(observer[0], observer[1]);
-            }
-            String zone = intent.getStringExtra(IssAlerts.TIME_ZONE);
-            astronomy.setNotificationZone(zone == null ? ZoneId.systemDefault() : ZoneId.of(zone));
-            layout();
-            page.addView(placeTitle());
-            astronomy.attachEvents(page, scroll, location.latitude(), location.longitude(), location.name());
-        }
-    }
-
-    private void openIssNotification(Intent intent) {
-        if (intent.getBooleanExtra(AuroraAlerts.OPEN_ASTRONOMY, false)) {
-            day = -1;
-            dashboardTab = DashboardTab.SKY;
-            if (data != null) render();
-            return;
-        }
-        if (!intent.getBooleanExtra("openIssAlerts", false)) return;
-        day = -1;
-        dashboardTab = DashboardTab.EVENTS;
-        dashboardOffsets[dashboardTab.ordinal()] = 0;
+        dashboardTab = target.tab();
+        if (target.fromTop()) dashboardOffsets[dashboardTab.ordinal()] = 0;
         if (data != null) render();
-        IssPasses.Pass pass = IssPasses.Pass.fromNotificationTrack(intent.getDoubleArrayExtra(IssAlerts.TRACK));
-        if (pass == null) return;
-        String zoneId = intent.getStringExtra(IssAlerts.TIME_ZONE);
-        ZoneId zone = zoneId == null ? ZoneId.systemDefault() : ZoneId.of(zoneId);
-        ZonedDateTime rise = Instant.ofEpochSecond(pass.rise.time).atZone(zone);
-        ZonedDateTime set = Instant.ofEpochSecond(pass.set.time).atZone(zone);
-        String period = formats.shortDate(true).format(rise) + " · " + formats.clockFormat().format(rise)
-                + " – " + formats.clockFormat().format(set);
-        if (!rise.toLocalDate().equals(set.toLocalDate())) period += getString(R.string.next_day_suffix);
-        double[] observer = intent.getDoubleArrayExtra(IssAlerts.OBSERVER);
-        String url = observer == null || observer.length != 3 ? null
-                : astronomy.issPassUrl(pass, zone, observer[0], observer[1], observer[2], intent.getStringExtra(IssAlerts.PLACE));
-        astronomy.showIssPass(pass, zone, period, url);
+        else if (target.section() != null) showEventsWithoutForecast(target);
+        if (target.pass() == null) return;
+        double[] observer = target.observer();
+        String url = observer == null || observer.length != 3 ? null : astronomy.issPassUrl(target.pass(), target.zone(),
+                observer[0], observer[1], observer[2], target.place());
+        astronomy.showIssPass(target.pass(), target.zone(),
+                target.passPeriod(formats, getString(R.string.next_day_suffix)), url);
+    }
+
+    /** Events need only the place and its time zone, which the notification carries. */
+    private void showEventsWithoutForecast(NotificationTarget target) {
+        double[] observer = target.observer();
+        if (observer != null && observer.length == 2) location.observeFrom(observer[0], observer[1]);
+        astronomy.setNotificationZone(target.zone());
+        layout();
+        page.addView(placeTitle());
+        astronomy.attachEvents(page, scroll, location.latitude(), location.longitude(), location.name());
     }
 
     @Override protected void onSaveInstanceState(Bundle state) {

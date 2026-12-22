@@ -34,6 +34,7 @@ import java.util.concurrent.Executors;
 public final class IssAlerts extends BroadcastReceiver {
     static final ExecutorService WORKER = Executors.newSingleThreadExecutor();
     private static final int JOB = 173;
+    public static final String OPEN_ISS = "openIssAlerts";
     public static final String TRACK = "issNotificationTrack";
     public static final String TIME_ZONE = "issNotificationZone";
     public static final String OBSERVER = "issNotificationObserver";
@@ -234,7 +235,7 @@ public final class IssAlerts extends BroadcastReceiver {
                     || start <= settings(context).getLong("shownRise", 0)) return;
             String message = minutes > 0 ? context.getResources().getQuantityString(R.plurals.iss_alert_soon, (int) minutes, minutes)
                     : context.getString(R.string.iss_alert_now);
-            Intent destination = destination(context, intent).putExtra("openIssAlerts", true)
+            Intent destination = destination(context, intent).putExtra(OPEN_ISS, true)
                     .putExtra(TRACK, intent.getDoubleArrayExtra(TRACK));
             post(context, CHANNEL, R.string.iss_alerts, id, context.getString(R.string.iss_alerts), message,
                     destination, intent);
