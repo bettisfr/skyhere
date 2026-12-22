@@ -4,6 +4,7 @@ import io.github.cosinekitty.astronomy.Aberration;
 import io.github.cosinekitty.astronomy.Astronomy;
 import io.github.cosinekitty.astronomy.Body;
 import io.github.cosinekitty.astronomy.ElongationInfo;
+import io.github.cosinekitty.astronomy.IlluminationInfo;
 import io.github.cosinekitty.astronomy.Equatorial;
 import io.github.cosinekitty.astronomy.EquatorEpoch;
 import io.github.cosinekitty.astronomy.Observer;
@@ -11,6 +12,7 @@ import io.github.cosinekitty.astronomy.Refraction;
 import io.github.cosinekitty.astronomy.Time;
 import io.github.cosinekitty.astronomy.Topocentric;
 import io.github.cosinekitty.astronomy.Vector;
+import io.github.cosinekitty.astronomy.Visibility;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -43,12 +45,14 @@ public final class SkyEvents {
     private static final Body[] PLANETS = {Body.Mercury, Body.Venus, Body.Mars, Body.Jupiter, Body.Saturn};
     private static final Body[] OUTER_PLANETS = {Body.Mars, Body.Jupiter, Body.Saturn, Body.Uranus, Body.Neptune};
     private static final Body[] INNER_PLANETS = {Body.Mercury, Body.Venus};
+    private static final Body[] ALL_PLANETS = {Body.Mercury, Body.Venus, Body.Mars, Body.Jupiter, Body.Saturn,
+            Body.Uranus, Body.Neptune};
 
     private static final String[] OCCULTED = {"Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune",
             "Aldebaran", "Regulus", "Spica", "Antares"};
     private static final double MOON_RADIUS_AU = 1737.4 / SkyPosition.AU_KM;
 
-    public enum Kind { CONJUNCTION, OCCULTATION, OPPOSITION, ELONGATION, SHOWER }
+    public enum Kind { CONJUNCTION, OCCULTATION, OPPOSITION, ELONGATION, BRIGHTNESS, QUADRATURE_EAST, QUADRATURE_WEST, SHOWER }
 
     /** The first-magnitude stars that the Moon can cover, with their J2000 positions in degrees. */
     enum Star {
@@ -148,9 +152,16 @@ public final class SkyEvents {
 
     /** The events not over at {@code now}, by best moment. Takes a while; run it off the main thread. */
     public static List<Event> upcoming(double latitude, double longitude, Instant now) {
+        return period(latitude, longitude, now, true);
+    }
+
+    /** One year of events, with an exclusive upper bound on the best viewing moment. */
+    public static List<Event> period(double latitude, double longitude, Instant from, boolean includeOngoing) {
+        Instant until = from.plusSeconds(DAYS * DAY);
         List<Event> result = new ArrayList<>();
-        for (Event event : year(Math.floorDiv(now.getEpochSecond(), DAY), latitude, longitude)) {
-            if (event.end.isAfter(now)) result.add(event);
+        for (Event event : year(Math.floorDiv(from.getEpochSecond(), DAY), latitude, longitude)) {
+            if (event.end.isAfter(from) && (includeOngoing || !event.best.isBefore(from))
+                    && event.best.isBefore(until)) result.add(event);
         }
         return result;
     }
@@ -158,12 +169,14 @@ public final class SkyEvents {
     private static synchronized List<Event> year(long day, double latitude, double longitude) {
         CacheKey key = new CacheKey(day, latitude, longitude);
         if (key.equals(cachedKey)) return cached;
-        // Two days back, for an event whose night is not over yet.
+        // Two days on either side account for viewing windows crossing a period boundary.
         SkyEvents search = new SkyEvents((day - 2) * DAY, latitude, longitude);
         search.occultations();
         search.conjunctions();
         search.oppositions();
         search.elongations();
+        search.brightnessPeaks();
+        search.quadratures();
         search.showers();
         search.events.sort(Comparator.comparing(Event::best));
         cached = search.events;
@@ -180,14 +193,14 @@ public final class SkyEvents {
     }
 
     private long last() {
-        return first + (DAYS + 2) * DAY;
+        return first + (DAYS + 4) * DAY;
     }
 
     private void conjunctions() {
         Body[] bodies = new Body[PLANETS.length + 1];
         bodies[0] = Body.Moon;
         System.arraycopy(PLANETS, 0, bodies, 1, PLANETS.length);
-        int samples = DAYS + 4;
+        int samples = DAYS + 6;
         Vector[][] positions = new Vector[bodies.length][samples];
         for (int day = 0; day < samples; day++) {
             Time time = time(first + (day - 1) * DAY);
@@ -249,7 +262,7 @@ public final class SkyEvents {
 
     private void occultations() {
         SkyTarget moon = SkyTarget.of("Moon");
-        int samples = DAYS + 4;
+        int samples = DAYS + 6;
         Vector[] moons = new Vector[samples];
         for (int day = 0; day < samples; day++) moons[day] = moon.geocentric(time(first + (day - 1) * DAY));
         for (String name : OCCULTED) {
@@ -339,12 +352,17 @@ public final class SkyEvents {
 
     private void oppositions() {
         for (Body planet : OUTER_PLANETS) {
-            long exact = second(Astronomy.searchRelativeLongitude(planet, 0, time(first)));
-            if (exact > last()) continue;
-            Night night = night(exact, -6, highest(planet));
-            if (night == null) continue;
-            double magnitude = Astronomy.illumination(planet, time(exact)).getMag();
-            add(Kind.OPPOSITION, planet.name(), exact, night, magnitude, rating(night.best.altitude));
+            Time from = time(first);
+            while (second(from) < last()) {
+                Time opposition = Astronomy.searchRelativeLongitude(planet, 0, from);
+                long exact = second(opposition);
+                if (exact > last()) break;
+                from = opposition.addDays(1);
+                Night night = night(exact, -6, highest(planet));
+                if (night == null) continue;
+                double magnitude = Astronomy.illumination(planet, opposition).getMag();
+                add(Kind.OPPOSITION, planet.name(), exact, night, magnitude, rating(night.best.altitude));
+            }
         }
     }
 
@@ -363,29 +381,105 @@ public final class SkyEvents {
         }
     }
 
+    /** A local minimum of apparent magnitude is a maximum of apparent brightness. */
+    private void brightnessPeaks() {
+        for (Body planet : ALL_PLANETS) {
+            double previous = magnitude(planet, first - DAY);
+            double current = magnitude(planet, first);
+            for (long day = first; day <= last(); day += DAY) {
+                double next = magnitude(planet, day + DAY);
+                if (current < previous && current <= next) {
+                    long low = day - DAY;
+                    long high = day + DAY;
+                    while (high - low > 2) {
+                        long third = (high - low) / 3;
+                        if (magnitude(planet, low + third) < magnitude(planet, high - third)) high -= third;
+                        else low += third;
+                    }
+                    long exact = (low + high) / 2;
+                    if (Astronomy.elongation(planet, time(exact)).getElongation() >= 10) {
+                        Night night = night(exact, -6, highest(planet));
+                        if (night != null) add(Kind.BRIGHTNESS, planet.name(), exact, night, magnitude(planet, exact),
+                                rating(night.best.altitude));
+                    }
+                }
+                previous = current;
+                current = next;
+            }
+        }
+    }
+
+    private static double magnitude(Body planet, long second) {
+        return apparentMagnitude(planet, time(second));
+    }
+
+    static double apparentMagnitude(Body planet, Time time) {
+        IlluminationInfo illumination = Astronomy.illumination(planet, time);
+        if (planet != Body.Mercury) return illumination.getMag();
+        // Mallama and Hilton (2018), equation 2, also used by JPL Horizons.
+        // The newer phase function removes spurious local maxima in the older Mercury model.
+        double phase = illumination.getPhaseAngle();
+        double distance = Astronomy.geoVector(planet, time, Aberration.Corrected).length();
+        double phaseMagnitude = -0.613 + phase * (0.063280 + phase * (-0.0016336 + phase * (3.3644e-5
+                + phase * (-3.4265e-7 + phase * (1.6893e-9 - phase * 3.0334e-12)))));
+        return phaseMagnitude + 5 * Math.log10(illumination.getHelioDist() * distance);
+    }
+
+    private void quadratures() {
+        for (Body planet : OUTER_PLANETS) {
+            long previous = first;
+            boolean beyond = Astronomy.elongation(planet, time(previous)).getElongation() >= 90;
+            for (long day = first + DAY; day <= last(); day += DAY) {
+                boolean nextBeyond = Astronomy.elongation(planet, time(day)).getElongation() >= 90;
+                if (beyond != nextBeyond) {
+                    long low = previous;
+                    long high = day;
+                    while (high - low > 1) {
+                        long middle = (low + high) / 2;
+                        if ((Astronomy.elongation(planet, time(middle)).getElongation() >= 90) == beyond) low = middle;
+                        else high = middle;
+                    }
+                    ElongationInfo elongation = Astronomy.elongation(planet, time(high));
+                    Kind kind = elongation.getVisibility() == Visibility.Evening
+                            ? Kind.QUADRATURE_EAST : Kind.QUADRATURE_WEST;
+                    Night night = night(high, -6, highest(planet));
+                    if (night != null) add(kind, planet.name(), high, night, elongation.getElongation(),
+                            rating(night.best.altitude));
+                }
+                previous = day;
+                beyond = nextBeyond;
+            }
+        }
+    }
+
     private void showers() {
         for (Shower shower : Shower.values()) {
             double years = (first / (double) DAY - 10_957.5) / 365.25;
             double target = (shower.solarLongitude + years * PRECESSION) % 360;
-            double now = Astronomy.sunPosition(time(first)).getElon();
-            // The Sun moves by about a degree a day; search a few days around the estimate.
-            double days = ((target - now) % 360 + 360) % 360 / 360 * 365.25;
-            Time peak = Astronomy.searchSunLongitude(target, time(first).addDays(days - 4), 8);
-            if (peak == null) continue;
-            long exact = second(peak);
-            if (exact < first || exact > last()) continue;
-            SkyTarget point = SkyTarget.of(shower.name());
-            Night night = night(exact, -12, second -> {
-                Topocentric radiant = point.horizon(time(second), observer);
-                return moment(second, radiant.getAzimuth(), radiant.getAltitude(), 0, -radiant.getAltitude());
-            });
-            if (night == null) continue;
-            Time best = time(night.best.time);
-            boolean moonUp = horizon(position(Body.Moon, best), best).getAltitude() > 0;
-            double moonlight = moonUp ? MoonPhaseView.illumination(Astronomy.moonPhase(best) / 360) : 0;
-            double expected = expectedRate(shower.hourlyRate, night.best.altitude, moonlight);
-            add(Kind.SHOWER, shower.name(), exact, night, shower.hourlyRate,
-                    expected >= 40 ? Rating.GOOD : expected >= 8 ? Rating.FAIR : Rating.POOR);
+            long from = first;
+            while (from < last()) {
+                double now = Astronomy.sunPosition(time(from)).getElon();
+                // The Sun moves by about a degree a day; search a few days around the estimate.
+                double days = ((target - now) % 360 + 360) % 360 / 360 * 365.25;
+                Time peak = Astronomy.searchSunLongitude(target, time(from).addDays(days - 4), 8);
+                if (peak == null) break;
+                long exact = second(peak);
+                if (exact > last()) break;
+                from = Math.max(from, exact) + 2 * DAY;
+                if (exact < first) continue;
+                SkyTarget point = SkyTarget.of(shower.name());
+                Night night = night(exact, -12, second -> {
+                    Topocentric radiant = point.horizon(time(second), observer);
+                    return moment(second, radiant.getAzimuth(), radiant.getAltitude(), 0, -radiant.getAltitude());
+                });
+                if (night == null) continue;
+                Time best = time(night.best.time);
+                boolean moonUp = horizon(position(Body.Moon, best), best).getAltitude() > 0;
+                double moonlight = moonUp ? MoonPhaseView.illumination(Astronomy.moonPhase(best) / 360) : 0;
+                double expected = expectedRate(shower.hourlyRate, night.best.altitude, moonlight);
+                add(Kind.SHOWER, shower.name(), exact, night, shower.hourlyRate,
+                        expected >= 40 ? Rating.GOOD : expected >= 8 ? Rating.FAIR : Rating.POOR);
+            }
         }
     }
 

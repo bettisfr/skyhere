@@ -1,6 +1,7 @@
 package it.skynow.app.dashboard;
 
 import android.app.Activity;
+import android.text.Html;
 import android.view.View;
 import android.widget.Button;
 import android.widget.FrameLayout;
@@ -12,6 +13,7 @@ import it.skynow.app.astronomy.EclipseCatalog;
 import it.skynow.app.astronomy.MoonPhaseView;
 import it.skynow.app.astronomy.PlanetIcon;
 import it.skynow.app.astronomy.Planets;
+import it.skynow.app.astronomy.EventDiagram;
 import it.skynow.app.astronomy.SkyEventPath;
 import it.skynow.app.astronomy.SkyEventText;
 import it.skynow.app.astronomy.SkyEvents;
@@ -33,7 +35,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.json.JSONObject;
 
-/** The card listing what can be seen in the next twelve months: sky events, eclipses and transits by date. */
+/** The card listing future sky events, eclipses and transits by date, one year at a time. */
 final class UpcomingEventsSection {
     private static final int PAGE_SIZE = 5;
 
@@ -82,66 +84,82 @@ final class UpcomingEventsSection {
 
     private void load(LinearLayout list, ZoneId zone, double latitude, double longitude) {
         list.removeAllViews();
-        list.addView(views.loadingStatus(activity.getString(R.string.upcoming_events_loading)));
+        loadPeriod(list, zone, latitude, longitude, Instant.now(), true);
+    }
+
+    private void loadPeriod(LinearLayout list, ZoneId zone, double latitude, double longitude, Instant from, boolean first) {
+        View loading = views.loadingStatus(activity.getString(R.string.upcoming_events_loading));
+        list.addView(loading);
+        Instant next = from.plus(Duration.ofDays(SkyEvents.DAYS));
+        Runnable nextPeriod = () -> loadPeriod(list, zone, latitude, longitude, next, false);
         CompletableFuture.supplyAsync(() -> {
             try {
-                return items(zone, latitude, longitude, Instant.now());
+                return items(zone, latitude, longitude, from, next, first);
             } catch (Exception error) {
                 android.util.Log.w("SkyHere", "Upcoming events unavailable", error);
                 return null;
             }
         }, Background.IO).thenAccept(items -> activity.runOnUiThread(() -> {
             if (activity.isDestroyed() || !list.isAttachedToWindow()) return;
-            list.removeAllViews();
+            list.removeView(loading);
             if (items == null) {
-                list.addView(views.styled(R.style.SkyText_Body_Muted, activity.getString(R.string.upcoming_events_unavailable)));
-                list.addView(views.button(activity.getString(R.string.retry), () -> load(list, zone, latitude, longitude)));
-            } else if (items.isEmpty()) {
-                list.addView(views.styled(R.style.SkyText_Body_Muted, activity.getString(R.string.upcoming_events_none)));
+                LinearLayout error = views.column();
+                error.addView(views.styled(R.style.SkyText_Body_Muted, activity.getString(R.string.upcoming_events_unavailable)));
+                error.addView(views.button(activity.getString(R.string.retry), () -> {
+                    list.removeView(error);
+                    loadPeriod(list, zone, latitude, longitude, from, first);
+                }));
+                list.addView(error);
             } else {
-                append(list, items, 0);
+                if (items.isEmpty()) {
+                    list.addView(views.styled(R.style.SkyText_Body_Muted, activity.getString(R.string.upcoming_events_none)));
+                }
+                append(list, items, 0, nextPeriod);
             }
         }));
     }
 
-    private void append(LinearLayout list, List<Item> items, int start) {
+    private void append(LinearLayout list, List<Item> items, int start, Runnable nextPeriod) {
         int end = Math.min(items.size(), start + PAGE_SIZE);
         for (Item item : items.subList(start, end)) item.add.accept(list);
         refreshVisibility.run();
-        if (end >= items.size()) return;
         Button more = views.moreButton();
         more.setContentDescription(activity.getString(R.string.more_upcoming_events));
         more.setOnClickListener(v -> {
             list.removeView(more);
-            append(list, items, end);
+            if (end < items.size()) append(list, items, end, nextPeriod);
+            else nextPeriod.run();
         });
         list.addView(more);
     }
 
-    private List<Item> items(ZoneId zone, double latitude, double longitude, Instant now) throws Exception {
-        Instant limit = now.plus(Duration.ofDays(SkyEvents.DAYS));
-        int year = now.atZone(zone).getYear();
+    private List<Item> items(ZoneId zone, double latitude, double longitude, Instant from, Instant limit, boolean first) throws Exception {
+        int year = from.minus(Duration.ofDays(1)).atZone(zone).getYear();
         List<Item> items = new ArrayList<>();
-        for (SkyEvents.Event event : SkyEvents.upcoming(latitude, longitude, now)) {
-            if (event.best().isBefore(limit)) items.add(new Item(event.best(), list -> addEvent(list, event, zone, latitude, longitude)));
+        for (SkyEvents.Event event : SkyEvents.period(latitude, longitude, from, first)) {
+            items.add(new Item(event.best(), list -> addEvent(list, event, zone, latitude, longitude)));
         }
         for (boolean lunar : new boolean[]{false, true}) {
             for (EclipseCatalog.Event event : EclipseCatalog.upcoming(activity.getApplicationContext(), lunar, year,
-                    latitude, longitude, now)) {
-                if (!event.start.isBefore(limit)) continue;
+                    latitude, longitude, from)) {
+                if (!event.start.isBefore(limit) || (!first && event.start.isBefore(from))) continue;
                 items.add(new Item(event.start, list -> eclipses.addEclipse(list, event, zone, map ->
                         openTrack(EclipseCatalog.label(activity, event), SkyEventPath.of(event.lunar, event.start,
                                 event.maximum, event.end, latitude, longitude), zone, Double.NaN, null, null,
-                                event.lunar ? null : activity.getString(R.string.event_sun_safety), map))));
+                                event.lunar ? null : activity.getString(R.string.event_sun_safety), map,
+                                new EventDiagram(activity, event.lunar ? EventDiagram.Kind.LUNAR_ECLIPSE
+                                        : EventDiagram.Kind.SOLAR_ECLIPSE, new String[0], 0, null)))));
             }
         }
-        for (TransitCatalog.Event event : TransitCatalog.upcoming(latitude, longitude, now)) {
-            if (event.visibleStart.isBefore(limit)) {
+        for (TransitCatalog.Event event : TransitCatalog.upcoming(latitude, longitude, from)) {
+            if (event.visibleStart.isBefore(limit) && (first || !event.visibleStart.isBefore(from))) {
                 items.add(new Item(event.visibleStart, list -> eclipses.addTransit(list, event, zone, map ->
                         openTrack(activity.getString(R.string.transit_of, SkyEventText.body(activity, event.transit.planet)),
                                 SkyEventPath.of(false, event.visibleStart, event.bestVisible(), event.visibleEnd,
                                         latitude, longitude), zone, Double.NaN, null, null,
-                                activity.getString(R.string.event_sun_safety), map))));
+                                activity.getString(R.string.event_sun_safety), map,
+                                new EventDiagram(activity, EventDiagram.Kind.TRANSIT,
+                                        new String[]{event.transit.planet}, 0, null)))));
             }
         }
         items.sort(Comparator.comparing(Item::when));
@@ -152,10 +170,18 @@ final class UpcomingEventsSection {
         FrameLayout icon = new FrameLayout(activity);
         addIcon(icon, event, latitude < 0);
         String title = SkyEventText.title(activity, event.kind(), event.subject());
-        View entry = eclipses.eventEntry(list, icon, title, event.best().atZone(zone).format(format.get().shortDate(true)),
-                event.start(), event.end());
+        Formats formats = format.get();
+        LocalDate first = event.start().atZone(zone).toLocalDate();
+        LocalDate last = event.end().minusNanos(1).atZone(zone).toLocalDate();
+        boolean overnight = !first.equals(last);
+        String date = overnight
+                ? first.format(formats.shortDate(first.getYear() != last.getYear())) + " – " + last.format(formats.shortDate(true))
+                : first.format(formats.shortDate(true));
+        View entry = eclipses.eventEntry(list, icon, title, date, event.start(), event.end());
+        String bestTime = event.best().atZone(zone).format(formats.clockFormat());
+        if (overnight) bestTime += " (" + event.best().atZone(zone).format(formats.shortDate(false)) + ")";
         String bestView = activity.getString(R.string.event_best_view,
-                event.best().atZone(zone).format(format.get().clockFormat()), widgets.compassDirection(event.azimuth()),
+                bestTime, widgets.compassDirection(event.azimuth()),
                 Math.round(event.altitude()));
         setText(entry, R.id.event_visible, bestView);
         setText(entry, R.id.event_duration, details(event, zone));
@@ -172,20 +198,24 @@ final class UpcomingEventsSection {
             case FAIR -> R.string.event_view_fair;
             case POOR -> R.string.event_view_poor;
         });
-        double magnitude = event.kind() == SkyEvents.Kind.OPPOSITION ? event.value() : Double.NaN;
+        double magnitude = event.kind() == SkyEvents.Kind.OPPOSITION || event.kind() == SkyEvents.Kind.BRIGHTNESS
+                ? event.value() : Double.NaN;
         String[] bodies = event.kind() == SkyEvents.Kind.SHOWER
                 ? new String[]{activity.getString(R.string.moon), activity.getString(R.string.event_radiant)}
                 : event.bodies().length < 2 ? null : new String[]{
                         SkyEventText.body(activity, event.bodies()[0]), SkyEventText.body(activity, event.bodies()[1])};
         String note = event.kind() == SkyEvents.Kind.SHOWER ? activity.getString(R.string.event_radiant_note) : null;
         entry.setOnClickListener(v -> openTrack(title, SkyEventPath.of(event, latitude, longitude), zone, magnitude,
-                bodies, details(event, zone), note, null));
+                bodies, details(event, zone), note, null,
+                EventDiagram.of(activity, event,
+                        event.kind() == SkyEvents.Kind.BRIGHTNESS ? formats.number(event.value(), "%+.2f")
+                                : formats.number(event.value(), event.kind() == SkyEvents.Kind.CONJUNCTION ? "%.1f" : "%.0f") + "°")));
         list.addView(entry);
     }
 
     /** Shows where in the sky the event is seen; {@code map} adds a button for the map of an eclipse or transit. */
     private void openTrack(String title, SkyEventPath path, ZoneId zone, double magnitude, String[] bodies,
-                           String details, String note, Runnable map) {
+                           CharSequence details, String note, Runnable map, EventDiagram diagram) {
         LocalDate date = Instant.ofEpochSecond(path.best.time).atZone(zone).toLocalDate();
         LocalDate first = Instant.ofEpochSecond(path.start.time).atZone(zone).toLocalDate();
         LocalDate last = Instant.ofEpochSecond(path.end.time).atZone(zone).toLocalDate();
@@ -196,23 +226,46 @@ final class UpcomingEventsSection {
                 : skyTrack.skyTrackTime(path.start, zone, last) + " – " + skyTrack.skyTrackTime(path.end, zone, first);
         skyTrack.showSkyTrack(title, period, magnitude, widgets.magnitudeColor(magnitude), panel -> {
             skyTrack.trackCelestial(path::during);
-            if (details != null) views.addSpaced(panel, views.styled(R.style.SkyText_Caption_Accent, details), 6);
+            if (details != null) {
+                TextView detail = new TextView(activity, null, 0, R.style.SkyText_Caption_Accent);
+                detail.setText(details);
+                views.addSpaced(panel, detail, 6);
+            }
             skyTrack.addEventTrack(panel, path, bodies, zone, date);
             if (note != null) views.addSpaced(panel, views.styled(R.style.SkyText_Footnote_Muted, note), 8);
             if (map != null) {
                 views.addSpaced(panel, views.iconActionButton(R.string.event_visibility_map, R.drawable.ic_map_day_night, map), 10);
             }
+            addExplanation(panel, diagram);
         });
         refreshVisibility.run();
     }
 
-    private static void setText(View entry, int id, String text) {
+    private void addExplanation(LinearLayout panel, EventDiagram diagram) {
+        View divider = new View(activity);
+        divider.setBackgroundColor(activity.getColor(R.color.sky_grid));
+        LinearLayout.LayoutParams dividerSize = new LinearLayout.LayoutParams(-1, views.dp(1));
+        dividerSize.topMargin = views.dp(14);
+        dividerSize.bottomMargin = views.dp(14);
+        panel.addView(divider, dividerSize);
+        views.addSpaced(panel, views.styled(R.style.SkyText_Heading,
+                activity.getString(diagram.kind.title)), 8);
+        views.addSpaced(panel, views.styled(R.style.SkyText_Caption,
+                activity.getString(diagram.kind.explanation)), 8);
+        diagram.setBackground(views.background(activity.getColor(R.color.sky_subtle), 12));
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1,
+                views.dp(diagram.kind == EventDiagram.Kind.SHOWER ? 145 : 160));
+        size.topMargin = views.dp(10);
+        panel.addView(diagram, size);
+    }
+
+    private static void setText(View entry, int id, CharSequence text) {
         ((TextView) entry.findViewById(id)).setText(text);
     }
 
-    private String details(SkyEvents.Event event, ZoneId zone) {
+    private CharSequence details(SkyEvents.Event event, ZoneId zone) {
         Formats formats = format.get();
-        return switch (event.kind()) {
+        String markup = switch (event.kind()) {
             case CONJUNCTION -> activity.getString(R.string.event_separation, formats.number(event.value(), "%.1f"));
             case OCCULTATION -> {
                 String text = activity.getString(R.string.event_occultation_details,
@@ -223,8 +276,9 @@ final class UpcomingEventsSection {
                 else if (body.equals("Uranus") || body.equals("Neptune")) text += " · " + activity.getString(R.string.neptune_binoculars);
                 yield text;
             }
-            case OPPOSITION -> {
-                String text = activity.getString(R.string.event_opposition_details, formats.number(event.value(), "%+.1f"));
+            case OPPOSITION, BRIGHTNESS -> {
+                String text = activity.getString(R.string.event_opposition_details,
+                        formats.number(event.value(), event.kind() == SkyEvents.Kind.BRIGHTNESS ? "%+.2f" : "%+.1f"));
                 yield switch (event.subject()) {
                     case "Uranus" -> text + " · " + activity.getString(R.string.uranus_binoculars);
                     case "Neptune" -> text + " · " + activity.getString(R.string.neptune_binoculars);
@@ -232,9 +286,25 @@ final class UpcomingEventsSection {
                 };
             }
             case ELONGATION -> activity.getString(R.string.event_elongation_details, Math.round(event.value()));
-            case SHOWER -> activity.getString(R.string.event_shower_details, Math.round(event.value()),
-                    Math.round(100 * MoonPhaseView.illumination(event.moonPhase())));
+            case QUADRATURE_EAST, QUADRATURE_WEST -> {
+                String text = activity.getString(R.string.event_elongation_details, Math.round(event.value()));
+                yield switch (event.subject()) {
+                    case "Uranus" -> text + " · " + activity.getString(R.string.uranus_binoculars);
+                    case "Neptune" -> text + " · " + activity.getString(R.string.neptune_binoculars);
+                    default -> text;
+                };
+            }
+            case SHOWER -> {
+                long illumination = Math.round(100 * MoonPhaseView.illumination(event.moonPhase()));
+                String moon = activity.getString(R.string.event_shower_moon, illumination);
+                if (illumination <= 25 || illumination >= 75) {
+                    int color = activity.getColor(illumination <= 25 ? R.color.sky_observing : R.color.sky_distance_closer);
+                    moon = String.format(Locale.ROOT, "<font color=\"#%06x\">%s</font>", color & 0xFFFFFF, moon);
+                }
+                yield activity.getString(R.string.event_shower_details, Math.round(event.value()), moon);
+            }
         };
+        return Html.fromHtml(markup, Html.FROM_HTML_MODE_COMPACT);
     }
 
     private void addIcon(FrameLayout frame, SkyEvents.Event event, boolean southern) {

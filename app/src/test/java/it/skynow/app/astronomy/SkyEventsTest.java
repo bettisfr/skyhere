@@ -59,6 +59,35 @@ public class SkyEventsTest {
         assertEquals(47, find(SkyEvents.Kind.ELONGATION, "Venus").value(), .1);
     }
 
+    @Test public void quadraturesAreAtRightAnglesToTheSun() {
+        SkyEvents.Event saturn = find(SkyEvents.Kind.QUADRATURE_EAST, "Saturn");
+        assertTrue(saturn.exact().isAfter(Instant.parse("2026-12-28T00:00:00Z")));
+        assertTrue(saturn.exact().isBefore(Instant.parse("2026-12-31T00:00:00Z")));
+        assertEquals(90, saturn.value(), .001);
+        assertEquals(90, find(SkyEvents.Kind.QUADRATURE_WEST, "Jupiter").value(), .001);
+        assertTrue(events().stream().noneMatch(e -> (e.kind() == SkyEvents.Kind.QUADRATURE_EAST
+                || e.kind() == SkyEvents.Kind.QUADRATURE_WEST)
+                && (e.subject().equals("Mercury") || e.subject().equals("Venus"))));
+    }
+
+    @Test public void brightnessPeaksMatchTheVisiblePlanetaryMaxima() {
+        near("2027-02-10T21:00:49Z", find(SkyEvents.Kind.BRIGHTNESS, "Jupiter").exact(), 1);
+        near("2027-02-19T16:23:42Z", find(SkyEvents.Kind.BRIGHTNESS, "Mars").exact(), 1);
+        assertEquals(-2.56, find(SkyEvents.Kind.BRIGHTNESS, "Jupiter").value(), .01);
+        assertTrue(events().stream().noneMatch(e -> e.kind() == SkyEvents.Kind.BRIGHTNESS
+                && e.subject().equals("Venus")));
+        assertTrue(events().stream().noneMatch(e -> e.kind() == SkyEvents.Kind.BRIGHTNESS
+                && e.subject().equals("Mercury")));
+        // Geocentric apparent magnitude from JPL Horizons, 2027-11-11 00:00 UTC.
+        assertEquals(-.786, SkyEvents.apparentMagnitude(io.github.cosinekitty.astronomy.Body.Mercury,
+                new io.github.cosinekitty.astronomy.Time(2027, 11, 11, 0, 0, 0)), .005);
+        SkyEvents.Event venus = SkyEvents.period(LATITUDE, LONGITUDE, NOW.plus(Duration.ofDays(365)), false)
+                .stream().filter(e -> e.kind() == SkyEvents.Kind.BRIGHTNESS && e.subject().equals("Venus"))
+                .findFirst().orElseThrow();
+        near("2028-04-27T17:52:12Z", venus.exact(), 1);
+        assertEquals(-4.735, venus.value(), .001);
+    }
+
     @Test public void listIsSortedAndEachMomentIsInItsNight() {
         Instant previous = NOW.minusSeconds(86_400);
         for (SkyEvents.Event event : events()) {
@@ -68,6 +97,18 @@ public class SkyEventsTest {
             assertTrue(event.altitude() >= 5);
             previous = event.best();
         }
+    }
+
+    @Test public void successivePeriodsContinueIntoTheFuture() {
+        Instant boundary = NOW.plus(Duration.ofDays(SkyEvents.DAYS));
+        List<SkyEvents.Event> first = SkyEvents.period(LATITUDE, LONGITUDE, NOW, true);
+        List<SkyEvents.Event> later = SkyEvents.period(LATITUDE, LONGITUDE, boundary, false);
+        assertTrue(first.stream().allMatch(event -> event.best().isBefore(boundary)));
+        assertTrue(later.stream().allMatch(event -> !event.best().isBefore(boundary)));
+        assertTrue(later.stream().anyMatch(event -> event.kind() == SkyEvents.Kind.OCCULTATION
+                && event.bodies()[1].equals("Venus")));
+        assertTrue(later.stream().anyMatch(event -> event.kind() == SkyEvents.Kind.SHOWER
+                && event.subject().equals("QUADRANTIDS")));
     }
 
     /** Alerts recognise an event already shown by its best moment, so it must not depend on the day of the search. */

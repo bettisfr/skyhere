@@ -14,6 +14,9 @@ public final class SkyEventText {
             case OCCULTATION -> context.getString(R.string.event_occultation, body(context, bodies[1]));
             case OPPOSITION -> context.getString(R.string.event_opposition, body(context, subject));
             case ELONGATION -> context.getString(R.string.event_elongation, body(context, subject));
+            case BRIGHTNESS -> context.getString(R.string.event_brightness, body(context, subject));
+            case QUADRATURE_EAST -> context.getString(R.string.event_quadrature_east, body(context, subject));
+            case QUADRATURE_WEST -> context.getString(R.string.event_quadrature_west, body(context, subject));
             case SHOWER -> context.getString(shower(SkyEvents.Shower.valueOf(subject)));
         };
     }
