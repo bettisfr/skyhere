@@ -15,6 +15,7 @@ import io.github.cosinekitty.astronomy.Body;
 import io.github.cosinekitty.astronomy.Time;
 import io.github.cosinekitty.astronomy.Visibility;
 import it.skynow.app.R;
+import it.skynow.app.ui.Formats;
 
 /** Schematic illustrations of the geometry of the events in the observing calendar. */
 public final class EventDiagram extends View {
@@ -48,6 +49,8 @@ public final class EventDiagram extends View {
     private final EventSky sky;
     public final Kind kind;
     private final String[] bodies;
+    /** The angle, or the magnitudes at the start, peak and end of the brightness curve. */
+    private final String[] labels;
     private final String angleLabel;
     private final double angle;
     private final float density;
@@ -55,9 +58,10 @@ public final class EventDiagram extends View {
     /** Whether the planet of an elongation is seen after sunset rather than before sunrise. */
     private final boolean evening;
 
-    public static EventDiagram of(Context context, SkyEvents.Event event, String angleLabel) {
+    public static EventDiagram of(Context context, SkyEvents.Event event, Formats formats) {
         String[] bodies = event.bodies();
         double[] brightness = null;
+        String[] labels = {formats.number(event.value(), event.kind() == SkyEvents.Kind.CONJUNCTION ? "%.1f" : "%.0f") + "°"};
         boolean evening = true;
         if (event.kind() == SkyEvents.Kind.CONJUNCTION) {
             Time time = Time.fromMillisecondsSince1970(event.best().toEpochMilli());
@@ -76,21 +80,24 @@ public final class EventDiagram extends View {
             for (int i = 0; i < brightness.length; i++) {
                 brightness[i] = SkyEvents.apparentMagnitude(planet, peak.addDays((i - 14) / 2.0));
             }
+            labels = new String[]{formats.number(brightness[0], "%+.2f"), context.getString(R.string.astronomy_magnitude,
+                    formats.number(event.value(), "%+.2f")), formats.number(brightness[28], "%+.2f")};
         }
-        return new EventDiagram(context, Kind.valueOf(event.kind().name()), bodies, event.value(), angleLabel, brightness, evening);
+        return new EventDiagram(context, Kind.valueOf(event.kind().name()), bodies, event.value(), labels, brightness, evening);
     }
 
-    public EventDiagram(Context context, Kind kind, String[] bodies, double angle, String angleLabel) {
-        this(context, kind, bodies, angle, angleLabel, null, true);
+    public EventDiagram(Context context, Kind kind, String[] bodies, double angle) {
+        this(context, kind, bodies, angle, new String[]{""}, null, true);
     }
 
-    private EventDiagram(Context context, Kind kind, String[] bodies, double angle, String angleLabel,
+    private EventDiagram(Context context, Kind kind, String[] bodies, double angle, String[] labels,
                          double[] brightnessSamples, boolean evening) {
         super(context);
         this.kind = kind;
         this.bodies = bodies;
         this.angle = angle;
-        this.angleLabel = angleLabel;
+        this.labels = labels;
+        angleLabel = labels[0];
         this.brightnessSamples = brightnessSamples;
         this.evening = evening;
         drawings = new DiagramBodies(context);
@@ -103,7 +110,7 @@ public final class EventDiagram extends View {
 
     /** Height that suits the drawing, in dp. */
     public int height() {
-        return kind == Kind.BRIGHTNESS ? 160 : 190;
+        return 190;
     }
 
     private boolean schematic() {
@@ -131,7 +138,9 @@ public final class EventDiagram extends View {
         if (kind == Kind.SHOWER) {
             sky.shower(canvas, new RectF(0, 0, width, height), getContext().getString(R.string.event_radiant));
         } else if (kind == Kind.BRIGHTNESS) {
-            drawBrightness(canvas, width, height);
+            if (brightnessSamples != null) sky.brightness(canvas, new RectF(0, 0, width, height), bodies[0], brightnessSamples,
+                    labels, getContext().getString(R.string.event_brightness_before),
+                    getContext().getString(R.string.event_brightness_after));
         } else {
             float drawn = Math.min(width, MAX_WIDTH);
             canvas.translate((width - drawn) / 2, 0);
@@ -343,44 +352,6 @@ public final class EventDiagram extends View {
         band.close();
         paint.setColor(color);
         canvas.drawPath(band, paint);
-    }
-
-    private void drawBrightness(Canvas canvas, float width, float height) {
-        if (brightnessSamples == null) return;
-        double minimum = brightnessSamples[0];
-        double maximum = minimum;
-        for (double magnitude : brightnessSamples) {
-            minimum = Math.min(minimum, magnitude);
-            maximum = Math.max(maximum, magnitude);
-        }
-        double range = Math.max(maximum - minimum, 0.000001);
-        float left = 20;
-        float right = width - 20;
-        float top = 36;
-        float bottom = height - 31;
-        paint.setColor(getContext().getColor(R.color.sky_grid));
-        paint.setStrokeWidth(1);
-        canvas.drawLine(left, bottom, right, bottom, paint);
-        Path curve = new Path();
-        for (int i = 0; i < brightnessSamples.length; i++) {
-            float x = left + (right - left) * i / (brightnessSamples.length - 1);
-            float y = top + (bottom - top) * (float) ((brightnessSamples[i] - minimum) / range);
-            if (i == 0) curve.moveTo(x, y);
-            else curve.lineTo(x, y);
-        }
-        linePaint();
-        paint.setStrokeWidth(2);
-        paint.setStyle(Paint.Style.STROKE);
-        canvas.drawPath(curve, paint);
-        paint.setStyle(Paint.Style.FILL);
-        float peakX = width / 2;
-        float peakY = top + (bottom - top) * (float) ((brightnessSamples[14] - minimum) / range);
-        canvas.drawCircle(peakX, peakY, 4, paint);
-        label(canvas, angleLabel, peakX, peakY - 12, Paint.Align.CENTER, 15, R.color.sky_accent);
-        label(canvas, getContext().getString(R.string.event_brightness_before), left, height - 12,
-                Paint.Align.LEFT, 11, R.color.sky_muted);
-        label(canvas, getContext().getString(R.string.event_brightness_after), right, height - 12,
-                Paint.Align.RIGHT, 11, R.color.sky_muted);
     }
 
     /** A body with its night side away from the Sun. */

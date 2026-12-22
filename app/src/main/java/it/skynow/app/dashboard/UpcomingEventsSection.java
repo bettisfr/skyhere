@@ -148,7 +148,7 @@ final class UpcomingEventsSection {
                                 event.maximum, event.end, latitude, longitude), zone, Double.NaN, null, null,
                                 event.lunar ? null : activity.getString(R.string.event_sun_safety), map,
                                 new EventDiagram(activity, event.lunar ? EventDiagram.Kind.LUNAR_ECLIPSE
-                                        : EventDiagram.Kind.SOLAR_ECLIPSE, new String[0], 0, null)))));
+                                        : EventDiagram.Kind.SOLAR_ECLIPSE, new String[0], 0)))));
             }
         }
         for (TransitCatalog.Event event : TransitCatalog.upcoming(latitude, longitude, from)) {
@@ -159,7 +159,7 @@ final class UpcomingEventsSection {
                                         latitude, longitude), zone, Double.NaN, null, null,
                                 activity.getString(R.string.event_sun_safety), map,
                                 new EventDiagram(activity, EventDiagram.Kind.TRANSIT,
-                                        new String[]{event.transit.planet}, 0, null)))));
+                                        new String[]{event.transit.planet}, 0)))));
             }
         }
         items.sort(Comparator.comparing(Item::when));
@@ -207,9 +207,7 @@ final class UpcomingEventsSection {
         String note = event.kind() == SkyEvents.Kind.SHOWER ? activity.getString(R.string.event_radiant_note) : null;
         entry.setOnClickListener(v -> openTrack(title, SkyEventPath.of(event, latitude, longitude), zone, magnitude,
                 bodies, details(event, zone), note, null,
-                EventDiagram.of(activity, event,
-                        event.kind() == SkyEvents.Kind.BRIGHTNESS ? formats.number(event.value(), "%+.2f")
-                                : formats.number(event.value(), event.kind() == SkyEvents.Kind.CONJUNCTION ? "%.1f" : "%.0f") + "°")));
+                EventDiagram.of(activity, event, formats)));
         list.addView(entry);
     }
 
