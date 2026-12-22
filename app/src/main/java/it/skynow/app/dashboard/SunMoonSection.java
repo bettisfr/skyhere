@@ -331,15 +331,7 @@ final class SunMoonSection {
         DateTimeFormatter format = formats().shortDate(false);
         ((TextView) tile.findViewById(R.id.moon_full_date)).setText(LunarPhases.nextDate(date, zone, true).format(format));
         ((TextView) tile.findViewById(R.id.moon_new_date)).setText(LunarPhases.nextDate(date, zone, false).format(format));
-        if (views.stackedCards()) {
-            LinearLayout dates = tile.findViewById(R.id.moon_dates);
-            dates.setOrientation(LinearLayout.VERTICAL);
-            for (int i = 0; i < dates.getChildCount(); i++) {
-                LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, -2);
-                if (i > 0) size.topMargin = views.dp(8);
-                dates.getChildAt(i).setLayoutParams(size);
-            }
-        }
+        if (views.stackedCards()) widgets.stack(tile.findViewById(R.id.moon_dates), 8);
         addOrbitalApsides(tile, zone, true);
         upcomingTimes.add(page, tile, daily, index, true, phase, zone, latitude, longitude);
         page.addView(tile);

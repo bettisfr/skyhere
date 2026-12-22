@@ -1,35 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- An equinox or solstice: name, local date and time, and the length of day and night. -->
+<!-- An equinox or solstice: name, local date and time, and at the end the length of day and night. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingTop="5dp"
-    android:paddingBottom="5dp">
+    android:layout_marginTop="8dp"
+    android:background="@drawable/sky_subtle_item"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="10dp">
 
     <LinearLayout
-        android:id="@+id/season_heading"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical">
+        android:layout_weight="1"
+        android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/season_name"
-            style="@style/SkyText.Callout"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:id="@+id/season_heading"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1" />
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/season_name"
+                style="@style/SkyText.Caption.Muted"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="true"
+            android:paddingTop="4dp">
+
+            <TextView
+                android:id="@+id/season_date"
+                style="@style/SkyText.Value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/season_time"
+                style="@style/SkyText.Caption.Muted"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp" />
+        </LinearLayout>
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/season_time"
-        style="@style/SkyText.Caption.Muted"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+    <LinearLayout
+        android:id="@+id/season_lengths"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/season_day_night"
-        style="@style/SkyText.Caption.Muted"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        <TextView
+            android:id="@+id/season_day"
+            style="@style/SkyText.Caption.Muted"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:id="@+id/season_night"
+            style="@style/SkyText.Caption.Muted"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingTop="4dp" />
+    </LinearLayout>
 </LinearLayout>

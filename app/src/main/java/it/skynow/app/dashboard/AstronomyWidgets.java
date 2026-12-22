@@ -125,4 +125,14 @@ final class AstronomyWidgets {
         return activity.getString(R.string.sky_coordinates, Math.floorMod(Math.round(azimuth), 360),
                 compassDirection(azimuth), Math.round(elevation));
     }
+
+    /** Turns a row into a column of full-width children, {@code gap} dp apart, for large text or narrow screens. */
+    void stack(LinearLayout row, int gap) {
+        row.setOrientation(LinearLayout.VERTICAL);
+        for (int i = 0; i < row.getChildCount(); i++) {
+            LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, -2);
+            if (i > 0) size.topMargin = views.dp(gap);
+            row.getChildAt(i).setLayoutParams(size);
+        }
+    }
 }

@@ -119,9 +119,11 @@
     <string name="next_full_moon">Next full moon</string>
     <string name="next_new_moon">Next new moon</string>
     <string name="astronomical_seasons">Astronomical seasons</string>
-    <string name="season_day_night">Daylight %1$s · Night %2$s</string>
+    <string name="season_day">Daylight %1$s</string>
+    <string name="season_night">Night %1$s</string>
     <string name="season_coordinates">Lat %1$s° · Lon %2$s°</string>
-    <string name="earth_rotation_speed">Earth rotation · %1$s km/h eastward</string>
+    <string name="earth_rotation">Earth rotation</string>
+    <string name="earth_rotation_eastward">eastward</string>
     <string name="march_equinox">March equinox</string>
     <string name="june_solstice">June solstice</string>
     <string name="september_equinox">September equinox</string>
@@ -402,7 +404,8 @@
     <string name="air_quality_map_zoom_in">Zoom in to see the air quality grid</string>
     <string name="air_quality_map_credit">Air quality map · CAMS / Open-Meteo</string>
     <string name="air_quality_eea_credit">Air quality map · European Environment Agency</string>
-    <string name="solar_declination">Solar declination · %1$s° (min %2$s° ~ max %3$s°)</string>
+    <string name="solar_declination">Solar declination</string>
+    <string name="solar_declination_range">min %1$s° · max %2$s°</string>
     <string name="settings_notifications">Notifications</string>
     <string name="iss_alerts">ISS alerts</string>
     <string name="iss_alert_off">Off</string>

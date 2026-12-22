@@ -118,9 +118,11 @@
     <string name="next_full_moon">Prossima luna piena</string>
     <string name="next_new_moon">Prossima luna nuova</string>
     <string name="astronomical_seasons">Stagioni astronomiche</string>
-    <string name="season_day_night">Dì %1$s · Notte %2$s</string>
+    <string name="season_day">Dì %1$s</string>
+    <string name="season_night">Notte %1$s</string>
     <string name="season_coordinates">Lat %1$s° · Lon %2$s°</string>
-    <string name="earth_rotation_speed">Rotazione terrestre · %1$s km/h verso est</string>
+    <string name="earth_rotation">Rotazione terrestre</string>
+    <string name="earth_rotation_eastward">verso est</string>
     <string name="march_equinox">Equinozio di marzo</string>
     <string name="june_solstice">Solstizio di giugno</string>
     <string name="september_equinox">Equinozio di settembre</string>
@@ -398,7 +400,8 @@
     <string name="air_quality_map_zoom_in">Ingrandisci la mappa per vedere i dati sulla qualità dell’aria</string>
     <string name="air_quality_map_credit">Mappa qualità dell’aria · CAMS / Open-Meteo</string>
     <string name="air_quality_eea_credit">Mappa qualità dell’aria · Agenzia europea dell’ambiente</string>
-    <string name="solar_declination">Declinazione solare · %1$s° (min %2$s° ~ max %3$s°)</string>
+    <string name="solar_declination">Declinazione solare</string>
+    <string name="solar_declination_range">min %1$s° · max %2$s°</string>
     <string name="settings_notifications">Notifiche</string>
     <string name="iss_alerts">Avvisi ISS</string>
     <string name="iss_alert_off">Disattivati</string>

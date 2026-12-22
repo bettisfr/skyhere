@@ -347,25 +347,42 @@ public final class AstronomyTab {
             ((LinearLayout) item.findViewById(R.id.season_heading)).addView(badge);
             visibilityBadges.add(new VisibilityBadge(eventDate.atStartOfDay(zone).toEpochSecond(),
                     eventDate.plusDays(1).atStartOfDay(zone).toEpochSecond() - 1, badge, null));
-            ((TextView) item.findViewById(R.id.season_time)).setText(date.format(local) + " · " + time.format(local));
+            ((TextView) item.findViewById(R.id.season_date)).setText(date.format(local));
+            ((TextView) item.findViewById(R.id.season_time)).setText(time.format(local));
             long daylight = seasonDaylight(eventDate, zone);
-            ((TextView) item.findViewById(R.id.season_day_night)).setText(activity.getString(R.string.season_day_night,
-                    formats().durationClock(daylight), formats().durationClock(86_400 - daylight)));
+            ((TextView) item.findViewById(R.id.season_day)).setText(
+                    activity.getString(R.string.season_day, formats().durationClock(daylight)));
+            ((TextView) item.findViewById(R.id.season_night)).setText(
+                    activity.getString(R.string.season_night, formats().durationClock(86_400 - daylight)));
+            if (views.stackedCards()) {
+                widgets.stack((LinearLayout) item, 4);
+                ((LinearLayout) item.findViewById(R.id.season_lengths)).setGravity(android.view.Gravity.START);
+            }
             content.addView(item);
         }
         if (content.getChildCount() == 0) content.addView(views.styled(R.style.SkyText_Body_Muted, activity.getString(R.string.unavailable)));
-        ((TextView) seasons.findViewById(R.id.seasons_place)).setText(place);
-        ((TextView) seasons.findViewById(R.id.seasons_coordinates)).setText(activity.getString(R.string.season_coordinates,
+        View location = seasons.findViewById(R.id.seasons_place);
+        ((TextView) location.findViewById(R.id.value_label)).setText(place);
+        ((TextView) location.findViewById(R.id.value_text)).setText(activity.getString(R.string.season_coordinates,
                 formats().number(latitude, "%.4f"), formats().number(longitude, "%.4f")));
-        ((TextView) seasons.findViewById(R.id.seasons_rotation)).setText(activity.getString(R.string.earth_rotation_speed,
-                formats().number(SkyPosition.rotationSpeedKmh(latitude), "%,.0f")));
+        bindFact(seasons.findViewById(R.id.seasons_rotation), R.string.earth_rotation,
+                formats().number(SkyPosition.rotationSpeedKmh(latitude), "%,.0f") + " km/h",
+                activity.getString(R.string.earth_rotation_eastward));
         // With the year's range, so the value can be read: the declination swings between ± the axial tilt.
         double tilt = SkyPosition.obliquityDegrees(Instant.now());
-        ((TextView) seasons.findViewById(R.id.seasons_declination)).setText(activity.getString(R.string.solar_declination,
-                formats().number(SkyPosition.solarDeclinationDegrees(Instant.now()), "%.2f"),
-                formats().number(-tilt, "%.2f"), formats().number(tilt, "%+.2f")));
+        bindFact(seasons.findViewById(R.id.seasons_declination), R.string.solar_declination,
+                formats().number(SkyPosition.solarDeclinationDegrees(Instant.now()), "%.2f") + "°",
+                activity.getString(R.string.solar_declination_range,
+                        formats().number(-tilt, "%.2f"), formats().number(tilt, "%+.2f")));
+        if (views.stackedCards()) widgets.stack(seasons.findViewById(R.id.seasons_facts), 8);
         page.addView(seasons);
         refreshAstronomyVisibility();
     }
 
+    /** Fills a box from astronomy_apsis.xml with something other than an apsis. */
+    private void bindFact(View box, int title, String reading, String detail) {
+        ((TextView) box.findViewById(R.id.apsis_title)).setText(title);
+        ((TextView) box.findViewById(R.id.apsis_date)).setText(reading);
+        ((TextView) box.findViewById(R.id.apsis_detail)).setText(detail);
+    }
 }
