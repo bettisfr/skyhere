@@ -15,7 +15,8 @@ public final class Planets {
         MARS(49.5574, 2.11081e-5, 1.8497, -1.78e-8, 286.5016, 2.92961e-5, 1.523688, .093405, 2.516e-9, 18.6021, .5240207766),
         JUPITER(100.4542, 2.76854e-5, 1.3030, -1.557e-7, 273.8777, 1.64505e-5, 5.20256, .048498, 4.469e-9, 19.8950, .0830853001),
         SATURN(113.6634, 2.38980e-5, 2.4886, -1.081e-7, 339.3939, 2.97661e-5, 9.55475, .055546, -9.499e-9, 316.9670, .0334442282),
-        URANUS(74.0005, 1.3978e-5, .7733, 1.9e-8, 96.6612, 3.0565e-5, 19.18171, .047318, 7.45e-9, 142.5905, .011725806);
+        URANUS(74.0005, 1.3978e-5, .7733, 1.9e-8, 96.6612, 3.0565e-5, 19.18171, .047318, 7.45e-9, 142.5905, .011725806),
+        NEPTUNE(131.7806, 3.0173e-5, 1.7700, -2.55e-7, 272.8461, -6.027e-6, 30.05826, .008606, 2.15e-9, 260.2471, .005995147);
 
         private final double node, nodeRate, inclination, inclinationRate, perihelion, perihelionRate;
         private final double semiMajor, eccentricity, eccentricityRate, anomaly, anomalyRate;
@@ -49,10 +50,11 @@ public final class Planets {
             azimuth = sky.azimuth;
             elevation = 90 - sky.zenith;
             this.magnitude = magnitude;
-            // Clear-sky rule of thumb. Bright planets can be seen earlier in twilight.
-            boolean binoculars = body == Body.URANUS;
-            double twilightLimit = binoculars ? -12 : magnitude <= -2 ? -3 : -6;
-            favorable = elevation >= 5 && elongation >= 10 && magnitude <= (binoculars ? 6.5 : 5)
+            // Clear-sky rule of thumb. Bright planets can be seen earlier in twilight; Uranus is at the limit
+            // of the naked eye and Neptune, about magnitude 7.8, always needs binoculars and a dark sky.
+            double twilightLimit = body == Body.NEPTUNE ? -15 : body == Body.URANUS ? -12 : magnitude <= -2 ? -3 : -6;
+            double faintest = body == Body.NEPTUNE ? 8.2 : body == Body.URANUS ? 6.5 : 5;
+            favorable = elevation >= 5 && elongation >= 10 && magnitude <= faintest
                     && sunElevation <= twilightLimit;
         }
     }
@@ -174,6 +176,7 @@ public final class Planets {
             case MARS: return -1.51 + correction + .016 * phase;
             case JUPITER: return -9.25 + correction + .014 * phase;
             case URANUS: return -7.15 + correction + .001 * phase;
+            case NEPTUNE: return -6.90 + correction + .001 * phase;
             case SATURN:
                 double ringInclination = Math.toRadians(28.06);
                 double ringNode = Math.toRadians(169.51 + 3.82e-5 * days);

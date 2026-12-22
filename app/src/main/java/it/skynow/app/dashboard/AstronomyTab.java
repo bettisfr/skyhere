@@ -28,7 +28,10 @@ import java.util.ArrayList;
 import java.util.List;
 import org.json.JSONObject;
 
-/** The Astronomy dashboard tab: Sun, Moon, seasons, planets, ISS passes, aurora, eclipses and transits. */
+/**
+ * The two astronomy tabs of the dashboard. Sky: Sun, Moon, planets, aurora and seasons. Events: upcoming events,
+ * ISS passes, eclipses and transits.
+ */
 public final class AstronomyTab {
     /** State the tab reads from the activity. */
     public interface Host {
@@ -42,6 +45,7 @@ public final class AstronomyTab {
     private final AstronomyWidgets widgets;
     private final AuroraSection auroraSection;
     private final EventsSection events;
+    private final UpcomingEventsSection upcoming;
     private final SkyTrackDialog skyTrack;
     private final SunMoonSection sunMoon;
     private final PlanetsSection planets;
@@ -69,6 +73,8 @@ public final class AstronomyTab {
         auroraSection = new AuroraSection(activity, views, host, widgets);
         skyTrack = new SkyTrackDialog(activity, views, host, widgets, this::refreshAstronomyVisibility);
         events = new EventsSection(activity, views, host, widgets, visibilityBadges, this::refreshAstronomyVisibility);
+        upcoming = new UpcomingEventsSection(activity, views, widgets, this::formats, events, skyTrack,
+                this::refreshAstronomyVisibility);
         sunMoon = new SunMoonSection(activity, views, widgets, this::formats, moon ->
                 showDailySkyTrack(activity.getString(moon ? R.string.moon : R.string.sun), moon, null, null));
         planets = new PlanetsSection(activity, views, widgets, this::formats,
@@ -84,22 +90,32 @@ public final class AstronomyTab {
     private static int length(JSONObject series) { return ForecastSeries.length(series); }
     private static String at(JSONObject series, String key, int index) { return ForecastSeries.text(series, key, index); }
 
-    /** Builds the whole tab at the end of {@code page} for the given forecast. */
-    public void attach(LinearLayout page, ScrollView scroll, JSONObject data, double latitude, double longitude,
-                       String place) {
+    /** Builds the Sky tab at the end of {@code page} for the given forecast. */
+    public void attachSky(LinearLayout page, JSONObject data, double latitude, double longitude, String place) {
         show(page, data, latitude, longitude, place);
         sunMoon.attach(page, data, latitude, longitude);
-        astronomicalSeasons();
         planets.attach(page, ZoneId.of(data.optString("timezone", "UTC")), latitude, longitude);
-        iss.attach(page, latitude, longitude, place, data);
         auroraSection.attach(page, data, latitude, longitude);
-        events.attach(page, scroll, data, latitude, longitude, place);
+        astronomicalSeasons();
     }
 
-    /** Shows only eclipses and transits, for a notification opened before the forecast has loaded. */
+    /** Builds the Events tab at the end of {@code page} for the given forecast. */
+    public void attachEvents(LinearLayout page, ScrollView scroll, JSONObject data, double latitude, double longitude,
+                             String place) {
+        show(page, data, latitude, longitude, place);
+        events.show(page, scroll, data, latitude, longitude, place);
+        View upcomingCard = upcoming.attach(page, events.astronomyEventZone(), latitude, longitude, data,
+                events.hasPendingUpcomingEvent());
+        iss.attach(page, latitude, longitude, place, data);
+        events.attach(upcomingCard);
+    }
+
+    /** Shows only the events, for a notification opened before the forecast has loaded. */
     public void attachEvents(LinearLayout page, ScrollView scroll, double latitude, double longitude, String place) {
         show(page, null, latitude, longitude, place);
-        events.attach(page, scroll, data, latitude, longitude, place);
+        events.show(page, scroll, data, latitude, longitude, place);
+        events.attach(upcoming.attach(page, events.astronomyEventZone(), latitude, longitude, data,
+                events.hasPendingUpcomingEvent()));
     }
 
     private void show(LinearLayout page, JSONObject data, double latitude, double longitude,
@@ -257,8 +273,8 @@ public final class AstronomyTab {
         if (track.continuous && first != null && last != null && first.time <= last.time) {
             period += " · " + skyTrack.skyTrackTime(first, zone, date) + " – " + skyTrack.skyTrackTime(last, zone, date);
         }
-        int fill = planet == null ? activity.getColor(R.color.astro_magnitude_sun_moon) : widgets.magnitudeColor(magnitude);
-        skyTrack.showSkyTrack(activity.getString(R.string.daily_sky_track, name), period, magnitude, fill, panel -> {
+        skyTrack.showSkyTrack(activity.getString(R.string.daily_sky_track, name), period, magnitude,
+                widgets.magnitudeColor(magnitude), panel -> {
             skyTrack.trackCelestial(second -> {
                 if (second > trackEnd) return null;
                 if (planet != null) return SkyTrajectory.positionAt(second, lat, lon, false, planet);

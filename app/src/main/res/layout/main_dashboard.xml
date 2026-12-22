@@ -60,14 +60,24 @@
             android:tooltipText="@string/tab_weather" />
 
         <TextView
-            android:id="@+id/tab_astronomy"
+            android:id="@+id/tab_sky"
             style="@style/SkyDashboardTab"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:drawableTop="@drawable/ic_tab_astronomy"
-            android:text="@string/astronomy"
-            android:tooltipText="@string/astronomy" />
+            android:text="@string/tab_sky"
+            android:tooltipText="@string/tab_sky" />
+
+        <TextView
+            android:id="@+id/tab_events"
+            style="@style/SkyDashboardTab"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:drawableTop="@drawable/ic_tab_events"
+            android:text="@string/tab_events"
+            android:tooltipText="@string/tab_events" />
 
         <!-- Shown only where INGV data cover the phone's location. -->
         <TextView

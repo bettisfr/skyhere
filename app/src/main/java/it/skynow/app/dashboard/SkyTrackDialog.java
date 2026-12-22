@@ -13,6 +13,7 @@ import android.widget.ScrollView;
 import it.skynow.app.R;
 import it.skynow.app.SkyTheme;
 import it.skynow.app.astronomy.IssPasses;
+import it.skynow.app.astronomy.SkyEventPath;
 import it.skynow.app.astronomy.SkyTrack;
 import it.skynow.app.astronomy.SkyTrajectory;
 import it.skynow.app.ui.Formats;
@@ -24,7 +25,7 @@ import java.time.ZonedDateTime;
 import java.util.List;
 
 /**
- * Full-screen sky track of the Sun, Moon, a planet or an ISS pass, with the live position and a
+ * Full-screen sky track of the Sun, Moon, a planet, an ISS pass or an upcoming event, with the live position and a
  * compass that follows where the phone's rear camera points.
  */
 final class SkyTrackDialog {
@@ -202,6 +203,42 @@ final class SkyTrackDialog {
     void addSkyTrack(LinearLayout panel, List<? extends SkyTrajectory.Point> points, SkyTrajectory.Point start,
                              SkyTrajectory.Point peak, SkyTrajectory.Point end, SkyTrajectory.Point now,
                              SkyTrajectory.Point brightest) {
+        addSkyChart(panel, points, start, peak, end, now, brightest);
+        addSkyTrackLegendItem(panel, activity.getString(R.string.sky_track_now), activity.getColor(SkyTrack.NOW_COLOR_RES), 10);
+    }
+
+    /**
+     * The sky chart of an event: its path while in sight and the best moment. For a conjunction or a shower
+     * {@code bodies} names the companion, drawn with its own path, and the main target; otherwise it is null.
+     */
+    void addEventTrack(LinearLayout panel, SkyEventPath path, String[] bodies, ZoneId zone, LocalDate date) {
+        SkyTrajectory.Point now = path.during(Instant.now().getEpochSecond());
+        addSkyChart(panel, path.points, path.start, path.best, path.end, now, null);
+        aimedSkyTrack.setCompanion(path.companionPoints, path.companion);
+        // Most events are days away: explain the live marker only when it is on the chart.
+        if (now != null) {
+            addSkyTrackLegendItem(panel, activity.getString(R.string.sky_track_now), activity.getColor(SkyTrack.NOW_COLOR_RES), 10);
+        }
+        addSkyTrackPoint(panel, R.string.iss_track_start, path.start, activity.getColor(SkyTrack.START_COLOR_RES), zone, date);
+        if (bodies == null) {
+            addSkyTrackPoint(panel, R.string.event_track_best, path.best, activity.getColor(SkyTrack.MAX_COLOR_RES), zone, date);
+        } else {
+            addBodyAtBest(panel, bodies[1], path.best, activity.getColor(SkyTrack.MAX_COLOR_RES), zone, date);
+            addBodyAtBest(panel, bodies[0], path.companion, activity.getColor(SkyTrack.COMPANION_COLOR_RES), zone, date);
+        }
+        addSkyTrackPoint(panel, R.string.iss_track_end, path.end, activity.getColor(SkyTrack.END_COLOR_RES), zone, date);
+    }
+
+    private void addBodyAtBest(LinearLayout panel, String name, SkyTrajectory.Point point, int color, ZoneId zone,
+                               LocalDate date) {
+        addSkyTrackLegendItem(panel, activity.getString(R.string.event_track_body, name, skyTrackTime(point, zone, date),
+                point.elevation < 0 ? activity.getString(R.string.planet_below_horizon)
+                        : widgets.issBearing(point.azimuth) + " · " + Math.round(point.elevation) + "°"), color, 8);
+    }
+
+    private void addSkyChart(LinearLayout panel, List<? extends SkyTrajectory.Point> points, SkyTrajectory.Point start,
+                             SkyTrajectory.Point peak, SkyTrajectory.Point end, SkyTrajectory.Point now,
+                             SkyTrajectory.Point brightest) {
         String[] cardinal = {widgets.compassDirection(0), widgets.compassDirection(90), widgets.compassDirection(180), widgets.compassDirection(270)};
         activity.getLayoutInflater().inflate(R.layout.sky_track_details, panel, true);
         skyTrackCoordinates = panel.findViewById(R.id.track_now);
@@ -210,7 +247,6 @@ final class SkyTrackDialog {
         ((android.widget.FrameLayout) panel.findViewById(R.id.track_chart)).addView(aimedSkyTrack,
                 new android.widget.FrameLayout.LayoutParams(-1, views.dp(chartSize)));
         skyTrackDirection = panel.findViewById(R.id.track_phone);
-        addSkyTrackLegendItem(panel, activity.getString(R.string.sky_track_now), activity.getColor(SkyTrack.NOW_COLOR_RES), 10);
     }
 
     void addSkyTrackPoint(LinearLayout panel, int title, SkyTrajectory.Point point, int color,

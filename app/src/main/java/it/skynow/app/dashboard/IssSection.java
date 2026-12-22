@@ -12,6 +12,7 @@ import it.skynow.app.astronomy.IssPasses;
 import it.skynow.app.astronomy.SkyTrack;
 import it.skynow.app.ui.Formats;
 import it.skynow.app.ui.SkyViews;
+import it.skynow.app.weather.SkyOutlook;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -31,6 +32,7 @@ final class IssSection {
     private final java.util.function.Supplier<Formats> format;
     private final List<AstronomyTab.VisibilityBadge> visibilityBadges;
     private final Runnable refreshVisibility;
+    private boolean expanded;
 
     IssSection(Activity activity, SkyViews views, AstronomyWidgets widgets, SkyTrackDialog skyTrack,
                java.util.function.Supplier<Formats> format, List<AstronomyTab.VisibilityBadge> visibilityBadges,
@@ -47,10 +49,14 @@ final class IssSection {
     private Formats formats() { return format.get(); }
 
     void attach(LinearLayout page, double lat, double lon, String place, JSONObject data) {
-        LinearLayout tile = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.astronomy_iss, page, false);
-        tile.addView(widgets.astronomyTitle(R.drawable.ic_iss_astronomy, activity.getString(R.string.iss_passes)), 0);
+        views.addSpaced(page, widgets.astronomyAccordion(R.string.iss_passes, expanded, value -> expanded = value,
+                content -> load(content, lat, lon, place, data)), 9);
+    }
+
+    private void load(LinearLayout content, double lat, double lon, String place, JSONObject data) {
+        View tile = activity.getLayoutInflater().inflate(R.layout.astronomy_iss, content, false);
+        content.addView(tile);
         TextView status = tile.findViewById(R.id.iss_status);
-        page.addView(tile);
         double height = data.optDouble("elevation");
         ZoneId zone = ZoneId.of(data.optString("timezone", "UTC"));
         CompletableFuture.supplyAsync(() -> {
@@ -69,13 +75,14 @@ final class IssSection {
             status.setVisibility(View.GONE);
             LinearLayout rows = tile.findViewById(R.id.iss_rows);
             Button more = tile.findViewById(R.id.iss_more);
-            more.setOnClickListener(v -> appendIssPasses(rows, more, passes, zone, lat, lon, data.optDouble("elevation", 0), place));
-            appendIssPasses(rows, more, passes, zone, lat, lon, data.optDouble("elevation", 0), place);
+            more.setOnClickListener(v -> appendIssPasses(rows, more, passes, zone, lat, lon, data, place));
+            appendIssPasses(rows, more, passes, zone, lat, lon, data, place);
         }));
     }
 
     private void appendIssPasses(LinearLayout rows, Button more, List<IssPasses.Pass> passes, ZoneId zone,
-                                 double lat, double lon, double height, String place) {
+                                 double lat, double lon, JSONObject data, String place) {
+        double height = data.optDouble("elevation", 0);
         int start = rows.getChildCount();
         int end = Math.min(start + AstronomyTab.ASTRONOMY_PAGE_SIZE, passes.size());
         DateTimeFormatter dayFormat = formats().shortDate(true);
@@ -95,10 +102,21 @@ final class IssSection {
             View arrow = entry.findViewById(R.id.pass_arrow);
             TextView live = widgets.nowActionBadge(entry::performClick);
             live.setVisibility(View.GONE);
-            LinearLayout.LayoutParams liveSize = new LinearLayout.LayoutParams(-2, -2);
-            liveSize.setMarginStart(views.dp(6));
-            heading.addView(live, heading.indexOfChild(arrow), liveSize);
-            visibilityBadges.add(new AstronomyTab.VisibilityBadge(pass.rise.time, pass.set.time, live, arrow));
+            // A pass low on the horizon is short and easily hidden, even in a clear sky.
+            boolean forecast = widgets.showOutlook(entry, data, Instant.ofEpochSecond(pass.peak.time),
+                    pass.peak.elevation >= 30 ? SkyOutlook.Level.GREAT
+                            : pass.peak.elevation >= 15 ? SkyOutlook.Level.GOOD : SkyOutlook.Level.FAIR);
+            View replaced = arrow;
+            if (forecast) {
+                // During the pass "Now" takes the place of the outlook: the heading has no room beside the magnitude.
+                replaced = entry.findViewById(R.id.outlook_level);
+                ((LinearLayout) entry.findViewById(R.id.outlook)).addView(live, 0);
+            } else {
+                LinearLayout.LayoutParams liveSize = new LinearLayout.LayoutParams(-2, -2);
+                liveSize.setMarginStart(views.dp(6));
+                heading.addView(live, heading.indexOfChild(arrow), liveSize);
+            }
+            visibilityBadges.add(new AstronomyTab.VisibilityBadge(pass.rise.time, pass.set.time, live, replaced));
             ((TextView) entry.findViewById(R.id.pass_details)).setText(activity.getString(R.string.iss_details,
                     duration / 60, duration % 60, Math.round(pass.peak.elevation)));
             String appears = widgets.issBearing(pass.rise.azimuth);

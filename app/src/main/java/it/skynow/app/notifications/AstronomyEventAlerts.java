@@ -5,12 +5,18 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import it.skynow.app.R;
 import it.skynow.app.astronomy.EclipseCatalog;
+import it.skynow.app.astronomy.SkyEventText;
+import it.skynow.app.astronomy.SkyEvents;
 import it.skynow.app.astronomy.TransitCatalog;
+import it.skynow.app.ui.DisplayPreferences;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 /**
- * Alerts before the next solar eclipse, lunar eclipse or planetary transit visible from the forecast place.
+ * Alerts before the next solar eclipse, lunar eclipse, planetary transit, close conjunction, occultation,
+ * opposition or meteor shower visible from the forecast place.
  * Alarms go to {@link IssAlerts}, which receives every astronomy alarm and boot, and shares the place and
  * the refresh job with these alerts.
  */
@@ -18,15 +24,26 @@ public final class AstronomyEventAlerts {
     public enum Kind {
         SOLAR(1000, R.string.solar_eclipse_alerts),
         LUNAR(1001, R.string.lunar_eclipse_alerts),
-        TRANSIT(1002, R.string.transit_alerts);
+        TRANSIT(1002, R.string.transit_alerts),
+        CONJUNCTION(1003, R.string.conjunction_alerts, SkyEvents.Kind.CONJUNCTION),
+        OPPOSITION(1004, R.string.opposition_alerts, SkyEvents.Kind.OPPOSITION),
+        SHOWER(1005, R.string.shower_alerts, SkyEvents.Kind.SHOWER),
+        OCCULTATION(1006, R.string.occultation_alerts, SkyEvents.Kind.OCCULTATION);
 
         /** Alarm and notification id; ISS passes use 0 upwards. */
         final int id;
         public final int title;
+        /** The calculated events it alerts of; null for the eclipse and transit catalogs. */
+        final SkyEvents.Kind sky;
 
         Kind(int id, int title) {
+            this(id, title, null);
+        }
+
+        Kind(int id, int title, SkyEvents.Kind sky) {
             this.id = id;
             this.title = title;
+            this.sky = sky;
         }
     }
 
@@ -36,6 +53,10 @@ public final class AstronomyEventAlerts {
     static final String KIND = "kind";
     /** Lead times of the settings choices: off, at the start, 15 minutes, 1 hour and 1 day before. */
     private static final int[] LEAD_MINUTES = {0, 0, 15, 60, 1440};
+    /** Alarm extra with the best moment of a calculated event, which also identifies it. */
+    private static final String BEST = "best";
+    /** Best moments closer than this are the same event, recalculated. */
+    private static final long SAME_EVENT_SECONDS = 1800;
 
     private AstronomyEventAlerts() {}
 
@@ -49,6 +70,7 @@ public final class AstronomyEventAlerts {
             IssAlerts.cancelAlarm(context, kind.id);
             IssAlerts.stopJobIfDisabled(context);
         }
+        if (option != 0) IssAlerts.refreshSoon(context);
     }
 
     static boolean anyEnabled(Context context) {
@@ -83,7 +105,18 @@ public final class AstronomyEventAlerts {
         Instant start = null;
         Instant end = null;
         String title = null;
-        if (kind == Kind.TRANSIT) {
+        long best = 0;
+        if (kind.sky != null) {
+            for (SkyEvents.Event event : SkyEvents.upcoming(latitude, longitude, now)) {
+                if (event.kind() != kind.sky || !event.worthAlert()
+                        || event.best().getEpochSecond() <= shown + SAME_EVENT_SECONDS) continue;
+                start = event.start();
+                end = event.end();
+                title = event.subject();
+                best = event.best().getEpochSecond();
+                break;
+            }
+        } else if (kind == Kind.TRANSIT) {
             for (TransitCatalog.Event event : TransitCatalog.upcoming(latitude, longitude, now)) {
                 if (!pending(event.visibleStart, event.visibleEnd, now, shown)) continue;
                 if (start != null && !event.visibleStart.isBefore(start)) continue;
@@ -114,7 +147,7 @@ public final class AstronomyEventAlerts {
                 return;
             }
             Intent alarm = new Intent(context, IssAlerts.class).putExtra("id", kind.id)
-                    .putExtra(KIND, kind.name()).putExtra("title", title)
+                    .putExtra(KIND, kind.name()).putExtra("title", title).putExtra(BEST, best)
                     .putExtra("rise", start.getEpochSecond()).putExtra("end", end.getEpochSecond())
                     .putExtra(IssAlerts.TIME_ZONE, zone.getId())
                     .putExtra(IssAlerts.OBSERVER, new double[]{latitude, longitude})
@@ -136,22 +169,31 @@ public final class AstronomyEventAlerts {
     /** Shows the alert for an event alarm received by {@link IssAlerts}, unless it was turned off since. */
     static void show(Context context, Intent alarm, Kind kind, long minutes) {
         synchronized (IssAlerts.class) {
-            long start = alarm.getLongExtra("rise", 0);
+            long best = alarm.getLongExtra(BEST, 0);
+            long identity = kind.sky != null ? best : alarm.getLongExtra("rise", 0);
             if (option(context, kind) == 0 || !IssAlerts.matchesPlace(context, alarm)
-                    || start <= IssAlerts.settings(context).getLong(shownKey(kind), 0)) return;
+                    || identity <= IssAlerts.settings(context).getLong(shownKey(kind), 0)) return;
             String eventType = alarm.getStringExtra("title");
-            String title = kind == Kind.TRANSIT ? context.getString(R.string.transit_of,
+            String title = kind.sky != null ? SkyEventText.title(context, kind.sky, eventType) : kind == Kind.TRANSIT ? context.getString(R.string.transit_of,
                     context.getString("Mercury".equals(eventType) ? R.string.mercury : R.string.venus))
                     : EclipseCatalog.typeLabel(context, eventType);
             String message = minutes > 0 ? context.getResources().getQuantityString(
                     R.plurals.astronomy_event_soon, (int) minutes, minutes)
                     : context.getString(R.string.astronomy_event_now);
+            if (kind.sky != null) {
+                boolean clock24 = DisplayPreferences.mainPreferences(context).getBoolean(DisplayPreferences.CLOCK_24, true);
+                message += " " + context.getString(R.string.event_best_time, DateTimeFormatter
+                        .ofPattern(clock24 ? "HH:mm" : "h:mm a", Locale.forLanguageTag(context.getString(R.string.app_language_tag)))
+                        .withZone(ZoneId.of(alarm.getStringExtra(IssAlerts.TIME_ZONE))).format(Instant.ofEpochSecond(best)));
+            }
             String place = alarm.getStringExtra(IssAlerts.PLACE);
             if (place != null && !place.isEmpty()) message = place + " · " + message;
             Intent destination = IssAlerts.destination(context, alarm).putExtra(OPEN_EVENT_SECTION, kind.name());
             IssAlerts.post(context, "astronomy_" + kind.name().toLowerCase(java.util.Locale.ROOT), kind.title,
                     kind.id, title, message, destination, alarm);
-            IssAlerts.remember(context, shownKey(kind), start);
+            IssAlerts.remember(context, shownKey(kind), identity);
         }
+        // The next conjunction can be days away: do not wait for the periodic refresh.
+        if (kind.sky != null) IssAlerts.refreshSoon(context);
     }
 }

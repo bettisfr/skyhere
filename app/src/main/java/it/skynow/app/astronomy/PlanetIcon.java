@@ -7,6 +7,8 @@ import android.graphics.Path;
 import android.view.View;
 
 public final class PlanetIcon extends View {
+    private static final float SATURN_TILT = -24;
+    private static final float URANUS_TILT = -76;
     private final Planets.Body body;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path disc = new Path();
@@ -14,7 +16,7 @@ public final class PlanetIcon extends View {
     public PlanetIcon(Context context, Planets.Body body) {
         super(context);
         this.body = body;
-        disc.addCircle(16, 16, body == Planets.Body.SATURN ? 9 : 13, Path.Direction.CW);
+        disc.addCircle(16, 16, body == Planets.Body.SATURN ? 9 : body == Planets.Body.URANUS ? 10.5f : 13, Path.Direction.CW);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
 
@@ -51,20 +53,31 @@ public final class PlanetIcon extends View {
                 oval(canvas, 17, 20, 26, 25, 0xffbc5d4c);
                 break;
             case SATURN:
-                ring(canvas, 0xffcba879, 3.5f, 180, 180);
+                ring(canvas, SATURN_TILT, 0xffcba879, 3.5f, 180, 180);
                 canvas.save();
                 sphere(canvas, 0xffe7bf77);
                 oval(canvas, 5, 10, 28, 15, 0xfff5d89b);
                 oval(canvas, 5, 17, 28, 21, 0xffc69b60);
                 canvas.restore();
-                ring(canvas, 0xffeac996, 3.5f, 0, 180);
-                ring(canvas, 0xffb3895e, .8f, 0, 180);
+                ring(canvas, SATURN_TILT, 0xffeac996, 3.5f, 0, 180);
+                ring(canvas, SATURN_TILT, 0xffb3895e, .8f, 0, 180);
                 break;
             case URANUS:
+                // The planet lies on its side, so its thin rings stand almost upright.
+                ring(canvas, URANUS_TILT, 0xff7f9aa3, 1.3f, 180, 180);
+                canvas.save();
                 sphere(canvas, 0xff83bfc5);
                 oval(canvas, 1, 3, 31, 15, 0xffa6d8db);
                 oval(canvas, 1, 17, 33, 25, 0xff74b1bb);
                 oval(canvas, 4, 11, 28, 18, 0xff95cdd0);
+                canvas.restore();
+                ring(canvas, URANUS_TILT, 0xff5f7f8a, 1.3f, 0, 180);
+                break;
+            case NEPTUNE:
+                sphere(canvas, 0xff4f78c4);
+                oval(canvas, 1, 3, 31, 13, 0xff6f97da);
+                oval(canvas, 1, 19, 33, 27, 0xff4267ad);
+                oval(canvas, 8, 14, 17, 19, 0xff35538f);
                 break;
         }
         canvas.restoreToCount(saved);
@@ -80,9 +93,9 @@ public final class PlanetIcon extends View {
         canvas.drawOval(left, top, right, bottom, paint);
     }
 
-    private void ring(Canvas canvas, int color, float width, int start, int sweep) {
+    private void ring(Canvas canvas, float tilt, int color, float width, int start, int sweep) {
         int saved = canvas.save();
-        canvas.rotate(-24, 16, 16);
+        canvas.rotate(tilt, 16, 16);
         paint.setStyle(Paint.Style.STROKE);
         paint.setColor(color);
         paint.setStrokeWidth(width);

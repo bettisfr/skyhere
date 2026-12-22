@@ -88,4 +88,6 @@
         android:layout_height="wrap_content"
         android:paddingTop="3dp"
         android:visibility="gone" />
+
+    <include layout="@layout/astronomy_outlook" />
 </LinearLayout>

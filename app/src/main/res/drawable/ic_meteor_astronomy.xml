@@ -1,0 +1,13 @@
+<!-- A falling star, for the upcoming events card and the meteor showers, in the palette of the other titles. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="23dp" android:height="23dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M27.5,4.5L15,17" android:strokeColor="#D4975A"
+        android:strokeWidth="2.4" android:strokeLineCap="round" />
+    <path android:pathData="M19,4.5L11.5,12" android:strokeColor="#B88A52"
+        android:strokeWidth="1.8" android:strokeLineCap="round" />
+    <path android:pathData="M27.5,13L20,20.5" android:strokeColor="#B88A52"
+        android:strokeWidth="1.8" android:strokeLineCap="round" />
+    <path android:pathData="M10.5,14.2l2,4.6l5,0.5l-3.8,3.3l1.1,4.9l-4.3,-2.6l-4.3,2.6l1.1,-4.9l-3.8,-3.3l5,-0.5z"
+        android:fillColor="#E9B872" />
+</vector>

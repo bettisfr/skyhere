@@ -33,7 +33,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp" />
 
-        <!-- AstronomyTab puts the "Now" badge here while the pass is under way. -->
+        <!-- IssSection puts the "Now" badge here while the pass is under way, or in the outlook below when there is one. -->
 
         <TextView
             android:id="@+id/pass_arrow"
@@ -56,4 +56,6 @@
         style="@style/SkyText.Caption.Muted"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
+
+    <include layout="@layout/astronomy_outlook" />
 </LinearLayout>

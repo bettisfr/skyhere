@@ -130,7 +130,9 @@ public final class SettingsActivity extends Activity {
         });
         String[] eventOptions = {options[0], getString(R.string.astronomy_alert_at_start), getString(R.string.iss_alert_lead, 15),
                 getString(R.string.astronomy_alert_hour_before), getString(R.string.astronomy_alert_day_before)};
-        int[] eventRows = {R.id.setting_solar_eclipse, R.id.setting_lunar_eclipse, R.id.setting_transit};
+        int[] eventRows = {R.id.setting_solar_eclipse, R.id.setting_lunar_eclipse, R.id.setting_transit,
+                R.id.setting_conjunction, R.id.setting_opposition, R.id.setting_shower,
+                R.id.setting_occultation};
         for (AstronomyEventAlerts.Kind kind : AstronomyEventAlerts.Kind.values()) {
             subpage(screen, eventRows[kind.ordinal()], eventOptions[AstronomyEventAlerts.option(this, kind)], panel -> {
                 addExactAlarmSetting(panel);
@@ -400,6 +402,8 @@ public final class SettingsActivity extends Activity {
         addCredit(links, R.string.iss_credit, "https://www.amsat.org/keplerian-elements/");
         addCredit(links, R.string.sgp4_credit, "https://github.com/aholinch/sgp4");
         addCredit(links, R.string.positions_credit, "https://www.stjarnhimlen.se/comp/ppcomp.html");
+        addCredit(links, R.string.sky_events_credit, "https://github.com/cosinekitty/astronomy");
+        addCredit(links, R.string.showers_credit, "https://www.imo.net/resources/calendar/");
         addCredit(links, R.string.eclipse_data, "https://eclipse.gsfc.nasa.gov/LEcat5/LEcatalog.html");
         addCredit(links, R.string.solar_eclipse_credit, "https://eclipse.gsfc.nasa.gov/SEcat5/beselm.html");
         addCredit(links, R.string.transit_credit, "https://eclipse.gsfc.nasa.gov/transit/transit.html");

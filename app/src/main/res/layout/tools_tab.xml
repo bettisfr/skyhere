@@ -2,12 +2,6 @@
 <!-- The Tools tab, added to the end of the dashboard page by ToolsTab. -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <TextView
-        style="@style/SkyText.SectionTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/tab_tools" />
-
     <LinearLayout
         style="@style/SkyCard"
         android:layout_width="match_parent"

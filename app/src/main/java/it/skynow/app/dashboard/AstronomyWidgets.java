@@ -11,6 +11,9 @@ import it.skynow.app.ui.Formats;
 import it.skynow.app.ui.SignalColors;
 import it.skynow.app.ui.SkyViews;
 import java.util.function.Supplier;
+import it.skynow.app.weather.SkyOutlook;
+import java.time.Instant;
+import org.json.JSONObject;
 
 /** View helpers shared by the sections of the Astronomy tab. */
 final class AstronomyWidgets {
@@ -53,15 +56,38 @@ final class AstronomyWidgets {
         badge.setBackground(views.background(SignalColors.tint(fill), 8));
     }
 
+    /**
+     * Shows on an event or ISS row how well it should be seen with the forecast clouds.
+     *
+     * @return false when the forecast does not reach {@code when}, and nothing is shown
+     */
+    boolean showOutlook(View entry, JSONObject forecast, Instant when, SkyOutlook.Level best) {
+        SkyOutlook outlook = SkyOutlook.at(forecast, when, best, Instant.now());
+        if (outlook == null) return false;
+        entry.findViewById(R.id.outlook).setVisibility(View.VISIBLE);
+        TextView badge = entry.findViewById(R.id.outlook_level);
+        badge.setText(switch (outlook.level()) {
+            case GREAT -> R.string.outlook_great;
+            case GOOD -> R.string.outlook_good;
+            case FAIR -> R.string.outlook_fair;
+            case CLOUDY -> R.string.outlook_cloudy;
+        });
+        badge.setBackground(views.background(SignalColors.tint(activity.getColor(switch (outlook.level()) {
+            case GREAT -> R.color.signal_green;
+            case GOOD -> R.color.signal_lime;
+            case FAIR -> R.color.signal_yellow;
+            case CLOUDY -> R.color.signal_gray;
+        })), 8));
+        ((TextView) entry.findViewById(R.id.outlook_clouds)).setText(activity.getString(
+                outlook.uncertain() ? R.string.outlook_clouds_uncertain : R.string.outlook_clouds, outlook.clouds()));
+        return true;
+    }
+
     int magnitudeColor(double magnitude) {
-        if (magnitude < -5) return activity.getColor(R.color.astro_magnitude_exceptional);
-        if (magnitude < -4) return activity.getColor(R.color.astro_magnitude_brilliant);
-        if (magnitude < -3) return activity.getColor(R.color.astro_magnitude_very_bright);
-        if (magnitude < -2) return activity.getColor(R.color.astro_magnitude_bright);
-        if (magnitude < -1) return activity.getColor(R.color.astro_magnitude_distinct);
-        if (magnitude < 0) return activity.getColor(R.color.astro_magnitude_visible);
-        if (magnitude < 2) return activity.getColor(R.color.astro_magnitude_dim);
-        return activity.getColor(R.color.astro_magnitude_faint);
+        // Compare the value as it is shown, with one decimal.
+        double shown = Math.round(magnitude * 10) / 10.0;
+        return activity.getColor(shown <= -2 ? R.color.astro_magnitude_bright
+                : shown <= 3 ? R.color.astro_magnitude_visible : R.color.astro_magnitude_faint);
     }
 
     void openAstronomyPage(String url) {

@@ -83,7 +83,8 @@ final class PlanetsSection {
             tick(Instant.now());
         });
         LinearLayout list = tile.findViewById(R.id.planets_list);
-        int[] names = {R.string.mercury, R.string.venus, R.string.mars, R.string.jupiter, R.string.saturn, R.string.uranus};
+        int[] names = {R.string.mercury, R.string.venus, R.string.mars, R.string.jupiter, R.string.saturn, R.string.uranus,
+                R.string.neptune};
         for (Planets.Body body : Planets.Body.values()) {
             View entry = activity.getLayoutInflater().inflate(R.layout.astronomy_planet, list, false);
             LinearLayout planetTitle = entry.findViewById(R.id.planet_title);
@@ -98,7 +99,11 @@ final class PlanetsSection {
             LinearLayout.LayoutParams nowSize = new LinearLayout.LayoutParams(-2, -2);
             nowSize.setMarginStart(views.dp(6));
             planetTitle.addView(now, nowSize);
-            if (body == Planets.Body.URANUS) entry.findViewById(R.id.planet_optics).setVisibility(View.VISIBLE);
+            if (body == Planets.Body.URANUS || body == Planets.Body.NEPTUNE) {
+                TextView optics = entry.findViewById(R.id.planet_optics);
+                optics.setText(body == Planets.Body.URANUS ? R.string.uranus_binoculars : R.string.neptune_binoculars);
+                optics.setVisibility(View.VISIBLE);
+            }
             PlanetRow planet = new PlanetRow(body, entry, now, entry.findViewById(R.id.planet_magnitude),
                     entry.findViewById(R.id.planet_position), entry.findViewById(R.id.planet_windows));
             planetRows.add(planet);

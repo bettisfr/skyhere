@@ -48,7 +48,7 @@
         android:layout_height="wrap_content"
         android:paddingTop="5dp" />
 
-    <!-- Shown for Uranus only. -->
+    <!-- Shown for Uranus and Neptune, with the optics each needs. -->
     <TextView
         android:id="@+id/planet_optics"
         style="@style/SkyText.Footnote.Muted"

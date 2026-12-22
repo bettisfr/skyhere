@@ -2,13 +2,6 @@
 <!-- The Earthquakes tab, added to the end of the dashboard page by EarthquakeTab. -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <TextView
-        android:id="@+id/quake_title"
-        style="@style/SkyText.SectionTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/seismic_activity" />
-
     <LinearLayout
         android:id="@+id/quake_seismograms"
         style="@style/SkyCard"

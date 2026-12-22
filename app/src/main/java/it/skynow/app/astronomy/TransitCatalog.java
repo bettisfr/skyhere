@@ -98,6 +98,12 @@ public final class TransitCatalog {
             return EclipseCatalog.localDetailsUrl(transit.date, latitude, longitude);
         }
 
+        /** The moment nearest to the greatest transit that is above the horizon. */
+        public Instant bestVisible() {
+            if (transit.greatest.isBefore(visibleStart)) return visibleStart;
+            return transit.greatest.isAfter(visibleEnd) ? visibleEnd : transit.greatest;
+        }
+
         public String catalogUrl() {
             return "https://eclipse.gsfc.nasa.gov/transit/catalog/" + transit.planet + "Catalog.html";
         }

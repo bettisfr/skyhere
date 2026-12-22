@@ -20,12 +20,15 @@ public final class SkyTrack extends View {
     public static final int END_COLOR_RES = R.color.signal_deep_red;
     public static final int BRIGHTEST_COLOR_RES = R.color.signal_purple;
     public static final int NOW_COLOR_RES = R.color.signal_blue;
+    public static final int COMPANION_COLOR_RES = R.color.signal_purple;
     private static final float MAX_ZOOM = 4;
     private static final float EVENT_MARKER_RADIUS = 4.5f;
     private static final float NOW_MARKER_RADIUS = 6.5f;
     private final List<? extends SkyTrajectory.Point> points;
     private final SkyTrajectory.Point start, peak, end, brightest;
     private SkyTrajectory.Point now;
+    private SkyTrajectory.Point companion;
+    private List<SkyTrajectory.Point> companionPoints = List.of();
     private final String[] compass;
     private final Paint paint = it.skynow.app.ui.SkyFonts.paint(getContext());
     private final Path path = new Path();
@@ -127,6 +130,13 @@ public final class SkyTrack extends View {
         postInvalidateOnAnimation();
     }
 
+    /** Draws the path of the other body of a conjunction, marked where it is at the best moment. */
+    public void setCompanion(List<SkyTrajectory.Point> path, SkyTrajectory.Point position) {
+        companionPoints = path;
+        companion = position;
+        postInvalidateOnAnimation();
+    }
+
     public void setCurrentPosition(SkyTrajectory.Point position) {
         if (now == position || (now != null && position != null && now.time == position.time)) return;
         now = position;
@@ -169,25 +179,11 @@ public final class SkyTrack extends View {
         canvas.drawText("60°", centerX + 12 * density, centerY - radius / 3 - 4 * density, paint);
         canvas.drawText("30°", centerX + 12 * density, centerY - radius * 2 / 3 - 4 * density, paint);
 
-        path.rewind();
-        boolean first = true;
-        for (SkyTrajectory.Point sample : points) {
-            if (!sample.plotted) {
-                first = true;
-                continue;
-            }
-            if (first) path.moveTo(x(sample), y(sample));
-            else path.lineTo(x(sample), y(sample));
-            first = false;
-        }
-        paint.setColor(accent);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeJoin(Paint.Join.ROUND);
-        paint.setStrokeCap(Paint.Cap.ROUND);
-        paint.setStrokeWidth(3 * density);
-        canvas.drawPath(path, paint);
+        drawPath(canvas, companionPoints, getContext().getColor(COMPANION_COLOR_RES), 2);
+        drawPath(canvas, points, accent, 3);
         paint.setStyle(Paint.Style.FILL);
         marker(canvas, brightest, getContext().getColor(BRIGHTEST_COLOR_RES), 8.5f);
+        marker(canvas, companion, getContext().getColor(COMPANION_COLOR_RES), EVENT_MARKER_RADIUS);
         marker(canvas, start, getContext().getColor(START_COLOR_RES), EVENT_MARKER_RADIUS);
         marker(canvas, end, getContext().getColor(END_COLOR_RES), EVENT_MARKER_RADIUS);
         marker(canvas, peak, getContext().getColor(MAX_COLOR_RES), EVENT_MARKER_RADIUS);
@@ -202,6 +198,26 @@ public final class SkyTrack extends View {
         marker(canvas, now, getContext().getColor(NOW_COLOR_RES), NOW_MARKER_RADIUS);
         drawAim(canvas);
         canvas.restore();
+    }
+
+    private void drawPath(Canvas canvas, List<? extends SkyTrajectory.Point> samples, int color, float width) {
+        path.rewind();
+        boolean first = true;
+        for (SkyTrajectory.Point sample : samples) {
+            if (!sample.plotted) {
+                first = true;
+                continue;
+            }
+            if (first) path.moveTo(x(sample), y(sample));
+            else path.lineTo(x(sample), y(sample));
+            first = false;
+        }
+        paint.setColor(color);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeJoin(Paint.Join.ROUND);
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setStrokeWidth(width * density);
+        canvas.drawPath(path, paint);
     }
 
     private void drawAim(Canvas canvas) {

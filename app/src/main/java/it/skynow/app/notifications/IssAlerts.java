@@ -278,7 +278,7 @@ public final class IssAlerts extends BroadcastReceiver {
         Notification.Builder notification = new Notification.Builder(context, channel)
                 .setSmallIcon(R.drawable.ic_weather_notification).setContentTitle(title)
                 .setContentText(message).setContentIntent(open).setAutoCancel(true);
-        if (alarm.hasExtra(CalendarEventAlerts.KIND)) {
+        if (alarm.hasExtra(CalendarEventAlerts.KIND) || alarm.hasExtra(AstronomyEventAlerts.KIND)) {
             notification.setStyle(new Notification.BigTextStyle().bigText(message).setBigContentTitle(title));
         }
         manager.notify(id, notification.build());

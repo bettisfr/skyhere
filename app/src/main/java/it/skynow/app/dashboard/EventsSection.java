@@ -13,6 +13,7 @@ import it.skynow.app.astronomy.TransitCatalog;
 import it.skynow.app.maps.RadarActivity;
 import it.skynow.app.ui.Formats;
 import it.skynow.app.ui.SkyViews;
+import it.skynow.app.weather.SkyOutlook;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -22,6 +23,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 import org.json.JSONObject;
 
 /** Eclipse and transit accordions of the Astronomy tab, including the section opened from a notification. */
@@ -62,15 +64,23 @@ final class EventsSection {
         return host.formats();
     }
 
-    /** Adds the solar eclipse, lunar eclipse and transit cards to the end of {@code page}. */
-    void attach(LinearLayout page, ScrollView scroll, JSONObject data, double latitude, double longitude, String place) {
+    /** Sets the forecast and place that event rows refer to; call it before adding any of them. */
+    void show(LinearLayout page, ScrollView scroll, JSONObject data, double latitude, double longitude, String place) {
         this.page = page;
         this.scroll = scroll;
         this.data = data;
         this.latitude = latitude;
         this.longitude = longitude;
         this.place = place;
-        eclipsesAndTransits();
+    }
+
+    /**
+     * Adds the solar eclipse, lunar eclipse and transit cards to the end of the page.
+     *
+     * @param upcoming the card a conjunction, opposition or meteor shower alert scrolls to
+     */
+    void attach(View upcoming) {
+        eclipsesAndTransits(upcoming);
     }
 
     void setPendingEventSection(String section) {
@@ -81,6 +91,12 @@ final class EventsSection {
         return pendingAstronomyEventSection != null;
     }
 
+    /** Whether an alert is opening an event of the upcoming list rather than an eclipse or a transit. */
+    boolean hasPendingUpcomingEvent() {
+        return pendingAstronomyEventSection != null
+                && !List.of("SOLAR", "LUNAR", "TRANSIT").contains(pendingAstronomyEventSection);
+    }
+
     void setNotificationZone(ZoneId zone) {
         astronomyNotificationZone = zone;
     }
@@ -89,7 +105,7 @@ final class EventsSection {
         return astronomyNotificationZone;
     }
 
-    private void eclipsesAndTransits() {
+    private void eclipsesAndTransits(View upcoming) {
         double lat = latitude;
         double lon = longitude;
         ZoneId zone = astronomyEventZone();
@@ -105,7 +121,7 @@ final class EventsSection {
         LinearLayout lunarEclipses = widgets.astronomyAccordion(R.string.lunar_eclipses, lunarEclipsesExpanded,
                 expanded -> lunarEclipsesExpanded = expanded,
                 content -> new EclipseList(content, true, lat, lon, zone).showNext());
-        views.addSpaced(page, solarEclipses, 12);
+        views.addSpaced(page, solarEclipses, 9);
         views.addSpaced(page, lunarEclipses, 9);
         LinearLayout transitsCard = widgets.astronomyAccordion(R.string.planetary_transits, transitsExpanded,
                 expanded -> transitsExpanded = expanded, content -> {
@@ -115,7 +131,8 @@ final class EventsSection {
         });
         views.addSpaced(page, transitsCard, 9);
         if (openFromNotification) {
-            View section = openTransits ? transitsCard : openLunar ? lunarEclipses : solarEclipses;
+            View section = openTransits ? transitsCard : openLunar ? lunarEclipses
+                    : "SOLAR".equals(pendingAstronomyEventSection) ? solarEclipses : upcoming;
             ScrollView target = scroll;
             LinearLayout eventPage = page;
             Runnable reveal = () -> {
@@ -222,7 +239,7 @@ final class EventsSection {
     }
 
     /** An eclipse or transit entry from astronomy_event.xml, with its drawing and a "Now" badge while visible. */
-    private View eventEntry(LinearLayout parent, View icon, String title, String date, Instant start, Instant end) {
+    View eventEntry(LinearLayout parent, View icon, String title, String date, Instant start, Instant end) {
         View entry = activity.getLayoutInflater().inflate(R.layout.astronomy_event, parent, false);
         ((android.widget.FrameLayout) entry.findViewById(R.id.event_icon)).addView(icon);
         ((TextView) entry.findViewById(R.id.event_title)).setText(title);
@@ -245,6 +262,11 @@ final class EventsSection {
     }
 
     private void addEclipse(LinearLayout parent, EclipseCatalog.Event event, ZoneId zone) {
+        addEclipse(parent, event, zone, Runnable::run);
+    }
+
+    /** Adds an eclipse row; {@code open} is called when it is tapped, with the action that opens its map. */
+    void addEclipse(LinearLayout parent, EclipseCatalog.Event event, ZoneId zone, Consumer<Runnable> open) {
         String eventUrl = event.detailsUrl(latitude, longitude);
         ArrayList<String> localDetails = new ArrayList<>();
         ZonedDateTime start = event.start.atZone(zone);
@@ -282,7 +304,9 @@ final class EventsSection {
             showLine(entry, R.id.event_coverage, coverageText);
             localDetails.add(coverageText);
         }
-        entry.setOnClickListener(v -> openEclipseMap(event, eventUrl, localDetails));
+        // A penumbral eclipse only dims the Moon slightly, even in a clear sky.
+        widgets.showOutlook(entry, data, event.maximum, event.penumbral ? SkyOutlook.Level.FAIR : SkyOutlook.Level.GREAT);
+        entry.setOnClickListener(v -> open.accept(() -> openEclipseMap(event, eventUrl, localDetails)));
         parent.addView(entry);
     }
 
@@ -307,6 +331,11 @@ final class EventsSection {
     }
 
     private void addTransit(LinearLayout parent, TransitCatalog.Event event, ZoneId zone) {
+        addTransit(parent, event, zone, Runnable::run);
+    }
+
+    /** Adds a transit row; {@code open} is called when it is tapped, with the action that opens its map. */
+    void addTransit(LinearLayout parent, TransitCatalog.Event event, ZoneId zone, Consumer<Runnable> open) {
         String eventUrl = event.detailsUrl(latitude, longitude);
         String transitName = activity.getString(R.string.transit_of,
                 activity.getString(event.transit.planet.equals("Mercury") ? R.string.mercury : R.string.venus));
@@ -345,7 +374,8 @@ final class EventsSection {
         localDetails.add(transitName + " · " + when);
         localDetails.add(visible);
         localDetails.add(details);
-        entry.setOnClickListener(v -> {
+        widgets.showOutlook(entry, data, event.bestVisible(), SkyOutlook.Level.GREAT);
+        entry.setOnClickListener(v -> open.accept(() -> {
             try {
                 activity.startActivity(visibilityMapIntent(event.catalogDate(), eventUrl, localDetails)
                         .putExtra("visibilityKind", "transit").putExtra("transitName", transitName)
@@ -354,11 +384,11 @@ final class EventsSection {
             } catch (org.json.JSONException error) {
                 widgets.openAstronomyPage(eventUrl);
             }
-        });
+        }));
         parent.addView(entry);
     }
 
-    private ZoneId astronomyEventZone() {
+    ZoneId astronomyEventZone() {
         if (data != null) return ZoneId.of(data.optString("timezone", "UTC"));
         return astronomyNotificationZone == null ? ZoneId.systemDefault() : astronomyNotificationZone;
     }

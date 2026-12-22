@@ -1,4 +1,14 @@
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        // Astronomy Engine is published only on JitPack; nothing else may come from there.
+        exclusiveContent {
+            forRepository { maven { url 'https://jitpack.io' } }
+            filter { includeModule 'io.github.cosinekitty', 'astronomy' }
+        }
+    }
+}
 rootProject.name = 'SkyHere'
 include ':app'

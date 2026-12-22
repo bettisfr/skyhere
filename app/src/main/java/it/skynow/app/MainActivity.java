@@ -71,7 +71,7 @@ public final class MainActivity extends Activity {
     private int appliedLanguage;
 
     private int day = -1;
-    private enum DashboardTab { WEATHER, ASTRONOMY, EARTHQUAKES, TOOLS }
+    private enum DashboardTab { WEATHER, SKY, EVENTS, EARTHQUAKES, TOOLS }
     private DashboardTab dashboardTab = DashboardTab.WEATHER;
     private final int[] dashboardOffsets = new int[DashboardTab.values().length];
     private int homeScroll;
@@ -183,10 +183,11 @@ public final class MainActivity extends Activity {
             load();
         } else {
             astronomy.setPendingEventSection(getIntent().getStringExtra(AstronomyEventAlerts.OPEN_EVENT_SECTION));
-            if (astronomy.hasPendingEventSection() || getIntent().getBooleanExtra("openIssAlerts", false)
-                    || getIntent().getBooleanExtra(AuroraAlerts.OPEN_ASTRONOMY, false)
+            if (astronomy.hasPendingEventSection() || getIntent().getBooleanExtra("openIssAlerts", false)) {
+                dashboardTab = DashboardTab.EVENTS;
+            } else if (getIntent().getBooleanExtra(AuroraAlerts.OPEN_ASTRONOMY, false)
                     || getIntent().getBooleanExtra(CalendarEventAlerts.OPEN_CALENDAR, false)) {
-                dashboardTab = DashboardTab.ASTRONOMY;
+                dashboardTab = DashboardTab.SKY;
             }
             currentLocation(!prefs.getBoolean("askedForLocation", false));
             openAstronomyNotification(getIntent());
@@ -201,7 +202,7 @@ public final class MainActivity extends Activity {
     private void openAstronomyNotification(Intent intent) {
         if (intent.getBooleanExtra(CalendarEventAlerts.OPEN_CALENDAR, false)) {
             day = -1;
-            dashboardTab = DashboardTab.ASTRONOMY;
+            dashboardTab = DashboardTab.SKY;
             dashboardOffsets[dashboardTab.ordinal()] = 0;
             if (data != null) render();
             return;
@@ -220,7 +221,7 @@ public final class MainActivity extends Activity {
         }
         astronomy.setPendingEventSection(section);
         day = -1;
-        dashboardTab = DashboardTab.ASTRONOMY;
+        dashboardTab = DashboardTab.EVENTS;
         if (data != null) {
             render();
         } else {
@@ -240,13 +241,13 @@ public final class MainActivity extends Activity {
     private void openIssNotification(Intent intent) {
         if (intent.getBooleanExtra(AuroraAlerts.OPEN_ASTRONOMY, false)) {
             day = -1;
-            dashboardTab = DashboardTab.ASTRONOMY;
+            dashboardTab = DashboardTab.SKY;
             if (data != null) render();
             return;
         }
         if (!intent.getBooleanExtra("openIssAlerts", false)) return;
         day = -1;
-        dashboardTab = DashboardTab.ASTRONOMY;
+        dashboardTab = DashboardTab.EVENTS;
         dashboardOffsets[dashboardTab.ordinal()] = 0;
         if (data != null) render();
         IssPasses.Pass pass = IssPasses.Pass.fromNotificationTrack(intent.getDoubleArrayExtra(IssAlerts.TRACK));
@@ -493,7 +494,7 @@ public final class MainActivity extends Activity {
         manualRefresh = manual;
         if (manual) {
             weather.resetRefreshThrottles();
-            if (dashboardTab == DashboardTab.ASTRONOMY) astronomy.resetRefreshThrottles();
+            if (dashboardTab == DashboardTab.SKY) astronomy.resetRefreshThrottles();
         }
         if (refreshIndicator != null) {
             refreshIndicator.setAlpha(1f);
@@ -640,8 +641,12 @@ public final class MainActivity extends Activity {
             ScrollView target = scroll;
             int offset = dashboardOffsets[dashboardTab.ordinal()];
             target.post(() -> target.scrollTo(0, offset));
-            if (dashboardTab == DashboardTab.ASTRONOMY) {
-                astronomy.attach(page, scroll, data, latitude, longitude, place);
+            if (dashboardTab == DashboardTab.SKY) {
+                astronomy.attachSky(page, data, latitude, longitude, place);
+                return;
+            }
+            if (dashboardTab == DashboardTab.EVENTS) {
+                astronomy.attachEvents(page, scroll, data, latitude, longitude, place);
                 return;
             }
             if (dashboardTab == DashboardTab.EARTHQUAKES) {
@@ -658,7 +663,7 @@ public final class MainActivity extends Activity {
     }
 
     private void bindDashboardNavigation(View screen) {
-        int[] ids = {R.id.tab_weather, R.id.tab_astronomy, R.id.tab_earthquakes, R.id.tab_tools};
+        int[] ids = {R.id.tab_weather, R.id.tab_sky, R.id.tab_events, R.id.tab_earthquakes, R.id.tab_tools};
         for (DashboardTab tab : DashboardTab.values()) {
             View item = screen.findViewById(ids[tab.ordinal()]);
             item.setSelected(tab == dashboardTab);

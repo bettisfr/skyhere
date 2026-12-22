@@ -3,6 +3,8 @@ plugins {
 }
 
 dependencies {
+    // Positions behind the upcoming conjunctions, oppositions, elongations and meteor showers.
+    implementation 'io.github.cosinekitty:astronomy:2.1.19'
     testImplementation 'junit:junit:4.13.2'
     // The android.jar stubs throw for org.json; use the reference implementation in JVM tests.
     testImplementation 'org.json:json:20240303'
