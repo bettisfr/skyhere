@@ -33,13 +33,10 @@
     <color name="sky_pressure_marker">#b4eeff</color>
     <color name="sky_uv_marker">#b6e8d3</color>
     <color name="sky_path_outline">#98abc7</color>
-    <color name="sky_path_below">#334e71</color>
-    <color name="sky_path_twilight">#58E7AA63</color>
-    <color name="sky_path_sun_future">#524335</color>
-    <color name="sky_path_sun_elapsed">#c79544</color>
-    <color name="sky_path_sun_dot">#ffd387</color>
-    <color name="sky_path_moon_future">#293e5d</color>
-    <color name="sky_path_moon_elapsed">#6987be</color>
+    <color name="sky_path_below">#7f9ac2</color>
+    <color name="sky_path_twilight">#30E7AA63</color>
+    <color name="sky_path_sun">#e9b04e</color>
+    <color name="sky_path_moon">#9db4e4</color>
     <color name="sky_observing">#8cddb2</color>
     <color name="sky_solar_minimum">#58B8FF</color>
     <color name="sky_solar_maximum">#FF9B42</color>

@@ -5,8 +5,10 @@ import it.skynow.app.R;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.DashPathEffect;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.Shader;
 import android.view.View;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -23,7 +25,7 @@ public final class SkyPath extends View {
     private final Paint paint = it.skynow.app.ui.SkyFonts.paint(getContext());
     private final Paint extremumGuide = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
-    private final Path outline = new Path();
+    private final Path curve = new Path();
     private final float[] elevations = new float[SAMPLES + 1];
     private final float[] hourFractions = new float[HOURS.length];
     private final String[] hourLabels = new String[HOURS.length];
@@ -42,7 +44,9 @@ public final class SkyPath extends View {
     private final String maximumTime;
     private float nowFraction;
     private float nowElevation;
+    private static final float BODY_RADIUS = 6;
     private final boolean moon;
+    private final DiagramBodies bodies;
 
     public SkyPath(Context context, LocalDate date, ZoneId zone, Instant now,
                    double latitude, double longitude, boolean moon, boolean clock24) {
@@ -88,6 +92,7 @@ public final class SkyPath extends View {
         minimumTime = extremumTime(minimumFraction, minuteFormat, clock24);
         maximumTime = extremumTime(maximumFraction, minuteFormat, clock24);
         float density = getResources().getDisplayMetrics().density;
+        bodies = new DiagramBodies(context);
         extremumGuide.setStrokeWidth(density);
         extremumGuide.setStyle(Paint.Style.STROKE);
         extremumGuide.setPathEffect(new DashPathEffect(new float[]{3 * density, 3 * density}, 0));
@@ -153,7 +158,7 @@ public final class SkyPath extends View {
         Paint.FontMetrics metrics = paint.getFontMetrics();
         float textHeight = metrics.descent - metrics.ascent;
         float left = Math.max(paint.measureText("−90°"), paint.measureText("+90°")) + 9 * density;
-        float width = getWidth() - left - 5 * density;
+        float width = getWidth() - left - 8 * density;
         float top = Math.max(textHeight / 2, 5 * density);
         float bottom = getHeight() - textHeight - 7 * density;
         if (width <= 0 || bottom <= top) return;
@@ -163,38 +168,26 @@ public final class SkyPath extends View {
         drawAxes(canvas, left, width, top, bottom, density);
         float nowX = left + width * nowFraction;
         float nowY = horizon - nowElevation * scale;
-        int future = getContext().getColor(moon ? R.color.sky_path_moon_future : R.color.sky_path_sun_future);
-        int above = getContext().getColor(moon ? R.color.sky_path_moon_elapsed : R.color.sky_path_sun_elapsed);
+        int above = getContext().getColor(moon ? R.color.sky_path_moon : R.color.sky_path_sun);
         int below = getContext().getColor(R.color.sky_path_below);
-        outline.reset();
-        float x = left;
-        float y = horizon - elevations[0] * scale;
-        outline.moveTo(x, y);
-        for (int i = 1; i <= SAMPLES; i++) {
-            float nextX = left + width * i / SAMPLES;
-            float nextY = horizon - elevations[i] * scale;
-            if (x < nowX && nowX < nextX) {
-                fillSegment(canvas, x, y, nowX, nowY, horizon, above, below);
-                outline.lineTo(nowX, nowY);
-                x = nowX;
-                y = nowY;
-            }
-            boolean past = nextX <= nowX;
-            fillSegment(canvas, x, y, nextX, nextY, horizon, past ? above : future,
-                    past ? below : android.graphics.Color.TRANSPARENT);
-            outline.lineTo(nextX, nextY);
-            x = nextX;
-            y = nextY;
-        }
+        curve.reset();
+        curve.moveTo(left, horizon - elevations[0] * scale);
+        for (int i = 1; i <= SAMPLES; i++) curve.lineTo(left + width * i / SAMPLES, horizon - elevations[i] * scale);
+        float elapsed = Math.max(left, Math.min(left + width, nowX));
+        drawArea(canvas, left, width, left, elapsed, top, horizon, bottom, above, below, 1);
+        drawArea(canvas, left, width, elapsed, left + width, top, horizon, bottom, above, below, .35f);
         if (minimumSample != maximumSample) {
-            drawExtremumGuide(canvas, left + width * minimumFraction, top, bottom, R.color.sky_solar_minimum);
-            drawExtremumGuide(canvas, left + width * maximumFraction, top, bottom, R.color.sky_solar_maximum);
+            drawExtremumGuide(canvas, left + width * minimumFraction, horizon,
+                    horizon - elevations[minimumSample] * scale, R.color.sky_solar_minimum);
+            drawExtremumGuide(canvas, left + width * maximumFraction, horizon,
+                    horizon - elevations[maximumSample] * scale, R.color.sky_solar_maximum);
         }
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(density);
         paint.setColor(getContext().getColor(R.color.sky_path_outline));
-        canvas.drawPath(outline, paint);
         canvas.drawLine(left, horizon, left + width, horizon, paint);
+        drawCurve(canvas, left, elapsed, top, horizon, bottom, above, below, 255);
+        drawCurve(canvas, elapsed, left + width, top, horizon, bottom, above, below, 130);
         if (minimumSample != maximumSample) {
             drawExtremumTime(canvas, minimumTime, left + width * minimumFraction,
                     horizon - elevations[minimumSample] * scale, false, left, left + width,
@@ -203,12 +196,62 @@ public final class SkyPath extends View {
                     horizon - elevations[maximumSample] * scale, true, left, left + width,
                     top, bottom, density, R.color.sky_solar_maximum);
         }
-        if (nowFraction >= 0 && nowFraction < 1) {
-            paint.setStyle(Paint.Style.FILL);
-            int dot = getContext().getColor(moon ? R.color.sky_accent : R.color.sky_path_sun_dot);
-            paint.setColor(nowElevation > 0 ? dot : below);
-            canvas.drawCircle(nowX, nowY, 4.5f * density, paint);
+        if (nowFraction >= 0 && nowFraction < 1) drawBody(canvas, nowX, nowY, density);
+    }
+
+    /** Fills between the curve and the horizon from {@code from} to {@code to}, stronger away from the horizon. */
+    private void drawArea(Canvas canvas, float left, float width, float from, float to, float top, float horizon,
+                          float bottom, int above, int below, float strength) {
+        if (to <= from) return;
+        path.set(curve);
+        path.lineTo(left + width, horizon);
+        path.lineTo(left, horizon);
+        path.close();
+        canvas.save();
+        canvas.clipRect(from, top, to, bottom);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(0xff000000);
+        paint.setShader(new LinearGradient(0, top, 0, bottom, new int[]{faded(above, .85f * strength),
+                faded(above, .3f * strength), faded(below, .1f * strength), faded(below, .5f * strength)},
+                new float[]{0, .5f, .5f, 1}, Shader.TileMode.CLAMP));
+        canvas.drawPath(path, paint);
+        paint.setShader(null);
+        canvas.restore();
+    }
+
+    private static int faded(int color, float opacity) {
+        return Math.round(255 * opacity) << 24 | color & 0xffffff;
+    }
+
+    private void drawCurve(Canvas canvas, float from, float to, float top, float horizon, float bottom,
+                           int above, int below, int alpha) {
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(2 * getResources().getDisplayMetrics().density);
+        for (boolean up : new boolean[]{true, false}) {
+            canvas.save();
+            canvas.clipRect(from, up ? top : horizon, to, up ? horizon : bottom);
+            paint.setColor(up ? above : below);
+            paint.setAlpha(alpha);
+            canvas.drawPath(curve, paint);
+            canvas.restore();
         }
+    }
+
+    /** The Sun or the Moon where it is now, greyed while it is under the horizon. */
+    private void drawBody(Canvas canvas, float x, float y, float density) {
+        canvas.save();
+        canvas.translate(x, y);
+        canvas.scale(density, density);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(getContext().getColor(R.color.sky_card));
+        canvas.drawCircle(0, 0, BODY_RADIUS + 2, paint);
+        if (nowElevation > 0) {
+            bodies.drawPlain(canvas, moon ? "Moon" : "Sun", BODY_RADIUS);
+        } else {
+            paint.setColor(getContext().getColor(R.color.sky_path_below));
+            canvas.drawCircle(0, 0, BODY_RADIUS - 1, paint);
+        }
+        canvas.restore();
     }
 
     private void drawTwilightBands(Canvas canvas, float left, float width, float top, float bottom) {
@@ -266,12 +309,12 @@ public final class SkyPath extends View {
         canvas.drawText(label, x, baseline, paint);
     }
 
-    private void drawExtremumGuide(Canvas canvas, float x, float top, float bottom, int color) {
+    private void drawExtremumGuide(Canvas canvas, float x, float from, float to, int color) {
         extremumGuide.setColor(getContext().getColor(color));
         extremumGuide.setAlpha(175);
         path.reset();
-        path.moveTo(x, top);
-        path.lineTo(x, bottom);
+        path.moveTo(x, from);
+        path.lineTo(x, to);
         canvas.drawPath(path, extremumGuide);
     }
 
@@ -284,14 +327,13 @@ public final class SkyPath extends View {
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(density);
         paint.setColor(outlineColor);
-        canvas.drawLine(left, top, left, bottom, paint);
-        canvas.drawLine(left, bottom, left + width, bottom, paint);
         paint.setTextAlign(Paint.Align.RIGHT);
         int step = (bottom - top) / 6 >= textHeight ? 30 : 90;
         for (int degrees = -90; degrees <= 90; degrees += step) {
             float y = bottom - (degrees + 90) * (bottom - top) / 180;
-            paint.setColor(outlineColor);
-            canvas.drawLine(left - 3 * density, y, left, y, paint);
+            paint.setColor(getContext().getColor(R.color.sky_grid));
+            paint.setAlpha(150);
+            canvas.drawLine(left, y, left + width, y, paint);
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(textColor);
             String label = (degrees < 0 ? "−" : degrees > 0 ? "+" : "") + Math.abs(degrees) + "°";
@@ -316,32 +358,6 @@ public final class SkyPath extends View {
             canvas.drawText(hourLabels[i], x, bottom + 5 * density - metrics.ascent, paint);
             paint.setStyle(Paint.Style.STROKE);
         }
-    }
-
-    private void fillSegment(Canvas canvas, float x, float y, float endX, float endY,
-                                 float horizon, int above, int below) {
-        boolean startsAbove = y <= horizon;
-        boolean endsAbove = endY <= horizon;
-        if (startsAbove == endsAbove) {
-            fillArea(canvas, x, y, endX, endY, horizon, startsAbove ? above : below);
-            return;
-        }
-        float crossing = x + (endX - x) * (horizon - y) / (endY - y);
-        fillArea(canvas, x, y, crossing, horizon, horizon, startsAbove ? above : below);
-        fillArea(canvas, crossing, horizon, endX, endY, horizon, endsAbove ? above : below);
-    }
-
-    private void fillArea(Canvas canvas, float x, float y, float endX, float endY, float horizon, int color) {
-        if (color == android.graphics.Color.TRANSPARENT) return;
-        path.reset();
-        path.moveTo(x, horizon);
-        path.lineTo(x, y);
-        path.lineTo(endX, endY);
-        path.lineTo(endX, horizon);
-        path.close();
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(color);
-        canvas.drawPath(path, paint);
     }
 
     public static int civilTwilightMinutes(LocalDate date, double latitude) {
