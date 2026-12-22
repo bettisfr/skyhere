@@ -56,49 +56,45 @@
             android:paddingEnd="4dp" />
     </FrameLayout>
 
-    <TextView
+    <include
         android:id="@+id/sun_daylight"
-        style="@style/SkyText.Micro.Muted"
+        layout="@layout/astronomy_value"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="4dp" />
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="10dp" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="7dp"
-        android:gravity="top"
-        android:paddingStart="5dp"
-        android:paddingEnd="5dp">
+        android:gravity="top">
 
-        <TextView
+        <include
             android:id="@+id/sun_dawn"
-            style="@style/SkyText.Footnote.Muted"
+            layout="@layout/astronomy_value"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1" />
 
-        <TextView
+        <include
             android:id="@+id/sun_noon"
-            style="@style/SkyText.Footnote.Muted"
+            layout="@layout/astronomy_value"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center_horizontal" />
+            android:layout_weight="1" />
 
-        <TextView
+        <include
             android:id="@+id/sun_dusk"
-            style="@style/SkyText.Footnote.Muted"
+            layout="@layout/astronomy_value"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="end" />
+            android:layout_weight="1" />
     </LinearLayout>
 
     <!-- Azimuth and elevation, while the Sun is up. -->
     <TextView
         android:id="@+id/sun_coordinates"
-        style="@style/SkyText.Footnote.Muted"
+        style="@style/SkyText.Caption.Muted"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingTop="8dp" />

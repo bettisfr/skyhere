@@ -114,6 +114,7 @@
     <string name="unavailable">Non disponibile</string>
     <string name="tomorrow">Domani</string>
     <string name="distance_from_earth">Distanza dalla Terra</string>
+    <string name="orbital_distance_rate">%1$s km/h</string>
     <string name="next_full_moon">Prossima luna piena</string>
     <string name="next_new_moon">Prossima luna nuova</string>
     <string name="astronomical_seasons">Stagioni astronomiche</string>
@@ -146,7 +147,6 @@
     <string name="loading_eclipses">Caricamento delle eclissi…</string>
     <string name="eclipse_data_unavailable">Dati sulle eclissi non disponibili</string>
     <string name="no_browser">Nessun browser disponibile</string>
-    <string name="daylight_unavailable">Ore di luce —</string>
     <string name="date">Data</string>
     <string name="phase">Fase</string>
     <string name="celsius">Celsius (°C)</string>
@@ -237,7 +237,6 @@
     <string name="moon_penumbra">%1$s della Luna in penombra</string>
     <string name="moon_shadow">%1$s della Luna in ombra terrestre</string>
     <string name="approximate_value">Circa %1$s</string>
-    <string name="daylight_duration">Luce %1$s</string>
     <string name="daylight_column">Luce</string>
     <string name="polar_night">Notte polare</string>
     <string name="midnight_sun">Sole di mezzanotte</string>

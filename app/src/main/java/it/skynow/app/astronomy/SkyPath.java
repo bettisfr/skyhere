@@ -242,6 +242,21 @@ public final class SkyPath extends View {
         Paint.FontMetrics metrics = paint.getFontMetrics();
         float baseline = abovePoint ? pointY - gap - metrics.descent : pointY + gap - metrics.ascent;
         baseline = Math.max(top - metrics.ascent, Math.min(bottom - metrics.descent, baseline));
+        boolean coversCurve = abovePoint ? baseline + metrics.descent > pointY - density
+                : baseline + metrics.ascent < pointY + density;
+        if (coversCurve) {
+            // No room between the curve and the edge of the chart: go to the other side, clear of the curve
+            // over the whole width of the label.
+            float edge = pointY;
+            float step = (right - left) / SAMPLES;
+            for (int i = 0; i <= SAMPLES; i++) {
+                float sampleX = left + step * i;
+                if (sampleX < x - step || sampleX > x + textWidth + step) continue;
+                float sampleY = (top + bottom) / 2 - elevations[i] * (bottom - top) / 180;
+                edge = abovePoint ? Math.max(edge, sampleY) : Math.min(edge, sampleY);
+            }
+            baseline = abovePoint ? edge + gap - metrics.ascent : edge - gap - metrics.descent;
+        }
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(getContext().getColor(R.color.sky_card));
         canvas.drawRoundRect(x - density, baseline + metrics.ascent, x + textWidth + density,

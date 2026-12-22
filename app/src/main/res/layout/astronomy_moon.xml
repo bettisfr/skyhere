@@ -40,9 +40,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
         android:gravity="center_vertical"
-        android:paddingStart="5dp"
-        android:paddingTop="3dp"
-        android:paddingEnd="5dp">
+        android:paddingTop="3dp">
 
         <LinearLayout
             android:id="@+id/moon_phase_labels"
@@ -52,24 +50,24 @@
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/moon_illuminated"
-                style="@style/SkyText.Callout"
+                android:id="@+id/moon_phase_name"
+                style="@style/SkyText.Caption.Muted"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
 
             <TextView
-                android:id="@+id/moon_phase_name"
-                style="@style/SkyText.Caption.Muted"
+                android:id="@+id/moon_illuminated"
+                style="@style/SkyText.Value"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingTop="6dp" />
+                android:paddingTop="4dp" />
         </LinearLayout>
     </LinearLayout>
 
     <!-- Azimuth and elevation, while the Moon is up. -->
     <TextView
         android:id="@+id/moon_coordinates"
-        style="@style/SkyText.Footnote.Muted"
+        style="@style/SkyText.Caption.Muted"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingTop="8dp" />
@@ -79,16 +77,19 @@
         layout="@layout/astronomy_distance" />
 
     <LinearLayout
+        android:id="@+id/moon_dates"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="top"
-        android:paddingTop="13dp">
+        android:layout_marginTop="8dp"
+        android:gravity="top">
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="vertical">
+            android:background="@drawable/sky_subtle_item"
+            android:orientation="vertical"
+            android:padding="10dp">
 
             <TextView
                 android:id="@+id/moon_full_title"
@@ -99,7 +100,7 @@
 
             <TextView
                 android:id="@+id/moon_full_date"
-                style="@style/SkyText.Subhead"
+                style="@style/SkyText.Value"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingTop="4dp" />
@@ -108,8 +109,11 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:orientation="vertical">
+            android:background="@drawable/sky_subtle_item"
+            android:orientation="vertical"
+            android:padding="10dp">
 
             <TextView
                 android:id="@+id/moon_new_title"
@@ -120,7 +124,7 @@
 
             <TextView
                 android:id="@+id/moon_new_date"
-                style="@style/SkyText.Subhead"
+                style="@style/SkyText.Value"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingTop="4dp" />

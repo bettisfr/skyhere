@@ -125,6 +125,12 @@
     <!-- A rise or set time on the Sun and Moon cards. -->
     <style name="SkyText.Time">
         <item name="android:textSize">@dimen/sky_text_section_title</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <!-- Every other value on those cards, under a Caption.Muted label. -->
+    <style name="SkyText.Value">
+        <item name="android:textSize">@dimen/sky_text_body</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <!-- Sky track page: the live position and the phone's pointing direction. -->

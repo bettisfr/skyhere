@@ -140,6 +140,16 @@ final class SunMoonSection {
         ((TextView) cell.findViewById(R.id.time_day)).setGravity(alignment);
     }
 
+    /** Fills a label and value from astronomy_value.xml. */
+    private void bindValue(View cell, int name, String text, int alignment) {
+        TextView label = cell.findViewById(R.id.value_label);
+        label.setText(name);
+        label.setGravity(alignment);
+        TextView reading = cell.findViewById(R.id.value_text);
+        reading.setText(text);
+        reading.setGravity(alignment);
+    }
+
     private void setSkyCoordinates(TextView reading, Instant now, boolean moon) {
         SkyPosition position = SkyPosition.at(now, latitude, longitude, moon);
         boolean above = moon ? moonVisible(now, position) : sunVisible(now, position);
@@ -244,13 +254,13 @@ final class SunMoonSection {
         ((FrameLayout) tile.findViewById(R.id.sun_chart)).addView(sunPath, 0, new FrameLayout.LayoutParams(-1, -1));
         ((TextView) tile.findViewById(R.id.sun_maximum)).setText(
                 activity.getString(R.string.sun_max_today, solarMaximumElevation(date, zone, seconds)));
-        ((TextView) tile.findViewById(R.id.sun_daylight)).setText(daylightSummary(seconds));
+        bindValue(tile.findViewById(R.id.sun_daylight), R.string.daylight_column, daylightText(seconds), Gravity.START);
         String dawn = twilight > 0 && sunrise != null ? Formats.formatTime(sunrise.minusMinutes(twilight), formats().clockFormat()) : "—";
         String dusk = twilight > 0 && sunset != null ? Formats.formatTime(sunset.plusMinutes(twilight), formats().clockFormat()) : "—";
-        ((TextView) tile.findViewById(R.id.sun_dawn)).setText(activity.getString(R.string.dawn) + "\n" + dawn);
-        ((TextView) tile.findViewById(R.id.sun_noon)).setText(activity.getString(R.string.solar_noon) + "\n"
-                + sunPath.solarNoonLabel(date, zone, longitude, formats().clockFormat()));
-        ((TextView) tile.findViewById(R.id.sun_dusk)).setText(activity.getString(R.string.dusk) + "\n" + dusk);
+        bindValue(tile.findViewById(R.id.sun_dawn), R.string.dawn, dawn, Gravity.START);
+        bindValue(tile.findViewById(R.id.sun_noon), R.string.solar_noon,
+                sunPath.solarNoonLabel(date, zone, longitude, formats().clockFormat()), Gravity.CENTER_HORIZONTAL);
+        bindValue(tile.findViewById(R.id.sun_dusk), R.string.dusk, dusk, Gravity.END);
         if (polar) {
             tile.findViewById(R.id.sun_dawn).setVisibility(View.GONE);
             tile.findViewById(R.id.sun_dusk).setVisibility(View.GONE);
@@ -313,7 +323,6 @@ final class SunMoonSection {
             phaseName.setText(MOON_PHASE_NAMES[moonPhaseIndex(phase, date, zone)]);
         } else {
             illuminated.setVisibility(View.GONE);
-            phaseName.setPadding(0, 0, 0, 0);
             phaseName.setText(R.string.phase_unavailable);
         }
         moonCoordinates = tile.findViewById(R.id.moon_coordinates);
@@ -323,8 +332,13 @@ final class SunMoonSection {
         ((TextView) tile.findViewById(R.id.moon_full_date)).setText(LunarPhases.nextDate(date, zone, true).format(format));
         ((TextView) tile.findViewById(R.id.moon_new_date)).setText(LunarPhases.nextDate(date, zone, false).format(format));
         if (views.stackedCards()) {
-            ((TextView) tile.findViewById(R.id.moon_full_title)).setMinLines(2);
-            ((TextView) tile.findViewById(R.id.moon_new_title)).setMinLines(2);
+            LinearLayout dates = tile.findViewById(R.id.moon_dates);
+            dates.setOrientation(LinearLayout.VERTICAL);
+            for (int i = 0; i < dates.getChildCount(); i++) {
+                LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, -2);
+                if (i > 0) size.topMargin = views.dp(8);
+                dates.getChildAt(i).setLayoutParams(size);
+            }
         }
         addOrbitalApsides(tile, zone, true);
         upcomingTimes.add(page, tile, daily, index, true, phase, zone, latitude, longitude);
@@ -344,7 +358,7 @@ final class SunMoonSection {
             this.body = body;
         }
 
-        /** Uses the views of astronomy_distance.xml, hidden until a distance is known, and shows the distance. */
+        /** Uses the distance views, showing placeholders until the ephemeris is available. */
         void bind(View reading) {
             column = reading;
             value = reading.findViewById(R.id.distance_value);
@@ -367,6 +381,7 @@ final class SunMoonSection {
                 show(now);
                 return;
             }
+            show(now);
             long elapsed = SystemClock.elapsedRealtime();
             if (loading || (attempt != 0 && elapsed - attempt < 15 * 60 * 1000L)) return;
             attempt = elapsed;
@@ -388,8 +403,13 @@ final class SunMoonSection {
             if (value == null) return;
             HorizonsDistance table = HorizonsDistance.cached(body);
             double km = table == null ? Double.NaN : table.kmAt(now);
-            column.setVisibility(Double.isFinite(km) ? View.VISIBLE : View.GONE);
-            if (!Double.isFinite(km)) return;
+            column.setVisibility(View.VISIBLE);
+            if (!Double.isFinite(km)) {
+                value.setText("—");
+                trend.setText("—");
+                trend.setTextColor(activity.getColor(R.color.sky_muted));
+                return;
+            }
             value.setText(String.format(formats().appLocale(), "%,d km", Math.round(km)));
             // Whether the body is moving away (green, up) or coming closer (red, down), from the distance an
             // hour later, or an hour earlier at the end of the table.
@@ -398,10 +418,15 @@ final class SunMoonSection {
             double change = table.covers(later) ? table.kmAt(later) - km
                     : table.covers(earlier) ? km - table.kmAt(earlier) : Double.NaN;
             boolean known = Double.isFinite(change) && change != 0;
-            trend.setVisibility(known ? View.VISIBLE : View.GONE);
-            if (!known) return;
+            if (!known) {
+                trend.setText("—");
+                trend.setTextColor(activity.getColor(R.color.sky_muted));
+                return;
+            }
             boolean away = change > 0;
-            trend.setText(activity.getString(away ? R.string.distance_growing_arrow : R.string.distance_shrinking_arrow));
+            String speed = Math.abs(change) < 1 ? "<1" : String.format(formats().appLocale(), "%,d", Math.round(Math.abs(change)));
+            trend.setText(activity.getString(away ? R.string.distance_growing_arrow : R.string.distance_shrinking_arrow)
+                    + " · " + activity.getString(R.string.orbital_distance_rate, speed));
             trend.setTextColor(activity.getColor(away ? R.color.sky_distance_away : R.color.sky_distance_closer));
         }
     }
@@ -427,14 +452,15 @@ final class SunMoonSection {
         if (events[0] == null && events[1] == null) return;
         int[] titles = moon ? new int[]{R.string.next_perigee, R.string.next_apogee}
                 : new int[]{R.string.next_perihelion, R.string.next_aphelion};
-        LinearLayout upcoming = views.row();
-        upcoming.setPadding(0, views.dp(12), 0, 0);
+        boolean stacked = views.stackedCards();
+        LinearLayout upcoming = stacked ? views.column() : views.row();
+        upcoming.setGravity(Gravity.TOP);
+        upcoming.setPadding(0, views.dp(8), 0, 0);
         DateTimeFormatter date = formats().shortDate(true);
         for (int i = 0; i < titles.length; i++) {
             View column = activity.getLayoutInflater().inflate(R.layout.astronomy_apsis, upcoming, false);
             TextView title = column.findViewById(R.id.apsis_title);
             title.setText(titles[i]);
-            if (views.stackedCards()) title.setMinLines(2);
             TextView day = column.findViewById(R.id.apsis_date);
             TextView detail = column.findViewById(R.id.apsis_detail);
             OrbitalApsides.Event event = events[i];
@@ -445,10 +471,15 @@ final class SunMoonSection {
                         + String.format(formats().appLocale(), "%,d km", event.distanceKm));
             } else {
                 day.setVisibility(View.GONE);
-                detail.setTextAppearance(R.style.SkyText_Caption_Muted);
                 detail.setText(R.string.unavailable);
             }
-            upcoming.addView(column);
+            LinearLayout.LayoutParams size = stacked ? new LinearLayout.LayoutParams(-1, -2)
+                    : new LinearLayout.LayoutParams(0, -2, 1);
+            if (i > 0) {
+                if (stacked) size.topMargin = views.dp(8);
+                else size.setMarginStart(views.dp(8));
+            }
+            upcoming.addView(column, size);
         }
         tile.addView(upcoming);
     }
@@ -494,11 +525,10 @@ final class SunMoonSection {
         return seconds == 0 ? R.string.polar_night : R.string.midnight_sun;
     }
 
-    private String daylightSummary(long seconds) {
-        if (seconds < 0) return activity.getString(R.string.daylight_unavailable);
+    private String daylightText(long seconds) {
+        if (seconds < 0) return "—";
         long minutes = seconds / 60;
-        String duration = minutes >= 60 ? activity.getString(R.string.daylight_hours_minutes, minutes / 60, minutes % 60)
+        return minutes >= 60 ? activity.getString(R.string.daylight_hours_minutes, minutes / 60, minutes % 60)
                 : formats().durationText(minutes);
-        return activity.getString(R.string.daylight_duration, duration);
     }
 }

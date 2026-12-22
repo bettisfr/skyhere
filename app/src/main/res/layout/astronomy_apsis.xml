@@ -5,7 +5,8 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:orientation="vertical"
-    android:paddingEnd="6dp">
+    android:background="@drawable/sky_subtle_item"
+    android:padding="10dp">
 
     <TextView
         android:id="@+id/apsis_title"
@@ -15,13 +16,15 @@
 
     <TextView
         android:id="@+id/apsis_date"
-        style="@style/SkyText.Body"
+        style="@style/SkyText.Value"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:paddingTop="4dp" />
 
     <TextView
         android:id="@+id/apsis_detail"
-        style="@style/SkyText.Footnote.Muted"
+        style="@style/SkyText.Caption.Muted"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:paddingTop="4dp" />
 </LinearLayout>

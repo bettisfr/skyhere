@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Distance from Earth on the Sun and Moon cards, laid out like the apsides below it: title, value and
-     whether the body is moving away or closer. Hidden until JPL Horizons has answered. -->
+<!-- Distance from Earth, with placeholders while JPL Horizons is being queried. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingTop="12dp"
-    android:visibility="gone">
+    android:layout_marginTop="12dp"
+    android:background="@drawable/sky_subtle_item"
+    android:padding="10dp">
 
     <TextView
         style="@style/SkyText.Caption.Muted"
@@ -16,14 +16,17 @@
 
     <TextView
         android:id="@+id/distance_value"
-        style="@style/SkyText.Body"
+        style="@style/SkyText.Value"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:paddingTop="4dp"
+        android:text="—" />
 
     <TextView
         android:id="@+id/distance_trend"
-        style="@style/SkyText.Footnote.Muted"
+        style="@style/SkyText.Caption.Muted"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:visibility="gone" />
+        android:paddingTop="4dp"
+        android:text="—" />
 </LinearLayout>

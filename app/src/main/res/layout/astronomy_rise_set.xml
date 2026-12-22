@@ -20,7 +20,7 @@
 
     <TextView
         android:id="@+id/time_day"
-        style="@style/SkyText.Micro.Muted"
+        style="@style/SkyText.Caption.Muted"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingTop="3dp"

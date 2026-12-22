@@ -115,6 +115,7 @@
     <string name="unavailable">Unavailable</string>
     <string name="tomorrow">Tomorrow</string>
     <string name="distance_from_earth">Distance from Earth</string>
+    <string name="orbital_distance_rate">%1$s km/h</string>
     <string name="next_full_moon">Next full moon</string>
     <string name="next_new_moon">Next new moon</string>
     <string name="astronomical_seasons">Astronomical seasons</string>
@@ -147,7 +148,6 @@
     <string name="loading_eclipses">Loading eclipses…</string>
     <string name="eclipse_data_unavailable">Eclipse data unavailable</string>
     <string name="no_browser">No browser available</string>
-    <string name="daylight_unavailable">Daylight —</string>
     <string name="date">Date</string>
     <string name="phase">Phase</string>
     <string name="celsius">Celsius (°C)</string>
@@ -238,7 +238,6 @@
     <string name="moon_penumbra">%1$s of the Moon in penumbra</string>
     <string name="moon_shadow">%1$s of the Moon in Earth’s shadow</string>
     <string name="approximate_value">Approx. %1$s</string>
-    <string name="daylight_duration">Daylight %1$s</string>
     <string name="daylight_hours_minutes" translatable="false">%1$dh %2$02dm</string>
     <string name="daylight_column">Daylight</string>
     <string name="polar_night">Polar night</string>
