@@ -101,7 +101,7 @@ public final class EventDiagram extends View {
         this.brightnessSamples = brightnessSamples;
         this.evening = evening;
         drawings = new DiagramBodies(context);
-        sky = new EventSky(drawings);
+        sky = new EventSky(context, drawings);
         density = getResources().getDisplayMetrics().density;
         setContentDescription(context.getString(kind.explanation)
                 + (kind != Kind.ELONGATION ? "" : " " + context.getString(eveningText()) + ".")

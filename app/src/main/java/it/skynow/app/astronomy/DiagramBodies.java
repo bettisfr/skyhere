@@ -166,7 +166,7 @@ final class DiagramBodies {
                 canvas.drawRect(side * along - 1.2f, .9f, side * along + 1.2f, 5.6f, paint);
             }
         }
-        paint.setColor(0xffe8edf5);
+        paint.setColor(0xff8291ab);
         canvas.drawRect(-9.6f, -.6f, 9.6f, .6f, paint);
         canvas.drawRoundRect(-1.5f, -5, 1.5f, 5, 1.4f, 1.4f, paint);
         canvas.drawRoundRect(-3.2f, 1.2f, 3.2f, 3.2f, 1, 1, paint);

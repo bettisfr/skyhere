@@ -32,6 +32,7 @@
     <color name="sky_pressure_value">#367f9a</color>
     <color name="sky_pressure_marker">#205264</color>
     <color name="sky_uv_marker">#163e38</color>
+    <color name="sky_dome_horizon">#e3eaf6</color>
     <color name="sky_path_outline">#8a96a5</color>
     <color name="sky_path_below">#5b7196</color>
     <color name="sky_path_twilight">#2EE4A84D</color>

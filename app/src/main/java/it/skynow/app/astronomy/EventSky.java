@@ -1,5 +1,6 @@
 package it.skynow.app.astronomy;
 
+import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.DashPathEffect;
 import android.graphics.LinearGradient;
@@ -7,17 +8,25 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import it.skynow.app.R;
 import java.util.Arrays;
 import java.util.Random;
 
-/** Draws how an event looks to an observer: a window on the sky beside its geometry, in units of dp. */
+/** Draws how an event looks to an observer, in a window beside its geometry or on the whole diagram, in units of dp. */
 final class EventSky {
     private static final int LINE = 0xb3dbe6ff;
     private final DiagramBodies bodies;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final int gold, haze, hill, accent, ink, muted;
 
-    EventSky(DiagramBodies bodies) {
+    EventSky(Context context, DiagramBodies bodies) {
         this.bodies = bodies;
+        gold = context.getColor(R.color.sky_path_sun);
+        haze = context.getColor(R.color.sky_dome_horizon);
+        hill = context.getColor(R.color.sky_path_below);
+        accent = context.getColor(R.color.sky_accent);
+        ink = context.getColor(R.color.sky_text);
+        muted = context.getColor(R.color.sky_muted);
     }
 
     void draw(Canvas canvas, EventDiagram.Kind kind, RectF window, String[] subjects, double angle, String angleLabel) {
@@ -47,9 +56,12 @@ final class EventSky {
         canvas.restoreToCount(saved);
     }
 
-    /** The night sky of a meteor shower, with the meteors leaving the radiant. */
+    /** A meteor shower over the horizon, with the meteors leaving the radiant. */
     void shower(Canvas canvas, RectF window, String radiant) {
-        int saved = open(canvas, window, 0xff0f1a33);
+        paint.setColor(0xff000000);
+        paint.setShader(new LinearGradient(0, window.top, 0, window.bottom, haze & 0xffffff, haze, Shader.TileMode.CLAMP));
+        canvas.drawRect(window, paint);
+        paint.setShader(null);
         float x = window.left + window.width() * .42f;
         float y = window.top + window.height() * .36f;
         // Direction, distance from the radiant and length: the farther from it, the longer the trail.
@@ -64,36 +76,43 @@ final class EventSky {
             float tailX = x + dx * meteor[1];
             float tailY = y + dy * meteor[1];
             paint.setColor(0xff000000);
-            paint.setShader(new LinearGradient(tailX, tailY, headX, headY, 0x00ffffff, 0xfffff3cf, Shader.TileMode.CLAMP));
+            paint.setShader(new LinearGradient(tailX, tailY, headX, headY, gold & 0xffffff, gold, Shader.TileMode.CLAMP));
             paint.setStrokeWidth(2);
             paint.setStrokeCap(Paint.Cap.ROUND);
             canvas.drawLine(tailX, tailY, headX, headY, paint);
             paint.setShader(null);
-            bodies.glow(canvas, headX, headY, 5, 0xccfff3cf);
+            paint.setColor(gold);
+            canvas.drawCircle(headX, headY, 2.2f, paint);
         }
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(1.3f);
-        paint.setColor(LINE);
+        paint.setColor(accent);
         paint.setPathEffect(new DashPathEffect(new float[]{3, 3}, 0));
         canvas.drawCircle(x, y, 10, paint);
         paint.setPathEffect(null);
         paint.setStyle(Paint.Style.FILL);
-        text(canvas, radiant, x, y + 25, 12);
-        Path hills = new Path();
-        hills.moveTo(window.left, window.bottom);
-        hills.lineTo(window.left, window.bottom - 20);
-        hills.quadTo(window.left + window.width() * .22f, window.bottom - 40, window.left + window.width() * .46f, window.bottom - 16);
-        hills.quadTo(window.left + window.width() * .74f, window.bottom - 36, window.right, window.bottom - 14);
-        hills.lineTo(window.right, window.bottom);
-        hills.close();
-        paint.setColor(0xff070d1c);
-        canvas.drawPath(hills, paint);
-        canvas.restoreToCount(saved);
+        label(canvas, radiant, x, y + 26, 13, ink);
+        hills(canvas, window, 34, 16, .22f, 0x30);
+        hills(canvas, window, 16, 30, .6f, 0x59);
+    }
+
+    /** A soft line of hills, from {@code left} to {@code right} dp high at the sides, with its top at {@code peak}. */
+    private void hills(Canvas canvas, RectF window, float left, float right, float peak, int alpha) {
+        float x = window.left + window.width() * peak;
+        float top = window.bottom - 46;
+        Path shape = new Path();
+        shape.moveTo(window.left, window.bottom);
+        shape.lineTo(window.left, window.bottom - left);
+        shape.cubicTo(x - 50, top, x + 50, top, window.right, window.bottom - right);
+        shape.lineTo(window.right, window.bottom);
+        shape.close();
+        paint.setColor(hill);
+        paint.setAlpha(alpha);
+        canvas.drawPath(shape, paint);
     }
 
     /** The planet along its curve of brightness, given as magnitudes: the lower the value, the higher and brighter. */
     void brightness(Canvas canvas, RectF window, String planet, double[] magnitudes, String[] labels, String before, String after) {
-        int saved = open(canvas, window, 0xff0f1a33);
         double brightest = Arrays.stream(magnitudes).min().orElse(0);
         double range = Math.max(Arrays.stream(magnitudes).max().orElse(0) - brightest, 0.000001);
         int last = magnitudes.length - 1;
@@ -115,25 +134,24 @@ final class EventSky {
         area.lineTo(left, window.bottom - 28);
         area.close();
         paint.setColor(0xff000000);
-        paint.setShader(new LinearGradient(0, top, 0, window.bottom - 28, 0x59ffe6a6, 0x00ffe6a6, Shader.TileMode.CLAMP));
+        paint.setShader(new LinearGradient(0, top, 0, window.bottom - 28, gold & 0xffffff | 0x73000000, gold & 0xffffff, Shader.TileMode.CLAMP));
         canvas.drawPath(area, paint);
         paint.setShader(null);
         paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(1.6f);
-        paint.setColor(0xccffe6a6);
+        paint.setStrokeWidth(2);
+        paint.setColor(gold);
         canvas.drawPath(curve, paint);
         paint.setStyle(Paint.Style.FILL);
         for (int i = 0; i <= last; i += last / 4) {
             float light = (float) (1 - (magnitudes[i] - brightest) / range);
-            bodies.glow(canvas, x[i], y[i], 11 + 19 * light, Math.round(70 + 130 * light) << 24 | 0xfff0cf);
+            bodies.glow(canvas, x[i], y[i], 11 + 19 * light, Math.round(50 + 110 * light) << 24 | gold & 0xffffff);
             bodies.draw(canvas, planet, x[i], y[i], i == last / 2 ? 10 : 5 + 2 * light);
         }
-        text(canvas, labels[1], x[last / 2], top - 32, 14);
-        text(canvas, labels[0], x[0], y[0] + 24, 12);
-        text(canvas, labels[2], x[last], y[last] + 24, 12);
-        text(canvas, before, x[0] + 8, window.bottom - 11, 11);
-        text(canvas, after, x[last] - 8, window.bottom - 11, 11);
-        canvas.restoreToCount(saved);
+        label(canvas, labels[1], x[last / 2], top - 32, 15, accent);
+        label(canvas, labels[0], x[0], y[0] + 24, 12, ink);
+        label(canvas, labels[2], x[last], y[last] + 24, 12, ink);
+        label(canvas, before, x[0] + 8, window.bottom - 11, 11, muted);
+        label(canvas, after, x[last] - 8, window.bottom - 11, 11, muted);
     }
 
     private void conjunction(Canvas canvas, RectF window, String[] subjects, double angle, String angleLabel) {
@@ -213,6 +231,14 @@ final class EventSky {
         paint.setPathEffect(null);
     }
 
+    private void label(Canvas canvas, String text, float x, float y, float size, int color) {
+        paint.setColor(color);
+        paint.setTextSize(size);
+        paint.setTextAlign(Paint.Align.CENTER);
+        canvas.drawText(text, x, y, paint);
+    }
+
+    /** Text over a night sky. */
     private void text(Canvas canvas, String text, float x, float y, float size) {
         paint.setTextSize(size);
         paint.setTextAlign(Paint.Align.CENTER);
