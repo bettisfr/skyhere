@@ -61,11 +61,7 @@ public final class MainActivity extends Activity {
     private float pullStartX;
     private float pullStartY;
     private JSONObject data;
-    private String place;
-    private String selectedCountry = "";
-    private String selectedRegion = "";
-    private double latitude;
-    private double longitude;
+    private final CurrentPlace location = new CurrentPlace();
     private static final int SETTINGS_REQUEST = 403;
     private int appliedTheme;
     private int appliedLanguage;
@@ -90,19 +86,10 @@ public final class MainActivity extends Activity {
         }
     };
     private PhoneLocation phoneLocation;
-    private String locationNotice;
     private ForecastLoader forecastLoader;
     private Instant cachedForecastAt;
-    private boolean usingCurrentLocation;
     private TextView placeHeader;
-    private double phoneDeclination = Double.NaN;
-    private long selectedPlaceId;
-    private double deviceLatitude = Double.NaN;
-    private double deviceLongitude = Double.NaN;
-    private String deviceCountry = "";
     private LocationPicker locationPicker;
-    private String devicePlace;
-    private JSONObject deviceWeather;
 
     @Override protected void attachBaseContext(android.content.Context base) {
         super.attachBaseContext(SkyTheme.withPreference(base));
@@ -117,7 +104,7 @@ public final class MainActivity extends Activity {
                 () -> formats, this::selectLocation);
         tools = new ToolsTab(this, new ToolsTab.Host() {
             @Override public org.json.JSONArray savedPlaces() { return locationPicker.saved(); }
-            @Override public boolean usingCurrentLocation() { return usingCurrentLocation; }
+            @Override public boolean usingCurrentLocation() { return location.fromPhone(); }
             @Override public void openDayNightMap() { openMap(RadarActivity.Layer.DAY_NIGHT); }
             @Override public void openTimeZoneMap() { openMap(RadarActivity.Layer.TIME_ZONES); }
             @Override public void openDistanceMap() { openMap(RadarActivity.Layer.DISTANCE); }
@@ -127,31 +114,31 @@ public final class MainActivity extends Activity {
             }
         }, () -> formats);
         earthquakes = new EarthquakeTab(this, views, new EarthquakeTab.Host() {
-            @Override public boolean inItaly() { return MainActivity.this.inItaly(); }
-            @Override public double selectedLatitude() { return latitude; }
-            @Override public double selectedLongitude() { return longitude; }
-            @Override public String selectedPlace() { return place; }
+            @Override public boolean inItaly() { return location.inItaly(); }
+            @Override public double selectedLatitude() { return location.latitude(); }
+            @Override public double selectedLongitude() { return location.longitude(); }
+            @Override public String selectedPlace() { return location.name(); }
             @Override public ZoneId selectedZone() {
                 return data == null ? ZoneId.of("UTC") : ZoneId.of(data.optString("timezone", "UTC"));
             }
-            @Override public double deviceLatitude() { return deviceLatitude; }
-            @Override public double deviceLongitude() { return deviceLongitude; }
-            @Override public String deviceCountry() { return deviceCountry; }
-            @Override public String devicePlace() { return devicePlace; }
+            @Override public double deviceLatitude() { return location.phoneLatitude(); }
+            @Override public double deviceLongitude() { return location.phoneLongitude(); }
+            @Override public String deviceCountry() { return location.phoneCountry(); }
+            @Override public String devicePlace() { return location.phoneName(); }
             @Override public Formats formats() { return formats; }
         });
         weather = new WeatherTab(this, views, new WeatherTab.Host() {
             @Override public Formats formats() { return formats; }
-            @Override public boolean inItaly() { return MainActivity.this.inItaly(); }
-            @Override public String selectedRegion() { return selectedRegion; }
-            @Override public double selectedLatitude() { return latitude; }
-            @Override public double selectedLongitude() { return longitude; }
-            @Override public String locationNotice() { return locationNotice; }
+            @Override public boolean inItaly() { return location.inItaly(); }
+            @Override public String selectedRegion() { return location.region(); }
+            @Override public double selectedLatitude() { return location.latitude(); }
+            @Override public double selectedLongitude() { return location.longitude(); }
+            @Override public String locationNotice() { return location.notice(); }
             @Override public Instant cachedForecastAt() { return cachedForecastAt; }
             @Override public void openMap(RadarActivity.Layer layer) { MainActivity.this.openMap(layer); }
             @Override public void showDay(int index) { MainActivity.this.showDay(index); }
-            @Override public double deviceLatitude() { return deviceLatitude; }
-            @Override public double deviceLongitude() { return deviceLongitude; }
+            @Override public double deviceLatitude() { return location.phoneLatitude(); }
+            @Override public double deviceLongitude() { return location.phoneLongitude(); }
         });
         astronomy = new AstronomyTab(this, views, new AstronomyTab.Host() {
             @Override public Formats formats() { return formats; }
@@ -159,22 +146,11 @@ public final class MainActivity extends Activity {
         });
         SkyTheme.applySystemBars(this);
         android.content.SharedPreferences prefs = getPreferences(MODE_PRIVATE);
-        applyPlace(SelectedPlace.read(prefs));
+        location.select(SelectedPlace.read(prefs), null);
         appliedTheme = SkyTheme.preference(this);
         appliedLanguage = SkyLanguage.preference(this);
         readDisplayPreferences(prefs);
-        if (state != null && state.containsKey("forecastPlace")) {
-            place = state.getString("forecastPlace");
-            latitude = state.getDouble("forecastLatitude");
-            longitude = state.getDouble("forecastLongitude");
-            selectedCountry = state.getString("forecastCountry", "");
-            usingCurrentLocation = state.getBoolean("forecastUsesGps");
-            locationNotice = state.getString("forecastLocationNotice");
-            phoneDeclination = state.getDouble("phoneDeclination", Double.NaN);
-            selectedPlaceId = state.getLong("selectedPlaceId");
-            deviceLatitude = state.getDouble("deviceLatitude", Double.NaN);
-            deviceLongitude = state.getDouble("deviceLongitude", Double.NaN);
-            deviceCountry = state.getString("deviceCountry", "");
+        if (location.restore(state)) {
             dashboardTab = DashboardTab.values()[state.getInt("dashboardTab", 0)];
             int[] offsets = state.getIntArray("dashboardOffsets");
             if (offsets != null && offsets.length == dashboardOffsets.length) {
@@ -227,14 +203,13 @@ public final class MainActivity extends Activity {
         } else {
             double[] observer = intent.getDoubleArrayExtra(IssAlerts.OBSERVER);
             if (observer != null && observer.length == 2) {
-                latitude = observer[0];
-                longitude = observer[1];
+                location.observeFrom(observer[0], observer[1]);
             }
             String zone = intent.getStringExtra(IssAlerts.TIME_ZONE);
             astronomy.setNotificationZone(zone == null ? ZoneId.systemDefault() : ZoneId.of(zone));
             layout();
             page.addView(placeTitle());
-            astronomy.attachEvents(page, scroll, latitude, longitude, place);
+            astronomy.attachEvents(page, scroll, location.latitude(), location.longitude(), location.name());
         }
     }
 
@@ -268,17 +243,7 @@ public final class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         if (data == null) return;
-        state.putString("forecastPlace", place);
-        state.putDouble("forecastLatitude", latitude);
-        state.putDouble("forecastLongitude", longitude);
-        state.putString("forecastCountry", selectedCountry);
-        state.putBoolean("forecastUsesGps", usingCurrentLocation);
-        state.putString("forecastLocationNotice", locationNotice);
-        state.putDouble("phoneDeclination", phoneDeclination);
-        state.putLong("selectedPlaceId", selectedPlaceId);
-        state.putDouble("deviceLatitude", deviceLatitude);
-        state.putDouble("deviceLongitude", deviceLongitude);
-        state.putString("deviceCountry", deviceCountry);
+        location.save(state);
         if (day < 0 && !choosingLocation) dashboardOffsets[dashboardTab.ordinal()] = scroll.getScrollY();
         state.putInt("dashboardTab", dashboardTab.ordinal());
         state.putIntArray("dashboardOffsets", dashboardOffsets);
@@ -308,13 +273,8 @@ public final class MainActivity extends Activity {
         if (data == null) {
             ForecastCache cache = forecastLoader.cached();
             if (cache != null) {
-                selectedPlaceId = 0;
-                place = cache.place;
-                latitude = cache.latitude;
-                longitude = cache.longitude;
-                selectedCountry = cache.country;
-                selectedRegion = cache.region;
-                usingCurrentLocation = false;
+                location.select(new SelectedPlace(0, cache.place, cache.latitude, cache.longitude,
+                        cache.country, cache.region), location.notice());
                 showCachedForecast(cache);
             }
         }
@@ -328,49 +288,27 @@ public final class MainActivity extends Activity {
     }
 
     private void acceptPhoneLocation(PhoneLocation.Fix fix, boolean manual) {
-        phoneDeclination = fix.declination();
-        selectedPlaceId = 0;
-        astronomy.setMagneticDeclination(phoneDeclination);
-        latitude = fix.latitude();
-        longitude = fix.longitude();
-        deviceLatitude = latitude;
-        deviceLongitude = longitude;
-        deviceCountry = "";
-        selectedCountry = "";
-        selectedRegion = "";
-        place = getString(R.string.current_location);
-        devicePlace = null;
-        deviceWeather = null;
-        usingCurrentLocation = true;
-        locationNotice = null;
+        location.usePhone(fix, getString(R.string.current_location));
+        astronomy.setMagneticDeclination(location.phoneDeclination());
         load(manual);
     }
 
     private void resolveLocation(double lat, double lon) {
-        boolean gps = usingCurrentLocation;
-        phoneLocation.resolve(lat, lon, formats.appLocale(), resolved -> {
-            String name = resolved.name();
-            String country = resolved.country();
-            String region = resolved.region();
-            if (isDestroyed() || gps != usingCurrentLocation || lat != latitude || lon != longitude) return;
-            if (country != null) {
-                selectedCountry = country;
-                if (gps) {
-                    deviceCountry = country;
-                    EarthquakeAlerts.setLocation(this, lat, lon, country);
-                }
-                if (region != null) selectedRegion = region;
-                WeatherAlerts.setLocation(this, selectedCountry, selectedRegion, lat, lon);
+        boolean gps = location.fromPhone();
+        phoneLocation.resolve(lat, lon, formats.appLocale(), found -> {
+            if (isDestroyed() || !location.isAt(lat, lon, gps)) return;
+            location.resolved(found);
+            if (found.country() != null) {
+                if (gps) EarthquakeAlerts.setLocation(this, lat, lon, found.country());
+                WeatherAlerts.setLocation(this, location.country(), location.region(), lat, lon);
                 weather.refreshWarnings();
                 weather.renderWarnings(Instant.now());
                 earthquakes.refresh();
-                if (!gps) getPreferences(MODE_PRIVATE).edit().putString("countryCode", country).apply();
+                if (!gps) getPreferences(MODE_PRIVATE).edit().putString("countryCode", found.country()).apply();
             }
-            if (gps && name != null && !name.trim().isEmpty()) {
-                place = name;
-                devicePlace = name;
+            if (location.namesPhone(found)) {
                 // The forecast may have been saved for alerts before the new place had a name.
-                AuroraAlerts.setLocation(this, lat, lon, name);
+                AuroraAlerts.setLocation(this, lat, lon, location.name());
                 if (placeHeader != null) updatePlaceHeader();
                 updateCurrentLocationShortcut();
             }
@@ -378,15 +316,15 @@ public final class MainActivity extends Activity {
     }
 
     private TextView placeTitle() {
-        placeHeader = views.header(place, this::locations);
+        placeHeader = views.header(location.name(), this::locations);
         updatePlaceHeader();
         return placeHeader;
     }
 
     private void updatePlaceHeader() {
-        placeHeader.setText(place);
-        if (usingCurrentLocation) {
-            placeHeader.setContentDescription(getString(R.string.current_location_named, place));
+        placeHeader.setText(location.name());
+        if (location.fromPhone()) {
+            placeHeader.setContentDescription(getString(R.string.current_location_named, location.name()));
             placeHeader.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_current_location, 0, 0, 0);
             placeHeader.setCompoundDrawablePadding(views.dp(8));
         }
@@ -405,10 +343,7 @@ public final class MainActivity extends Activity {
 
     private void fallbackLocation(String reason) {
         phoneLocation.cancel();
-        usingCurrentLocation = false;
-        android.content.SharedPreferences prefs = getPreferences(MODE_PRIVATE);
-        applyPlace(SelectedPlace.read(prefs));
-        locationNotice = reason;
+        location.select(SelectedPlace.read(getPreferences(MODE_PRIVATE)), reason);
         load();
     }
 
@@ -435,7 +370,7 @@ public final class MainActivity extends Activity {
         homeScroll = 0;
         choosingLocation = false;
         ForecastCache cache = forecastLoader.cached();
-        boolean hasCache = cache != null && cache.matches(latitude, longitude, usingCurrentLocation);
+        boolean hasCache = cache != null && cache.matches(location.latitude(), location.longitude(), location.fromPhone());
         if (hasCache) {
             showCachedForecast(cache);
             ScrollView target = scroll;
@@ -445,10 +380,9 @@ public final class MainActivity extends Activity {
             page.addView(placeTitle());
             page.addView(views.loadingStatus(getString(R.string.loading_forecast)));
         }
-        WeatherAlerts.setLocation(this, selectedCountry, selectedRegion, latitude, longitude);
+        WeatherAlerts.setLocation(this, location.country(), location.region(), location.latitude(), location.longitude());
         requestForecast(hasCache, manual);
-        if ((usingCurrentLocation && devicePlace == null) || selectedCountry.isEmpty()
-                || (inItaly() && selectedRegion.isEmpty())) resolveLocation(latitude, longitude);
+        if (location.needsResolving()) resolveLocation(location.latitude(), location.longitude());
     }
 
     @Override protected void onResume() {
@@ -500,8 +434,8 @@ public final class MainActivity extends Activity {
             refreshIndicator.setAlpha(1f);
             refreshIndicator.setVisibility(manual ? View.VISIBLE : View.GONE);
         }
-        double lat = latitude;
-        double lon = longitude;
+        double lat = location.latitude();
+        double lon = location.longitude();
         forecastLoader.request(lat, lon, data, result -> {
             JSONObject response = result.forecast();
             manualRefresh = false;
@@ -518,12 +452,12 @@ public final class MainActivity extends Activity {
             data = response;
             astronomy.setNotificationZone(null);
             IssAlerts.update(this, lat, lon, response.optDouble("elevation"),
-                    response.optString("timezone", "UTC"), place);
-            AuroraAlerts.setLocation(this, lat, lon, place);
+                    response.optString("timezone", "UTC"), location.name());
+            AuroraAlerts.setLocation(this, lat, lon, location.name());
             cachedForecastAt = null;
-            result.cache(this, lat, lon, place, selectedCountry, selectedRegion);
-            if (usingCurrentLocation) {
-                deviceWeather = response.optJSONObject("current");
+            result.cache(this, lat, lon, location.name(), location.country(), location.region());
+            if (location.fromPhone()) {
+                location.setPhoneWeather(response.optJSONObject("current"));
                 updateCurrentLocationShortcut();
             }
             if (!choosingLocation) {
@@ -642,11 +576,11 @@ public final class MainActivity extends Activity {
             int offset = dashboardOffsets[dashboardTab.ordinal()];
             target.post(() -> target.scrollTo(0, offset));
             if (dashboardTab == DashboardTab.SKY) {
-                astronomy.attachSky(page, data, latitude, longitude, place);
+                astronomy.attachSky(page, data, location.latitude(), location.longitude(), location.name());
                 return;
             }
             if (dashboardTab == DashboardTab.EVENTS) {
-                astronomy.attachEvents(page, scroll, data, latitude, longitude, place);
+                astronomy.attachEvents(page, scroll, data, location.latitude(), location.longitude(), location.name());
                 return;
             }
             if (dashboardTab == DashboardTab.EARTHQUAKES) {
@@ -654,12 +588,12 @@ public final class MainActivity extends Activity {
                 return;
             }
             if (dashboardTab == DashboardTab.TOOLS) {
-                tools.attach(page, place, selectedPlaceId, ZoneId.of(data.optString("timezone", "UTC")),
-                        latitude, longitude, phoneDeclination);
+                tools.attach(page, location.name(), location.id(), ZoneId.of(data.optString("timezone", "UTC")),
+                        location.latitude(), location.longitude(), location.phoneDeclination());
                 return;
             }
         }
-        weather.attach(page, data, day, latitude, longitude);
+        weather.attach(page, data, day, location.latitude(), location.longitude());
     }
 
     private void bindDashboardNavigation(View screen) {
@@ -687,16 +621,12 @@ public final class MainActivity extends Activity {
     private void openMap(RadarActivity.Layer layer) {
         if (data == null) return;
         Intent map = new Intent(this, RadarActivity.class)
-                .putExtra("layer", layer.name()).putExtra("place", place).putExtra("lat", latitude).putExtra("lon", longitude)
+                .putExtra("layer", layer.name()).putExtra("place", location.name()).putExtra("lat", location.latitude()).putExtra("lon", location.longitude())
                 .putExtra("timeZone", data.optString("timezone", "UTC")).putExtra("clock24", formats.clock24);
         if (layer == RadarActivity.Layer.TIME_ZONES) {
-            map.putExtra("clockPlaces", locationPicker.saved().toString()).putExtra("clockPlaceId", selectedPlaceId);
+            map.putExtra("clockPlaces", locationPicker.saved().toString()).putExtra("clockPlaceId", location.id());
         }
         startActivity(map);
-    }
-
-    private boolean inItaly() {
-        return "IT".equalsIgnoreCase(selectedCountry);
     }
 
     private void settings() {
@@ -709,9 +639,9 @@ public final class MainActivity extends Activity {
         if (requestCode != SETTINGS_REQUEST || resultCode != RESULT_OK) return;
         boolean changed = readDisplayPreferences(getPreferences(MODE_PRIVATE));
         if (this.data != null) {
-            IssAlerts.update(this, latitude, longitude, this.data.optDouble("elevation"),
-                    this.data.optString("timezone", "UTC"), place);
-            AuroraAlerts.setLocation(this, latitude, longitude, place);
+            IssAlerts.update(this, location.latitude(), location.longitude(), this.data.optDouble("elevation"),
+                    this.data.optString("timezone", "UTC"), location.name());
+            AuroraAlerts.setLocation(this, location.latitude(), location.longitude(), location.name());
         }
         if (SkyTheme.preference(this) != appliedTheme || SkyLanguage.preference(this) != appliedLanguage) recreate();
         else if (changed && this.data != null) render();
@@ -734,33 +664,22 @@ public final class MainActivity extends Activity {
         phoneLocation.stopFix();
         choosingLocation = true;
         layout();
-        locationPicker.attach(page, devicePlace, deviceWeather, this::home, () -> {
-            if (usingCurrentLocation && data != null) home();
+        locationPicker.attach(page, location.phoneName(), location.phoneWeather(), this::home, () -> {
+            if (location.fromPhone() && data != null) home();
             else currentLocation(true);
         });
     }
 
     private void selectLocation(JSONObject item) {
         phoneLocation.cancel();
-        locationNotice = null;
-        usingCurrentLocation = false;
         SelectedPlace selected = SelectedPlace.from(item);
-        applyPlace(selected);
+        location.select(selected, null);
         selected.save(getPreferences(MODE_PRIVATE));
         load();
     }
 
-    private void applyPlace(SelectedPlace selected) {
-        selectedPlaceId = selected.id();
-        place = selected.name();
-        latitude = selected.latitude();
-        longitude = selected.longitude();
-        selectedCountry = selected.country();
-        selectedRegion = selected.region();
-    }
-
     private void updateCurrentLocationShortcut() {
-        locationPicker.updateShortcut(devicePlace, deviceWeather);
+        locationPicker.updateShortcut(location.phoneName(), location.phoneWeather());
     }
 
     private void home() {
