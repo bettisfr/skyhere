@@ -8,6 +8,8 @@ import android.graphics.DashPathEffect;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
 import android.graphics.Shader;
 import android.view.View;
 import java.time.Instant;
@@ -45,7 +47,12 @@ public final class SkyPath extends View {
     private float nowFraction;
     private float nowElevation;
     private static final float BODY_RADIUS = 6;
+    /** How strongly the Moon is drawn while the Sun is up, against 1 in the night. */
+    private static final float DAYLIGHT_STRENGTH = .3f;
+    private static final PorterDuffXfermode KEEP_MASKED = new PorterDuffXfermode(PorterDuff.Mode.DST_IN);
     private final boolean moon;
+    /** For the Moon, black with the opacity of its path at each sample: full at night, faint in daylight. */
+    private final int[] nightMask;
     private final DiagramBodies bodies;
 
     public SkyPath(Context context, LocalDate date, ZoneId zone, Instant now,
@@ -78,6 +85,7 @@ public final class SkyPath extends View {
             if (elevations[i] < elevations[minimum]) minimum = i;
             if (elevations[i] > elevations[maximum]) maximum = i;
         }
+        nightMask = moon ? nightMask(latitude, longitude) : null;
         // A turning point inside the day beats a lower or higher value at its edge: the Sun's lowest point
         // is at solar midnight, a few minutes after 00:00 in Italy, yet near the December solstice it is
         // lower still at 24:00, only because each night is a little deeper than the last.
@@ -97,6 +105,17 @@ public final class SkyPath extends View {
         extremumGuide.setStyle(Paint.Style.STROKE);
         extremumGuide.setPathEffect(new DashPathEffect(new float[]{3 * density, 3 * density}, 0));
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+    }
+
+    private int[] nightMask(double latitude, double longitude) {
+        int[] mask = new int[SAMPLES + 1];
+        for (int i = 0; i <= SAMPLES; i++) {
+            float sun = elevation(Instant.ofEpochSecond(start + span * i / SAMPLES), latitude, longitude, false);
+            // Fades through civil twilight.
+            float night = Math.max(0, Math.min(1, (SUNRISE_ELEVATION - sun) / (SUNRISE_ELEVATION - CIVIL_TWILIGHT)));
+            mask[i] = faded(0, DAYLIGHT_STRENGTH + (1 - DAYLIGHT_STRENGTH) * night);
+        }
+        return mask;
     }
 
     /**
@@ -174,8 +193,20 @@ public final class SkyPath extends View {
         curve.moveTo(left, horizon - elevations[0] * scale);
         for (int i = 1; i <= SAMPLES; i++) curve.lineTo(left + width * i / SAMPLES, horizon - elevations[i] * scale);
         float elapsed = Math.max(left, Math.min(left + width, nowX));
-        drawArea(canvas, left, width, left, elapsed, top, horizon, bottom, above, below, 1);
-        drawArea(canvas, left, width, elapsed, left + width, top, horizon, bottom, above, below, .35f);
+        if (moon) {
+            // Strong where it shines in a dark sky, faint where the Sun is up too; the part below the horizon is even.
+            int layer = canvas.saveLayer(left, top, left + width, horizon, null);
+            drawArea(canvas, left, width, left, left + width, top, horizon, bottom, above, below, 1);
+            maskDaylight(canvas, left, width, top, horizon);
+            canvas.restoreToCount(layer);
+            canvas.save();
+            canvas.clipRect(left, horizon, left + width, bottom);
+            drawArea(canvas, left, width, left, left + width, top, horizon, bottom, above, below, .5f);
+            canvas.restore();
+        } else {
+            drawArea(canvas, left, width, left, elapsed, top, horizon, bottom, above, below, 1);
+            drawArea(canvas, left, width, elapsed, left + width, top, horizon, bottom, above, below, .35f);
+        }
         if (minimumSample != maximumSample) {
             drawExtremumGuide(canvas, left + width * minimumFraction, horizon,
                     horizon - elevations[minimumSample] * scale, R.color.sky_solar_minimum);
@@ -186,8 +217,19 @@ public final class SkyPath extends View {
         paint.setStrokeWidth(density);
         paint.setColor(getContext().getColor(R.color.sky_path_outline));
         canvas.drawLine(left, horizon, left + width, horizon, paint);
-        drawCurve(canvas, left, elapsed, top, horizon, bottom, above, below, 255);
-        drawCurve(canvas, elapsed, left + width, top, horizon, bottom, above, below, 130);
+        if (moon) {
+            int layer = canvas.saveLayer(left, top, left + width, horizon, null);
+            drawCurve(canvas, left, left + width, top, horizon, bottom, above, below, 255);
+            maskDaylight(canvas, left, width, top, horizon);
+            canvas.restoreToCount(layer);
+            canvas.save();
+            canvas.clipRect(left, horizon, left + width, bottom);
+            drawCurve(canvas, left, left + width, top, horizon, bottom, above, below, 150);
+            canvas.restore();
+        } else {
+            drawCurve(canvas, left, elapsed, top, horizon, bottom, above, below, 255);
+            drawCurve(canvas, elapsed, left + width, top, horizon, bottom, above, below, 130);
+        }
         if (minimumSample != maximumSample) {
             drawExtremumTime(canvas, minimumTime, left + width * minimumFraction,
                     horizon - elevations[minimumSample] * scale, false, left, left + width,
@@ -217,6 +259,16 @@ public final class SkyPath extends View {
         canvas.drawPath(path, paint);
         paint.setShader(null);
         canvas.restore();
+    }
+
+    private void maskDaylight(Canvas canvas, float left, float width, float top, float bottom) {
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(0xff000000);
+        paint.setShader(new LinearGradient(left, 0, left + width, 0, nightMask, null, Shader.TileMode.CLAMP));
+        paint.setXfermode(KEEP_MASKED);
+        canvas.drawRect(left, top, left + width, bottom, paint);
+        paint.setXfermode(null);
+        paint.setShader(null);
     }
 
     private static int faded(int color, float opacity) {

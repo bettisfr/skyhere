@@ -13,9 +13,22 @@ let tapCount = 0;
 // The time zone map shows zones only; the day and night map shows the Sun's light only.
 let zonesMode = false;
 let zoneLayer;
+const zoneCopies = new Map();
 let zoneLabels;
 let hourFormat;
 const clockMarkers = [];
+// Markers kept in the copy of the world in view, with their position there: see keepInView.
+const worldMarkers = new Map();
+
+// Where the date changes, from the north to the south pole: the border in time-zones.js between the zones ahead of
+// UTC and those behind it, as latitude and longitude east of Greenwich.
+const dateLine = [
+    [90, 180], [75, 180], [72.76, 183.9], [70.51, 187.48], [67.98, 191], [65.49, 190.99], [62.93, 185.99],
+    [59.5, 180], [56.33, 174.93], [53, 170], [47.99, 180], [-2.51, 180], [-2.51, 201.51], [-0.23, 201.51],
+    [1.51, 199.36], [4.92, 199.36], [4.94, 204.46], [-9.99, 210], [-11.62, 210], [-11.64, 205.43],
+    [-5.84, 203.92], [-5.84, 190.6], [-9.43, 189.01], [-11.06, 188.71], [-13.97, 189], [-14.43, 188.76],
+    [-15, 187.5], [-45.02, 187.48], [-50.99, 180], [-90, 180],
+];
 
 const zoneColors = ['#7fa6d6', '#e0b25c', '#8cc084', '#d68f8f'];
 
@@ -57,12 +70,50 @@ function zoneStyle(feature) {
 
 // Natural Earth's time zones, as countries and the sea keep them, coloured so that neighbours differ.
 function drawZones() {
-    zoneLayer = L.geoJSON(self.timeZones, {
-        interactive: false,
-        attribution: '<a href="https://www.naturalearthdata.com/">Natural Earth</a>',
-        style: zoneStyle,
-    });
+    zoneLayer = L.layerGroup();
     zoneLabels = L.layerGroup();
+    // Above the zones, whose copies are added later.
+    const pane = map.createPane('dateLine');
+    pane.style.zIndex = 420;
+    pane.style.pointerEvents = 'none';
+    const renderer = L.svg({padding: .5, pane: 'dateLine'});
+    // A pale line under the dashes, so they stand out over every zone's color.
+    for (const style of [{color: '#fff', weight: 6, opacity: .8}, {color: '#c0392b', weight: 3.5, opacity: 1, dashArray: '12 8'}]) {
+        const line = L.polyline(dateLine, {...style, renderer, pane: 'dateLine', lineCap: 'butt', interactive: false}).addTo(map);
+        const follow = () => {
+            const turn = Math.round((map.getCenter().lng - 180) / 360);
+            if (line.turn === turn) return;
+            line.turn = turn;
+            line.setLatLngs(dateLine.map(([latitude, longitude]) => [latitude, longitude + 360 * turn]));
+        };
+        map.on('move', follow);
+        follow();
+    }
+    coverViewWithZones();
+}
+
+// The zones end at the date line: draw them again beside it, for each copy of the world in view.
+function coverViewWithZones() {
+    const view = map.getBounds();
+    const first = Math.floor((view.getWest() + 180) / 360);
+    const last = Math.floor((view.getEast() + 180) / 360);
+    for (const [turn, zones] of zoneCopies) {
+        if (turn < first || turn > last) zoneLayer.removeLayer(zones);
+    }
+    for (let turn = first; turn <= last; turn++) {
+        if (!zoneCopies.has(turn)) {
+            zoneCopies.set(turn, L.geoJSON(self.timeZones, {
+                interactive: false,
+                attribution: '<a href="https://www.naturalearthdata.com/">Natural Earth</a>',
+                style: zoneStyle,
+                coordsToLatLng: ([longitude, latitude]) => L.latLng(latitude, longitude + 360 * turn),
+            }));
+        }
+        const zones = zoneCopies.get(turn);
+        if (zoneLayer.hasLayer(zones)) continue;
+        zones.setStyle(zoneStyle);
+        zoneLayer.addLayer(zones);
+    }
 }
 
 // "+1" when it is already tomorrow in a zone and "−1" when still yesterday, against the selected place.
@@ -80,7 +131,7 @@ function placeZoneLabels() {
     const now = Date.now();
     const view = map.getBounds();
     const pieces = new Map();
-    zoneLayer.eachLayer(layer => {
+    zoneLayer.eachLayer(zones => zones.eachLayer(layer => {
         const bounds = layer.getBounds();
         if (!bounds.isValid() || !view.intersects(bounds)) return;
         const visible = L.latLngBounds(
@@ -94,7 +145,7 @@ function placeZoneLabels() {
         const offset = currentOffset(layer.feature, now);
         if (!pieces.has(offset)) pieces.set(offset, []);
         pieces.get(offset).push({area: width * height, corner, opposite});
-    });
+    }));
     const placed = [];
     const occupied = clockMarkers.map(marker => map.latLngToContainerPoint(marker.getLatLng()));
     const free = point => !placed.some(other => Math.abs(other.x - point.x) < 74 && Math.abs(other.y - point.y) < 60)
@@ -175,6 +226,19 @@ const NightShade = L.GridLayer.extend({
         const tile = document.createElement('canvas');
         tile.width = size.x;
         tile.height = size.y;
+        return this.drawTile(tile, coords);
+    },
+
+    // Repaint the tiles already on the map. Not Leaflet's redraw(): between whole zoom levels it lays the tiles
+    // out at the fractional zoom, where they no longer fit the world and the shade breaks at the date line.
+    setSun(sun) {
+        this.sun = sun;
+        for (const {el, coords} of Object.values(this._tiles)) this.drawTile(el, coords);
+        return this;
+    },
+
+    drawTile(tile, coords) {
+        const size = this.getTileSize();
         const context = tile.getContext('2d');
         const image = context.createImageData(size.x, size.y);
         const [sunLatitude, sunLongitude] = this.sun;
@@ -412,7 +476,7 @@ function coordinate(value, positive, negative) {
 function update() {
     const now = Date.now();
     if (zonesMode) {
-        zoneLayer.setStyle(zoneStyle);
+        zoneLayer.eachLayer(zones => zones.setStyle(zoneStyle));
         placeZoneLabels();
         // UTC on the left; the selected place's zone and time on the right.
         const bar = document.getElementById('subsolar');
@@ -431,12 +495,10 @@ function update() {
         return;
     }
     const sun = subsolarPoint(now);
-    shade.sun = sun;
-    shade.redraw();
-    sunMarker.setLatLng(sun);
+    shade.setSun(sun);
     const nadir = antipode(sun);
-    nadirMarker.setLatLng(nadir);
-    placeZoneLabels();
+    keepInView(sunMarker, sun);
+    keepInView(nadirMarker, nadir);
     document.getElementById('subsolar').textContent = `${strings.sun}: ${point(sun)} · ${strings.nadir}: ${point(nadir)}`
         + ` · ${timeFormat.format(now)}`;
 }
@@ -446,7 +508,7 @@ const tilt = 23.44;
 function drawParallels() {
     const latitudes = [90 - tilt, tilt, 0, -tilt, -(90 - tilt)];
     const labels = latitudes.map((latitude, index) => {
-        const line = [[latitude, -540], [latitude, 540]];
+        const line = [[latitude, -36000], [latitude, 36000]];
         const dash = index === 2 ? null : '6 5';
         // A pale halo under each line, so it shows over the dark night shade as well as over daylight.
         L.polyline(line, {color: '#fff', weight: 4, opacity: .55, dashArray: dash, interactive: false}).addTo(map);
@@ -466,6 +528,27 @@ function drawParallels() {
     });
     map.on('move zoom', place);
     place();
+}
+
+// The same point in the copy of the world nearest to the middle of the view, so it also shows across the date line.
+function nearestCopy([latitude, longitude]) {
+    return [latitude, longitude + 360 * Math.round((map.getCenter().lng - longitude) / 360)];
+}
+
+function keepInView(marker, position) {
+    worldMarkers.set(marker, position);
+    const nearest = L.latLng(nearestCopy(position));
+    if (!marker.getLatLng().equals(nearest)) marker.setLatLng(nearest);
+}
+
+// Leaflet draws lines and areas a little beyond the view and again only when the finger lifts: do it as soon as a
+// drag reaches the end of what is drawn. Not while pinching, when they are only scaled until the end.
+function drawLinesInView() {
+    const view = L.bounds(map.containerPointToLayerPoint([0, 0]), map.containerPointToLayerPoint(map.getSize()));
+    map.eachLayer(layer => {
+        if (!(layer instanceof L.Renderer) || !layer._bounds || layer._zoom !== map.getZoom()) return;
+        if (!layer._bounds.contains(view)) layer._update();
+    });
 }
 
 // Where it is solar midnight: the point opposite the Sun's.
@@ -494,13 +577,18 @@ function initialize(config) {
     });
     zonesMode = config.mode === 'zones';
     const zoom = document.getElementById('map').clientWidth > 700 ? 2 : 1;
-    map = createWeatherMap('map', [20, config.lon], zoom, {worldCopyJump: true, minZoom: 1, zoomSnap: .25});
+    // The world repeats without end, instead of worldCopyJump: that moves the view to another copy in the middle of
+    // a drag, where nothing is drawn yet. The map also loads, and draws beyond its edges, while the finger moves it.
+    map = createWeatherMap('map', [20, config.lon], zoom, {
+        minZoom: 1, zoomSnap: .25, loadWhileMoving: true, renderer: L.svg({padding: .5}),
+    });
+    map.on('move', drawLinesInView);
     // The time zones open one step closer, around the place, where the labels have room.
     fillWorldVertically(map, zonesMode ? {center: [config.lat, config.lon], extraZoom: 1} : null);
     const cityPane = map.createPane('cityMarker');
     cityPane.style.zIndex = 450;
     if (!zonesMode) {
-        shade = new NightShade({zIndex: 2, maxZoom: maximumMapZoom});
+        shade = new NightShade({zIndex: 2, maxZoom: maximumMapZoom, updateWhenIdle: false});
         shade.sun = subsolarPoint(Date.now());
         shade.addTo(map);
         sunMarker = L.marker(shade.sun, {
@@ -535,6 +623,7 @@ function initialize(config) {
             marker.bindTooltip(label, {permanent: true, direction: 'top', offset: [0, -6], className: 'clock-place-label'});
             marker.on('click', event => showPoint(event.latlng, place));
             clockMarkers.push(marker);
+            keepInView(marker, position);
             positions.push(position);
         };
         addClock(chosen, true);
@@ -548,16 +637,18 @@ function initialize(config) {
             map.fitBounds(L.latLngBounds(positions), {padding: [35, 35], maxZoom: map.getZoom()});
         }
     } else {
-        L.circleMarker([config.lat, config.lon], {
+        keepInView(L.circleMarker([config.lat, config.lon], {
             pane: 'cityMarker', radius: 6, color: '#fff', weight: 3, fillColor: '#273b6a', fillOpacity: 1, interactive: false,
-        }).addTo(map);
+        }).addTo(map), [config.lat, config.lon]);
     }
+    map.on('move', () => worldMarkers.forEach((position, marker) => keepInView(marker, position)));
     map.on('click', ({latlng}) => showPoint(latlng));
     hourFormat = new Intl.DateTimeFormat(config.language, {
         hour: '2-digit', minute: '2-digit', hourCycle: config.clock24 ? 'h23' : 'h12', timeZone: 'UTC',
     });
     if (zonesMode) {
         drawZones();
+        map.on('move', coverViewWithZones);
         map.on('moveend zoomend', placeZoneLabels);
         showZones();
         document.querySelector('.legend').style.display = 'none';

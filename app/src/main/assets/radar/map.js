@@ -33,6 +33,7 @@ function createWeatherMap(element, center, zoom, options = {}) {
         pane: 'basemap', maxZoom: maximumMapZoom, maxNativeZoom: 19,
         attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
         referrerPolicy: 'strict-origin-when-cross-origin',
+        ...(options.loadWhileMoving ? {updateWhenIdle: false} : {}),
     }).addTo(map);
     return map;
 }

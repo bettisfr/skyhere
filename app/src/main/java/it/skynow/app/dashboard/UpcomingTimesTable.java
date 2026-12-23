@@ -244,8 +244,9 @@ final class UpcomingTimesTable {
         return null;
     }
 
-    private void addLunarDateOffset(TextView cell, String time, LocalDate day, LocalDateTime event,
-                                    DateTimeFormatter dateFormat) {
+    /** Adds a raised "+1" to a time that falls on the next day, "−1" on the previous one. */
+    static void addLunarDateOffset(TextView cell, String time, LocalDate day, LocalDateTime event,
+                                   DateTimeFormatter dateFormat) {
         if (event == null) return;
         long offset = ChronoUnit.DAYS.between(day, event.toLocalDate());
         if (offset == 0) return;

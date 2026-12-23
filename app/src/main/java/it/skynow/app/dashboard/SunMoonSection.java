@@ -301,6 +301,8 @@ final class SunMoonSection {
                     eventTime == null ? activity.getString(R.string.unavailable) : eventTime.format(formats().clockFormat()), !rise);
             if (eventTime != null) {
                 LocalDate eventDate = eventTime.toLocalDate();
+                UpcomingTimesTable.addLunarDateOffset(cell.findViewById(R.id.time_value),
+                        eventTime.format(formats().clockFormat()), date, eventTime, formats().shortDate(false));
                 TextView when = cell.findViewById(R.id.time_day);
                 when.setText(eventDate.equals(date) ? activity.getString(R.string.today)
                         : eventDate.equals(date.plusDays(1)) ? activity.getString(R.string.tomorrow)
