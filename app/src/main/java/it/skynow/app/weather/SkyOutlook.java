@@ -27,13 +27,18 @@ public record SkyOutlook(Level level, int clouds, boolean uncertain) {
     public static SkyOutlook at(JSONObject forecast, Instant when, Level best, Instant now) {
         double clouds = cloudCover(forecast, when);
         if (Double.isNaN(clouds)) return null;
+        SkyOutlook sky = of(clouds, when.isAfter(now.plus(RELIABLE)));
+        return sky.level.compareTo(best) > 0 ? sky : new SkyOutlook(best, sky.clouds, sky.uncertain);
+    }
+
+    /** The outlook for a cloud cover in percent, whatever there is to see. */
+    public static SkyOutlook of(double clouds, boolean uncertain) {
         Level sky = clouds <= 15 ? Level.GREAT : clouds <= 35 ? Level.GOOD : clouds <= 65 ? Level.FAIR : Level.CLOUDY;
-        return new SkyOutlook(sky.compareTo(best) > 0 ? sky : best, (int) Math.round(clouds),
-                when.isAfter(now.plus(RELIABLE)));
+        return new SkyOutlook(sky, (int) Math.round(clouds), uncertain);
     }
 
     /** Cloud cover between the two nearest hours, or NaN. */
-    private static double cloudCover(JSONObject forecast, Instant when) {
+    public static double cloudCover(JSONObject forecast, Instant when) {
         JSONObject hourly = forecast == null ? null : forecast.optJSONObject("hourly");
         if (hourly == null || hourly.optJSONArray("time") == null) return Double.NaN;
         // The forecast writes every hour with the offset in force when it was issued, also after a clock change.

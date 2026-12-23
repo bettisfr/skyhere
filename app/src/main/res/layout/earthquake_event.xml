@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One earthquake: magnitude, area and when, how far and how deep. Opens the map when tapped. -->
+<!-- One earthquake: magnitude, area and when, how far and how deep. Opens its page when tapped. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"

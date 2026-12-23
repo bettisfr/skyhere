@@ -52,6 +52,7 @@ public final class EarthquakeTab {
     private final Activity activity;
     private final SkyViews views;
     private final Host host;
+    private final EarthquakeDetails details;
     private int radiusKm;
     private int minimumMagnitude;
     private LinearLayout eventsPanel;
@@ -63,6 +64,11 @@ public final class EarthquakeTab {
         this.activity = activity;
         this.views = views;
         this.host = host;
+        AstronomyWidgets widgets = new AstronomyWidgets(activity, views, host::formats);
+        details = new EarthquakeDetails(activity, views, widgets, new SkyTrackDialog(activity, views, new AstronomyTab.Host() {
+            @Override public Formats formats() { return host.formats(); }
+            @Override public void openMap(RadarActivity.Layer layer) {}
+        }, widgets, () -> {}));
     }
 
     /** Reads the alert radius and magnitude filter; returns whether either changed. */
@@ -121,11 +127,12 @@ public final class EarthquakeTab {
         int radius = radiusKm;
         int magnitude = minimumMagnitude;
         String place = italy ? host.devicePlace() : host.selectedPlace();
+        String here = place == null ? activity.getString(R.string.current_location) : place;
         ZoneId zone = italy ? ITALY : host.selectedZone();
         map.setOnClickListener(v -> activity.startActivity(
                 new Intent(activity, RadarActivity.class)
                         .putExtra("layer", RadarActivity.Layer.EARTHQUAKES.name())
-                        .putExtra("place", place == null ? activity.getString(R.string.current_location) : place)
+                        .putExtra("place", here)
                         .putExtra("lat", lat).putExtra("lon", lon).putExtra("radiusKm", radius)
                         .putExtra("minimumMagnitude", magnitude)
                         .putExtra("earthquakeCatalog", catalog.name()).putExtra("timeZone", zone.getId()).putExtra("clock24", host.formats().clock24)));
@@ -159,8 +166,8 @@ public final class EarthquakeTab {
                 return;
             }
             status.setVisibility(View.GONE);
-            more.setOnClickListener(v -> appendEvents(rows, more, visible, lat, lon, zone));
-            appendEvents(rows, more, visible, lat, lon, zone);
+            more.setOnClickListener(v -> appendEvents(rows, more, visible, lat, lon, here, zone));
+            appendEvents(rows, more, visible, lat, lon, here, zone);
         }));
     }
 
@@ -196,7 +203,8 @@ public final class EarthquakeTab {
         station.setSelection(Math.max(0, nearest.indexOf(selected)));
     }
 
-    private void appendEvents(LinearLayout rows, Button more, List<EarthquakeFeed.Event> events, double lat, double lon, ZoneId zone) {
+    private void appendEvents(LinearLayout rows, Button more, List<EarthquakeFeed.Event> events, double lat, double lon, String place,
+                              ZoneId zone) {
         Formats formats = host.formats();
         int start = rows.getChildCount();
         int end = Math.min(start + PAGE_SIZE, events.size());
@@ -218,13 +226,14 @@ public final class EarthquakeTab {
             ((TextView) entry.findViewById(R.id.event_zone)).setText(event.zone);
             ((TextView) entry.findViewById(R.id.event_details)).setText(activity.getString(R.string.earthquake_details,
                     date.format(event.time), Math.round(distance[0] / 1000), formats.number(event.depth, "%.1f")));
-            entry.setOnClickListener(v -> open(event, zone));
+            double away = distance[0] / 1000;
+            entry.setOnClickListener(v -> details.open(event, away, place, zone, host.formats(), () -> openMap(event, zone)));
             rows.addView(entry);
         }
         more.setVisibility(end < events.size() ? View.VISIBLE : View.GONE);
     }
 
-    private void open(EarthquakeFeed.Event event, ZoneId zone) {
+    private void openMap(EarthquakeFeed.Event event, ZoneId zone) {
         try {
             activity.startActivity(new Intent(activity, RadarActivity.class)
                     .putExtra("layer", RadarActivity.Layer.EARTHQUAKES.name())

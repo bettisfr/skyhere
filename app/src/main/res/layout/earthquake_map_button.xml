@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Opens the map at the earthquake, on its page. -->
+<Button xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/SkyButton.Icon"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="16dp"
+    android:drawableStart="@drawable/ic_seismic_wave"
+    android:text="@string/quake_page_map" />

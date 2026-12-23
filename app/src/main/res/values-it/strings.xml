@@ -440,6 +440,113 @@
         <item>Pannelli</item>
         <item>solari</item>
     </string-array>
+    <string name="tonight_title">Stasera nel cielo</string>
+    <string name="tonight_clouds">Nuvole</string>
+    <string name="tonight_clouds_mean">Nuvole in media %1$d%% nella notte</string>
+    <string name="tonight_dark">Buio completo dalle %1$s alle %2$s</string>
+    <string name="tonight_never_dark">Non fa mai completamente buio</string>
+    <string name="tonight_moon_none">La Luna non disturba</string>
+    <string name="tonight_moon_evening">Luna al %1$d%%: disturba nella prima parte della notte</string>
+    <string name="tonight_moon_morning">Luna al %1$d%%: disturba nella seconda parte della notte</string>
+    <string name="tonight_moon_middle">Luna al %1$d%%: disturba nelle ore centrali</string>
+    <string name="tonight_moon_all_night">Luna al %1$d%%, su tutta la notte: meglio gli astri più luminosi</string>
+    <string name="tonight_iss">ISS: %1$s</string>
+    <string name="tonight_iss_pass">%1$s (alta %2$d°)</string>
+    <string name="tonight_binoculars">Con il binocolo: %1$s</string>
+    <string name="tonight_planets">Pianeti visibili a occhio nudo: %1$s</string>
+    <string name="tonight_no_planets">Nessun pianeta visibile a occhio nudo</string>
+    <string name="quake_page_map">Vedi sulla mappa</string>
+    <string name="quake_page_section_title">Dove è nato</string>
+    <string name="quake_page_section">Il terreno visto di lato, dal punto in cui è nata la scossa fino a te. Le onde partono tutte insieme, ma le prime sono più veloci: più sei lontano, più le seconde restano indietro.</string>
+    <string name="quake_page_distance">Distanza in superficie: %1$s</string>
+    <string name="quake_page_first_waves">Prime onde (P)</string>
+    <string name="quake_page_second_waves">Seconde onde (S)</string>
+    <string name="quake_page_first">Prime onde qui</string>
+    <string name="quake_page_second">Seconde onde qui</string>
+    <string name="quake_page_after">dopo circa %1$s</string>
+    <string name="quake_page_arrival">verso le %1$s</string>
+    <string name="quake_page_shallow">superficiale: meno di 70 km</string>
+    <string name="quake_page_intermediate">intermedia: da 70 a 300 km</string>
+    <string name="quake_page_deep">profonda: oltre 300 km</string>
+    <string name="quake_page_straight">In linea retta</string>
+    <string name="quake_page_straight_hint">da te al punto di origine</string>
+    <string name="quake_page_strength_title">Quanto è stato forte</string>
+    <string name="quake_page_strength">Ogni grado di magnitudo in più vuol dire circa 32 volte l’energia. In rosso questo terremoto, ai lati uno con un grado in meno e uno con un grado in più.</string>
+    <string name="quake_page_energy_note">L’area è l’energia</string>
+    <string name="quake_page_energy">Energia</string>
+    <string name="quake_page_energy_hint">di tritolo, all’incirca</string>
+    <string name="quake_page_tonnes">t</string>
+    <string name="quake_page_effects">Di solito</string>
+    <string name="quake_page_not_felt">Non si avverte</string>
+    <string name="quake_page_felt">Si avverte</string>
+    <string name="quake_page_slight">Danni leggeri</string>
+    <string name="quake_page_strong">Danni seri</string>
+    <string name="quake_page_major">Danni gravi ed estesi</string>
+    <string name="quake_page_effects_hint">vicino all’epicentro; dipende da profondità, terreno ed edifici</string>
+    <string name="earth_page_rotation_title">Quanto corri senza accorgertene</string>
+    <string name="earth_page_rotation">La Terra gira verso est e porta tutto con sé. All’equatore il giro è più lungo, quindi si va più veloci; ai poli si gira solo su se stessi.</string>
+    <string name="earth_page_arrows">Frecce proporzionali alla velocità</string>
+    <string name="earth_page_equator">equatore</string>
+    <string name="earth_page_speed">Velocità qui</string>
+    <string name="earth_page_way">Strada in un giro</string>
+    <string name="earth_page_way_hint">senza muovere un passo</string>
+    <string name="earth_page_turn">Un giro completo</string>
+    <string name="earth_page_turn_hint">rispetto alle stelle; col Sole 24 ore, perché intanto la Terra avanza</string>
+    <string name="earth_page_sky">Il cielo si sposta</string>
+    <string name="earth_page_sky_value">15° all’ora</string>
+    <string name="earth_page_sky_hint">un pugno e mezzo a braccio teso</string>
+    <string name="earth_page_overhead_title">Dove il Sole è a picco</string>
+    <string name="earth_page_overhead">La declinazione è la latitudine in cui il Sole passa esattamente sopra la testa. Non esce mai dai due tropici, le linee tratteggiate esterne.</string>
+    <string name="earth_page_overhead_now">A picco adesso</string>
+    <string name="earth_page_noon">Il Sole qui a mezzogiorno</string>
+    <string name="earth_page_noon_hint">altezza massima di oggi</string>
+    <string name="earth_page_noon_below">Non sorge</string>
+    <string name="earth_page_year_title">Durante l’anno</string>
+    <string name="earth_page_year">Il Sole sale verso nord fino a giugno e torna a sud fino a dicembre: da qui vengono le stagioni. Agli equinozi passa sopra l’equatore. Il punto rosso è oggi.</string>
+    <string name="earth_page_cancer">Tropico del Cancro</string>
+    <string name="earth_page_capricorn">Tropico del Capricorno</string>
+    <string name="earth_page_northward">%1$s° più a nord in un giorno</string>
+    <string name="earth_page_southward">%1$s° più a sud in un giorno</string>
+    <string name="earth_page_tilt">Inclinazione dell’asse</string>
+    <string name="earth_page_tilt_hint">è anche la latitudine dei tropici</string>
+    <string name="aurora_page_open">Come nasce e quando si vede da qui</string>
+    <string name="aurora_page_reach_title">Fin dove arriva</string>
+    <string name="aurora_page_reach">Più alto è l’indice Kp, più l’aurora scende dai poli. Ogni linea è il suo bordo a quel Kp; con l’orizzonte libero si vede, bassa, anche da 1000 km più in là, e nelle tempeste la parte rossa, molto alta, da oltre 1500.</string>
+    <string name="aurora_page_horizon">Bassa sull’orizzonte</string>
+    <string name="aurora_page_horizon_hint">da qui; se è debole, solo in foto</string>
+    <string name="aurora_page_overhead">Sopra la testa</string>
+    <string name="aurora_page_overhead_hint">per averla in alto da qui</string>
+    <string name="aurora_page_beyond">Oltre Kp 9</string>
+    <string name="aurora_page_always">Con ogni Kp</string>
+    <string name="aurora_page_from">Da Kp %1$d</string>
+    <string name="aurora_page_now">Attività adesso</string>
+    <string name="aurora_page_now_hint">su una scala da 0 a 9</string>
+    <string name="aurora_page_magnetic">Latitudine magnetica</string>
+    <string name="aurora_page_magnetic_hint">conta questa, non i %1$s° geografici</string>
+    <string name="aurora_page_origin_title">Come nasce</string>
+    <string name="aurora_page_origin">Il Sole soffia di continuo particelle cariche. Il campo magnetico della Terra le devia, ma ne accelera una parte lungo le sue linee fino ai poli, dove accendono l’aria come in un’insegna al neon.</string>
+    <string name="aurora_page_colors_title">Perché ha quei colori</string>
+    <string name="aurora_page_colors">Il colore dipende dal gas colpito e dall’altezza. Da lontano si vede solo la parte più alta: per questo alle nostre latitudini, quando arriva, è quasi sempre rossa.</string>
+    <string name="aurora_page_when">Quando guardare</string>
+    <string name="aurora_page_when_value">Intorno a mezzanotte</string>
+    <string name="aurora_page_when_hint">con cielo buio e senza nuvole</string>
+    <string name="aurora_page_eye">Foto e occhio</string>
+    <string name="aurora_page_eye_value">In foto è più viva</string>
+    <string name="aurora_page_eye_hint">a occhio, se è debole, sembra grigia</string>
+    <string name="magnetic_credit">Campo magnetico terrestre · IGRF-14</string>
+    <string-array name="aurora_page_origin_labels">
+        <item>Vento solare</item>
+        <item>Campo magnetico</item>
+        <item>Aurora</item>
+    </string-array>
+    <string-array name="aurora_page_color_labels">
+        <item>Rosso</item>
+        <item>ossigeno, in alto</item>
+        <item>Verde</item>
+        <item>ossigeno, il più comune</item>
+        <item>Viola</item>
+        <item>azoto, sul bordo basso</item>
+    </string-array>
     <string name="planets_clear_sky">Orari stimati per cielo sereno e orizzonte libero.</string>
     <string name="visible_range">Visibile %1$s</string>
     <string name="estimated_visible_range">Visibile circa %1$s</string>

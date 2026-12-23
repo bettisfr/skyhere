@@ -32,6 +32,7 @@ final class AuroraSection {
     private final SkyViews views;
     private final AstronomyTab.Host host;
     private final AstronomyWidgets widgets;
+    private final AuroraDetails details;
     private final Handler main = new Handler(Looper.getMainLooper());
 
     // The forecast the section was last attached with.
@@ -39,6 +40,7 @@ final class AuroraSection {
     private JSONObject data;
     private double latitude;
     private double longitude;
+    private String place;
 
     private AuroraForecast auroraForecast;
     private long auroraAttempt;
@@ -54,11 +56,13 @@ final class AuroraSection {
     private long kpAttempt;
     private boolean kpLoading;
 
-    AuroraSection(Activity activity, SkyViews views, AstronomyTab.Host host, AstronomyWidgets widgets) {
+    AuroraSection(Activity activity, SkyViews views, AstronomyTab.Host host, AstronomyWidgets widgets,
+                  AuroraDetails details) {
         this.activity = activity;
         this.views = views;
         this.host = host;
         this.widgets = widgets;
+        this.details = details;
     }
 
     private Formats formats() {
@@ -70,11 +74,12 @@ final class AuroraSection {
     private static double value(JSONObject series, String key, int index) { return ForecastSeries.value(series, key, index); }
 
     /** Adds the aurora card to the end of {@code page} and starts loading NOAA data. */
-    void attach(LinearLayout page, JSONObject data, double latitude, double longitude) {
+    void attach(LinearLayout page, JSONObject data, double latitude, double longitude, String place) {
         this.page = page;
         this.data = data;
         this.latitude = latitude;
         this.longitude = longitude;
+        this.place = place;
         aurora();
     }
 
@@ -115,6 +120,11 @@ final class AuroraSection {
         currentKpBar = tile.findViewById(R.id.aurora_kp_bar);
         currentKpBar.setBackground(kpBarDrawable());
         tile.findViewById(R.id.aurora_map).setOnClickListener(v -> host.openMap(RadarActivity.Layer.AURORA));
+        View about = tile.findViewById(R.id.aurora_page);
+        ((TextView) about.findViewById(R.id.apsis_title)).setText(R.string.aurora);
+        ((TextView) about.findViewById(R.id.apsis_date)).setText(R.string.aurora_page_open);
+        about.findViewById(R.id.apsis_detail).setVisibility(View.GONE);
+        widgets.opens(about, () -> details.open(latitude, longitude, place, kpNow(Instant.now()), formats()));
         LinearLayout table = tile.findViewById(R.id.aurora_kp_table);
         kpTable = table;
         Button toggle = tile.findViewById(R.id.aurora_kp_toggle);
@@ -227,10 +237,14 @@ final class AuroraSection {
         }));
     }
 
+    /** The reading belongs to one interval; the minute refresh replaces it soon after the next begins. */
+    private AuroraForecast.KpReading kpNow(Instant now) {
+        return currentKp == null || now.isAfter(currentKp.end().plusSeconds(600)) ? null : currentKp;
+    }
+
     private void updateCurrentKp(Instant now) {
         if (currentKpView == null) return;
-        // The reading belongs to one interval; the minute refresh replaces it soon after the next begins.
-        if (currentKp == null || now.isAfter(currentKp.end().plusSeconds(600))) {
+        if (kpNow(now) == null) {
             currentKpBar.setVisibility(View.GONE);
             currentKpView.setText(R.string.aurora_kp_current_unavailable);
             return;

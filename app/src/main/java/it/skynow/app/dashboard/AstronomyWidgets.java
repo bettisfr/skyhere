@@ -64,6 +64,18 @@ final class AstronomyWidgets {
     boolean showOutlook(View entry, JSONObject forecast, Instant when, SkyOutlook.Level best) {
         SkyOutlook outlook = SkyOutlook.at(forecast, when, best, Instant.now());
         if (outlook == null) return false;
+        showOutlook(entry, outlook);
+        return true;
+    }
+
+    /** Makes a box from astronomy_apsis.xml open a page. */
+    void opens(View box, Runnable page) {
+        box.findViewById(R.id.apsis_arrow).setVisibility(View.VISIBLE);
+        box.setForeground(activity.getDrawable(R.drawable.sky_list_item_ripple));
+        box.setOnClickListener(v -> page.run());
+    }
+
+    void showOutlook(View entry, SkyOutlook outlook) {
         entry.findViewById(R.id.outlook).setVisibility(View.VISIBLE);
         TextView badge = entry.findViewById(R.id.outlook_level);
         badge.setText(switch (outlook.level()) {
@@ -80,7 +92,6 @@ final class AstronomyWidgets {
         })), 8));
         ((TextView) entry.findViewById(R.id.outlook_clouds)).setText(activity.getString(
                 outlook.uncertain() ? R.string.outlook_clouds_uncertain : R.string.outlook_clouds, outlook.clouds()));
-        return true;
     }
 
     int magnitudeColor(double magnitude) {

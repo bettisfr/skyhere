@@ -20,6 +20,10 @@ final class PlanetsSection {
         void open(String name, Planets.Body body, CharSequence observingWindows);
     }
 
+    /** By {@link Planets.Body}. */
+    static final int[] NAMES = {R.string.mercury, R.string.venus, R.string.mars, R.string.jupiter, R.string.saturn,
+            R.string.uranus, R.string.neptune};
+
     private final Activity activity;
     private final SkyViews views;
     private final AstronomyWidgets widgets;
@@ -83,8 +87,6 @@ final class PlanetsSection {
             tick(Instant.now());
         });
         LinearLayout list = tile.findViewById(R.id.planets_list);
-        int[] names = {R.string.mercury, R.string.venus, R.string.mars, R.string.jupiter, R.string.saturn, R.string.uranus,
-                R.string.neptune};
         for (Planets.Body body : Planets.Body.values()) {
             View entry = activity.getLayoutInflater().inflate(R.layout.astronomy_planet, list, false);
             LinearLayout planetTitle = entry.findViewById(R.id.planet_title);
@@ -94,7 +96,7 @@ final class PlanetsSection {
             icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             planetTitle.addView(icon, 0, iconSize);
             TextView name = entry.findViewById(R.id.planet_name);
-            name.setText(names[body.ordinal()]);
+            name.setText(NAMES[body.ordinal()]);
             TextView now = widgets.nowActionBadge(entry::performClick);
             LinearLayout.LayoutParams nowSize = new LinearLayout.LayoutParams(-2, -2);
             nowSize.setMarginStart(views.dp(6));

@@ -6,29 +6,21 @@ import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
-import android.view.View;
 import it.skynow.app.R;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 
 /** The space station: over the map, around Earth at its true height, or by itself with its parts. */
-public final class IssDiagram extends View {
+public final class IssDiagram extends Diagram {
     public enum Kind { MAP, ORBIT, SIZE }
 
-    private static final float MAX_WIDTH = 400, EARTH = 76;
+    private static final float EARTH = 76;
     private static final int SUNLIGHT = 0xfff2a93b;
 
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final DiagramBodies drawings;
-    private final float density;
     private final Kind kind;
     private IssNow iss;
     private final double latitude, longitude;
-    private final String note;
     private String[] labels;
-    private Path land;
+    private WorldMap map;
 
     /**
      * @param latitude  of the user's place, for the map
@@ -37,16 +29,14 @@ public final class IssDiagram extends View {
      */
     public IssDiagram(Context context, Kind kind, IssNow iss, double latitude, double longitude, String note,
                       String... labels) {
-        super(context);
+        super(context, note);
         this.kind = kind;
         this.iss = iss;
         this.latitude = latitude;
         this.longitude = longitude;
         this.labels = labels;
-        this.note = note;
         drawings = new DiagramBodies(context);
-        density = getResources().getDisplayMetrics().density;
-        if (kind == Kind.MAP) land = land(context);
+        if (kind == Kind.MAP) map = new WorldMap(context);
     }
 
     /** Moves the station of a map or an orbit; {@code labels} as in the constructor. */
@@ -56,8 +46,7 @@ public final class IssDiagram extends View {
         invalidate();
     }
 
-    /** Height that suits the drawing, in dp. */
-    public int height() {
+    @Override public int height() {
         return switch (kind) {
             case MAP -> 196;
             case ORBIT -> 222;
@@ -65,62 +54,18 @@ public final class IssDiagram extends View {
         };
     }
 
-    @Override protected void onDraw(Canvas canvas) {
-        super.onDraw(canvas);
-        int saved = canvas.save();
-        canvas.scale(density, density);
-        float width = getWidth() / density;
-        float drawn = Math.min(width, MAX_WIDTH);
-        canvas.translate((width - drawn) / 2, 0);
+    @Override protected void drawContent(Canvas canvas, float width) {
         switch (kind) {
-            case MAP -> drawMap(canvas, drawn);
-            case ORBIT -> drawOrbit(canvas, drawn);
-            case SIZE -> drawSize(canvas, drawn);
+            case MAP -> drawMap(canvas, width);
+            case ORBIT -> drawOrbit(canvas, width);
+            case SIZE -> drawSize(canvas, width);
         }
-        text(canvas, note, drawn - 12, height() - 9, Paint.Align.RIGHT, 10, R.color.sky_muted, false);
-        canvas.restoreToCount(saved);
-    }
-
-    /** One outline per line, in degrees. */
-    private static Path land(Context context) {
-        Path path = new Path();
-        try (BufferedReader lines = new BufferedReader(new InputStreamReader(
-                context.getAssets().open("land-outlines.txt"), StandardCharsets.UTF_8))) {
-            for (String line; (line = lines.readLine()) != null; ) {
-                if (line.startsWith("#")) continue;
-                boolean first = true;
-                for (String point : line.split(" ")) {
-                    int comma = point.indexOf(',');
-                    float x = Float.parseFloat(point.substring(0, comma)), y = -Float.parseFloat(point.substring(comma + 1));
-                    if (first) path.moveTo(x, y);
-                    else path.lineTo(x, y);
-                    first = false;
-                }
-                path.close();
-            }
-        } catch (IOException error) {
-            android.util.Log.w("SkyHere", "Land outlines unavailable", error);
-        }
-        return path;
     }
 
     private void drawMap(Canvas canvas, float width) {
         float mapWidth = Math.min(width - 20, 324), scale = mapWidth / 360;
         int saved = canvas.save();
-        canvas.translate(width / 2, 10 + 90 * scale);
-        canvas.scale(scale, scale);
-        RectF world = new RectF(-180, -90, 180, 90);
-        Path frame = new Path();
-        frame.addRoundRect(world, 7 / scale, 7 / scale, Path.Direction.CW);
-        canvas.clipPath(frame);
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(getContext().getColor(R.color.iss_map_sea));
-        canvas.drawRect(world, paint);
-        paint.setColor(getContext().getColor(R.color.iss_map_land));
-        canvas.drawPath(land, paint);
-        paint.setColor(getContext().getColor(R.color.iss_map_night));
-        canvas.drawPath(night(), paint);
-
+        map.begin(canvas, (width - mapWidth) / 2, 10, scale, WorldMap.WORLD, iss.time);
         int accent = getContext().getColor(R.color.sky_accent);
         int now = iss.track.length / 2;
         stroke(1.5f / scale, accent & 0xffffff | 0x70000000);
@@ -151,14 +96,6 @@ public final class IssDiagram extends View {
         text(canvas, labels[0], 26, legend, Paint.Align.LEFT, 10, R.color.sky_muted, false);
     }
 
-    private void dot(Canvas canvas, float x, float y, float radius) {
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(0xffffffff);
-        canvas.drawCircle(x, y, radius * 1.35f, paint);
-        paint.setColor(0xffe0474c);
-        canvas.drawCircle(x, y, radius, paint);
-    }
-
     private Path track(int from, int to) {
         Path path = new Path();
         for (int i = from; i <= to; i++) {
@@ -176,20 +113,6 @@ public final class IssDiagram extends View {
             }
             path.lineTo(x, y);
         }
-        return path;
-    }
-
-    private Path night() {
-        double[] sun = SkyPosition.subsolarPoint(iss.time);
-        double slope = Math.tan(Math.toRadians(Math.abs(sun[0]) < .1 ? .1 : sun[0]));
-        Path path = new Path();
-        float pole = sun[0] > 0 ? 90 : -90;
-        path.moveTo(-180, pole);
-        for (int x = -180; x <= 180; x += 2) {
-            path.lineTo(x, (float) Math.toDegrees(Math.atan(Math.cos(Math.toRadians(x - sun[1])) / slope)));
-        }
-        path.lineTo(180, pole);
-        path.close();
         return path;
     }
 
@@ -236,15 +159,7 @@ public final class IssDiagram extends View {
         boolean right = stationX >= x;
         float textX = stationX + (right ? 17 : -17), textY = stationY + 5;
         Paint.Align align = right ? Paint.Align.LEFT : Paint.Align.RIGHT;
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(4);
-        paint.setStrokeJoin(Paint.Join.ROUND);
-        paint.setColor(getContext().getColor(R.color.sky_subtle));
-        paint.setTextSize(14);
-        paint.setTextAlign(align);
-        paint.setFakeBoldText(true);
-        canvas.drawText(labels[0], textX, textY, paint);
-        text(canvas, labels[0], textX, textY, align, 14, R.color.sky_accent, true);
+        outlined(canvas, labels[0], textX, textY, align, 14, R.color.sky_accent, true);
     }
 
     /** In metres: 109 along the truss and 73 across the panels. */
@@ -312,21 +227,5 @@ public final class IssDiagram extends View {
             float at = top + (bottom - top) * i / 6;
             canvas.drawLine(x - 5.8f, at, x + 5.8f, at, paint);
         }
-    }
-
-    private void stroke(float weight, int color) {
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(weight);
-        paint.setColor(color);
-    }
-
-    private void text(Canvas canvas, String text, float x, float y, Paint.Align align, float size, int color, boolean bold) {
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(getContext().getColor(color));
-        paint.setTextSize(size);
-        paint.setTextAlign(align);
-        paint.setFakeBoldText(bold);
-        canvas.drawText(text, x, y, paint);
-        paint.setFakeBoldText(false);
     }
 }

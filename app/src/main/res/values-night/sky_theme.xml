@@ -9,6 +9,8 @@
         <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>
     </style>
     <color name="iss_map_sea">#35506f</color>
+    <color name="quake_ground">#3a342f</color>
+    <color name="quake_surface">#5f8f68</color>
     <color name="iss_map_land">#5f8f68</color>
     <color name="iss_map_night">#66060d1c</color>
     <color name="twilight_day">#d9b565</color>

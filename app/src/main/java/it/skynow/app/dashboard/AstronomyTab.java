@@ -48,6 +48,8 @@ public final class AstronomyTab {
     private final UpcomingEventsSection upcoming;
     private final SkyTrackDialog skyTrack;
     private final SeasonDetails seasonDetails;
+    private final EarthDetails earthDetails;
+    private final TonightSection tonight;
     private final SunMoonSection sunMoon;
     private final PlanetsSection planets;
     private final IssSection iss;
@@ -71,12 +73,15 @@ public final class AstronomyTab {
         this.views = views;
         this.host = host;
         widgets = new AstronomyWidgets(activity, views, this::formats);
-        auroraSection = new AuroraSection(activity, views, host, widgets);
         skyTrack = new SkyTrackDialog(activity, views, host, widgets, this::refreshAstronomyVisibility);
+        auroraSection = new AuroraSection(activity, views, host, widgets,
+                new AuroraDetails(activity, views, widgets, skyTrack));
+        earthDetails = new EarthDetails(activity, views, widgets, skyTrack);
         seasonDetails = new SeasonDetails(activity, views, skyTrack);
         events = new EventsSection(activity, views, host, widgets, visibilityBadges, this::refreshAstronomyVisibility);
         upcoming = new UpcomingEventsSection(activity, views, widgets, this::formats, events, skyTrack,
                 this::refreshAstronomyVisibility);
+        tonight = new TonightSection(activity, views, widgets, this::formats);
         sunMoon = new SunMoonSection(activity, views, widgets, this::formats, moon ->
                 showDailySkyTrack(activity.getString(moon ? R.string.moon : R.string.sun), moon, null, null),
                 new ApsisDetails(activity, skyTrack), new MoonPhaseDetails(activity, skyTrack),
@@ -98,9 +103,10 @@ public final class AstronomyTab {
     /** Builds the Sky tab at the end of {@code page} for the given forecast. */
     public void attachSky(LinearLayout page, JSONObject data, double latitude, double longitude, String place) {
         show(page, data, latitude, longitude, place);
+        tonight.attach(page, data, latitude, longitude);
         sunMoon.attach(page, data, latitude, longitude);
         planets.attach(page, ZoneId.of(data.optString("timezone", "UTC")), latitude, longitude);
-        auroraSection.attach(page, data, latitude, longitude);
+        auroraSection.attach(page, data, latitude, longitude, place);
         astronomicalSeasons();
     }
 
@@ -139,6 +145,7 @@ public final class AstronomyTab {
         auroraSection.detach();
         sunMoon.detach();
         planets.detach();
+        tonight.detach();
     }
 
     public void onResume() {
@@ -157,6 +164,7 @@ public final class AstronomyTab {
     public void tick(Instant now) {
         sunMoon.tick(now);
         planets.tick(now);
+        tonight.tick(now);
         auroraSection.tick(now);
     }
 
@@ -386,6 +394,10 @@ public final class AstronomyTab {
                 formats().number(SkyPosition.solarDeclinationDegrees(Instant.now()), "%.2f") + "°",
                 activity.getString(R.string.solar_declination_range,
                         formats().number(-tilt, "%.2f"), formats().number(tilt, "%+.2f")));
+        widgets.opens(seasons.findViewById(R.id.seasons_rotation),
+                () -> earthDetails.openRotation(latitude, longitude, place, formats()));
+        widgets.opens(seasons.findViewById(R.id.seasons_declination),
+                () -> earthDetails.openDeclination(latitude, longitude, place, formats()));
         if (views.stackedCards()) widgets.stack(seasons.findViewById(R.id.seasons_facts), 8);
         page.addView(seasons);
         refreshAstronomyVisibility();

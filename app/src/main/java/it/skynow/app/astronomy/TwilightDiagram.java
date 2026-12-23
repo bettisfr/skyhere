@@ -147,7 +147,7 @@ public final class TwilightDiagram extends View {
         return Twilights.elevation(second, latitude, longitude);
     }
 
-    private static int level(double elevation) {
+    static int level(double elevation) {
         int level = 0;
         while (level < 4 && elevation < Twilights.LIMITS[level]) level++;
         return level;

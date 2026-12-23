@@ -441,6 +441,113 @@
         <item>Solar</item>
         <item>panels</item>
     </string-array>
+    <string name="tonight_title">Tonight’s sky</string>
+    <string name="tonight_clouds">Clouds</string>
+    <string name="tonight_clouds_mean">Clouds averaging %1$d%% overnight</string>
+    <string name="tonight_dark">Full darkness from %1$s to %2$s</string>
+    <string name="tonight_never_dark">It never gets fully dark</string>
+    <string name="tonight_moon_none">The Moon is not in the way</string>
+    <string name="tonight_moon_evening">Moon %1$d%% lit: in the way in the first part of the night</string>
+    <string name="tonight_moon_morning">Moon %1$d%% lit: in the way in the second part of the night</string>
+    <string name="tonight_moon_middle">Moon %1$d%% lit: in the way in the middle of the night</string>
+    <string name="tonight_moon_all_night">Moon %1$d%% lit, up all night: try the brighter objects</string>
+    <string name="tonight_iss">ISS: %1$s</string>
+    <string name="tonight_iss_pass">%1$s (%2$d° high)</string>
+    <string name="tonight_binoculars">With binoculars: %1$s</string>
+    <string name="tonight_planets">Planets visible to the naked eye: %1$s</string>
+    <string name="tonight_no_planets">No planets visible to the naked eye</string>
+    <string name="quake_page_map">See on the map</string>
+    <string name="quake_page_section_title">Where it began</string>
+    <string name="quake_page_section">The ground seen from the side, from where the earthquake began to you. The waves all start together, but the first ones are faster: the farther you are, the more the second ones fall behind.</string>
+    <string name="quake_page_distance">Distance along the surface: %1$s</string>
+    <string name="quake_page_first_waves">First waves (P)</string>
+    <string name="quake_page_second_waves">Second waves (S)</string>
+    <string name="quake_page_first">First waves here</string>
+    <string name="quake_page_second">Second waves here</string>
+    <string name="quake_page_after">after about %1$s</string>
+    <string name="quake_page_arrival">around %1$s</string>
+    <string name="quake_page_shallow">shallow: less than 70 km</string>
+    <string name="quake_page_intermediate">intermediate: 70 to 300 km</string>
+    <string name="quake_page_deep">deep: more than 300 km</string>
+    <string name="quake_page_straight">In a straight line</string>
+    <string name="quake_page_straight_hint">from you to where it began</string>
+    <string name="quake_page_strength_title">How strong it was</string>
+    <string name="quake_page_strength">Each step up in magnitude means about 32 times the energy. This earthquake is in red, next to ones a step below and a step above.</string>
+    <string name="quake_page_energy_note">The area is the energy</string>
+    <string name="quake_page_energy">Energy</string>
+    <string name="quake_page_energy_hint">of TNT, roughly</string>
+    <string name="quake_page_tonnes">t</string>
+    <string name="quake_page_effects">Usually</string>
+    <string name="quake_page_not_felt">Not felt</string>
+    <string name="quake_page_felt">Felt</string>
+    <string name="quake_page_slight">Slight damage</string>
+    <string name="quake_page_strong">Serious damage</string>
+    <string name="quake_page_major">Heavy, widespread damage</string>
+    <string name="quake_page_effects_hint">near the epicentre; it depends on depth, ground and buildings</string>
+    <string name="earth_page_rotation_title">How fast you are moving</string>
+    <string name="earth_page_rotation">Earth turns eastward and carries everything along. At the equator the circle is longer, so you go faster; at the poles you only turn on the spot.</string>
+    <string name="earth_page_arrows">Arrows in proportion to the speed</string>
+    <string name="earth_page_equator">equator</string>
+    <string name="earth_page_speed">Speed here</string>
+    <string name="earth_page_way">Distance in one turn</string>
+    <string name="earth_page_way_hint">without taking a step</string>
+    <string name="earth_page_turn">One full turn</string>
+    <string name="earth_page_turn_hint">against the stars; 24 hours against the Sun, as Earth moves on meanwhile</string>
+    <string name="earth_page_sky">The sky moves</string>
+    <string name="earth_page_sky_value">15° an hour</string>
+    <string name="earth_page_sky_hint">a fist and a half at arm’s length</string>
+    <string name="earth_page_overhead_title">Where the Sun is overhead</string>
+    <string name="earth_page_overhead">The declination is the latitude where the Sun passes straight overhead. It never leaves the two tropics, the outer dashed lines.</string>
+    <string name="earth_page_overhead_now">Overhead now</string>
+    <string name="earth_page_noon">The Sun here at noon</string>
+    <string name="earth_page_noon_hint">today’s highest point</string>
+    <string name="earth_page_noon_below">Does not rise</string>
+    <string name="earth_page_year_title">Through the year</string>
+    <string name="earth_page_year">The Sun climbs north until June and goes back south until December: this makes the seasons. At the equinoxes it passes over the equator. The red dot is today.</string>
+    <string name="earth_page_cancer">Tropic of Cancer</string>
+    <string name="earth_page_capricorn">Tropic of Capricorn</string>
+    <string name="earth_page_northward">%1$s° farther north in a day</string>
+    <string name="earth_page_southward">%1$s° farther south in a day</string>
+    <string name="earth_page_tilt">Tilt of the axis</string>
+    <string name="earth_page_tilt_hint">also the latitude of the tropics</string>
+    <string name="aurora_page_open">How it forms and when it is seen from here</string>
+    <string name="aurora_page_reach_title">How far it comes</string>
+    <string name="aurora_page_reach">The higher the Kp index, the farther the aurora comes from the poles. Each line is its edge at that Kp; with a clear horizon it can be seen, low down, from 1000 km beyond, and in storms its red part, very high up, from over 1500.</string>
+    <string name="aurora_page_horizon">Low on the horizon</string>
+    <string name="aurora_page_horizon_hint">from here; if faint, only in photos</string>
+    <string name="aurora_page_overhead">Overhead</string>
+    <string name="aurora_page_overhead_hint">to have it high up here</string>
+    <string name="aurora_page_beyond">Beyond Kp 9</string>
+    <string name="aurora_page_always">At any Kp</string>
+    <string name="aurora_page_from">From Kp %1$d</string>
+    <string name="aurora_page_now">Activity now</string>
+    <string name="aurora_page_now_hint">on a scale of 0 to 9</string>
+    <string name="aurora_page_magnetic">Magnetic latitude</string>
+    <string name="aurora_page_magnetic_hint">this counts, not the geographic %1$s°</string>
+    <string name="aurora_page_origin_title">How it forms</string>
+    <string name="aurora_page_origin">The Sun constantly blows out charged particles. Earth’s magnetic field turns them aside, but speeds some up along its lines down to the poles, where they light up the air like a neon sign.</string>
+    <string name="aurora_page_colors_title">Why it has those colours</string>
+    <string name="aurora_page_colors">The colour depends on the gas that is hit and on the height. From far away only the top shows: that is why, at middle latitudes, it is almost always red.</string>
+    <string name="aurora_page_when">When to look</string>
+    <string name="aurora_page_when_value">Around midnight</string>
+    <string name="aurora_page_when_hint">under a dark, cloudless sky</string>
+    <string name="aurora_page_eye">Camera and eye</string>
+    <string name="aurora_page_eye_value">Brighter in photos</string>
+    <string name="aurora_page_eye_hint">to the eye, a faint one looks grey</string>
+    <string name="magnetic_credit">Earth’s magnetic field · IGRF-14</string>
+    <string-array name="aurora_page_origin_labels">
+        <item>Solar wind</item>
+        <item>Magnetic field</item>
+        <item>Aurora</item>
+    </string-array>
+    <string-array name="aurora_page_color_labels">
+        <item>Red</item>
+        <item>oxygen, high up</item>
+        <item>Green</item>
+        <item>oxygen, the most common</item>
+        <item>Violet</item>
+        <item>nitrogen, at the lower edge</item>
+    </string-array>
     <string name="planets_clear_sky">Viewing times are estimates for clear skies and an unobstructed horizon.</string>
     <string name="visible_range">Visible %1$s</string>
     <string name="estimated_visible_range">Approx. visible %1$s</string>
