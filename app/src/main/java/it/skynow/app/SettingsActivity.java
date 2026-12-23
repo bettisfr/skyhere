@@ -31,6 +31,7 @@ import it.skynow.app.update.GitHubUpdates;
 import it.skynow.app.astronomy.AuroraForecast;
 import it.skynow.app.astronomy.HorizonsDistance;
 import it.skynow.app.astronomy.OrbitalApsides;
+import it.skynow.app.astronomy.PlanetFacts;
 import it.skynow.app.maps.SatelliteImagery;
 import it.skynow.app.notifications.AstronomyEventAlerts;
 import it.skynow.app.notifications.CalendarEventAlerts;
@@ -410,6 +411,8 @@ public final class SettingsActivity extends Activity {
         addCredit(links, R.string.seasons_credit, "https://aa.usno.navy.mil/data/Earth_Seasons");
         addCredit(links, R.string.orbital_apsides_credit, OrbitalApsides.SOURCE);
         addCredit(links, R.string.distance_credit, HorizonsDistance.SOURCE);
+        addCredit(links, R.string.planet_facts_credit, PlanetFacts.SOURCE);
+        addCredit(links, R.string.planet_moons_credit, PlanetFacts.MOONS_SOURCE);
         addCredit(links, R.string.font_credit, "https://github.com/googlefonts/roboto-classic");
     }
 

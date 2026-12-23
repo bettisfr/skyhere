@@ -37,6 +37,9 @@ final class SunMoonSection {
     private final AstronomyWidgets widgets;
     private final java.util.function.Supplier<Formats> format;
     private final java.util.function.Consumer<Boolean> openTrack;
+    private final ApsisDetails apsisDetails;
+    private final MoonPhaseDetails phaseDetails;
+    private final SunMoonDetails details;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final UpcomingTimesTable upcomingTimes;
     private LinearLayout page;
@@ -57,12 +60,16 @@ final class SunMoonSection {
             R.string.moon_last_quarter, R.string.moon_waning_crescent};
 
     SunMoonSection(Activity activity, SkyViews views, AstronomyWidgets widgets,
-                   java.util.function.Supplier<Formats> format, java.util.function.Consumer<Boolean> openTrack) {
+                   java.util.function.Supplier<Formats> format, java.util.function.Consumer<Boolean> openTrack,
+                   ApsisDetails apsisDetails, MoonPhaseDetails phaseDetails, SunMoonDetails details) {
         this.activity = activity;
         this.views = views;
         this.widgets = widgets;
         this.format = format;
         this.openTrack = openTrack;
+        this.apsisDetails = apsisDetails;
+        this.phaseDetails = phaseDetails;
+        this.details = details;
         upcomingTimes = new UpcomingTimesTable(activity, views, format, main);
     }
 
@@ -268,6 +275,8 @@ final class SunMoonSection {
         sunCoordinates = tile.findViewById(R.id.sun_coordinates);
         setSkyCoordinates(sunCoordinates, Instant.now(), false);
         sunDistance.bind(tile.findViewById(R.id.sun_distance));
+        tile.findViewById(R.id.sun_distance).setOnClickListener(
+                v -> details.open(false, zone, latitude, longitude, formats()));
         addOrbitalApsides(tile, zone, false);
         upcomingTimes.add(page, tile, daily, index, false, Double.NaN, zone, latitude, longitude);
         page.addView(tile);
@@ -330,9 +339,15 @@ final class SunMoonSection {
         moonCoordinates = tile.findViewById(R.id.moon_coordinates);
         setSkyCoordinates(moonCoordinates, Instant.now(), true);
         moonDistance.bind(tile.findViewById(R.id.moon_distance));
+        tile.findViewById(R.id.moon_distance).setOnClickListener(
+                v -> details.open(true, zone, latitude, longitude, formats()));
         DateTimeFormatter format = formats().shortDate(false);
-        ((TextView) tile.findViewById(R.id.moon_full_date)).setText(LunarPhases.nextDate(date, zone, true).format(format));
-        ((TextView) tile.findViewById(R.id.moon_new_date)).setText(LunarPhases.nextDate(date, zone, false).format(format));
+        for (boolean full : new boolean[]{true, false}) {
+            LocalDate next = LunarPhases.nextDate(date, zone, full);
+            ((TextView) tile.findViewById(full ? R.id.moon_full_date : R.id.moon_new_date)).setText(next.format(format));
+            tile.findViewById(full ? R.id.moon_full_box : R.id.moon_new_box)
+                    .setOnClickListener(v -> phaseDetails.open(next, full, zone, formats()));
+        }
         if (views.stackedCards()) widgets.stack(tile.findViewById(R.id.moon_dates), 8);
         addOrbitalApsides(tile, zone, true);
         upcomingTimes.add(page, tile, daily, index, true, phase, zone, latitude, longitude);
@@ -436,7 +451,7 @@ final class SunMoonSection {
     }
 
     private void addOrbitalApsides(LinearLayout tile, ZoneId zone, boolean moon) {
-        OrbitalApsides.Event[] events;
+        final OrbitalApsides.Event[] events;
         try {
             events = OrbitalApsides.upcoming(activity, Instant.now(), moon);
         } catch (java.io.IOException error) {
@@ -466,6 +481,13 @@ final class SunMoonSection {
             } else {
                 day.setVisibility(View.GONE);
                 detail.setText(R.string.unavailable);
+            }
+            // The page compares the two points, so it needs both.
+            if (events[0] != null && events[1] != null) {
+                boolean near = i == 0;
+                column.findViewById(R.id.apsis_arrow).setVisibility(View.VISIBLE);
+                column.setForeground(activity.getDrawable(R.drawable.sky_list_item_ripple));
+                column.setOnClickListener(v -> apsisDetails.open(events[0], events[1], near, moon, zone, formats()));
             }
             LinearLayout.LayoutParams size = stacked ? new LinearLayout.LayoutParams(-1, -2)
                     : new LinearLayout.LayoutParams(0, -2, 1);

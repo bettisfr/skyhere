@@ -43,4 +43,20 @@ public class LunarPhasesTest {
         // Total solar eclipse, new moon at 18:21 UTC.
         assertEquals(LocalDate.of(2024, 4, 8), LunarPhases.nextDate(LocalDate.of(2024, 3, 30), UTC, 0));
     }
+
+    @Test public void datesAgreeWithTheExactTimes() {
+        java.time.ZoneId zone = java.time.ZoneId.of("Europe/Rome");
+        for (boolean full : new boolean[]{true, false}) {
+            java.time.LocalDate date = java.time.LocalDate.of(2026, 12, 1);
+            for (int i = 0; i < 124; i++) {
+                date = LunarPhases.nextDate(date, zone, full);
+                io.github.cosinekitty.astronomy.Time exact = io.github.cosinekitty.astronomy.Astronomy.searchMoonPhase(
+                        full ? 180 : 0, io.github.cosinekitty.astronomy.Time.fromMillisecondsSince1970(
+                                date.minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()), 4);
+                org.junit.Assert.assertEquals(date, java.time.Instant.ofEpochMilli(exact.toMillisecondsSince1970())
+                        .atZone(zone).toLocalDate());
+                date = date.plusDays(20);
+            }
+        }
+    }
 }

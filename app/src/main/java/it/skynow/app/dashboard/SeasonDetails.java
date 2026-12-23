@@ -1,7 +1,6 @@
 package it.skynow.app.dashboard;
 
 import android.app.Activity;
-import android.view.View;
 import android.widget.LinearLayout;
 import io.github.cosinekitty.astronomy.Astronomy;
 import io.github.cosinekitty.astronomy.Body;
@@ -48,7 +47,6 @@ final class SeasonDetails {
         }
         String period = local.format(formats.shortDate(true)) + " · " + local.format(formats.clockFormat());
         pages.showPage(title, period, panel -> {
-            panel.addView(new View(activity), new LinearLayout.LayoutParams(-1, views.dp(10)));
             String axis = season % 180 == 0 ? activity.getString(R.string.season_axis_equinox)
                     : activity.getString(season == 90 ? R.string.season_axis_june : R.string.season_axis_december, tiltText);
             add(panel, R.string.season_axis_title, axis + " " + activity.getString(R.string.season_axis_place, place),
@@ -66,14 +64,6 @@ final class SeasonDetails {
     }
 
     private void add(LinearLayout panel, int title, String text, SeasonDiagram diagram) {
-        views.addSpaced(panel, views.styled(R.style.SkyText_Heading, activity.getString(title)), 6);
-        views.addSpaced(panel, views.styled(R.style.SkyText_Caption, text), 10);
-        // The text above says what the drawing shows.
-        diagram.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        diagram.setBackground(views.background(activity.getColor(R.color.sky_subtle), 12));
-        diagram.setClipToOutline(true);
-        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, views.dp(diagram.height()));
-        size.bottomMargin = views.dp(20);
-        panel.addView(diagram, size);
+        pages.addDrawing(panel, activity.getString(title), text, diagram, diagram.height());
     }
 }

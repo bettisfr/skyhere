@@ -173,7 +173,23 @@ final class SkyTrackDialog {
 
     /** A full page in the style of the sky tracks, without a chart that follows the phone. */
     void showPage(String title, String period, java.util.function.Consumer<LinearLayout> content) {
-        showPage(title, period, Double.NaN, 0, content);
+        showPage(title, period, Double.NaN, 0, panel -> {
+            panel.addView(new View(activity), new LinearLayout.LayoutParams(-1, views.dp(10)));
+            content.accept(panel);
+        });
+    }
+
+    /** Adds a heading, its explanation and the drawing they are about, {@code height} dp tall. */
+    void addDrawing(LinearLayout panel, String title, String text, View drawing, int height) {
+        views.addSpaced(panel, views.styled(R.style.SkyText_Heading, title), 6);
+        views.addSpaced(panel, views.styled(R.style.SkyText_Caption, text), 10);
+        // The text above says what the drawing shows.
+        drawing.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        drawing.setBackground(views.background(activity.getColor(R.color.sky_subtle), 12));
+        drawing.setClipToOutline(true);
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, views.dp(height));
+        size.bottomMargin = views.dp(20);
+        panel.addView(drawing, size);
     }
 
     private void showPage(String title, String period, double magnitude, int magnitudeFill,

@@ -1,18 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Distance from Earth, with placeholders while JPL Horizons is being queried. -->
+<!-- Distance from Earth, with placeholders while JPL Horizons is being queried; opens the page of the body. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:layout_marginTop="12dp"
     android:background="@drawable/sky_subtle_item"
+    android:foreground="@drawable/sky_list_item_ripple"
     android:padding="10dp">
 
-    <TextView
-        style="@style/SkyText.Caption.Muted"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/distance_from_earth" />
+        android:layout_height="wrap_content">
+
+        <TextView
+            style="@style/SkyText.Caption.Muted"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/distance_from_earth" />
+
+        <TextView
+            style="@style/SkyText.Caption.Muted"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:importantForAccessibility="no"
+            android:text="›" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/distance_value"

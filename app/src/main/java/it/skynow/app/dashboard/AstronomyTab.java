@@ -78,7 +78,9 @@ public final class AstronomyTab {
         upcoming = new UpcomingEventsSection(activity, views, widgets, this::formats, events, skyTrack,
                 this::refreshAstronomyVisibility);
         sunMoon = new SunMoonSection(activity, views, widgets, this::formats, moon ->
-                showDailySkyTrack(activity.getString(moon ? R.string.moon : R.string.sun), moon, null, null));
+                showDailySkyTrack(activity.getString(moon ? R.string.moon : R.string.sun), moon, null, null),
+                new ApsisDetails(activity, skyTrack), new MoonPhaseDetails(activity, skyTrack),
+                new SunMoonDetails(activity, views, widgets, skyTrack));
         planets = new PlanetsSection(activity, views, widgets, this::formats,
                 (name, body, windows) -> showDailySkyTrack(name, false, body, windows));
         iss = new IssSection(activity, views, widgets, skyTrack, this::formats,
@@ -275,7 +277,7 @@ public final class AstronomyTab {
         if (track.continuous && first != null && last != null && first.time <= last.time) {
             period += " · " + skyTrack.skyTrackTime(first, zone, date) + " – " + skyTrack.skyTrackTime(last, zone, date);
         }
-        skyTrack.showSkyTrack(activity.getString(R.string.daily_sky_track, name), period, magnitude,
+        skyTrack.showSkyTrack(planet != null ? name : activity.getString(R.string.daily_sky_track, name), period, magnitude,
                 widgets.magnitudeColor(magnitude), panel -> {
             skyTrack.trackCelestial(second -> {
                 if (second > trackEnd) return null;
@@ -300,6 +302,9 @@ public final class AstronomyTab {
             skyTrack.addSkyTrackPoint(panel, R.string.iss_track_peak, track.peak, activity.getColor(SkyTrack.MAX_COLOR_RES), zone, date);
             skyTrack.addSkyTrackPoint(panel, nightOnly ? R.string.iss_track_end : R.string.sky_track_set,
                     track.set, activity.getColor(SkyTrack.END_COLOR_RES), zone, date);
+            if (planet != null) {
+                new PlanetDetails(activity, views, widgets, skyTrack).addTo(panel, planet, now, zone, lat, lon, formats());
+            }
         });
         refreshAstronomyVisibility();
     }
