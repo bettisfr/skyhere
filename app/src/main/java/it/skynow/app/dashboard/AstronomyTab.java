@@ -47,6 +47,7 @@ public final class AstronomyTab {
     private final EventsSection events;
     private final UpcomingEventsSection upcoming;
     private final SkyTrackDialog skyTrack;
+    private final SeasonDetails seasonDetails;
     private final SunMoonSection sunMoon;
     private final PlanetsSection planets;
     private final IssSection iss;
@@ -72,6 +73,7 @@ public final class AstronomyTab {
         widgets = new AstronomyWidgets(activity, views, this::formats);
         auroraSection = new AuroraSection(activity, views, host, widgets);
         skyTrack = new SkyTrackDialog(activity, views, host, widgets, this::refreshAstronomyVisibility);
+        seasonDetails = new SeasonDetails(activity, views, skyTrack);
         events = new EventsSection(activity, views, host, widgets, visibilityBadges, this::refreshAstronomyVisibility);
         upcoming = new UpcomingEventsSection(activity, views, widgets, this::formats, events, skyTrack,
                 this::refreshAstronomyVisibility);
@@ -358,7 +360,10 @@ public final class AstronomyTab {
             if (views.stackedCards()) {
                 widgets.stack((LinearLayout) item, 4);
                 ((LinearLayout) item.findViewById(R.id.season_lengths)).setGravity(android.view.Gravity.START);
+                item.findViewById(R.id.season_arrow).setVisibility(View.GONE);
             }
+            item.setOnClickListener(v -> seasonDetails.open(activity.getString(title), event, zone, latitude, longitude,
+                    place, daylight, formats()));
             content.addView(item);
         }
         if (content.getChildCount() == 0) content.addView(views.styled(R.style.SkyText_Body_Muted, activity.getString(R.string.unavailable)));

@@ -128,6 +128,17 @@
     <string name="june_solstice">June solstice</string>
     <string name="september_equinox">September equinox</string>
     <string name="december_solstice">December solstice</string>
+    <string name="season_axis_title">Earth and the Sun</string>
+    <string name="season_axis_june">The north pole leans %1$s towards the Sun: the northern hemisphere spends most of each turn in the light, the southern one in the dark.</string>
+    <string name="season_axis_december">The north pole leans %1$s away from the Sun: the northern hemisphere spends most of each turn in the dark, the southern one in the light.</string>
+    <string name="season_axis_equinox">Earth’s axis leans neither towards the Sun nor away from it: the line between day and night runs through the poles, and the day lasts about 12 hours everywhere.</string>
+    <string name="season_axis_place">The red dot is %1$s at noon; the line is its turn in one day.</string>
+    <string name="season_noon_title">The Sun at noon</string>
+    <string name="season_noon">%1$s: at solar noon the Sun is %2$s above the horizon.</string>
+    <string name="season_noon_dark">%1$s: the Sun does not rise on this day.</string>
+    <string name="season_noon_others">The dashed lines are its paths in the other seasons.</string>
+    <string name="season_distance_title">Not a matter of distance</string>
+    <string name="season_distance">On this day the Sun is %1$s million km away. Earth is closest to it in early January and farthest in early July: the seasons come from the tilt of the axis, not from the distance.</string>
     <string name="seasons_credit">Astronomical seasons · US Naval Observatory</string>
     <string name="next_perihelion">Next perihelion</string>
     <string name="next_aphelion">Next aphelion</string>

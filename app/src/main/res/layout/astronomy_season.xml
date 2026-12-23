@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- An equinox or solstice: name, local date and time, and at the end the length of day and night. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="8dp"
     android:background="@drawable/sky_subtle_item"
+    android:foreground="@drawable/sky_list_item_ripple"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:padding="10dp">
@@ -70,4 +72,15 @@
             android:layout_height="wrap_content"
             android:paddingTop="4dp" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/season_arrow"
+        style="@style/SkyText.Heading"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:importantForAccessibility="no"
+        android:text="›"
+        android:textColor="@color/sky_muted"
+        tools:ignore="HardcodedText" />
 </LinearLayout>

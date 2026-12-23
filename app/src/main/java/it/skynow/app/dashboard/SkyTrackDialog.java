@@ -167,6 +167,17 @@ final class SkyTrackDialog {
 
     void showSkyTrack(String title, String period, double magnitude, int magnitudeFill,
                               java.util.function.Consumer<LinearLayout> content) {
+        showPage(title, period, magnitude, magnitudeFill, content);
+        startPhoneOrientation();
+    }
+
+    /** A full page in the style of the sky tracks, without a chart that follows the phone. */
+    void showPage(String title, String period, java.util.function.Consumer<LinearLayout> content) {
+        showPage(title, period, Double.NaN, 0, content);
+    }
+
+    private void showPage(String title, String period, double magnitude, int magnitudeFill,
+                          java.util.function.Consumer<LinearLayout> content) {
         Dialog dialog = new Dialog(activity, R.style.SkyHereTheme);
         dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
         View screen = activity.getLayoutInflater().inflate(R.layout.sky_track_page, null);
@@ -199,7 +210,6 @@ final class SkyTrackDialog {
         dialog.show();
         window.setLayout(-1, -1);
         SkyTheme.applySystemBars(window, activity, views.surfaceColor);
-        startPhoneOrientation();
     }
 
     /** The sky chart of a daily track or an ISS pass; {@code body} is what moves along it. */

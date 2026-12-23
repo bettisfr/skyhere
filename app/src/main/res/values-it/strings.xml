@@ -127,6 +127,17 @@
     <string name="june_solstice">Solstizio di giugno</string>
     <string name="september_equinox">Equinozio di settembre</string>
     <string name="december_solstice">Solstizio di dicembre</string>
+    <string name="season_axis_title">La Terra e il Sole</string>
+    <string name="season_axis_june">Il polo nord pende di %1$s verso il Sole: l’emisfero nord passa alla luce la maggior parte del giro, quello sud al buio.</string>
+    <string name="season_axis_december">Il polo nord pende di %1$s dalla parte opposta al Sole: l’emisfero nord passa al buio la maggior parte del giro, quello sud alla luce.</string>
+    <string name="season_axis_equinox">L’asse della Terra non pende né verso il Sole né dalla parte opposta: il confine tra giorno e notte passa per i poli e il dì dura circa 12 ore ovunque.</string>
+    <string name="season_axis_place">Il punto rosso è %1$s a mezzogiorno, la linea è il suo giro in un giorno.</string>
+    <string name="season_noon_title">Il Sole a mezzogiorno</string>
+    <string name="season_noon">%1$s: a mezzogiorno solare il Sole è a %2$s sopra l’orizzonte.</string>
+    <string name="season_noon_dark">%1$s: in questo giorno il Sole non sorge.</string>
+    <string name="season_noon_others">Le linee tratteggiate sono i suoi percorsi nelle altre stagioni.</string>
+    <string name="season_distance_title">Non è questione di distanza</string>
+    <string name="season_distance">Quel giorno il Sole è a %1$s milioni di km. La Terra è più vicina all’inizio di gennaio e più lontana all’inizio di luglio: le stagioni dipendono dall’inclinazione dell’asse, non dalla distanza.</string>
     <string name="seasons_credit">Stagioni astronomiche · US Naval Observatory</string>
     <string name="next_perihelion">Prossimo perielio</string>
     <string name="next_aphelion">Prossimo afelio</string>
