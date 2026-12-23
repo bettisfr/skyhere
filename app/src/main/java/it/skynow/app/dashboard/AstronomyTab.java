@@ -103,8 +103,8 @@ public final class AstronomyTab {
     /** Builds the Sky tab at the end of {@code page} for the given forecast. */
     public void attachSky(LinearLayout page, JSONObject data, double latitude, double longitude, String place) {
         show(page, data, latitude, longitude, place);
-        tonight.attach(page, data, latitude, longitude);
         sunMoon.attach(page, data, latitude, longitude);
+        tonight.attach(page, data, latitude, longitude);
         planets.attach(page, ZoneId.of(data.optString("timezone", "UTC")), latitude, longitude);
         auroraSection.attach(page, data, latitude, longitude, place);
         astronomicalSeasons();
