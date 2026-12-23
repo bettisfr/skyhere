@@ -14,18 +14,26 @@ import java.time.Instant;
 
 /** What a planet is like, from NASA's Planetary Fact Sheet, and where it is at a given moment. */
 public enum PlanetFacts {
-    MERCURY(4_879, .330, 3.7, 1407.6, 4222.6, 57.9, 88.0, 47.4, 167, 0),
-    VENUS(12_104, 4.87, 8.9, -5832.5, 2802.0, 108.2, 224.7, 35.0, 464, 0),
-    MARS(6_792, .642, 3.7, 24.6, 24.7, 228.0, 687.0, 24.1, -65, 2),
-    JUPITER(142_984, 1898, 23.1, 9.9, 9.9, 778.5, 4_331, 13.1, -110, 115),
-    SATURN(120_536, 568, 9.0, 10.7, 10.7, 1432.0, 10_747, 9.7, -140, 293),
-    URANUS(51_118, 86.8, 8.7, -17.2, 17.2, 2867.0, 30_589, 6.8, -195, 29),
-    NEPTUNE(49_528, 102, 11.0, 16.1, 16.1, 4515.0, 59_800, 5.4, -200, 16);
+    MERCURY(4_879, .330, 3.7, 1407.6, 4222.6, 57.9, 88.0, 47.4, 167, 5e-15, 0,
+            .034, 7.0, .206, 46.0, 69.8),
+    VENUS(12_104, 4.87, 8.9, -5832.5, 2802.0, 108.2, 224.7, 35.0, 464, 92, 0,
+            177.4, 3.4, .007, 107.5, 108.9),
+    MARS(6_792, .642, 3.7, 24.6, 24.7, 228.0, 687.0, 24.1, -65, .00636, 2,
+            25.2, 1.8, .094, 206.7, 249.3),
+    JUPITER(142_984, 1898, 23.1, 9.9, 9.9, 778.5, 4_331, 13.1, -110, Double.NaN, 115,
+            3.1, 1.3, .049, 740.6, 816.4),
+    SATURN(120_536, 568, 9.0, 10.7, 10.7, 1432.0, 10_747, 9.7, -140, Double.NaN, 293,
+            26.7, 2.5, .052, 1357.6, 1506.5),
+    URANUS(51_118, 86.8, 8.7, -17.2, 17.2, 2867.0, 30_589, 6.8, -195, Double.NaN, 29,
+            97.8, .8, .047, 2732.7, 3001.4),
+    NEPTUNE(49_528, 102, 11.0, 16.1, 16.1, 4515.0, 59_800, 5.4, -200, Double.NaN, 16,
+            28.3, 1.8, .010, 4471.1, 4558.9);
 
     public static final String SOURCE = "https://nssdc.gsfc.nasa.gov/planetary/factsheet/";
     /** The moons recognized by the International Astronomical Union, listed by JPL; read in December 2026. */
     public static final String MOONS_SOURCE = "https://ssd.jpl.nasa.gov/sats/discovery.html";
-    public static final double EARTH_DIAMETER_KM = 12_756, EARTH_MASS = 5.97, EARTH_GRAVITY = 9.8, EARTH_SUN_DISTANCE = 149.6;
+    public static final double EARTH_DIAMETER_KM = 12_756, EARTH_MASS = 5.97, EARTH_GRAVITY = 9.8, EARTH_SUN_DISTANCE = 149.6,
+            EARTH_TILT = 23.4, EARTH_ECCENTRICITY = .017;
     private static final double AU_KM = 149_597_870.7, LIGHT_KM_PER_MINUTE = 299_792.458 * 60;
 
     /** At the equator. */
@@ -39,10 +47,20 @@ public enum PlanetFacts {
     /** Mean distance from the Sun, in millions of km. */
     public final double sunDistance;
     public final double yearDays, speedKmPerSecond, temperatureCelsius;
+    /** At the surface, in bar; NaN for the giants, which have none. */
+    public final double pressureBar;
     public final int moons;
+    /** Degrees between the axis and the perpendicular to the planet's own orbit, over 90 when turning backwards. */
+    public final double axisTilt;
+    /** Degrees between the planet's orbit and the Earth's. */
+    public final double orbitTilt;
+    public final double eccentricity;
+    /** The least and greatest distance from the Sun, in millions of km. */
+    public final double perihelion, aphelion;
 
     PlanetFacts(double diameterKm, double mass, double gravity, double rotationHours, double dayHours, double sunDistance,
-                double yearDays, double speedKmPerSecond, double temperatureCelsius, int moons) {
+                double yearDays, double speedKmPerSecond, double temperatureCelsius, double pressureBar,
+                int moons, double axisTilt, double orbitTilt, double eccentricity, double perihelion, double aphelion) {
         this.diameterKm = diameterKm;
         this.mass = mass;
         this.gravity = gravity;
@@ -52,7 +70,13 @@ public enum PlanetFacts {
         this.yearDays = yearDays;
         this.speedKmPerSecond = speedKmPerSecond;
         this.temperatureCelsius = temperatureCelsius;
+        this.pressureBar = pressureBar;
         this.moons = moons;
+        this.axisTilt = axisTilt;
+        this.orbitTilt = orbitTilt;
+        this.eccentricity = eccentricity;
+        this.perihelion = perihelion;
+        this.aphelion = aphelion;
     }
 
     public static PlanetFacts of(Planets.Body body) {

@@ -15,6 +15,10 @@ public class PlanetFactsTest {
             assertEquals(planet.name(), 1, Math.pow(au, 1.5) * 365.25 / planet.yearDays, .015);
             assertEquals(planet.name(), 1,
                     2 * Math.PI * planet.sunDistance * 1e6 / (planet.yearDays * 86400) / planet.speedKmPerSecond, .03);
+            assertEquals(planet.name(), planet.sunDistance, (planet.perihelion + planet.aphelion) / 2, planet.sunDistance * .001);
+            assertEquals(planet.name(), planet.eccentricity,
+                    (planet.aphelion - planet.perihelion) / (planet.aphelion + planet.perihelion), .001);
+            assertEquals(planet.name(), planet.rotationHours < 0, planet.axisTilt > 90);
         }
     }
 
