@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The icon in the disc of a button, for the shortcuts of the Weather tab. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="40dp" android:height="40dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/sky_action" />
+        </shape>
+    </item>
+    <item android:width="22dp" android:height="22dp" android:drawable="@drawable/ic_radar" android:gravity="center" />
+</layer-list>

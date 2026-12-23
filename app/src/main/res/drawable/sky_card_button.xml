@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A card that can be tapped as a whole. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/sky_ripple">
+    <item android:drawable="@drawable/sky_card" />
+</ripple>

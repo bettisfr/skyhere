@@ -382,14 +382,13 @@
     <!-- Base for plain rows declared in layouts. -->
     <style name="SkyRow" />
     <style name="SkyText.MapShortcut">
-        <item name="android:background">?android:attr/selectableItemBackground</item>
-        <item name="android:drawableTint">@color/sky_accent</item>
+        <item name="android:background">@drawable/sky_card_button</item>
         <item name="android:drawablePadding">5dp</item>
         <item name="android:focusable">true</item>
         <item name="android:gravity">center</item>
         <item name="android:minHeight">48dp</item>
-        <item name="android:paddingTop">4dp</item>
-        <item name="android:paddingBottom">4dp</item>
+        <item name="android:paddingTop">9dp</item>
+        <item name="android:paddingBottom">8dp</item>
         <item name="android:textColor">@color/sky_accent</item>
         <item name="android:textSize">13sp</item>
     </style>

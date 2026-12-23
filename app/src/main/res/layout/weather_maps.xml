@@ -1,13 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Quick access to weather maps. -->
+<!-- Quick access to weather maps, a card each. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    style="@style/SkyCard"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:gravity="center_vertical"
-    android:paddingTop="4dp"
-    android:paddingBottom="4dp">
+    android:orientation="horizontal">
 
     <TextView
         android:id="@+id/weather_radar"
@@ -15,7 +11,7 @@
         android:layout_width="0dp"
         android:layout_weight="1"
         android:layout_height="wrap_content"
-        android:drawableTop="@drawable/ic_radar"
+        android:drawableTop="@drawable/sky_shortcut_radar"
         android:text="@string/radar" />
 
     <TextView
@@ -24,16 +20,17 @@
         android:layout_width="0dp"
         android:layout_weight="1"
         android:layout_height="wrap_content"
-        android:layout_marginStart="5dp"
-        android:drawableTop="@drawable/ic_map_satellite"
+        android:layout_marginStart="8dp"
+        android:drawableTop="@drawable/sky_shortcut_satellite"
         android:text="@string/satellite" />
+
     <TextView
         android:id="@+id/weather_webcams"
         style="@style/SkyText.MapShortcut"
         android:layout_width="0dp"
         android:layout_weight="1"
         android:layout_height="wrap_content"
-        android:layout_marginStart="5dp"
-        android:drawableTop="@drawable/ic_map_webcam"
+        android:layout_marginStart="8dp"
+        android:drawableTop="@drawable/sky_shortcut_webcam"
         android:text="@string/weather_webcams" />
 </LinearLayout>
