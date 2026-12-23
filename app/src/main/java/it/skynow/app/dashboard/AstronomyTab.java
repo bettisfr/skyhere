@@ -80,7 +80,8 @@ public final class AstronomyTab {
         sunMoon = new SunMoonSection(activity, views, widgets, this::formats, moon ->
                 showDailySkyTrack(activity.getString(moon ? R.string.moon : R.string.sun), moon, null, null),
                 new ApsisDetails(activity, skyTrack), new MoonPhaseDetails(activity, skyTrack),
-                new SunMoonDetails(activity, views, widgets, skyTrack));
+                new SunMoonDetails(activity, views, widgets, skyTrack),
+                new TwilightDetails(activity, views, widgets, skyTrack));
         planets = new PlanetsSection(activity, views, widgets, this::formats,
                 (name, body, windows) -> showDailySkyTrack(name, false, body, windows));
         iss = new IssSection(activity, views, widgets, skyTrack, this::formats,

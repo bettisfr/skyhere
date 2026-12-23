@@ -363,6 +363,83 @@
     <string name="moon_recession">Si allontana di</string>
     <string name="moon_recession_value">%1$s cm all’anno</string>
     <string name="moon_recession_hint">per effetto delle maree</string>
+    <string name="twilight_title">Luce e crepuscolo</string>
+    <string name="twilight_today_title">Come va via la luce</string>
+    <string name="twilight_today">Dopo il tramonto resta luce finché il Sole non è 18° sotto l’orizzonte; al mattino succede il contrario. Accanto, gli orari di oggi, mattina e sera.</string>
+    <string name="twilight_daylight">Luce oggi</string>
+    <string name="twilight_longer">%1$s più di ieri</string>
+    <string name="twilight_shorter">%1$s meno di ieri</string>
+    <string name="twilight_same">come ieri</string>
+    <string name="twilight_dark">Buio completo stanotte</string>
+    <string name="twilight_no_dark">Assente</string>
+    <string name="twilight_no_dark_hint">il Sole non scende abbastanza</string>
+    <string name="twilight_year_title">Tutto l’anno</string>
+    <string name="twilight_year">Le ore di luce, crepuscolo e buio di ogni giorno. Il puntino rosso è adesso; gli scalini, dove ci sono, sono i cambi dell’ora.</string>
+    <string name="twilight_longest">Giorno più lungo</string>
+    <string name="twilight_shortest">Giorno più corto</string>
+    <string name="iss_name">Stazione Spaziale Internazionale</string>
+    <string name="iss_open">Dov’è adesso e com’è fatta</string>
+    <string name="iss_live">Posizione aggiornata ogni 5 secondi</string>
+    <string name="iss_locating">Calcolo della posizione…</string>
+    <string name="iss_map_text">La linea continua è la prossima orbita, quella tratteggiata l’ultima. Il cerchio è la zona da cui la stazione è sopra l’orizzonte.</string>
+    <string name="iss_height">Altezza</string>
+    <string name="iss_speed">Velocità</string>
+    <string name="iss_distance">Distanza da qui</string>
+    <string name="iss_along_ground">misurata al suolo</string>
+    <string name="iss_light">Luce</string>
+    <string name="iss_in_sunlight">Al sole</string>
+    <string name="iss_in_shadow">Nell’ombra</string>
+    <string name="iss_light_hint">si vede se è al sole e qui è buio</string>
+    <string name="iss_orbit_title">Quanto è in alto</string>
+    <string name="iss_orbit_text">Vola vicinissima alla Terra. Nel tratto grigio dell’orbita è nell’ombra e non si vede.</string>
+    <string name="iss_orbit_note">Altezza in scala reale, stazione ingrandita</string>
+    <string name="iss_curiosity">È il laboratorio in orbita dove si vive e si lavora senza interruzioni da novembre 2000.</string>
+    <string name="iss_mass">420 tonnellate</string>
+    <string name="iss_mass_hint">circa</string>
+    <string name="iss_volume">Spazio abitabile</string>
+    <string name="iss_volume_hint">senza le navicelle attraccate</string>
+    <string name="iss_orbit_time">Un giro della Terra</string>
+    <string name="iss_orbit_time_value">circa 93 minuti</string>
+    <string name="iss_orbit_time_hint">15 o 16 albe al giorno</string>
+    <string name="iss_inclination">Inclinazione dell’orbita</string>
+    <string name="iss_inclination_hint">non sorvola latitudini più alte</string>
+    <string name="iss_built">Primo modulo</string>
+    <string name="iss_built_value">novembre 1998</string>
+    <string name="iss_built_hint">lanciato in orbita</string>
+    <string name="iss_crew">Equipaggio</string>
+    <string name="iss_crew_value">7 persone</string>
+    <string name="iss_crew_hint">di solito</string>
+    <string name="iss_facts_credit">Dati della ISS · NASA</string>
+    <string name="land_credit">Contorni dei continenti · Natural Earth</string>
+    <string-array name="twilight_names">
+        <item>Giorno</item>
+        <item>Civile</item>
+        <item>Nautico</item>
+        <item>Astronomico</item>
+        <item>Notte</item>
+    </string-array>
+    <string-array name="twilight_remarks">
+        <item>il Sole è sopra l’orizzonte</item>
+        <item>si legge ancora all’aperto</item>
+        <item>si vedono le prime stelle</item>
+        <item>resta un filo di chiarore</item>
+        <item>buio completo</item>
+    </string-array>
+    <string-array name="twilight_legend">
+        <item>Giorno</item>
+        <item>Crep. civile</item>
+        <item>Crep. nautico</item>
+        <item>Crep. astronomico</item>
+        <item>Notte</item>
+    </string-array>
+    <string-array name="iss_parts">
+        <item>109 m</item>
+        <item>73 m</item>
+        <item>Moduli abitati</item>
+        <item>Radiatori</item>
+        <item>Pannelli</item>
+        <item>solari</item>
+    </string-array>
     <string name="planets_clear_sky">Orari stimati per cielo sereno e orizzonte libero.</string>
     <string name="visible_range">Visibile %1$s</string>
     <string name="estimated_visible_range">Visibile circa %1$s</string>

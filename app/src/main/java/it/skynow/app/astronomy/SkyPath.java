@@ -412,21 +412,6 @@ public final class SkyPath extends View {
         }
     }
 
-    public static int civilTwilightMinutes(LocalDate date, double latitude) {
-        // NOAA general solar position equations, evaluated near local solar noon.
-        double yearAngle = yearAngle(date);
-        double declination = 0.006918 - 0.399912 * Math.cos(yearAngle) + 0.070257 * Math.sin(yearAngle)
-                - 0.006758 * Math.cos(2 * yearAngle) + 0.000907 * Math.sin(2 * yearAngle)
-                - 0.002697 * Math.cos(3 * yearAngle) + 0.00148 * Math.sin(3 * yearAngle);
-        double lat = Math.toRadians(latitude);
-        double offset = Math.sin(lat) * Math.sin(declination);
-        double scale = Math.cos(lat) * Math.cos(declination);
-        double rise = Math.acos((Math.cos(Math.toRadians(90.833)) - offset) / scale);
-        double twilight = Math.acos((Math.cos(Math.toRadians(96)) - offset) / scale);
-        double duration = 4 * Math.toDegrees(twilight - rise);
-        return Double.isFinite(duration) ? (int) Math.round(duration) : -1;
-    }
-
     public static LocalTime solarNoon(LocalDate date, double longitude, ZoneId zone) {
         double angle = yearAngle(date);
         double equationOfTime = 229.18 * (0.000075 + 0.001868 * Math.cos(angle)

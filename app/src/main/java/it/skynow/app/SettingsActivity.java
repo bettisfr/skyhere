@@ -401,6 +401,8 @@ public final class SettingsActivity extends Activity {
         addCredit(links, R.string.time_zones_credit, "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/timezones/");
         addCredit(links, R.string.reverse_geocoding_credit, "https://nominatim.org/");
         addCredit(links, R.string.iss_credit, "https://www.amsat.org/keplerian-elements/");
+        addCredit(links, R.string.iss_facts_credit, "https://www.nasa.gov/international-space-station/space-station-facts-and-figures/");
+        addCredit(links, R.string.land_credit, "https://www.naturalearthdata.com/downloads/110m-physical-vectors/");
         addCredit(links, R.string.sgp4_credit, "https://github.com/aholinch/sgp4");
         addCredit(links, R.string.positions_credit, "https://www.stjarnhimlen.se/comp/ppcomp.html");
         addCredit(links, R.string.sky_events_credit, "https://github.com/cosinekitty/astronomy");

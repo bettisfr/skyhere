@@ -8,6 +8,16 @@
         <!-- Keep the system bars opaque on Android 15; the programmatic layouts do not apply window insets. -->
         <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>
     </style>
+    <color name="iss_map_sea">#35506f</color>
+    <color name="iss_map_land">#5f8f68</color>
+    <color name="iss_map_night">#66060d1c</color>
+    <color name="twilight_day">#d9b565</color>
+    <color name="twilight_civil">#8ba4cf</color>
+    <color name="twilight_nautical">#4f6ca3</color>
+    <color name="twilight_astronomical">#34497a</color>
+    <color name="twilight_night">#1a2745</color>
+    <color name="twilight_ink">#142036</color>
+    <color name="twilight_ink_inverse">#eef4ff</color>
     <color name="sky_background">#111d30</color>
     <color name="sky_card">#1c2a40</color>
     <color name="sky_card_outline">#00000000</color>

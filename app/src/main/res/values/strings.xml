@@ -364,6 +364,83 @@
     <string name="moon_recession">Moves away by</string>
     <string name="moon_recession_value">%1$s cm a year</string>
     <string name="moon_recession_hint">because of the tides</string>
+    <string name="twilight_title">Daylight and twilight</string>
+    <string name="twilight_today_title">How the light goes</string>
+    <string name="twilight_today">After sunset there is light until the Sun is 18° below the horizon; in the morning it is the other way around. Today’s times, morning and evening, are on the right.</string>
+    <string name="twilight_daylight">Daylight today</string>
+    <string name="twilight_longer">%1$s more than yesterday</string>
+    <string name="twilight_shorter">%1$s less than yesterday</string>
+    <string name="twilight_same">the same as yesterday</string>
+    <string name="twilight_dark">Full darkness tonight</string>
+    <string name="twilight_no_dark">None</string>
+    <string name="twilight_no_dark_hint">the Sun does not go low enough</string>
+    <string name="twilight_year_title">All year</string>
+    <string name="twilight_year">The hours of daylight, twilight and darkness of each day. The red dot is now; steps, where there are any, are clock changes.</string>
+    <string name="twilight_longest">Longest day</string>
+    <string name="twilight_shortest">Shortest day</string>
+    <string name="iss_name">International Space Station</string>
+    <string name="iss_open">Where it is now and what it is like</string>
+    <string name="iss_live">Position updated every 5 seconds</string>
+    <string name="iss_locating">Finding its position…</string>
+    <string name="iss_map_text">The solid line is the next orbit, the dashed one the last. The circle is the area from which the station is above the horizon.</string>
+    <string name="iss_height">Height</string>
+    <string name="iss_speed">Speed</string>
+    <string name="iss_distance">Distance from here</string>
+    <string name="iss_along_ground">along the ground</string>
+    <string name="iss_light">Light</string>
+    <string name="iss_in_sunlight">In sunlight</string>
+    <string name="iss_in_shadow">In the shadow</string>
+    <string name="iss_light_hint">it can be seen in sunlight, when it is dark here</string>
+    <string name="iss_orbit_title">How high it is</string>
+    <string name="iss_orbit_text">It flies very close to Earth. On the gray part of its orbit it is in the shadow and cannot be seen.</string>
+    <string name="iss_orbit_note">True height, station enlarged</string>
+    <string name="iss_curiosity">It is the laboratory in orbit where people have lived and worked without a break since November 2000.</string>
+    <string name="iss_mass">420 tonnes</string>
+    <string name="iss_mass_hint">roughly</string>
+    <string name="iss_volume">Living space</string>
+    <string name="iss_volume_hint">without the docked spacecraft</string>
+    <string name="iss_orbit_time">One trip around Earth</string>
+    <string name="iss_orbit_time_value">about 93 minutes</string>
+    <string name="iss_orbit_time_hint">15 or 16 sunrises a day</string>
+    <string name="iss_inclination">Tilt of the orbit</string>
+    <string name="iss_inclination_hint">it flies over no higher latitudes</string>
+    <string name="iss_built">First module</string>
+    <string name="iss_built_value">November 1998</string>
+    <string name="iss_built_hint">launched into orbit</string>
+    <string name="iss_crew">Crew</string>
+    <string name="iss_crew_value">7 people</string>
+    <string name="iss_crew_hint">usually</string>
+    <string name="iss_facts_credit">ISS facts · NASA</string>
+    <string name="land_credit">Land outlines · Natural Earth</string>
+    <string-array name="twilight_names">
+        <item>Day</item>
+        <item>Civil</item>
+        <item>Nautical</item>
+        <item>Astronomical</item>
+        <item>Night</item>
+    </string-array>
+    <string-array name="twilight_remarks">
+        <item>the Sun is above the horizon</item>
+        <item>bright enough to read outside</item>
+        <item>the first stars can be seen</item>
+        <item>a faint glow is left</item>
+        <item>full darkness</item>
+    </string-array>
+    <string-array name="twilight_legend">
+        <item>Day</item>
+        <item>Civil twilight</item>
+        <item>Nautical tw.</item>
+        <item>Astronomical tw.</item>
+        <item>Night</item>
+    </string-array>
+    <string-array name="iss_parts">
+        <item>109 m</item>
+        <item>73 m</item>
+        <item>Crew modules</item>
+        <item>Radiators</item>
+        <item>Solar</item>
+        <item>panels</item>
+    </string-array>
     <string name="planets_clear_sky">Viewing times are estimates for clear skies and an unobstructed horizon.</string>
     <string name="visible_range">Visible %1$s</string>
     <string name="estimated_visible_range">Approx. visible %1$s</string>

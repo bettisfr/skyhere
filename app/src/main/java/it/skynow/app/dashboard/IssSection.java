@@ -56,6 +56,13 @@ final class IssSection {
     private void load(LinearLayout content, double lat, double lon, String place, JSONObject data) {
         View tile = activity.getLayoutInflater().inflate(R.layout.astronomy_iss, content, false);
         content.addView(tile);
+        View station = tile.findViewById(R.id.iss_station);
+        ((TextView) station.findViewById(R.id.apsis_title)).setText(R.string.iss_name);
+        ((TextView) station.findViewById(R.id.apsis_date)).setText(R.string.iss_open);
+        station.findViewById(R.id.apsis_detail).setVisibility(View.GONE);
+        station.findViewById(R.id.apsis_arrow).setVisibility(View.VISIBLE);
+        station.setForeground(activity.getDrawable(R.drawable.sky_list_item_ripple));
+        station.setOnClickListener(v -> new IssDetails(activity, views, widgets, skyTrack).open(lat, lon, place, formats()));
         TextView status = tile.findViewById(R.id.iss_status);
         double height = data.optDouble("elevation");
         ZoneId zone = ZoneId.of(data.optString("timezone", "UTC"));

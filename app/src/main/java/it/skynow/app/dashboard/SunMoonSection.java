@@ -15,6 +15,7 @@ import it.skynow.app.astronomy.MoonPhaseView;
 import it.skynow.app.astronomy.OrbitalApsides;
 import it.skynow.app.astronomy.SkyPath;
 import it.skynow.app.astronomy.SkyPosition;
+import it.skynow.app.astronomy.Twilights;
 import it.skynow.app.ui.Formats;
 import it.skynow.app.ui.SkyViews;
 import it.skynow.app.weather.ForecastSeries;
@@ -40,6 +41,7 @@ final class SunMoonSection {
     private final ApsisDetails apsisDetails;
     private final MoonPhaseDetails phaseDetails;
     private final SunMoonDetails details;
+    private final TwilightDetails twilightDetails;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final UpcomingTimesTable upcomingTimes;
     private LinearLayout page;
@@ -61,7 +63,8 @@ final class SunMoonSection {
 
     SunMoonSection(Activity activity, SkyViews views, AstronomyWidgets widgets,
                    java.util.function.Supplier<Formats> format, java.util.function.Consumer<Boolean> openTrack,
-                   ApsisDetails apsisDetails, MoonPhaseDetails phaseDetails, SunMoonDetails details) {
+                   ApsisDetails apsisDetails, MoonPhaseDetails phaseDetails, SunMoonDetails details,
+                   TwilightDetails twilightDetails) {
         this.activity = activity;
         this.views = views;
         this.widgets = widgets;
@@ -70,6 +73,7 @@ final class SunMoonSection {
         this.apsisDetails = apsisDetails;
         this.phaseDetails = phaseDetails;
         this.details = details;
+        this.twilightDetails = twilightDetails;
         upcomingTimes = new UpcomingTimesTable(activity, views, format, main);
     }
 
@@ -240,7 +244,7 @@ final class SunMoonSection {
         boolean polar = isPolarDaylight(seconds);
         LocalDate date = selected.date();
         ZoneId zone = forecast.zone();
-        int twilight = SkyPath.civilTwilightMinutes(date, latitude);
+        Twilights twilights = new Twilights(date, zone, latitude, longitude);
         if (polar) {
             TextView status = tile.findViewById(R.id.sun_polar);
             status.setText(polarDaylightLabel(seconds));
@@ -262,8 +266,10 @@ final class SunMoonSection {
         ((TextView) tile.findViewById(R.id.sun_maximum)).setText(
                 activity.getString(R.string.sun_max_today, solarMaximumElevation(date, zone, seconds)));
         bindValue(tile.findViewById(R.id.sun_daylight), R.string.daylight_column, daylightText(seconds), Gravity.START);
-        String dawn = twilight > 0 && sunrise != null ? Formats.formatTime(sunrise.minusMinutes(twilight), formats().clockFormat()) : "—";
-        String dusk = twilight > 0 && sunset != null ? Formats.formatTime(sunset.plusMinutes(twilight), formats().clockFormat()) : "—";
+        // The end of civil twilight, as on the page that opens from here.
+        LocalTime first = TwilightDetails.local(twilights.morning[1], zone), last = TwilightDetails.local(twilights.evening[1], zone);
+        String dawn = first == null ? "—" : Formats.formatTime(first, formats().clockFormat());
+        String dusk = last == null ? "—" : Formats.formatTime(last, formats().clockFormat());
         bindValue(tile.findViewById(R.id.sun_dawn), R.string.dawn, dawn, Gravity.START);
         bindValue(tile.findViewById(R.id.sun_noon), R.string.solar_noon,
                 sunPath.solarNoonLabel(date, zone, longitude, formats().clockFormat()), Gravity.CENTER_HORIZONTAL);
@@ -271,6 +277,14 @@ final class SunMoonSection {
         if (polar) {
             tile.findViewById(R.id.sun_dawn).setVisibility(View.GONE);
             tile.findViewById(R.id.sun_dusk).setVisibility(View.GONE);
+        }
+        for (int id : new int[]{R.id.sun_daylight, R.id.sun_dawn, R.id.sun_dusk}) {
+            View cell = tile.findViewById(id);
+            TextView label = cell.findViewById(R.id.value_label);
+            label.setContentDescription(label.getText());
+            label.setText(label.getText() + " ›");
+            cell.setForeground(activity.getDrawable(R.drawable.sky_list_item_ripple));
+            cell.setOnClickListener(v -> twilightDetails.open(date, zone, latitude, longitude, sunrise, sunset, seconds, formats()));
         }
         sunCoordinates = tile.findViewById(R.id.sun_coordinates);
         setSkyCoordinates(sunCoordinates, Instant.now(), false);
