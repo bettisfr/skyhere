@@ -183,7 +183,7 @@ public final class SkyPath extends View {
         if (width <= 0 || bottom <= top) return;
         float scale = (bottom - top) / 180;
         float horizon = (top + bottom) / 2;
-        if (!moon) drawTwilightBands(canvas, left, width, top, bottom);
+        if (!moon) drawTwilightBands(canvas, left, width, horizon, bottom);
         drawAxes(canvas, left, width, top, bottom, density);
         float nowX = left + width * nowFraction;
         float nowY = horizon - nowElevation * scale;
@@ -306,7 +306,8 @@ public final class SkyPath extends View {
         canvas.restore();
     }
 
-    private void drawTwilightBands(Canvas canvas, float left, float width, float top, float bottom) {
+    /** Marks civil twilight below the horizon, where the Sun is then, fading downwards. */
+    private void drawTwilightBands(Canvas canvas, float left, float width, float horizon, float bottom) {
         float sampleWidth = width / SAMPLES;
         path.reset();
         for (int i = 0; i < SAMPLES; i++) {
@@ -321,12 +322,16 @@ public final class SkyPath extends View {
                 from = Math.max(0, Math.min(lower, upper));
                 to = Math.min(1, Math.max(lower, upper));
             }
-            if (to > from) path.addRect(left + sampleWidth * (i + from), top,
+            if (to > from) path.addRect(left + sampleWidth * (i + from), horizon,
                     left + sampleWidth * (i + to), bottom, Path.Direction.CW);
         }
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(getContext().getColor(R.color.sky_path_twilight));
+        paint.setColor(0xff000000);
+        int color = getContext().getColor(R.color.sky_path_twilight);
+        paint.setShader(new LinearGradient(0, horizon, 0, horizon + (bottom - horizon) * .6f,
+                color, faded(color, 0), Shader.TileMode.CLAMP));
         canvas.drawPath(path, paint);
+        paint.setShader(null);
     }
 
     private void drawExtremumTime(Canvas canvas, String label, float guideX, float pointY, boolean abovePoint,

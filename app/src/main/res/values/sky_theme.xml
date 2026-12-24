@@ -48,7 +48,7 @@
     <color name="sky_ground">#a9c79b</color>
     <color name="sky_path_outline">#8a96a5</color>
     <color name="sky_path_below">#5b7196</color>
-    <color name="sky_path_twilight">#2EE4A84D</color>
+    <color name="sky_path_twilight">#80E4A84D</color>
     <color name="sky_path_sun">#e0a02f</color>
     <color name="sky_path_moon">#7d93c4</color>
     <color name="sky_observing">#216441</color>
