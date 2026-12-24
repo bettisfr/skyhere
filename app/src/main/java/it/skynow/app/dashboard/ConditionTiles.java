@@ -15,28 +15,28 @@ import it.skynow.app.weather.views.HumidityGauge;
 import it.skynow.app.weather.views.PressureGauge;
 import it.skynow.app.weather.views.UvGauge;
 import it.skynow.app.weather.views.WindIndicator;
-import java.util.function.IntConsumer;
+import java.util.function.Consumer;
 
 /** The grid of condition tiles on the Weather tab: wind, humidity, UV, pressure, visibility and freezing level. */
 final class ConditionTiles {
+    enum Condition { WIND, HUMIDITY, UV, PRESSURE, VISIBILITY, FREEZING }
+
     private final Activity activity;
     private final SkyViews views;
     private final Formats formats;
     private final LinearLayout page;
-    private final IntConsumer openHourlyDetails;
 
-    /** Tiles go at the end of {@code page}; {@code openHourlyDetails} gets the id of a chart's button. */
-    ConditionTiles(Activity activity, SkyViews views, Formats formats, LinearLayout page, IntConsumer openHourlyDetails) {
+    /** Tiles go at the end of {@code page}. */
+    ConditionTiles(Activity activity, SkyViews views, Formats formats, LinearLayout page) {
         this.activity = activity;
         this.views = views;
         this.formats = formats;
         this.page = page;
-        this.openHourlyDetails = openHourlyDetails;
     }
 
-    /** Adds the present conditions; tapping one opens its hourly chart. */
+    /** Adds the present conditions; tapping one opens the page about it. */
     void addCurrent(double wind, double direction, double humidity, double dewPoint, double uv, double pressure,
-                    double visibility, double freezingLevel, double elevation) {
+                    double visibility, double freezingLevel, double elevation, Consumer<Condition> open) {
         String pressureValue = formats.pressureReading(pressure);
         android.text.SpannableString pressureWithUnit = new android.text.SpannableString(
                 // A plain space lets the unit move whole to the next line with large text, instead of splitting "hPa".
@@ -68,13 +68,12 @@ final class ConditionTiles {
         LinearLayout windTile = windTile(activity.getString(R.string.wind), wind, direction);
         LinearLayout humidityTile = humidityTile(activity.getString(R.string.humidity), humidity, dewPoint);
         LinearLayout uvTile = uvTile(activity.getString(R.string.uv_index), uv);
-        linkHourlyDetails(windTile, R.id.details_wind);
-        linkHourlyDetails(humidityTile, R.id.details_humidity);
-        linkHourlyDetails(uvTile, R.id.details_uv);
-        linkHourlyDetails(pressureTile, R.id.details_pressure);
-        linkHourlyDetails(visibilityTile.root, R.id.details_visibility);
-        linkHourlyDetails(freezingTile.root, R.id.details_freezing);
-        addMetricGrid(windTile, humidityTile, uvTile, pressureTile, visibilityTile.root, freezingTile.root);
+        View[] tiles = {windTile, humidityTile, uvTile, pressureTile, visibilityTile.root, freezingTile.root};
+        for (int i = 0; i < tiles.length; i++) {
+            Condition condition = Condition.values()[i];
+            tiles[i].setOnClickListener(v -> open.accept(condition));
+        }
+        addMetricGrid(tiles);
     }
 
     /** Adds a forecast day's conditions, with {@code sunTimes} as the last tile. */
@@ -84,13 +83,18 @@ final class ConditionTiles {
                 uvTile(activity.getString(R.string.max_uv), uv), sunTimes);
     }
 
-    private void linkHourlyDetails(View tile, int buttonId) {
-        tile.setOnClickListener(v -> openHourlyDetails.accept(buttonId));
+    static int uvLabel(double index) {
+        long rounded = Math.round(index);
+        if (rounded >= 11) return R.string.uv_extreme;
+        if (rounded >= 8) return R.string.uv_very_high;
+        if (rounded >= 6) return R.string.uv_high;
+        if (rounded >= 3) return R.string.uv_moderate;
+        return R.string.uv_low;
     }
 
-    private static int visibilityLabel(double metres) {
+    static int visibilityLabel(double metres) {
         if (metres < 1000) return R.string.weather_visibility_very_poor;
-        if (metres < 4000) return R.string.weather_visibility_poor;
+        if (metres < 5000) return R.string.weather_visibility_poor;
         if (metres < 10000) return R.string.weather_visibility_moderate;
         if (metres < 20000) return R.string.weather_visibility_good;
         if (metres <= 40000) return R.string.weather_visibility_very_good;
@@ -143,15 +147,7 @@ final class ConditionTiles {
     }
 
     private LinearLayout uvTile(String title, double index) {
-        String level = null;
-        if (Double.isFinite(index)) {
-            int rounded = (int) Math.round(index);
-            if (rounded >= 11) level = activity.getString(R.string.uv_extreme);
-            else if (rounded >= 8) level = activity.getString(R.string.uv_very_high);
-            else if (rounded >= 6) level = activity.getString(R.string.uv_high);
-            else if (rounded >= 3) level = activity.getString(R.string.uv_moderate);
-            else level = activity.getString(R.string.uv_low);
-        }
+        String level = Double.isFinite(index) ? activity.getString(uvLabel(index)) : null;
         return gaugeTile(title, formats.number(index, "%.1f"), level, new UvGauge(activity, index), 38);
     }
 

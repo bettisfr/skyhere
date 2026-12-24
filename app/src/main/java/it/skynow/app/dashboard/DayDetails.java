@@ -93,7 +93,7 @@ final class DayDetails {
         sections.hourlyForecast(start, end, day == 0);
         sections.title(activity.getString(R.string.daily_conditions));
         // The day's average wind, like the humidity beside it; the hourly details show the highest.
-        new ConditionTiles(activity, views, formats(), page, sections::openHourlyDetails).addDaily(
+        new ConditionTiles(activity, views, formats(), page).addDaily(
                 DailyWeather.hourlySummary(hourly, "wind_speed_10m", date, false),
                 forecast.day(day).windDirection(), forecast.day(day).humidity(), forecast.day(day).uv(),
                 dailySunTimes(daily, day));

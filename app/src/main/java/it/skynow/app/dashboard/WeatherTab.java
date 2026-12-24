@@ -60,12 +60,14 @@ public final class WeatherTab {
     private double longitude;
 
     private final WeatherWarnings warnings;
+    private final ConditionDetails details;
 
     public WeatherTab(Activity activity, SkyViews views, Host host) {
         this.activity = activity;
         this.views = views;
         this.host = host;
         warnings = new WeatherWarnings(activity, views, host);
+        details = new ConditionDetails(activity, views, host::formats);
     }
 
     private Formats formats() {
@@ -94,9 +96,10 @@ public final class WeatherTab {
         JSONObject hourly = forecast.hourly();
         JSONObject daily = forecast.daily();
         int todayHour = sections.todayHour();
+        ForecastData shown = forecast;
         double rainRemaining = DailyWeather.remainingMaximum(hourly, "precipitation_probability", todayHour,
                 at(daily, "time", 0));
-        ConditionTiles tiles = new ConditionTiles(activity, views, formats(), page, sections::openHourlyDetails);
+        ConditionTiles tiles = new ConditionTiles(activity, views, formats(), page);
         String locationNotice = host.locationNotice();
         if (locationNotice != null) page.addView(views.styled(R.style.SkyText_Caption_Muted, locationNotice));
         Instant cachedForecastAt = host.cachedForecastAt();
@@ -145,7 +148,8 @@ public final class WeatherTab {
                 current.optDouble("relative_humidity_2m"), value(hourly, "dew_point_2m", todayHour),
                 value(hourly, "uv_index", todayHour),
                 current.optDouble("surface_pressure"), current.optDouble("visibility"),
-                current.optDouble("freezing_level_height"), forecast.elevation());
+                current.optDouble("freezing_level_height"), forecast.elevation(),
+                tile -> details.open(tile, shown, todayHour));
         airQuality();
         sections.hourlyDetails(0, todayHour, todayHour + 24, true);
     }
@@ -263,7 +267,7 @@ public final class WeatherTab {
     }
 
     private void airQuality() {
-        new AirQualityCard(activity, views, formats(), () -> host.openMap(RadarActivity.Layer.AIR_QUALITY))
+        new AirQualityCard(activity, views, formats(), () -> host.openMap(RadarActivity.Layer.AIR_QUALITY), details::openAirQuality)
                 .attach(page, latitude, longitude);
     }
 }

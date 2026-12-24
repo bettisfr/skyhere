@@ -9,7 +9,7 @@ import it.skynow.app.astronomy.PlanetFacts;
 import it.skynow.app.ui.Formats;
 import it.skynow.app.ui.SkyViews;
 
-/** The boxes with a title, a reading and a remark on the pages of the Sun, the Moon and the planets. */
+/** The boxes with a title, a reading and a remark on the pages of the sky and of the weather conditions. */
 final class FactBoxes {
     static final int PERSON_KG = 70;
 
@@ -44,6 +44,10 @@ final class FactBoxes {
     }
 
     View fact(int title, String reading, String detail) {
+        return fact(activity.getString(title), reading, detail);
+    }
+
+    View fact(String title, String reading, String detail) {
         View box = activity.getLayoutInflater().inflate(R.layout.astronomy_apsis, null);
         ((TextView) box.findViewById(R.id.apsis_title)).setText(title);
         ((TextView) box.findViewById(R.id.apsis_date)).setText(reading);

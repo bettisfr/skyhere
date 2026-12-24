@@ -28,21 +28,36 @@ public enum AirQualityBand {
         return EXTREME;
     }
 
-    // Open-Meteo's European AQI bands for hourly concentrations in µg/m³.
     public static AirQualityBand forConcentration(String pollutant, double value) {
-        if (!Double.isFinite(value) || value < 0) return null;
-        int[] thresholds;
-        switch (pollutant) {
-            case "pm2_5": thresholds = new int[]{5, 15, 50, 90, 140}; break;
-            case "pm10": thresholds = new int[]{15, 45, 120, 195, 270}; break;
-            case "ozone": thresholds = new int[]{60, 100, 120, 160, 180}; break;
-            case "nitrogen_dioxide": thresholds = new int[]{10, 25, 60, 100, 150}; break;
-            case "sulphur_dioxide": thresholds = new int[]{20, 40, 125, 190, 275}; break;
-            default: return null;
-        }
-        for (int i = 0; i < thresholds.length; i++) {
-            if (value <= thresholds[i]) return BANDS[i];
+        double index = indexOf(pollutant, value);
+        if (!Double.isFinite(index)) return null;
+        for (AirQualityBand band : BANDS) {
+            if (index <= band.upper) return band;
         }
         return EXTREME;
+    }
+
+    /** The European AQI of one pollutant from its hourly concentration in µg/m³; NaN when unknown. */
+    public static double indexOf(String pollutant, double value) {
+        int[] thresholds = thresholds(pollutant);
+        if (thresholds == null || !Double.isFinite(value) || value < 0) return Double.NaN;
+        double lower = 0;
+        for (int i = 0; i < thresholds.length; i++) {
+            if (value <= thresholds[i]) return 20 * (i + (value - lower) / (thresholds[i] - lower));
+            lower = thresholds[i];
+        }
+        return 100 * value / lower;
+    }
+
+    // Open-Meteo's European AQI bands for hourly concentrations in µg/m³.
+    private static int[] thresholds(String pollutant) {
+        return switch (pollutant) {
+            case "pm2_5" -> new int[]{5, 15, 50, 90, 140};
+            case "pm10" -> new int[]{15, 45, 120, 195, 270};
+            case "ozone" -> new int[]{60, 100, 120, 160, 180};
+            case "nitrogen_dioxide" -> new int[]{10, 25, 60, 100, 150};
+            case "sulphur_dioxide" -> new int[]{20, 40, 125, 190, 275};
+            default -> null;
+        };
     }
 }

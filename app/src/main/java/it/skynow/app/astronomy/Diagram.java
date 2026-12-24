@@ -3,8 +3,10 @@ package it.skynow.app.astronomy;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.DashPathEffect;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.Shader;
 import android.view.View;
 import it.skynow.app.R;
 
@@ -51,6 +53,29 @@ public abstract class Diagram extends View {
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(weight);
         paint.setColor(color);
+    }
+
+    /** Fills with a gradient until the paint's shader is removed. */
+    protected void gradient(float fromX, float fromY, float toX, float toY, int... colors) {
+        fill(0xff000000);
+        paint.setShader(new LinearGradient(fromX, fromY, toX, toY, colors, null, Shader.TileMode.CLAMP));
+    }
+
+    /** The colours of an array resource. */
+    protected int[] colors(int id) {
+        android.content.res.TypedArray array = getResources().obtainTypedArray(id);
+        int[] colors = new int[array.length()];
+        for (int i = 0; i < colors.length; i++) colors[i] = array.getColor(i, 0);
+        array.recycle();
+        return colors;
+    }
+
+    protected float measure(String text, float size, boolean bold) {
+        paint.setTextSize(size);
+        paint.setFakeBoldText(bold);
+        float width = paint.measureText(text);
+        paint.setFakeBoldText(false);
+        return width;
     }
 
     protected void line(Canvas canvas, float fromX, float fromY, float toX, float toY, float weight, int color) {

@@ -17,6 +17,7 @@ import it.skynow.app.weather.AirQualityBand;
 import it.skynow.app.weather.OpenMeteo;
 import it.skynow.app.weather.views.AqiGauge;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 import org.json.JSONObject;
 
 final class AirQualityCard {
@@ -25,12 +26,15 @@ final class AirQualityCard {
     private final SkyViews views;
     private final Formats formats;
     private final Runnable openMap;
+    /** Gets the present index and concentrations. */
+    private final Consumer<JSONObject> openDetails;
 
-    AirQualityCard(Activity activity, SkyViews views, Formats formats, Runnable openMap) {
+    AirQualityCard(Activity activity, SkyViews views, Formats formats, Runnable openMap, Consumer<JSONObject> openDetails) {
         this.activity = activity;
         this.views = views;
         this.formats = formats;
         this.openMap = openMap;
+        this.openDetails = openDetails;
     }
 
     void attach(LinearLayout page, double latitude, double longitude) {
@@ -81,6 +85,7 @@ final class AirQualityCard {
             content.setContentDescription(activity.getString(R.string.air_quality_index, index, activity.getString(band.label)));
             addAirQualityPollutants(pollutants, result);
             pollutants.setVisibility(View.VISIBLE);
+            tile.setOnClickListener(v -> openDetails.accept(result));
         }));
     }
 

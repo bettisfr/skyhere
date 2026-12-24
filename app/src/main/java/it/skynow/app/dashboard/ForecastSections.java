@@ -26,7 +26,6 @@ final class ForecastSections {
     private final WeatherTab.Host host;
     private final LinearLayout page;
     private final ForecastData forecast;
-    private View hourlyDetails;
 
     ForecastSections(Activity activity, SkyViews views, WeatherTab.Host host, LinearLayout page, ForecastData forecast) {
         this.activity = activity;
@@ -136,21 +135,9 @@ final class ForecastSections {
     void hourlyDetails(int index, int start, int end, boolean now) {
         addWeatherMaps();
         title(activity.getString(R.string.hourly_details));
-        hourlyDetails = new HourlyDetails(activity, views, formats())
+        View details = new HourlyDetails(activity, views, formats())
                 .create(page, forecast.hourly(), forecast.daily(), index, start, end, now, forecast.elevation());
-        page.addView(hourlyDetails);
-    }
-
-    /** Shows the chart of button {@code buttonId} of the hourly details and scrolls to it. */
-    void openHourlyDetails(int buttonId) {
-        View box = hourlyDetails;
-        if (box == null || !box.isAttachedToWindow()) return;
-        box.findViewById(buttonId).performClick();
-        box.post(() -> {
-            if (!box.isAttachedToWindow()) return;
-            android.graphics.Rect target = new android.graphics.Rect(0, 0, box.getWidth(), box.getHeight());
-            box.requestRectangleOnScreen(target, false);
-        });
+        page.addView(details);
     }
 
     private void addWeatherMaps() {
