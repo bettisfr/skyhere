@@ -111,4 +111,15 @@ public final class HorizonsDistance {
         }
         return km[km.length - 1];
     }
+
+    /**
+     * Change of the distance in km per hour, positive when moving away; NaN outside the table.
+     * Measured across {@code time}, so that the sign turns at the nearest and farthest points and not before;
+     * in the last half hour of the table, over the hour before.
+     */
+    public double kmPerHour(Instant time) {
+        Instant end = time.plusSeconds(1800);
+        if (!covers(end)) end = time;
+        return kmAt(end) - kmAt(end.minusSeconds(3600));
+    }
 }

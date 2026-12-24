@@ -39,6 +39,16 @@ public class HorizonsDistanceTest {
         assertEquals(356_650, km, 2);
     }
 
+    @Test public void trendTurnsAtPerigeeAndNotBefore() throws Exception {
+        // Horizons puts the smallest apparent distance at about 08:38 UTC.
+        HorizonsDistance table = fixture();
+        assertTrue(table.kmPerHour(Instant.parse("2026-12-24T08:10:00Z")) < 0);
+        assertTrue(table.kmPerHour(Instant.parse("2026-12-24T08:35:00Z")) < 0);
+        assertTrue(table.kmPerHour(Instant.parse("2026-12-24T08:41:00Z")) > 0);
+        assertTrue(table.kmPerHour(Instant.parse("2026-12-24T09:50:00Z")) > 0);
+        assertTrue(Double.isNaN(table.kmPerHour(Instant.parse("2026-12-24T10:01:00Z"))));
+    }
+
     @Test public void sunDistanceMatchesThePerihelionTable() throws Exception {
         // The DE440 apsides table lists perihelion at 2027-01-03 02:32:43 UTC, 147,104,592 km.
         HorizonsDistance sun = fixture("/horizons-sun-range.json");

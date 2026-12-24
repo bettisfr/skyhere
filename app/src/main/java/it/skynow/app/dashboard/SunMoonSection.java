@@ -434,12 +434,8 @@ final class SunMoonSection {
                 return;
             }
             value.setText(String.format(formats().appLocale(), "%,d km", Math.round(km)));
-            // Whether the body is moving away (green, up) or coming closer (red, down), from the distance an
-            // hour later, or an hour earlier at the end of the table.
-            Instant later = now.plusSeconds(3600);
-            Instant earlier = now.minusSeconds(3600);
-            double change = table.covers(later) ? table.kmAt(later) - km
-                    : table.covers(earlier) ? km - table.kmAt(earlier) : Double.NaN;
+            // Whether the body is moving away (green, up) or coming closer (red, down).
+            double change = table.kmPerHour(now);
             boolean known = Double.isFinite(change) && change != 0;
             if (!known) {
                 trend.setText("—");
