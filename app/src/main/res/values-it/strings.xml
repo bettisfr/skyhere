@@ -608,6 +608,7 @@
     <string name="moon_first_quarter">Primo quarto</string>
     <string name="moon_waxing_gibbous">Gibbosa crescente</string>
     <string name="moon_full">Luna piena</string>
+    <string name="supermoon">Superluna</string>
     <string name="moon_waning_gibbous">Gibbosa calante</string>
     <string name="moon_last_quarter">Ultimo quarto</string>
     <string name="moon_waning_crescent">Falce calante</string>

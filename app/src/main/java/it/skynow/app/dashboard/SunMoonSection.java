@@ -15,7 +15,9 @@ import it.skynow.app.astronomy.MoonPhaseView;
 import it.skynow.app.astronomy.OrbitalApsides;
 import it.skynow.app.astronomy.SkyPath;
 import it.skynow.app.astronomy.SkyPosition;
+import it.skynow.app.astronomy.Supermoon;
 import it.skynow.app.astronomy.Twilights;
+import it.skynow.app.ui.SignalColors;
 import it.skynow.app.ui.Formats;
 import it.skynow.app.ui.SkyViews;
 import it.skynow.app.weather.ForecastSeries;
@@ -349,6 +351,11 @@ final class SunMoonSection {
         } else {
             illuminated.setVisibility(View.GONE);
             phaseName.setText(R.string.phase_unavailable);
+        }
+        if (Supermoon.isShownOn(date, zone)) {
+            View badge = tile.findViewById(R.id.moon_supermoon);
+            badge.setBackground(views.background(SignalColors.tint(activity.getColor(R.color.sky_accent)), 8));
+            badge.setVisibility(View.VISIBLE);
         }
         moonCoordinates = tile.findViewById(R.id.moon_coordinates);
         setSkyCoordinates(moonCoordinates, Instant.now(), true);

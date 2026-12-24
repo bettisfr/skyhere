@@ -610,6 +610,7 @@
     <string name="moon_first_quarter">First quarter</string>
     <string name="moon_waxing_gibbous">Waxing gibbous</string>
     <string name="moon_full">Full moon</string>
+    <string name="supermoon">Supermoon</string>
     <string name="moon_waning_gibbous">Waning gibbous</string>
     <string name="moon_last_quarter">Last quarter</string>
     <string name="moon_waning_crescent">Waning crescent</string>

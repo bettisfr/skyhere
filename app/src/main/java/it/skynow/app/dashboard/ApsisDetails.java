@@ -5,7 +5,9 @@ import it.skynow.app.R;
 import it.skynow.app.astronomy.ApsisDiagram;
 import it.skynow.app.astronomy.LunarPhases;
 import it.skynow.app.astronomy.OrbitalApsides;
+import it.skynow.app.astronomy.Supermoon;
 import it.skynow.app.ui.Formats;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -47,15 +49,23 @@ final class ApsisDetails {
                     new String[]{apparentSize(diameter / nearest.distanceKm), apparentSize(diameter / farthest.distanceKm)},
                     activity.getString(R.string.apsis_size_note, difference));
             String text = activity.getString(moon ? R.string.apsis_size_moon : R.string.apsis_size_sun, difference);
-            if (moon) text += fullMoon(local.toLocalDate(), near, zone, formats);
+            if (moon) text += fullMoon(event.time, near, zone, formats);
             pages.addDrawing(panel, activity.getString(R.string.apsis_size_title), text, size, size.height());
         });
     }
 
-    /** Names the full moon that falls within a day of the event, if any. */
-    private String fullMoon(LocalDate date, boolean near, ZoneId zone, Formats formats) {
-        LocalDate full = LunarPhases.nextDate(date.minusDays(1), zone, true);
-        if (Math.abs(ChronoUnit.DAYS.between(date, full)) > 1) return "";
+    /** Names the supermoon of a perigee, or the full moon that falls within a day of an apogee, if any. */
+    private String fullMoon(Instant time, boolean near, ZoneId zone, Formats formats) {
+        LocalDate full;
+        if (near) {
+            Instant supermoon = Supermoon.near(time);
+            if (supermoon == null) return "";
+            full = supermoon.atZone(zone).toLocalDate();
+        } else {
+            LocalDate date = time.atZone(zone).toLocalDate();
+            full = LunarPhases.nextDate(date.minusDays(1), zone, true);
+            if (Math.abs(ChronoUnit.DAYS.between(date, full)) > 1) return "";
+        }
         return " " + activity.getString(near ? R.string.apsis_full_near : R.string.apsis_full_far,
                 full.format(formats.shortDate(false)));
     }
