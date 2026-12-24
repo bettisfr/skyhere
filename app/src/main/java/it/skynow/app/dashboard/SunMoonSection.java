@@ -354,7 +354,7 @@ final class SunMoonSection {
         }
         if (Supermoon.isShownOn(date, zone)) {
             View badge = tile.findViewById(R.id.moon_supermoon);
-            badge.setBackground(views.background(SignalColors.tint(activity.getColor(R.color.sky_accent)), 8));
+            badge.setBackground(views.background(SignalColors.tint(activity.getColor(R.color.signal_green)), 8));
             badge.setVisibility(View.VISIBLE);
         }
         moonCoordinates = tile.findViewById(R.id.moon_coordinates);

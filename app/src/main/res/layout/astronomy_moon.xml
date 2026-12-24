@@ -66,12 +66,11 @@
         <!-- On the day of a supermoon and the next. -->
         <TextView
             android:id="@+id/moon_supermoon"
-            style="@style/SkyText.Badge"
+            style="@style/SkyText.Badge.Observing"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:text="@string/supermoon"
-            android:textColor="@color/sky_accent"
             android:visibility="gone" />
     </LinearLayout>
 
