@@ -1015,7 +1015,7 @@
     <string name="event_occultation_meaning">Cos’è un’occultazione?</string>
     <string name="event_occultation_explanation">La Luna passa davanti a un pianeta o a una stella, nascondendoli alla vista fino alla loro ricomparsa dall’altro lato del disco lunare.</string>
     <string name="event_opposition_meaning">Cos’è l’opposizione?</string>
-    <string name="event_opposition_explanation">La Terra si trova approssimativamente tra il Sole e un pianeta esterno. Il pianeta appare dalla parte opposta al Sole nel cielo ed è visibile per tutta la notte.</string>
+    <string name="event_opposition_explanation">La Terra si trova approssimativamente tra il Sole e un pianeta esterno. Il pianeta appare dalla parte opposta al Sole nel cielo ed è visibile per tutta la notte. In quei giorni è anche più vicino e raggiunge la massima luminosità.</string>
     <string name="event_elongation_meaning">Cos’è la massima elongazione?</string>
     <string name="event_elongation_explanation">Mercurio o Venere raggiunge la massima distanza angolare apparente dal Sole. È un periodo favorevole per osservarlo all’alba o al tramonto.</string>
     <string name="event_brightness_meaning">Cos’è la massima luminosità?</string>

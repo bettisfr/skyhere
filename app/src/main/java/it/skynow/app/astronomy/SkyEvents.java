@@ -45,8 +45,6 @@ public final class SkyEvents {
     private static final Body[] PLANETS = {Body.Mercury, Body.Venus, Body.Mars, Body.Jupiter, Body.Saturn};
     private static final Body[] OUTER_PLANETS = {Body.Mars, Body.Jupiter, Body.Saturn, Body.Uranus, Body.Neptune};
     private static final Body[] INNER_PLANETS = {Body.Mercury, Body.Venus};
-    private static final Body[] ALL_PLANETS = {Body.Mercury, Body.Venus, Body.Mars, Body.Jupiter, Body.Saturn,
-            Body.Uranus, Body.Neptune};
 
     private static final String[] OCCULTED = {"Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune",
             "Aldebaran", "Regulus", "Spica", "Antares"};
@@ -381,9 +379,12 @@ public final class SkyEvents {
         }
     }
 
-    /** A local minimum of apparent magnitude is a maximum of apparent brightness. */
+    /**
+     * A local minimum of apparent magnitude is a maximum of apparent brightness. Only for the inner planets:
+     * the outer ones are brightest at opposition, within two days and a hundredth of a magnitude.
+     */
     private void brightnessPeaks() {
-        for (Body planet : ALL_PLANETS) {
+        for (Body planet : INNER_PLANETS) {
             double previous = magnitude(planet, first - DAY);
             double current = magnitude(planet, first);
             for (long day = first; day <= last(); day += DAY) {

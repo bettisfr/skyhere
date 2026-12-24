@@ -71,13 +71,8 @@ public class SkyEventsTest {
     }
 
     @Test public void brightnessPeaksMatchTheVisiblePlanetaryMaxima() {
-        near("2027-02-10T21:00:49Z", find(SkyEvents.Kind.BRIGHTNESS, "Jupiter").exact(), 1);
-        near("2027-02-19T16:23:42Z", find(SkyEvents.Kind.BRIGHTNESS, "Mars").exact(), 1);
-        assertEquals(-2.56, find(SkyEvents.Kind.BRIGHTNESS, "Jupiter").value(), .01);
-        assertTrue(events().stream().noneMatch(e -> e.kind() == SkyEvents.Kind.BRIGHTNESS
-                && e.subject().equals("Venus")));
-        assertTrue(events().stream().noneMatch(e -> e.kind() == SkyEvents.Kind.BRIGHTNESS
-                && e.subject().equals("Mercury")));
+        // The outer planets are left to their oppositions; Venus and Mercury have no visible peak in this year.
+        assertTrue(events().stream().noneMatch(e -> e.kind() == SkyEvents.Kind.BRIGHTNESS));
         // Geocentric apparent magnitude from JPL Horizons, 2027-11-11 00:00 UTC.
         assertEquals(-.786, SkyEvents.apparentMagnitude(io.github.cosinekitty.astronomy.Body.Mercury,
                 new io.github.cosinekitty.astronomy.Time(2027, 11, 11, 0, 0, 0)), .005);

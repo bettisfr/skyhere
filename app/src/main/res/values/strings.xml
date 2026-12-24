@@ -1021,7 +1021,7 @@
     <string name="event_occultation_meaning">What is an occultation?</string>
     <string name="event_occultation_explanation">The Moon passes in front of a planet or star, hiding it from view until it reappears on the other side of the lunar disk.</string>
     <string name="event_opposition_meaning">What is opposition?</string>
-    <string name="event_opposition_explanation">Earth is approximately between the Sun and an outer planet. The planet appears opposite the Sun in the sky and is visible throughout the night.</string>
+    <string name="event_opposition_explanation">Earth is approximately between the Sun and an outer planet. The planet appears opposite the Sun in the sky and is visible throughout the night. Around that date it is also closest and at its brightest.</string>
     <string name="event_elongation_meaning">What is greatest elongation?</string>
     <string name="event_elongation_explanation">Mercury or Venus reaches its greatest apparent angular distance from the Sun. This is a favourable period to observe it around sunrise or sunset.</string>
     <string name="event_brightness_meaning">What is peak brightness?</string>
