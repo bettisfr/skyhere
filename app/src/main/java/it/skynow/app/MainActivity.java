@@ -147,6 +147,8 @@ public final class MainActivity extends Activity {
         appliedLanguage = SkyLanguage.preference(this);
         readDisplayPreferences(prefs);
         if (location.restore(state)) {
+            // Without it the sky tracks cannot show where the phone points.
+            astronomy.setMagneticDeclination(location.phoneDeclination());
             dashboardTab = DashboardTab.values()[state.getInt("dashboardTab", 0)];
             int[] offsets = state.getIntArray("dashboardOffsets");
             if (offsets != null && offsets.length == dashboardOffsets.length) {
