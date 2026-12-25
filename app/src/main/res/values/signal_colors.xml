@@ -13,11 +13,7 @@
 
     <color name="solar_event_disk">#E9A946</color>
     <color name="solar_event_shadow">#293A58</color>
-    <color name="lunar_eclipse_disk">#ECDFD7</color>
-    <color name="lunar_eclipse_penumbra">#A18D88</color>
-    <color name="lunar_eclipse_umbra">#A85539</color>
     <color name="moon_phase_shadow">#27354E</color>
-    <color name="moon_phase_light">#FFE6A5</color>
     <color name="beaufort_force_0">#FFFFFF</color>
     <color name="beaufort_force_1">#AEF1F9</color>
     <color name="beaufort_force_2">#96F7DC</color>

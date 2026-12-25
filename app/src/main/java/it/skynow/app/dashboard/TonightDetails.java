@@ -23,10 +23,14 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.function.Supplier;
 
-/** The page of the night: everything in sight on one chart of the sky, then what it is and what comes later. */
+/**
+ * The page of the night: everything in sight on one chart of the sky, then what it is and what comes later.
+ * By day that is the Sun, with the Moon when it is up.
+ */
 final class TonightDetails {
     /** The pages of the single objects. */
     interface Open {
+        void sun();
         void moon();
         void planet(String name, Planets.Body body);
         void pass(IssPasses.Pass pass);
@@ -74,7 +78,7 @@ final class TonightDetails {
         objects = NightObject.of(tonight, moon);
         String dark = tonight.dark == null ? activity.getString(R.string.tonight_never_dark)
                 : activity.getString(R.string.tonight_dark, clock(tonight.dark.start()), clock(tonight.dark.end()));
-        pages.showSkyTrack(activity.getString(R.string.tonight_title), place + " · " + dark, Double.NaN, 0, panel -> {
+        pages.showSkyTrack(activity.getString(R.string.tonight_page_title), place + " · " + dark, Double.NaN, 0, panel -> {
             moment = views.styled(R.style.SkyText_Caption_Accent, "");
             panel.addView(moment);
             String[] compass = {widgets.compassDirection(0), widgets.compassDirection(90), widgets.compassDirection(180),
@@ -99,10 +103,10 @@ final class TonightDetails {
     }
 
     private void fill(Instant now) {
-        long second = tonight.shownAt(now);
-        boolean later = second > now.getEpochSecond() + 60;
-        moment.setText(activity.getString(!later ? R.string.tonight_page_now
-                : tonight.dark == null ? R.string.tonight_page_darkest : R.string.tonight_page_dusk, clock(second)));
+        long second = now.getEpochSecond();
+        boolean night = tonight.starsOut(second);
+        moment.setText(activity.getString(R.string.tonight_page_now,
+                now.atZone(zone).format(format.get().clockFormat())));
 
         List<NightObject> visible = new ArrayList<>(), next = new ArrayList<>(), charted = new ArrayList<>();
         boolean moonlight = false;
@@ -112,7 +116,7 @@ final class TonightDetails {
                 visible.add(object);
                 // The two faint planets would only crowd the chart.
                 if (object.nakedEye()) charted.add(object);
-                moonlight |= object.planet == null && tonight.brightMoon();
+                moonlight |= object.isMoon() && tonight.brightMoon();
             } else if (object.next() != null) next.add(object);
         }
         visible.sort(Comparator.comparingDouble(object -> brightness(object, second)));
@@ -124,12 +128,12 @@ final class TonightDetails {
             break;
         }
         sky.show(second, charted, pass != null && pass.rise.time - second < PASS_SOON ? pass : null,
-                moonlight || tonight.bright(second));
+                moonlight || tonight.bright(second), night);
 
         list.removeAllViews();
         views.addSpaced(list, views.styled(R.style.SkyText_Caption_Muted, activity.getString(R.string.tonight_page_lines)), 14);
-        heading(activity.getString(later ? R.string.tonight_page_visible_then : R.string.tonight_page_visible_now));
-        for (NightObject object : visible) addVisible(object, later);
+        heading(activity.getString(R.string.tonight_page_visible_now));
+        for (NightObject object : visible) addVisible(object);
         if (visible.isEmpty()) {
             list.addView(views.styled(R.style.SkyText_Body_Muted, activity.getString(R.string.tonight_page_nothing)));
         }
@@ -137,37 +141,43 @@ final class TonightDetails {
             gap();
             heading(activity.getString(R.string.tonight_page_later));
         }
-        if (pass != null) addPass(pass);
         for (NightObject object : next) {
+            if (pass != null && pass.rise.time < object.next().start()) {
+                addPass(pass);
+                pass = null;
+            }
             SkyTrajectory.Point rising = object.position(object.next().start());
             addObject(object, activity.getString(R.string.tonight_page_from, clock(rising.time),
                     widgets.compassDirection(rising.azimuth)), true);
         }
+        if (pass != null) addPass(pass);
+        if (!night) return;
         addStars(second);
         addDeepSky(second, moonlight);
     }
 
     private double brightness(NightObject object, long second) {
-        return object.planet == null ? -10
+        return object.isSun() ? -27 : object.isMoon() ? -10
                 : Planets.at(object.planet, Instant.ofEpochSecond(second), latitude, longitude).magnitude;
     }
 
-    private void addVisible(NightObject object, boolean later) {
+    private void addVisible(NightObject object) {
         String until = object.current().end() >= tonight.night.end() - 60 ? activity.getString(R.string.tonight_page_until_dawn)
                 : activity.getString(R.string.tonight_page_until, clock(object.current().end()));
         SkyTrajectory.Point highest = object.climbsTo();
         addObject(object, position(object.now()) + " · " + until + "\n" + (highest == null
                 ? activity.getString(R.string.tonight_page_sinking)
-                : activity.getString(R.string.tonight_page_highest, clock(highest.time), Math.round(highest.elevation))), later);
+                : activity.getString(R.string.tonight_page_highest, clock(highest.time), Math.round(highest.elevation))), false);
     }
 
     private void addObject(NightObject object, String detail, boolean later) {
-        boolean moon = object.planet == null;
-        String name = activity.getString(moon ? R.string.moon : PlanetsSection.NAMES[object.planet.ordinal()]);
+        boolean moon = object.isMoon();
+        String name = activity.getString(object.isSun() ? R.string.sun : moon ? R.string.moon : PlanetsSection.NAMES[object.planet.ordinal()]);
         View row = row(object.body, moon ? name + " · " + Math.round(100 * tonight.moonLit) + "%" : name, detail,
-                activity.getString(object.nakedEye() ? R.string.tonight_page_naked_eye : R.string.tonight_page_binoculars));
+                object.isSun() ? "" : activity.getString(object.nakedEye() ? R.string.tonight_page_naked_eye : R.string.tonight_page_binoculars));
         // The Moon's own chart exists only while it is up.
-        if (!moon) opens(row, () -> open.planet(name, object.planet));
+        if (object.isSun()) opens(row, open::sun);
+        else if (!moon) opens(row, () -> open.planet(name, object.planet));
         else if (!later) opens(row, open::moon);
     }
 

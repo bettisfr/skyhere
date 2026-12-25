@@ -20,8 +20,12 @@ function polynomial(coefficients, hour) {
     return coefficients.reduceRight((value, coefficient) => value * hour + coefficient, 0);
 }
 
+// Seconds between uniform time and UTC, instead of NASA's prediction in the elements.
+// Must be the same as SolarEclipses.DELTA_T.
+const deltaT = 69;
+
 function solarSamples(elements, stepMinutes) {
-    const [, , , deltaT, start, end, x, y, d, mu, l1, l2] = elements;
+    const [, , , , start, end, x, y, d, mu, l1, l2] = elements;
     const count = Math.ceil((end - start) * 60 / stepMinutes);
     return Array.from({length: count + 1}, (_, index) => {
         const time = start + (end - start) * index / count;
@@ -163,7 +167,8 @@ function solarGeometry(date, useExactPath) {
     if (typeof solarElements === 'undefined') importScripts('eclipse-elements.js');
     const elements = solarElements[date];
     if (!elements) return null;
-    const [type, latitude, longitude, , , , , , , , , , partialSlope, centralSlope] = elements;
+    const [type, latitude, predictedLongitude, predictedDeltaT, , , , , , , , , partialSlope, centralSlope] = elements;
+    const longitude = predictedLongitude + (deltaT - predictedDeltaT) * 360 / 86164;
     const samples = solarSamples(elements, 3);
     const width = 360 / coverageStep;
     const size = width * (2 * maxLatitude / coverageStep);

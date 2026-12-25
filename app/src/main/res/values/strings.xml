@@ -471,7 +471,7 @@
         <item>Solar</item>
         <item>panels</item>
     </string-array>
-    <string name="tonight_title">Tonight’s sky</string>
+    <string name="tonight_title">The sky today</string>
     <string name="tonight_clouds">Clouds</string>
     <string name="tonight_clouds_mean">Clouds averaging %1$d%% overnight</string>
     <string name="tonight_dark">Full darkness from %1$s to %2$s</string>
@@ -481,17 +481,15 @@
     <string name="tonight_moon_morning">Moon %1$d%% lit: in the way in the second part of the night</string>
     <string name="tonight_moon_middle">Moon %1$d%% lit: in the way in the middle of the night</string>
     <string name="tonight_moon_all_night">Moon %1$d%% lit, up all night: try the brighter objects</string>
-    <string name="tonight_iss">ISS: %1$s</string>
+    <string name="tonight_iss">ISS tonight: %1$s</string>
     <string name="tonight_iss_pass">%1$s (%2$d° high)</string>
     <string name="tonight_binoculars">With binoculars: %1$s</string>
     <string name="tonight_planets">Planets visible to the naked eye: %1$s</string>
     <string name="tonight_no_planets">No planets visible to the naked eye</string>
+    <string name="tonight_page_title">The sky now</string>
     <string name="tonight_page_now">The sky now, at %1$s</string>
-    <string name="tonight_page_dusk">As soon as it gets dark, at %1$s</string>
-    <string name="tonight_page_darkest">At the darkest time, %1$s</string>
-    <string name="tonight_page_lines">Solid line: where it goes tonight. Dashed: where it came from.</string>
+    <string name="tonight_page_lines">Solid line: where it is going. Dashed: where it came from.</string>
     <string name="tonight_page_visible_now">Visible now</string>
-    <string name="tonight_page_visible_then">Visible at that time</string>
     <string name="tonight_page_nothing">Neither the Moon nor planets at this time</string>
     <string name="tonight_page_later">Later</string>
     <string name="tonight_page_position">%1$s · %2$d° high</string>
@@ -1095,6 +1093,44 @@
     <string name="event_brightness_after">7 days after</string>
     <string name="event_shower_meaning">What is a meteor shower?</string>
     <string name="event_shower_explanation">Earth crosses a trail of dust left by a comet or asteroid. Particles enter the atmosphere and produce meteors that appear to radiate from a common point.</string>
+    <string name="eclipse_view_title">How it looks from here</string>
+    <string name="eclipse_view_solar">The Moon crossing the Sun as seen from this place, with the horizon at the bottom. Move the slider or tap a moment.</string>
+    <string name="eclipse_view_lunar">Earth’s shadow crossing the Moon as seen from this place. The dashed circles are the full shadow and, around it, the penumbra. Move the slider or tap a moment.</string>
+    <string name="eclipse_view_play">Play</string>
+    <string name="eclipse_view_pause">Pause</string>
+    <string name="eclipse_view_slider">Moment shown</string>
+    <string name="eclipse_view_speed" translatable="false">%1$d×</string>
+    <string name="eclipse_view_before_moonrise">The eclipse is at its maximum at %1$s, before the Moon rises here.</string>
+    <string name="eclipse_view_after_moonset">The eclipse is at its maximum at %1$s, after the Moon has set here.</string>
+    <string name="eclipse_view_speed_name">Speed: %1$s</string>
+    <string name="eclipse_view_speed_auto" translatable="false">Auto</string>
+    <string name="eclipse_view_transit">The planet crossing the Sun as seen from this place, with the horizon at the bottom. Move the slider or tap a moment.</string>
+    <string name="eclipse_view_transit_scale">%1$s is drawn to scale, about %2$d times smaller than the Sun: the ring shows where it is.</string>
+    <string name="eclipse_view_transit_start">The planet touches the Sun</string>
+    <string name="eclipse_view_transit_inside">Fully in front of the Sun</string>
+    <string name="eclipse_view_transit_closest">Closest to the Sun’s center</string>
+    <string name="eclipse_view_transit_leaving">Reaches the opposite edge</string>
+    <string name="eclipse_view_transit_end">The planet leaves the Sun</string>
+    <string name="eclipse_view_transit_sunrise">The Sun rises with the transit under way</string>
+    <string name="eclipse_view_transit_sunset">The Sun sets with the transit under way</string>
+    <string name="eclipse_view_transit_on_sun">%1$s in front of the Sun</string>
+    <string name="eclipse_view_transit_on_edge">%1$s on the Sun’s edge</string>
+    <string name="eclipse_view_unavailable">Simulation unavailable</string>
+    <string name="eclipse_view_start">The eclipse starts</string>
+    <string name="eclipse_view_end">The eclipse ends</string>
+    <string name="eclipse_view_rises_sun">The Sun rises already eclipsed</string>
+    <string name="eclipse_view_sets_sun">The Sun sets still eclipsed</string>
+    <string name="eclipse_view_rises_moon">The Moon rises already eclipsed</string>
+    <string name="eclipse_view_sets_moon">The Moon sets still eclipsed</string>
+    <string name="eclipse_view_total_start">Totality starts</string>
+    <string name="eclipse_view_total_end">Totality ends</string>
+    <string name="eclipse_view_annular_start">Annularity starts</string>
+    <string name="eclipse_view_annular_end">Annularity ends</string>
+    <string name="eclipse_view_partial_start">The full shadow reaches the Moon</string>
+    <string name="eclipse_view_partial_end">The full shadow leaves the Moon</string>
+    <string name="eclipse_view_maximum">Maximum</string>
+    <string name="eclipse_view_maximum_visible">Best visible</string>
+    <string name="eclipse_view_penumbra">In the penumbra</string>
     <string name="event_solar_eclipse_meaning">What is a solar eclipse?</string>
     <string name="event_solar_eclipse_explanation">The Moon passes between Earth and the Sun, covering part or all of the solar disk as seen from certain locations on Earth.</string>
     <string name="event_lunar_eclipse_meaning">What is a lunar eclipse?</string>

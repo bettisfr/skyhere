@@ -12,6 +12,7 @@ import it.skynow.app.astronomy.LunarPhases;
 import it.skynow.app.astronomy.Planets;
 import it.skynow.app.astronomy.SeasonCalendar;
 import it.skynow.app.astronomy.SkyPosition;
+import it.skynow.app.astronomy.SkyToday;
 import it.skynow.app.astronomy.SkyTrack;
 import it.skynow.app.astronomy.SkyTrajectory;
 import it.skynow.app.maps.RadarActivity;
@@ -85,6 +86,7 @@ public final class AstronomyTab {
                 this::refreshAstronomyVisibility);
         tonightPage = new SkyTrackDialog(activity, views, host, widgets, () -> {});
         tonight = new TonightSection(activity, views, widgets, this::formats, tonightPage, new TonightDetails.Open() {
+            @Override public void sun() { showDailySkyTrack(activity.getString(R.string.sun), false, null, null); }
             @Override public void moon() { showDailySkyTrack(activity.getString(R.string.moon), true, null, null); }
             @Override public void planet(String name, Planets.Body body) { showDailySkyTrack(name, false, body, null); }
             @Override public void pass(IssPasses.Pass pass) { iss.showIssPass(pass, latitude, longitude, place, data); }
@@ -115,6 +117,12 @@ public final class AstronomyTab {
         planets.attach(page, ZoneId.of(data.optString("timezone", "UTC")), latitude, longitude);
         auroraSection.attach(page, data, latitude, longitude, place);
         astronomicalSeasons();
+    }
+
+    /** Works out in the background what the Sky tab needs, so that it opens at once. */
+    public static void prepareSky(JSONObject data, double latitude, double longitude) {
+        ZoneId zone = ZoneId.of(data.optString("timezone", "UTC"));
+        it.skynow.app.net.Background.IO.execute(() -> SkyToday.at(Instant.now(), zone, latitude, longitude));
     }
 
     /** Builds the Events tab at the end of {@code page} for the given forecast. */

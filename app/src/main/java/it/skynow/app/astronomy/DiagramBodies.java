@@ -141,13 +141,13 @@ final class DiagramBodies {
     private void moon(Canvas canvas, float x, float y, float radius) {
         int saved = clip(canvas, x, y, radius);
         float r = radius / 12;
-        canvas.drawColor(0xffc9cfd9);
-        paint.setColor(0xffa5adbb);
+        canvas.drawColor(0xffdbd8cf);
+        paint.setColor(0xffb5b1a7);
         canvas.drawOval(x - 8 * r, y - 7 * r, x - 1 * r, y - 1 * r, paint);
         canvas.drawOval(x - 1 * r, y - 8 * r, x + 5 * r, y - 3 * r, paint);
         canvas.drawOval(x + 1 * r, y + 2 * r, x + 7 * r, y + 7 * r, paint);
         canvas.drawOval(x - 9 * r, y + 1 * r, x - 4 * r, y + 5 * r, paint);
-        paint.setColor(0xffdfe3ea);
+        paint.setColor(0xffeeece6);
         canvas.drawCircle(x - 2 * r, y + 8 * r, 1.4f * r, paint);
         canvas.drawCircle(x + 7 * r, y - 3 * r, 1.1f * r, paint);
         canvas.restoreToCount(saved);

@@ -96,6 +96,18 @@ final class UpcomingTimesTable {
         Button toggle = views.accordionButton(title);
         toggle.setOnClickListener(v -> {
             boolean open = collapsible.getVisibility() != View.VISIBLE;
+            // Built when first opened: it takes long, and most of the time it stays closed.
+            if (open && table.getChildCount() == 0) {
+                if (moon) {
+                    addEventTableRow(table, activity.getString(R.string.date), views.styled(R.style.SkyText_Footnote_Muted, activity.getString(R.string.phase)), views.muted,
+                            activity.getString(R.string.moonrise_column), activity.getString(R.string.moonset_column));
+                } else {
+                    addEventTableRow(table, activity.getString(R.string.date), null, views.muted, activity.getString(R.string.sunrise),
+                            activity.getString(R.string.sunset), activity.getString(R.string.daylight_column), activity.getString(R.string.max_elevation));
+                }
+                appendUpcomingTimeRows(table, daily, index, end, moon, zone, null, currentMoonPhase);
+                if (!moon) sizeSolarColumns(table, tile);
+            }
             collapsible.setVisibility(open ? View.VISIBLE : View.GONE);
             views.updateAccordion(toggle, open);
             if (!open || complete[0] || loading[0]) return;
@@ -125,15 +137,6 @@ final class UpcomingTimesTable {
         toggleSize.topMargin = views.dp(8);
         tile.addView(toggle, toggleSize);
         tile.addView(collapsible);
-        if (moon) {
-            addEventTableRow(table, activity.getString(R.string.date), views.styled(R.style.SkyText_Footnote_Muted, activity.getString(R.string.phase)), views.muted,
-                    activity.getString(R.string.moonrise_column), activity.getString(R.string.moonset_column));
-        } else {
-            addEventTableRow(table, activity.getString(R.string.date), null, views.muted, activity.getString(R.string.sunrise),
-                    activity.getString(R.string.sunset), activity.getString(R.string.daylight_column), activity.getString(R.string.max_elevation));
-        }
-        appendUpcomingTimeRows(table, daily, index, end, moon, zone, null, currentMoonPhase);
-        if (!moon) sizeSolarColumns(table, tile);
     }
 
     private CompletableFuture<JSONObject> loadAstronomyTail(LocalDate start, LocalDate end) {

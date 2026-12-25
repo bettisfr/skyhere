@@ -80,6 +80,13 @@ public final class EclipseCatalog {
             return totalitySeconds > 0 || type.startsWith("Total");
         }
 
+        /** The maximum of a lunar eclipse when the Moon is below the horizon at that time; else null. */
+        public Instant hiddenMaximum() {
+            if (!lunar || !estimatedPeak) return null;
+            return Instant.ofEpochSecond(java.util.Collections.min(contacts, Comparator.comparingDouble(
+                    contact -> Math.hypot(contact.separationX, contact.separationY))).time);
+        }
+
         public String formattedObscuration(Locale locale) {
             if (lunar) return String.format(locale, "%.0f%%", obscuration);
             boolean total = totalitySeconds > 0 || (!estimatedPeak && "Total solar eclipse".equals(type));
@@ -235,7 +242,7 @@ public final class EclipseCatalog {
                 seconds / 60, seconds % 60);
     }
 
-    private static Event visibleEvent(JSONObject row, boolean lunar, double latitude, double longitude) throws org.json.JSONException {
+    static Event visibleEvent(JSONObject row, boolean lunar, double latitude, double longitude) throws org.json.JSONException {
         JSONObject events = row.optJSONObject("events");
         if (events == null) return null;
         Contact start = contact(events.optJSONObject("P1"), lunar, latitude, longitude);
@@ -288,6 +295,14 @@ public final class EclipseCatalog {
         double x = interpolate(before.separationX, after.separationX, fraction);
         double y = interpolate(before.separationY, after.separationY, fraction);
         double separation = Math.hypot(x, y);
+        if (lunar && separation > 0) {
+            // Seen from the ground the shadow also turns around the Moon between two contacts, and a straight
+            // line would bring it too close: its distance follows from its even motion past the closest point.
+            double exact = separationAt(before, after, peak.time, bestVisible);
+            x *= exact / separation;
+            y *= exact / separation;
+            separation = exact;
+        }
         double moonRadius = interpolate(before.moonRadius, after.moonRadius, fraction);
         double diskRadius = lunar ? moonRadius : interpolate(before.sunRadius, after.sunRadius, fraction);
         double shadowRadius = moonRadius;
@@ -432,6 +447,13 @@ public final class EclipseCatalog {
         double sine = Math.sin(observer) * Math.sin(declination)
                 + Math.cos(observer) * Math.cos(declination) * Math.cos(hourAngle);
         return Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, sine)))) - horizon;
+    }
+
+    private static double separationAt(Contact before, Contact after, long closest, long time) {
+        double first = Math.pow(before.time - closest, 2), last = Math.pow(after.time - closest, 2);
+        double fraction = first == last ? 0 : (Math.pow(time - closest, 2) - first) / (last - first);
+        return Math.sqrt(interpolate(Math.pow(Math.hypot(before.separationX, before.separationY), 2),
+                Math.pow(Math.hypot(after.separationX, after.separationY), 2), fraction));
     }
 
     private static double interpolate(double first, double last, double progress) {

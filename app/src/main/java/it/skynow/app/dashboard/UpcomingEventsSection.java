@@ -61,6 +61,8 @@ final class UpcomingEventsSection {
         this.eclipses = eclipses;
         this.skyTrack = skyTrack;
         this.refreshVisibility = refreshVisibility;
+        eclipses.setEclipsePage(this::openEclipse);
+        eclipses.setTransitPage(this::openTransit);
     }
 
     /**
@@ -143,23 +145,12 @@ final class UpcomingEventsSection {
             for (EclipseCatalog.Event event : EclipseCatalog.upcoming(activity.getApplicationContext(), lunar, year,
                     latitude, longitude, from)) {
                 if (!event.start.isBefore(limit) || (!first && event.start.isBefore(from))) continue;
-                items.add(new Item(event.start, list -> eclipses.addEclipse(list, event, zone, map ->
-                        openTrack(EclipseCatalog.label(activity, event), SkyEventPath.of(event.lunar, event.start,
-                                event.maximum, event.end, latitude, longitude), zone, Double.NaN, null, null,
-                                event.lunar ? null : activity.getString(R.string.event_sun_safety), map,
-                                new EventDiagram(activity, event.lunar ? EventDiagram.Kind.LUNAR_ECLIPSE
-                                        : EventDiagram.Kind.SOLAR_ECLIPSE, new String[0], 0)))));
+                items.add(new Item(event.start, list -> eclipses.addEclipse(list, event, zone)));
             }
         }
         for (TransitCatalog.Event event : TransitCatalog.upcoming(latitude, longitude, from)) {
             if (event.visibleStart.isBefore(limit) && (first || !event.visibleStart.isBefore(from))) {
-                items.add(new Item(event.visibleStart, list -> eclipses.addTransit(list, event, zone, map ->
-                        openTrack(activity.getString(R.string.transit_of, SkyEventText.body(activity, event.transit.planet)),
-                                SkyEventPath.of(false, event.visibleStart, event.bestVisible(), event.visibleEnd,
-                                        latitude, longitude), zone, Double.NaN, null, null,
-                                activity.getString(R.string.event_sun_safety), map,
-                                new EventDiagram(activity, EventDiagram.Kind.TRANSIT,
-                                        new String[]{event.transit.planet}, 0)))));
+                items.add(new Item(event.visibleStart, list -> eclipses.addTransit(list, event, zone)));
             }
         }
         items.sort(Comparator.comparing(Item::when));
@@ -206,14 +197,35 @@ final class UpcomingEventsSection {
                         SkyEventText.body(activity, event.bodies()[0]), SkyEventText.body(activity, event.bodies()[1])};
         String note = event.kind() == SkyEvents.Kind.SHOWER ? activity.getString(R.string.event_radiant_note) : null;
         entry.setOnClickListener(v -> openTrack(title, SkyEventPath.of(event, latitude, longitude), zone, magnitude,
-                bodies, details(event, zone), note, null,
+                bodies, details(event, zone), note, null, null,
                 EventDiagram.of(activity, event, formats)));
         list.addView(entry);
     }
 
-    /** Shows where in the sky the event is seen; {@code map} adds a button for the map of an eclipse or transit. */
+    private void openEclipse(EclipseCatalog.Event event, ZoneId zone, double latitude, double longitude, Runnable map) {
+        openTrack(EclipseCatalog.label(activity, event), SkyEventPath.of(event.lunar, event.start, event.maximum, event.end,
+                        latitude, longitude), zone, Double.NaN, null, null,
+                event.lunar ? null : activity.getString(R.string.event_sun_safety),
+                panel -> new EclipseSimulationSection(activity, views, widgets, format.get())
+                        .attach(panel, event, zone, latitude, longitude), map,
+                new EventDiagram(activity, event.lunar ? EventDiagram.Kind.LUNAR_ECLIPSE : EventDiagram.Kind.SOLAR_ECLIPSE,
+                        new String[0], 0));
+    }
+
+    private void openTransit(TransitCatalog.Event event, ZoneId zone, double latitude, double longitude, Runnable map) {
+        openTrack(activity.getString(R.string.transit_of, SkyEventText.body(activity, event.transit.planet)),
+                SkyEventPath.of(false, event.visibleStart, event.bestVisible(), event.visibleEnd, latitude, longitude),
+                zone, Double.NaN, null, null, activity.getString(R.string.event_sun_safety),
+                panel -> new EclipseSimulationSection(activity, views, widgets, format.get())
+                        .attach(panel, event, zone, latitude, longitude), map,
+                new EventDiagram(activity, EventDiagram.Kind.TRANSIT, new String[]{event.transit.planet}, 0));
+    }
+
+    /** Shows where in the sky the event is seen; {@code simulation} adds how an eclipse or a transit looks,
+     *  {@code map} a button for the map of an eclipse or transit. */
     private void openTrack(String title, SkyEventPath path, ZoneId zone, double magnitude, String[] bodies,
-                           CharSequence details, String note, Runnable map, EventDiagram diagram) {
+                           CharSequence details, String note, Consumer<LinearLayout> simulation, Runnable map,
+                           EventDiagram diagram) {
         LocalDate date = Instant.ofEpochSecond(path.best.time).atZone(zone).toLocalDate();
         LocalDate first = Instant.ofEpochSecond(path.start.time).atZone(zone).toLocalDate();
         LocalDate last = Instant.ofEpochSecond(path.end.time).atZone(zone).toLocalDate();
@@ -234,18 +246,14 @@ final class UpcomingEventsSection {
             if (map != null) {
                 views.addSpaced(panel, views.iconActionButton(R.string.event_visibility_map, R.drawable.ic_map_day_night, map), 10);
             }
+            if (simulation != null) simulation.accept(panel);
             addExplanation(panel, diagram);
         });
         refreshVisibility.run();
     }
 
     private void addExplanation(LinearLayout panel, EventDiagram diagram) {
-        View divider = new View(activity);
-        divider.setBackgroundColor(activity.getColor(R.color.sky_grid));
-        LinearLayout.LayoutParams dividerSize = new LinearLayout.LayoutParams(-1, views.dp(1));
-        dividerSize.topMargin = views.dp(14);
-        dividerSize.bottomMargin = views.dp(14);
-        panel.addView(divider, dividerSize);
+        addDivider(activity, views, panel);
         views.addSpaced(panel, views.styled(R.style.SkyText_Heading,
                 activity.getString(diagram.kind.title)), 8);
         views.addSpaced(panel, views.styled(R.style.SkyText_Caption,
@@ -256,6 +264,15 @@ final class UpcomingEventsSection {
                 views.dp(diagram.height()));
         size.topMargin = views.dp(10);
         panel.addView(diagram, size);
+    }
+
+    static void addDivider(Activity activity, SkyViews views, LinearLayout panel) {
+        View divider = new View(activity);
+        divider.setBackgroundColor(activity.getColor(R.color.sky_grid));
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, views.dp(1));
+        size.topMargin = views.dp(14);
+        size.bottomMargin = views.dp(14);
+        panel.addView(divider, size);
     }
 
     private static void setText(View entry, int id, CharSequence text) {

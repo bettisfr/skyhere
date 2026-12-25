@@ -8,7 +8,7 @@ import android.widget.*;
 import android.widget.ScrollView;
 import it.skynow.app.R;
 import it.skynow.app.astronomy.EclipseCatalog;
-import it.skynow.app.astronomy.EclipseIcon;
+import it.skynow.app.astronomy.EclipseView;
 import it.skynow.app.astronomy.TransitCatalog;
 import it.skynow.app.maps.RadarActivity;
 import it.skynow.app.ui.Formats;
@@ -23,7 +23,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
 import org.json.JSONObject;
 
 /** Eclipse and transit accordions of the Astronomy tab, including the section opened from a notification. */
@@ -162,6 +161,28 @@ final class EventsSection {
         list.addView(more);
     }
 
+    /** Opens the page of an eclipse; {@code map} opens its map. */
+    interface EclipsePage {
+        void open(EclipseCatalog.Event event, ZoneId zone, double latitude, double longitude, Runnable map);
+    }
+
+    private EclipsePage eclipsePage;
+
+    void setEclipsePage(EclipsePage page) {
+        eclipsePage = page;
+    }
+
+    /** Opens the page of a transit; {@code map} opens its map. */
+    interface TransitPage {
+        void open(TransitCatalog.Event event, ZoneId zone, double latitude, double longitude, Runnable map);
+    }
+
+    private TransitPage transitPage;
+
+    void setTransitPage(TransitPage page) {
+        transitPage = page;
+    }
+
     private final class EclipseList {
         private final LinearLayout events;
         private final LinearLayout footer;
@@ -261,19 +282,16 @@ final class EventsSection {
         line.setVisibility(View.VISIBLE);
     }
 
-    private void addEclipse(LinearLayout parent, EclipseCatalog.Event event, ZoneId zone) {
-        addEclipse(parent, event, zone, Runnable::run);
-    }
-
-    /** Adds an eclipse row; {@code open} is called when it is tapped, with the action that opens its map. */
-    void addEclipse(LinearLayout parent, EclipseCatalog.Event event, ZoneId zone, Consumer<Runnable> open) {
+    /** Adds an eclipse row, which opens the page of the eclipse. */
+    void addEclipse(LinearLayout parent, EclipseCatalog.Event event, ZoneId zone) {
+        double lat = latitude, lon = longitude;
         String eventUrl = event.detailsUrl(latitude, longitude);
         ArrayList<String> localDetails = new ArrayList<>();
         ZonedDateTime start = event.start.atZone(zone);
         ZonedDateTime end = event.end.atZone(zone);
         String type = EclipseCatalog.label(activity, event);
         String when = start.format(formats().shortDate(true));
-        View entry = eventEntry(parent, new EclipseIcon(activity, event), type, when, event.start, event.end);
+        View entry = eventEntry(parent, EclipseView.icon(activity, event), type, when, event.start, event.end);
         if (event.isTotal()) {
             TextView title = entry.findViewById(R.id.event_title);
             title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
@@ -306,7 +324,8 @@ final class EventsSection {
         }
         // A penumbral eclipse only dims the Moon slightly, even in a clear sky.
         widgets.showOutlook(entry, data, event.maximum, event.penumbral ? SkyOutlook.Level.FAIR : SkyOutlook.Level.GREAT);
-        entry.setOnClickListener(v -> open.accept(() -> openEclipseMap(event, eventUrl, localDetails)));
+        entry.setOnClickListener(v -> eclipsePage.open(event, zone, lat, lon,
+                () -> openEclipseMap(event, eventUrl, localDetails)));
         parent.addView(entry);
     }
 
@@ -330,37 +349,14 @@ final class EventsSection {
                 .putStringArrayListExtra("localDetails", localDetails);
     }
 
-    private void addTransit(LinearLayout parent, TransitCatalog.Event event, ZoneId zone) {
-        addTransit(parent, event, zone, Runnable::run);
-    }
-
-    /** Adds a transit row; {@code open} is called when it is tapped, with the action that opens its map. */
-    void addTransit(LinearLayout parent, TransitCatalog.Event event, ZoneId zone, Consumer<Runnable> open) {
+    /** Adds a transit row, which opens the page of the transit. */
+    void addTransit(LinearLayout parent, TransitCatalog.Event event, ZoneId zone) {
+        double lat = latitude, lon = longitude;
         String eventUrl = event.detailsUrl(latitude, longitude);
         String transitName = activity.getString(R.string.transit_of,
                 activity.getString(event.transit.planet.equals("Mercury") ? R.string.mercury : R.string.venus));
-        TransitCatalog.DiskPosition position = event.transit.diskPosition(event.visibleStart, event.visibleEnd);
-
-        View icon = new View(activity) {
-            private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-            @Override protected void onDraw(android.graphics.Canvas canvas) {
-                float x = getWidth() / 2f;
-                float y = getHeight() / 2f;
-                // No halo around the disk: the planet at the limb must read as on the Sun, not beside it.
-                float radius = Math.min(x, y) * .9f;
-                paint.setColor(getContext().getColor(R.color.solar_event_disk));
-                canvas.drawCircle(x, y, radius, paint);
-                // Keep the whole planet on the disk when the shown moment is at the limb.
-                float planet = radius * (event.transit.planet.equals("Mercury") ? .10f : .18f);
-                float offset = radius * (float) Math.hypot(position.x, position.y);
-                float scale = offset > radius - planet ? (radius - planet) / offset : 1;
-                paint.setColor(getContext().getColor(R.color.solar_event_shadow));
-                canvas.drawCircle(x + radius * (float) position.x * scale, y + radius * (float) position.y * scale,
-                        planet, paint);
-            }
-        };
         String when = event.visibleStart.atZone(zone).format(formats().shortDate(true));
-        View entry = eventEntry(parent, icon, transitName, when, event.visibleStart, event.visibleEnd);
+        View entry = eventEntry(parent, EclipseView.icon(activity, event), transitName, when, event.visibleStart, event.visibleEnd);
         ZonedDateTime start = event.visibleStart.atZone(zone);
         ZonedDateTime end = event.visibleEnd.atZone(zone);
         String range = start.format(formats().clockFormat()) + " – " + end.format(formats().clockFormat());
@@ -375,7 +371,7 @@ final class EventsSection {
         localDetails.add(visible);
         localDetails.add(details);
         widgets.showOutlook(entry, data, event.bestVisible(), SkyOutlook.Level.GREAT);
-        entry.setOnClickListener(v -> open.accept(() -> {
+        entry.setOnClickListener(v -> transitPage.open(event, zone, lat, lon, () -> {
             try {
                 activity.startActivity(visibilityMapIntent(event.catalogDate(), eventUrl, localDetails)
                         .putExtra("visibilityKind", "transit").putExtra("transitName", transitName)

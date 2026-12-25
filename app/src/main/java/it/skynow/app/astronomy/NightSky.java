@@ -34,7 +34,7 @@ public final class NightSky extends View implements AimedSky {
     private final List<RectF> taken = new ArrayList<>();
     private List<NightObject> objects = List.of();
     private IssPasses.Pass pass;
-    private boolean faint;
+    private boolean faint, stars;
     private long second;
     private Bitmap milkyWay;
     private long milkyWayAt;
@@ -60,6 +60,7 @@ public final class NightSky extends View implements AimedSky {
 
     static int color(Context context, String body) {
         return switch (body) {
+            case "Sun" -> context.getColor(R.color.sky_path_sun);
             case "Moon" -> context.getColor(R.color.night_path_moon);
             case "Mercury" -> 0xff8d99a6;
             case "Venus" -> 0xffdcaa3c;
@@ -76,13 +77,16 @@ public final class NightSky extends View implements AimedSky {
      * @param objects what can be seen at {@code second}
      * @param pass    a pass of the ISS to draw, or null
      * @param faint   whether moonlight or twilight drowns the Milky Way
+     * @param stars   whether stars and Milky Way are out; not by day
      */
-    public void show(long second, List<NightObject> objects, IssPasses.Pass pass, boolean faint) {
+    public void show(long second, List<NightObject> objects, IssPasses.Pass pass, boolean faint, boolean stars) {
         this.second = second;
         this.objects = objects;
         this.pass = pass;
         this.faint = faint;
+        this.stars = stars;
         redraw();
+        if (!stars) return;
         if (milkyWayAt != 0 && Math.abs(second - milkyWayAt) < MILKY_WAY_AGE) return;
         milkyWayAt = second;
         CompletableFuture.supplyAsync(() -> MilkyWay.draw(second, latitude, longitude), Background.IO)
@@ -124,7 +128,7 @@ public final class NightSky extends View implements AimedSky {
     private void drawChart(Canvas canvas) {
         dome.draw(canvas, centerX * density, centerY * density, radius * density, compass);
         canvas.scale(density, density);
-        if (milkyWay != null) {
+        if (stars && milkyWay != null) {
             band.setColor(getContext().getColor(R.color.milky_way));
             band.setAlpha(faint ? 54 : 120);
             canvas.drawBitmap(milkyWay, null, new RectF(centerX - radius, centerY - radius, centerX + radius, centerY + radius), band);
@@ -144,7 +148,7 @@ public final class NightSky extends View implements AimedSky {
         }
         if (pass != null) drawPath(canvas, pass.track, color(getContext(), DiagramBodies.ISS), false);
 
-        for (BrightStar star : BrightStar.values()) {
+        if (stars) for (BrightStar star : BrightStar.values()) {
             SkyTrajectory.Point at = star.at(second, latitude, longitude);
             if (at.elevation < LOWEST_STAR) continue;
             if (star == BrightStar.ANDROMEDA) SkyObjectIcon.galaxy(canvas, paint, x(at), y(at), 7);
@@ -160,7 +164,7 @@ public final class NightSky extends View implements AimedSky {
             paint.setStrokeWidth(2);
             paint.setColor(color(getContext(), object.body));
             canvas.drawCircle(x, y, BODY, paint);
-            drawings.draw(canvas, object.body, x, y, object.body.equals("Saturn") ? 6 : 8);
+            drawings.draw(canvas, object.body, x, y, object.body.equals("Saturn") ? 6 : object.isSun() ? 7 : 8);
         }
         if (pass != null) {
             drawings.draw(canvas, DiagramBodies.ISS, x(pass.peak), y(pass.peak), 9);
@@ -170,6 +174,7 @@ public final class NightSky extends View implements AimedSky {
         // Names last, the most important first: each takes the first free place around its object.
         for (NightObject object : objects) label(canvas, drawings.name(object.body), object.now(), 14, 12.5f, R.color.sky_text, true);
         if (pass != null) label(canvas, DiagramBodies.ISS + " " + clock.apply(pass.peak.time), pass.peak, 11, 11, R.color.sky_text, true);
+        if (!stars) return;
         labelStar(canvas, BrightStar.ANDROMEDA);
         for (BrightStar star : BrightStar.values()) if (star != BrightStar.ANDROMEDA) labelStar(canvas, star);
     }

@@ -14,6 +14,9 @@
     <color name="iss_map_land">#9cc79f</color>
     <color name="iss_map_night">#4d24365c</color>
     <color name="twilight_day">#fbe6ad</color>
+    <!-- Daylight and the clouds over it, in the chart of the day. -->
+    <color name="day_chart_light">#e6f0fb</color>
+    <color name="day_chart_clouds">#8d9fb8</color>
     <color name="twilight_civil">#c6d6f0</color>
     <color name="twilight_nautical">#8fa9d8</color>
     <color name="twilight_astronomical">#6782bd</color>
@@ -80,6 +83,11 @@
     <array name="weather_wind_scale"><item>#bcd6ec</item><item>#a5d3c8</item><item>#b8d28f</item><item>#f0cf77</item><item>#eb9a66</item><item>#cf6680</item></array>
     <array name="weather_visibility_scale"><item>#aab4c3</item><item>#c3ccd9</item><item>#b4cdea</item><item>#8db6e8</item><item>#5f96de</item></array>
     <array name="weather_muggy_scale"><item>#b4cdea</item><item>#a5d3c8</item><item>#f0cf77</item><item>#eb9a66</item><item>#cf6680</item></array>
+    <!-- The sky of the eclipse simulation: by day, in totality and around the Moon; then the Moon's outline. -->
+    <color name="eclipse_sky_day">#bfdcf5</color>
+    <color name="eclipse_sky_dark">#34496f</color>
+    <color name="eclipse_sky_night">#5f7499</color>
+    <color name="eclipse_sky_moon">#6b7f9f</color>
     <!-- The outline weather icons. -->
     <color name="weather_outline_light">#7f97bf</color>
     <color name="weather_outline_mid">#4b6696</color>

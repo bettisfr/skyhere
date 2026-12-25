@@ -7,6 +7,7 @@ import it.skynow.app.R;
 import it.skynow.app.astronomy.PlanetIcon;
 import it.skynow.app.astronomy.Planets;
 import it.skynow.app.astronomy.SkyPosition;
+import it.skynow.app.astronomy.SkyToday;
 import it.skynow.app.ui.Formats;
 import it.skynow.app.ui.SkyViews;
 import java.time.Instant;
@@ -133,7 +134,7 @@ final class PlanetsSection {
             }
             if (!today.equals(planetWindowDate)) {
                 List<String> hours = new ArrayList<>();
-                row.observingWindows = Planets.windows(row.body, today, zone, latitude, longitude);
+                row.observingWindows = SkyToday.at(now, zone, latitude, longitude).day.windows.get(row.body);
                 for (Planets.Window window : row.observingWindows) {
                     String start = window.start.atZone(zone).format(formats().clockFormat());
                     String end = window.end.equals(tomorrow) && formats().clock24 ? "24:00" : window.end.atZone(zone).format(formats().clockFormat());

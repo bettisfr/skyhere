@@ -10,10 +10,10 @@ import java.util.Map;
 
 /** The night under way, or the next one: its light, and when the Moon and the planets can be seen. */
 public final class Tonight {
-    private static final int STEP = 300;
+    private static final int STEP = 300, HALF_DAY = 12 * 3600;
     private static final int SHORTEST_WINDOW = 10 * 60;
     /** Elevations of the Sun. */
-    private static final double DUSK = -6, STARS_OUT = -8, MILKY_WAY_OUT = -15;
+    private static final double DUSK = -6, MILKY_WAY_OUT = -15;
 
     /** A stretch of the night, in seconds of the epoch. */
     public record Span(long start, long end) {}
@@ -26,6 +26,10 @@ public final class Tonight {
     /** Without any twilight; null when it never gets fully dark. */
     public final Span dark;
     public final List<Span> moon;
+    /** Sunrise and sunset before the night; null when the Sun does not come up. */
+    public final Span day;
+    /** When the Moon is up from the start of that day to the end of the night. */
+    public final List<Span> moonFromDay;
     /** Lit part of the Moon in the middle of the night, from 0 to 1. */
     public final double moonLit;
     public final Moonlight moonlight;
@@ -40,7 +44,10 @@ public final class Tonight {
                 second.morning[0] == null ? noon(evening.plusDays(1), zone, longitude) : second.morning[0].getEpochSecond());
         dark = first.evening[3] == null || second.morning[3] == null || !second.morning[3].isAfter(first.evening[3]) ? null
                 : new Span(first.evening[3].getEpochSecond(), second.morning[3].getEpochSecond());
-        moon = moonUp();
+        day = first.evening[0] == null ? null
+                : new Span(first.morning[0] == null ? night.start - HALF_DAY : first.morning[0].getEpochSecond(), night.start);
+        moon = up(night.start, night.end, true, latitude, longitude);
+        moonFromDay = day == null ? moon : up(day.start, night.end, true, latitude, longitude);
         Instant middle = Instant.ofEpochSecond((night.start + night.end) / 2);
         moonLit = io.github.cosinekitty.astronomy.Astronomy.illumination(io.github.cosinekitty.astronomy.Body.Moon,
                 io.github.cosinekitty.astronomy.Time.fromMillisecondsSince1970(middle.toEpochMilli())).getPhaseFraction();
@@ -79,17 +86,9 @@ public final class Tonight {
         return null;
     }
 
-    /**
-     * The moment worth showing at {@code now}: now, from dusk on; before, when the first planets and stars come out,
-     * or the middle of a night that stays bright.
-     */
-    public long shownAt(Instant now) {
-        long second = now.getEpochSecond(), middle = (night.start + night.end) / 2;
-        if (second >= middle || second > night.start && Twilights.elevation(second, latitude, longitude) < DUSK) return second;
-        for (long at = Math.max(night.start, second); at < middle; at += 60) {
-            if (Twilights.elevation(at, latitude, longitude) < STARS_OUT) return at;
-        }
-        return middle;
+    /** Whether it is dark enough at {@code second} for the first planets and stars. */
+    public boolean starsOut(long second) {
+        return Twilights.elevation(second, latitude, longitude) < DUSK;
     }
 
     /** Whether the Moon is bright enough to drown faint objects while it is up. */
@@ -106,17 +105,19 @@ public final class Tonight {
         return date.atTime(SkyPath.solarNoon(date, longitude, zone)).atZone(zone).toEpochSecond();
     }
 
-    private List<Span> moonUp() {
+    /** When the Moon, or the Sun, is above the horizon. */
+    static List<Span> up(long from, long to, boolean moon, double latitude, double longitude) {
+        double horizon = moon ? 90 : 90 - Twilights.LIMITS[0];
         List<Span> spans = new ArrayList<>();
         long open = -1;
-        for (long at = night.start; ; at = Math.min(at + STEP, night.end)) {
-            boolean up = SkyPosition.at(Instant.ofEpochSecond(at), latitude, longitude, true).zenith < 90;
+        for (long at = from; ; at = Math.min(at + STEP, to)) {
+            boolean up = SkyPosition.at(Instant.ofEpochSecond(at), latitude, longitude, moon).zenith < horizon;
             if (up && open < 0) open = at;
-            if (open >= 0 && (!up || at == night.end)) {
+            if (open >= 0 && (!up || at == to)) {
                 if (at > open) spans.add(new Span(open, at));
                 open = -1;
             }
-            if (at == night.end) return spans;
+            if (at == to) return spans;
         }
     }
 

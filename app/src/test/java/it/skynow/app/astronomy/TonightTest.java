@@ -50,21 +50,24 @@ public class TonightTest {
         assertEquals(86400, polarNight.night.end() - polarNight.night.start(), 120);
     }
 
-    @Test public void showsTheMomentWorthSeeing() {
-        Instant day = Instant.parse("2026-12-25T14:00:00Z"), evening = Instant.parse("2026-12-25T21:30:00Z"),
-                dawn = Instant.parse("2026-12-26T06:20:00Z");
-        long dusk = at(day.toString()).shownAt(day);
-        assertEquals(-8, Twilights.elevation(dusk, 43.07, 12.55), .3);
-        assertTrue(dusk > day.getEpochSecond());
-        assertEquals(evening.getEpochSecond(), at(evening.toString()).shownAt(evening));
-        // At dawn the night is ending: it does not jump to the next one.
-        assertEquals(dawn.getEpochSecond(), at(dawn.toString()).shownAt(dawn));
+    @Test public void starsComeOutAfterCivilTwilight() {
+        Tonight tonight = at("2026-12-25T14:00:00Z");
+        assertTrue(!tonight.starsOut(tonight.night.start()) && !tonight.starsOut(tonight.night.start() + 20 * 60));
+        assertTrue(tonight.starsOut(tonight.night.start() + 40 * 60));
     }
 
-    @Test public void showsTheMiddleOfABrightNight() {
-        Instant noon = Instant.parse("2027-06-21T10:00:00Z");
-        Tonight bright = Tonight.at(noon, ZoneId.of("Europe/Helsinki"), 63, 25);
-        assertEquals((bright.night.start() + bright.night.end()) / 2, bright.shownAt(noon));
+    @Test public void splitsTheDayAtMidnight() {
+        SkyDay day = new SkyDay(java.time.LocalDate.of(2026, 12, 25), ROME, 43.07, 12.55);
+        assertEquals(86400, day.span.end() - day.span.start());
+        assertEquals(1, day.sun.size());
+        assertEquals(at("2026-12-25T10:00:00Z").day.start(), day.sun.get(0).start(), 300);
+        // The Moon sets in the morning and rises again in the evening.
+        assertEquals(2, day.moon.size());
+        assertEquals(day.span.start(), day.moon.get(0).start());
+        assertEquals(day.span.end(), day.moon.get(1).end());
+        assertEquals(2, day.planets.get(Planets.Body.JUPITER).size());
+        SkyDay summer = new SkyDay(java.time.LocalDate.of(2027, 6, 21), ZoneId.of("Europe/Oslo"), 69.65, 18.96);
+        assertEquals(List.of(summer.span), summer.sun);
     }
 
     @Test public void followsTheMoonAndPlanetsOfANight() {
@@ -75,6 +78,21 @@ public class TonightTest {
             if (object.body.equals("Venus")) assertTrue(object.current() == null && object.next().start() > second);
             if (object.body.equals("Jupiter")) assertTrue(object.current() != null && object.climbsTo().elevation > 50);
             if (object.body.equals("Saturn")) assertTrue(object.current() != null && object.climbsTo() == null);
+        }
+    }
+
+    @Test public void showsTheSunByDay() {
+        Tonight tonight = at("2026-12-25T10:00:00Z");
+        long noon = Instant.parse("2026-12-25T10:00:00Z").getEpochSecond();
+        assertEquals(tonight.night.start(), tonight.day.end());
+        assertEquals(9.1 * 3600, tonight.day.end() - tonight.day.start(), 900);
+        for (NightObject object : NightObject.of(tonight, tonight.moonFromDay)) {
+            object.moveTo(noon);
+            // A nearly full Moon is still below the horizon in the morning.
+            assertEquals(object.body, object.isSun(), object.current() != null);
+            object.moveTo(tonight.night.start() + 3 * 3600);
+            if (object.isSun()) assertTrue(object.current() == null && object.next() == null);
+            if (object.isMoon()) assertNotNull(object.current());
         }
     }
 }

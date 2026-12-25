@@ -8,8 +8,10 @@ import android.widget.TextView;
 import it.skynow.app.R;
 import it.skynow.app.astronomy.IssPasses;
 import it.skynow.app.astronomy.Planets;
+import it.skynow.app.astronomy.SkyDay;
+import it.skynow.app.astronomy.SkyDayChart;
+import it.skynow.app.astronomy.SkyToday;
 import it.skynow.app.astronomy.Tonight;
-import it.skynow.app.astronomy.TonightChart;
 import it.skynow.app.net.Background;
 import it.skynow.app.ui.Formats;
 import it.skynow.app.ui.SkyViews;
@@ -25,7 +27,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import org.json.JSONObject;
 
-/** The card that sums up the night: clouds, darkness, Moon, planets and passes of the ISS. */
+/** The card that sums up the sky of today, and how the night will be: clouds, darkness, Moon, planets and passes of the ISS. */
 final class TonightSection {
     private static final int CLOUD_STEPS = 24;
     /** Lower passes are short and easily hidden. */
@@ -44,7 +46,8 @@ final class TonightSection {
     private JSONObject data;
     private double latitude, longitude;
     private Tonight tonight;
-    private TonightChart chart;
+    private SkyDay today;
+    private SkyDayChart chart;
 
     TonightSection(Activity activity, SkyViews views, AstronomyWidgets widgets, Supplier<Formats> format,
                    SkyTrackDialog pages, TonightDetails.Open open) {
@@ -79,8 +82,8 @@ final class TonightSection {
 
     void tick(Instant now) {
         if (tile == null) return;
-        // After sunrise the card moves on to the next night.
-        if (tonight == null || now.getEpochSecond() >= tonight.night.end()) fill(now);
+        // At midnight the card moves on to the next day, after sunrise to the next night.
+        if (tonight == null || now.getEpochSecond() >= Math.min(today.span.end(), tonight.night.end())) fill(now);
         else chart.setNow(now);
         details.tick(now);
     }
@@ -95,8 +98,9 @@ final class TonightSection {
     private List<Tonight.Span> moonTimes(ZoneId zone) {
         JSONObject daily = data.optJSONObject("daily");
         List<Tonight.Span> spans = new ArrayList<>();
-        for (Tonight.Span span : tonight.moon) {
-            spans.add(new Tonight.Span(span.start() == tonight.night.start() ? span.start() : forecast(daily, "moonrise", span.start(), zone),
+        long from = tonight.day == null ? tonight.night.start() : tonight.day.start();
+        for (Tonight.Span span : tonight.moonFromDay) {
+            spans.add(new Tonight.Span(span.start() == from ? span.start() : forecast(daily, "moonrise", span.start(), zone),
                     span.end() == tonight.night.end() ? span.end() : forecast(daily, "moonset", span.end(), zone)));
         }
         return spans;
@@ -114,18 +118,21 @@ final class TonightSection {
 
     private void fill(Instant now) {
         ZoneId zone = ZoneId.of(data.optString("timezone", "UTC"));
-        tonight = Tonight.at(now, zone, latitude, longitude);
+        SkyToday sky = SkyToday.at(now, zone, latitude, longitude);
+        tonight = sky.tonight;
         tile.setVisibility(tonight == null ? View.GONE : View.VISIBLE);
         passes = List.of();
         if (tonight == null) return;
         Tonight.Span night = tonight.night;
-        double[] clouds = new double[CLOUD_STEPS + 1];
+        today = sky.day;
+        double[] clouds = clouds(today.span), overnight = clouds(night);
+        boolean forecast = false;
+        for (double cover : clouds) forecast |= !Double.isNaN(cover);
         double sum = 0;
         int known = 0;
         for (int i = 0; i <= CLOUD_STEPS; i++) {
-            clouds[i] = SkyOutlook.cloudCover(data, Instant.ofEpochSecond(night.start() + (night.end() - night.start()) * i / CLOUD_STEPS));
-            if (Double.isNaN(clouds[i])) continue;
-            sum += clouds[i];
+            if (Double.isNaN(overnight[i])) continue;
+            sum += overnight[i];
             known++;
         }
         if (known > 0) {
@@ -134,15 +141,15 @@ final class TonightSection {
                     activity.getString(R.string.tonight_clouds_mean, Math.round(sum / known)));
         }
 
-        chart = new TonightChart(activity, tonight, known == 0 ? null : clouds, zone, format.get().hourClockFormat());
+        chart = new SkyDayChart(activity, today, forecast ? clouds : null, zone, format.get().hourClockFormat());
         chart.setNow(now);
         FrameLayout frame = tile.findViewById(R.id.tonight_chart);
         frame.removeAllViews();
         frame.addView(chart, new FrameLayout.LayoutParams(-1, -2));
 
         List<String> bright = new ArrayList<>(), faint = new ArrayList<>();
-        for (Planets.Body body : tonight.planets.keySet()) {
-            (TonightChart.nakedEye(body) ? bright : faint).add(activity.getString(PlanetsSection.NAMES[body.ordinal()]));
+        for (Planets.Body body : today.planets.keySet()) {
+            (SkyDayChart.nakedEye(body) ? bright : faint).add(activity.getString(PlanetsSection.NAMES[body.ordinal()]));
         }
         String dark = tonight.dark == null ? activity.getString(R.string.tonight_never_dark)
                 : activity.getString(R.string.tonight_dark, clock(tonight.dark.start(), zone), clock(tonight.dark.end(), zone));
@@ -165,30 +172,41 @@ final class TonightSection {
         loadPasses(tonight, now, zone);
     }
 
+    /** Percent at even steps of {@code span}, NaN where the forecast does not reach. */
+    private double[] clouds(Tonight.Span span) {
+        double[] clouds = new double[CLOUD_STEPS + 1];
+        for (int i = 0; i <= CLOUD_STEPS; i++) {
+            clouds[i] = SkyOutlook.cloudCover(data, Instant.ofEpochSecond(span.start() + (span.end() - span.start()) * i / CLOUD_STEPS));
+        }
+        return clouds;
+    }
+
     private void loadPasses(Tonight shown, Instant now, ZoneId zone) {
         double height = data.optDouble("elevation");
+        Tonight.Span day = today.span;
         CompletableFuture.supplyAsync(() -> {
             try {
-                return IssPasses.upcoming(activity.getApplicationContext(), latitude, longitude, height, now);
+                return IssPasses.upcoming(activity.getApplicationContext(), latitude, longitude, height, now, Instant.ofEpochSecond(Math.min(day.start(), shown.night.start())));
             } catch (Exception error) {
                 android.util.Log.w("SkyHere", "ISS passes unavailable for tonight", error);
                 return List.<IssPasses.Pass>of();
             }
         }, Background.IO).thenAccept(all -> activity.runOnUiThread(() -> {
             if (activity.isDestroyed() || tonight != shown) return;
-            List<IssPasses.Pass> passes = new ArrayList<>();
+            List<IssPasses.Pass> passes = new ArrayList<>(), charted = new ArrayList<>();
             List<String> times = new ArrayList<>();
             for (IssPasses.Pass pass : all) {
-                if (pass.peak.time < shown.night.start() || pass.peak.time > shown.night.end()
-                        || pass.peak.elevation < LOWEST_PASS) continue;
-                passes.add(pass);
+                if (pass.peak.elevation < LOWEST_PASS) continue;
+                if (pass.peak.time >= shown.night.start() && pass.peak.time <= shown.night.end()) passes.add(pass);
+                if (pass.peak.time >= day.start() && pass.peak.time < day.end()) charted.add(pass);
+                if (!passes.contains(pass)) continue;
                 times.add(activity.getString(R.string.tonight_iss_pass, clock(pass.rise.time, zone),
                         Math.round(pass.peak.elevation)));
             }
-            if (passes.isEmpty()) return;
-            chart.setPasses(passes);
             this.passes = passes;
             details.setPasses(shown, passes);
+            chart.setPasses(charted);
+            if (times.isEmpty()) return;
             TextView iss = tile.findViewById(R.id.tonight_iss);
             iss.setText(activity.getString(R.string.tonight_iss, String.join(", ", times)));
             iss.setVisibility(View.VISIBLE);

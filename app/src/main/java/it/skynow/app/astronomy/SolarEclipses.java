@@ -23,6 +23,13 @@ final class SolarEclipses {
     private static final double CONTACT_SEARCH_PADDING = 3600;
     private static NavigableMap<LocalDate, Elements> catalog;
 
+    /**
+     * Seconds between uniform time and UTC, as in the catalog of lunar eclipses. The elements come with NASA's
+     * prediction, 76 s for 2027, but Earth's rotation has not slowed down since 2017 and the difference is still 69 s.
+     * Must be the same in eclipse-geometry.js.
+     */
+    static final int DELTA_T = 69;
+
     private SolarEclipses() {}
 
     static synchronized NavigableMap<LocalDate, Elements> catalog(Context context)
@@ -63,15 +70,14 @@ final class SolarEclipses {
         private final LocalDate date;
         private final double epochUtc, first, last;
         private final double[] x, y, declination, hourAngle, l1, l2;
-        private final double partialSlope, centralSlope, deltaT;
+        private final double partialSlope, centralSlope;
         /** Where the eclipse is central: A annular, T total, H hybrid; P for one that is partial everywhere. */
         private final String kind;
 
         Elements(LocalDate date, int hour, JSONArray row) throws JSONException {
             this.date = date;
             kind = row.getString(0).substring(0, 1);
-            deltaT = row.getDouble(3);
-            epochUtc = date.toEpochDay() * 86400.0 + hour * 3600 - deltaT;
+            epochUtc = date.toEpochDay() * 86400.0 + hour * 3600 - DELTA_T;
             first = row.getDouble(4) * 3600;
             last = row.getDouble(5) * 3600;
             x = coefficients(row, 6);
@@ -150,6 +156,13 @@ final class SolarEclipses {
             return event;
         }
 
+        /** The Moon in front of the Sun at {@code epochSecond}, seen from a place. */
+        View view(long epochSecond, double latitude, double longitude) {
+            Sample sample = sample(epochSecond - epochUtc, new Observer(latitude, longitude));
+            double sun = sample.sunRadius();
+            return new View(-sample.horizontal / sun, sample.vertical / sun, sample.moonRadius() / sun, sample.coverage());
+        }
+
         private long utc(double seconds) {
             return Math.round(epochUtc + seconds);
         }
@@ -157,7 +170,7 @@ final class SolarEclipses {
         private Sample sample(double seconds, Observer observer) {
             double hour = seconds / 3600;
             double dec = Math.toRadians(polynomial(declination, hour));
-            double angle = Math.toRadians(polynomial(hourAngle, hour) - deltaT * 360 / 86164) + observer.longitude;
+            double angle = Math.toRadians(polynomial(hourAngle, hour) - DELTA_T * 360.0 / 86164) + observer.longitude;
             double sinD = Math.sin(dec), cosD = Math.cos(dec);
             double sinH = Math.sin(angle), cosH = Math.cos(angle);
             double meridian = observer.horizontal * cosH;
@@ -174,6 +187,9 @@ final class SolarEclipses {
                     dx * Math.sin(rotation) + dy * Math.cos(rotation), sum, difference, altitude - HORIZON);
         }
     }
+
+    /** Centre of the Moon to the right of the Sun and above it, and its radius, in solar radii; covered percentage. */
+    record View(double right, double up, double moon, double coverage) {}
 
     private static final class Observer {
         final double horizontal, vertical, longitude, sinLatitude, cosLatitude;

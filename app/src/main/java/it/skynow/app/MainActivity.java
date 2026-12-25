@@ -501,6 +501,7 @@ public final class MainActivity extends Activity {
     private void render() {
         choosingLocation = false;
         layout();
+        AstronomyTab.prepareSky(data, location.latitude(), location.longitude());
         if (day < 0) {
             ScrollView target = scroll;
             int offset = dashboardOffsets[dashboardTab.ordinal()];

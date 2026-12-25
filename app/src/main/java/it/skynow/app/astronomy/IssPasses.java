@@ -20,10 +20,16 @@ public final class IssPasses {
 
     public static List<Pass> upcoming(Context context, double latitude, double longitude,
                                       double elevationMeters, Instant now) throws IOException {
+        return upcoming(context, latitude, longitude, elevationMeters, now, now);
+    }
+
+    /** The passes of the seven days after {@code from}, which can be some hours before {@code now}. */
+    public static List<Pass> upcoming(Context context, double latitude, double longitude,
+                                      double elevationMeters, Instant now, Instant from) throws IOException {
         TLE orbit = IssOrbitalElements.get(context, now);
         Observer observer = new Observer(latitude, longitude, elevationMeters, orbit);
         List<Pass> passes = new ArrayList<>();
-        long start = now.getEpochSecond();
+        long start = from.getEpochSecond();
         long end = start + Duration.ofDays(7).getSeconds();
         Sample previous = observer.at(start);
         // Recover the start and the full track when the app opens mid-pass.

@@ -4,13 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** The Moon or a planet during a night: its path, and where it stands at the moment last asked for. */
+/** The Moon or a planet during a night, or the Sun in the day before it: its path, and where it stands at the moment last asked for. */
 public final class NightObject {
     private static final int STEP = 300;
 
     /** Name as in {@link SkyEventText#body}. */
     public final String body;
-    /** Null for the Moon. */
+    /** Null for the Sun and the Moon. */
     public final Planets.Body planet;
     final List<SkyTrajectory.Point> path = new ArrayList<>();
     private final List<Tonight.Span> spans;
@@ -18,21 +18,28 @@ public final class NightObject {
     private Tonight.Span current, next;
     private SkyTrajectory.Point now, highest;
 
-    private NightObject(Planets.Body planet, List<Tonight.Span> spans, Tonight tonight) {
+    private NightObject(String body, Planets.Body planet, List<Tonight.Span> spans, long from, long to, Tonight tonight) {
+        this.body = body;
         this.planet = planet;
         this.spans = spans;
         latitude = tonight.latitude;
         longitude = tonight.longitude;
-        body = planet == null ? "Moon" : planet.name().charAt(0) + planet.name().substring(1).toLowerCase(Locale.ROOT);
-        for (long at = tonight.night.start(); at < tonight.night.end(); at += STEP) path.add(position(at));
-        path.add(position(tonight.night.end()));
+        for (long at = from; at < to; at += STEP) path.add(position(at));
+        path.add(position(to));
     }
 
-    /** @param moon when the Moon is up during the night */
+    /** @param moon when the Moon is up during the day and the night */
     public static List<NightObject> of(Tonight tonight, List<Tonight.Span> moon) {
         List<NightObject> objects = new ArrayList<>();
-        if (!moon.isEmpty()) objects.add(new NightObject(null, moon, tonight));
-        tonight.planets.forEach((planet, spans) -> objects.add(new NightObject(planet, spans, tonight)));
+        long start = tonight.night.start(), end = tonight.night.end();
+        if (tonight.day != null) {
+            objects.add(new NightObject("Sun", null, List.of(tonight.day), tonight.day.start(), tonight.day.end(), tonight));
+        }
+        if (!moon.isEmpty()) {
+            objects.add(new NightObject("Moon", null, moon, tonight.day == null ? start : tonight.day.start(), end, tonight));
+        }
+        tonight.planets.forEach((planet, spans) -> objects.add(new NightObject(
+                planet.name().charAt(0) + planet.name().substring(1).toLowerCase(Locale.ROOT), planet, spans, start, end, tonight)));
         return objects;
     }
 
@@ -52,7 +59,15 @@ public final class NightObject {
     }
 
     public SkyTrajectory.Point position(long second) {
-        return SkyTrajectory.positionAt(second, latitude, longitude, planet == null, planet);
+        return SkyTrajectory.positionAt(second, latitude, longitude, isMoon(), planet);
+    }
+
+    public boolean isMoon() {
+        return body.equals("Moon");
+    }
+
+    public boolean isSun() {
+        return body.equals("Sun");
     }
 
     /** While it can be seen; null at other times. */
@@ -69,6 +84,6 @@ public final class NightObject {
     }
 
     public boolean nakedEye() {
-        return planet == null || TonightChart.nakedEye(planet);
+        return planet == null || SkyDayChart.nakedEye(planet);
     }
 }
