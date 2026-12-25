@@ -1,7 +1,6 @@
 package it.skynow.app.astronomy;
 
 import it.skynow.app.R;
-import it.skynow.app.ui.SkyReticle;
 
 import android.content.Context;
 import android.graphics.Canvas;
@@ -15,7 +14,7 @@ import android.view.View;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class SkyTrack extends View {
+public final class SkyTrack extends View implements AimedSky {
     public static final int START_COLOR_RES = R.color.signal_green;
     public static final int MAX_COLOR_RES = R.color.signal_orange;
     public static final int END_COLOR_RES = R.color.signal_deep_red;
@@ -29,7 +28,7 @@ public final class SkyTrack extends View {
     private static final float BODY_RADIUS = 8;
     /** Radius of a body with its ring, in dp. */
     private static final float BODY_REACH = BODY_RADIUS + 4;
-    private final int pathColor, companionPathColor, card, ink;
+    private final int pathColor, companionPathColor, card;
     private final SkyDome dome;
     private final DiagramBodies bodies;
     /** What moves along the path. */
@@ -50,19 +49,18 @@ public final class SkyTrack extends View {
     private float zoom = 1;
     private float offsetX, offsetY;
     private float touchX, touchY;
-    private double aimAzimuth = Double.NaN;
-    private double aimElevation = Double.NaN;
+    private final PhoneAim aim;
 
     public SkyTrack(Context context, List<? extends SkyTrajectory.Point> points,
                     SkyTrajectory.Point start, SkyTrajectory.Point peak, SkyTrajectory.Point end,
                     SkyTrajectory.Point now, SkyTrajectory.Point brightest, String[] compass, String body) {
         super(context);
+        aim = new PhoneAim(context);
         this.body = body;
         dome = new SkyDome(context);
         pathColor = context.getColor("Sun".equals(body) ? R.color.sky_path_sun : R.color.sky_accent);
         companionPathColor = context.getColor(COMPANION_COLOR_RES) & 0xffffff | 0x99000000;
         card = context.getColor(R.color.sky_card);
-        ink = context.getColor(R.color.sky_text);
         bodies = new DiagramBodies(context);
         this.points = points;
         this.start = start;
@@ -141,11 +139,8 @@ public final class SkyTrack extends View {
         postInvalidateOnAnimation();
     }
 
-    public void setAim(double azimuth, double elevation) {
-        if (Double.compare(aimAzimuth, azimuth) == 0 && Double.compare(aimElevation, elevation) == 0) return;
-        aimAzimuth = azimuth;
-        aimElevation = elevation;
-        postInvalidateOnAnimation();
+    @Override public void setAim(double azimuth, double elevation) {
+        if (aim.set(azimuth, elevation)) postInvalidateOnAnimation();
     }
 
     /** Draws the path of the other body of a conjunction, marked where it is at the best moment. */
@@ -196,7 +191,7 @@ public final class SkyTrack extends View {
         }
         paint.setStyle(Paint.Style.FILL);
         drawBody(canvas, now, body, NOW_COLOR_RES);
-        drawAim(canvas);
+        aim.draw(canvas, centerX, centerY, radius);
         canvas.restore();
     }
 
@@ -232,39 +227,6 @@ public final class SkyTrack extends View {
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setStrokeWidth(width * density);
         canvas.drawPath(path, paint);
-    }
-
-    private void drawAim(Canvas canvas) {
-        if (!Double.isFinite(aimAzimuth) || !Double.isFinite(aimElevation)) return;
-        if (aimElevation < 0) {
-            drawAimBelowHorizon(canvas);
-            return;
-        }
-        double angle = Math.toRadians(aimAzimuth);
-        float distance = radius * (float) Math.max(0, 1 - aimElevation / 90);
-        SkyReticle.draw(canvas, paint, centerX + distance * (float) Math.sin(angle),
-                centerY - distance * (float) Math.cos(angle), density, card, ink);
-    }
-
-    /** While the phone points below the horizon, an arrow at the rim shows which way it faces. */
-    private void drawAimBelowHorizon(Canvas canvas) {
-        canvas.save();
-        canvas.rotate((float) aimAzimuth, centerX, centerY);
-        canvas.translate(centerX, centerY - radius);
-        path.rewind();
-        path.moveTo(0, 2 * density);
-        path.lineTo(-8 * density, 18 * density);
-        path.lineTo(0, 14 * density);
-        path.lineTo(8 * density, 18 * density);
-        path.close();
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(4 * density);
-        paint.setColor(card);
-        canvas.drawPath(path, paint);
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(ink);
-        canvas.drawPath(path, paint);
-        canvas.restore();
     }
 
     /** An arrow on the way the body moves: ahead of it when it is in sight, otherwise along its path. */

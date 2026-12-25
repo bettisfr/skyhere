@@ -14,6 +14,8 @@ import it.skynow.app.R;
 import it.skynow.app.SkyTheme;
 import it.skynow.app.astronomy.IssPasses;
 import it.skynow.app.astronomy.SkyEventPath;
+import it.skynow.app.astronomy.AimedSky;
+import it.skynow.app.astronomy.NightSky;
 import it.skynow.app.astronomy.SkyTrack;
 import it.skynow.app.astronomy.SkyTrajectory;
 import it.skynow.app.ui.Formats;
@@ -41,6 +43,8 @@ final class SkyTrackDialog {
     private TextView skyTrackCoordinates;
     private java.util.function.LongFunction<SkyTrajectory.Point> trackedCelestialPosition;
     private SkyTrack aimedSkyTrack;
+    /** The chart that shows where the phone points: the sky track, or the whole sky of the night. */
+    private AimedSky aimed;
     private LiveIssBadge trackedIss;
     private boolean phoneOrientationActive;
     private long lastPhoneReadingNanos;
@@ -61,9 +65,9 @@ final class SkyTrackDialog {
             boolean trueNorth = Double.isFinite(magneticDeclination);
             if (trueNorth) heading += magneticDeclination;
             boolean unreliable = event.accuracy == SensorManager.SENSOR_STATUS_UNRELIABLE;
-            if (aimedSkyTrack != null) {
+            if (aimed != null) {
                 boolean aligned = trueNorth && !unreliable;
-                aimedSkyTrack.setAim(aligned ? heading : Double.NaN, aligned ? altitudeAngle : Double.NaN);
+                aimed.setAim(aligned ? heading : Double.NaN, aligned ? altitudeAngle : Double.NaN);
             }
             if (lastPhoneReadingNanos != 0 && event.timestamp - lastPhoneReadingNanos < 100_000_000L) return;
             lastPhoneReadingNanos = event.timestamp;
@@ -212,6 +216,7 @@ final class SkyTrackDialog {
         dialog.setContentView(screen);
         dialog.setOnDismissListener(ignored -> {
             aimedSkyTrack = null;
+            aimed = null;
             skyTrackCoordinates = null;
             trackedCelestialPosition = null;
             trackedIss = null;
@@ -272,8 +277,20 @@ final class SkyTrackDialog {
         activity.getLayoutInflater().inflate(R.layout.sky_track_details, panel, true);
         skyTrackCoordinates = panel.findViewById(R.id.track_now);
         aimedSkyTrack = new SkyTrack(activity, points, start, peak, end, now, brightest, cardinal, body);
+        aimed = aimedSkyTrack;
+        placeChart(panel, aimedSkyTrack);
+    }
+
+    /** The chart of the whole sky, which the caller keeps up to date. */
+    void addNightSky(LinearLayout panel, NightSky sky) {
+        activity.getLayoutInflater().inflate(R.layout.sky_track_details, panel, true);
+        aimed = sky;
+        placeChart(panel, sky);
+    }
+
+    private void placeChart(LinearLayout panel, View chart) {
         int chartSize = Math.min(380, activity.getResources().getConfiguration().screenWidthDp - 52);
-        ((android.widget.FrameLayout) panel.findViewById(R.id.track_chart)).addView(aimedSkyTrack,
+        ((android.widget.FrameLayout) panel.findViewById(R.id.track_chart)).addView(chart,
                 new android.widget.FrameLayout.LayoutParams(-1, views.dp(chartSize)));
         skyTrackDirection = panel.findViewById(R.id.track_phone);
     }

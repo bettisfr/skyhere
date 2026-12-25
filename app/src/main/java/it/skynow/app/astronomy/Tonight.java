@@ -12,6 +12,8 @@ import java.util.Map;
 public final class Tonight {
     private static final int STEP = 300;
     private static final int SHORTEST_WINDOW = 10 * 60;
+    /** Elevations of the Sun. */
+    private static final double DUSK = -6, STARS_OUT = -8, MILKY_WAY_OUT = -15;
 
     /** A stretch of the night, in seconds of the epoch. */
     public record Span(long start, long end) {}
@@ -75,6 +77,29 @@ public final class Tonight {
             if (now.isBefore(end)) return new Tonight(evening, zone, latitude, longitude, first, second);
         }
         return null;
+    }
+
+    /**
+     * The moment worth showing at {@code now}: now, from dusk on; before, when the first planets and stars come out,
+     * or the middle of a night that stays bright.
+     */
+    public long shownAt(Instant now) {
+        long second = now.getEpochSecond(), middle = (night.start + night.end) / 2;
+        if (second >= middle || second > night.start && Twilights.elevation(second, latitude, longitude) < DUSK) return second;
+        for (long at = Math.max(night.start, second); at < middle; at += 60) {
+            if (Twilights.elevation(at, latitude, longitude) < STARS_OUT) return at;
+        }
+        return middle;
+    }
+
+    /** Whether the Moon is bright enough to drown faint objects while it is up. */
+    public boolean brightMoon() {
+        return moonLit > .3;
+    }
+
+    /** Twilight or full daylight: too bright for the Milky Way. */
+    public boolean bright(long second) {
+        return Twilights.elevation(second, latitude, longitude) > MILKY_WAY_OUT;
     }
 
     private static long noon(LocalDate date, ZoneId zone, double longitude) {

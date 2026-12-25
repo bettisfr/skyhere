@@ -13,9 +13,12 @@ import it.skynow.app.astronomy.TonightChart;
 import it.skynow.app.net.Background;
 import it.skynow.app.ui.Formats;
 import it.skynow.app.ui.SkyViews;
+import it.skynow.app.weather.ForecastSeries;
 import it.skynow.app.weather.SkyOutlook;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -27,30 +30,43 @@ final class TonightSection {
     private static final int CLOUD_STEPS = 24;
     /** Lower passes are short and easily hidden. */
     private static final double LOWEST_PASS = 15;
+    /** Two times for the rise or set of the Moon this close, in seconds, are the same event. */
+    private static final int SAME_EVENT = 30 * 60;
 
     private final Activity activity;
     private final SkyViews views;
     private final AstronomyWidgets widgets;
     private final Supplier<Formats> format;
+    private final TonightDetails details;
+    private String place;
+    private List<IssPasses.Pass> passes = List.of();
     private LinearLayout tile;
     private JSONObject data;
     private double latitude, longitude;
     private Tonight tonight;
     private TonightChart chart;
 
-    TonightSection(Activity activity, SkyViews views, AstronomyWidgets widgets, Supplier<Formats> format) {
+    TonightSection(Activity activity, SkyViews views, AstronomyWidgets widgets, Supplier<Formats> format,
+                   SkyTrackDialog pages, TonightDetails.Open open) {
         this.activity = activity;
         this.views = views;
         this.widgets = widgets;
         this.format = format;
+        details = new TonightDetails(activity, views, widgets, pages, format, open);
     }
 
-    void attach(LinearLayout page, JSONObject data, double latitude, double longitude) {
+    void attach(LinearLayout page, JSONObject data, double latitude, double longitude, String place) {
+        this.place = place;
         this.data = data;
         this.latitude = latitude;
         this.longitude = longitude;
         tile = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.astronomy_tonight, page, false);
-        tile.addView(widgets.astronomyTitle(R.drawable.ic_star_astronomy, activity.getString(R.string.tonight_title)), 0);
+        LinearLayout title = widgets.astronomyTitle(R.drawable.ic_star_astronomy, activity.getString(R.string.tonight_title));
+        TextView arrow = views.styled(R.style.SkyText_Caption_Muted, "›");
+        arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        title.addView(arrow);
+        tile.addView(title, 0);
+        views.cardAction(tile, this::openDetails);
         page.addView(tile);
         fill(Instant.now());
     }
@@ -66,12 +82,41 @@ final class TonightSection {
         // After sunrise the card moves on to the next night.
         if (tonight == null || now.getEpochSecond() >= tonight.night.end()) fill(now);
         else chart.setNow(now);
+        details.tick(now);
+    }
+
+    private void openDetails() {
+        if (tonight == null) return;
+        ZoneId zone = ZoneId.of(data.optString("timezone", "UTC"));
+        details.open(tonight, moonTimes(zone), passes, latitude, longitude, zone, place);
+    }
+
+    /** When the Moon is up, with the forecast's own moonrise and moonset where it has them, as on the Moon's card. */
+    private List<Tonight.Span> moonTimes(ZoneId zone) {
+        JSONObject daily = data.optJSONObject("daily");
+        List<Tonight.Span> spans = new ArrayList<>();
+        for (Tonight.Span span : tonight.moon) {
+            spans.add(new Tonight.Span(span.start() == tonight.night.start() ? span.start() : forecast(daily, "moonrise", span.start(), zone),
+                    span.end() == tonight.night.end() ? span.end() : forecast(daily, "moonset", span.end(), zone)));
+        }
+        return spans;
+    }
+
+    private static long forecast(JSONObject daily, String field, long estimate, ZoneId zone) {
+        for (int i = 0; i < ForecastSeries.length(daily); i++) {
+            String time = ForecastSeries.text(daily, field, i);
+            if (time.length() < 16) continue;
+            long second = LocalDateTime.parse(time).truncatedTo(ChronoUnit.MINUTES).atZone(zone).toEpochSecond();
+            if (Math.abs(second - estimate) < SAME_EVENT) return second;
+        }
+        return estimate;
     }
 
     private void fill(Instant now) {
         ZoneId zone = ZoneId.of(data.optString("timezone", "UTC"));
         tonight = Tonight.at(now, zone, latitude, longitude);
         tile.setVisibility(tonight == null ? View.GONE : View.VISIBLE);
+        passes = List.of();
         if (tonight == null) return;
         Tonight.Span night = tonight.night;
         double[] clouds = new double[CLOUD_STEPS + 1];
@@ -142,6 +187,8 @@ final class TonightSection {
             }
             if (passes.isEmpty()) return;
             chart.setPasses(passes);
+            this.passes = passes;
+            details.setPasses(shown, passes);
             TextView iss = tile.findViewById(R.id.tonight_iss);
             iss.setText(activity.getString(R.string.tonight_iss, String.join(", ", times)));
             iss.setVisibility(View.VISIBLE);

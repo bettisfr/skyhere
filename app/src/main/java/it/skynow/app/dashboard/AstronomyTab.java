@@ -50,6 +50,8 @@ public final class AstronomyTab {
     private final SeasonDetails seasonDetails;
     private final EarthDetails earthDetails;
     private final TonightSection tonight;
+    /** The night's page has its own dialog: the page of a single object opens over it. */
+    private final SkyTrackDialog tonightPage;
     private final SunMoonSection sunMoon;
     private final PlanetsSection planets;
     private final IssSection iss;
@@ -81,7 +83,12 @@ public final class AstronomyTab {
         events = new EventsSection(activity, views, host, widgets, visibilityBadges, this::refreshAstronomyVisibility);
         upcoming = new UpcomingEventsSection(activity, views, widgets, this::formats, events, skyTrack,
                 this::refreshAstronomyVisibility);
-        tonight = new TonightSection(activity, views, widgets, this::formats);
+        tonightPage = new SkyTrackDialog(activity, views, host, widgets, () -> {});
+        tonight = new TonightSection(activity, views, widgets, this::formats, tonightPage, new TonightDetails.Open() {
+            @Override public void moon() { showDailySkyTrack(activity.getString(R.string.moon), true, null, null); }
+            @Override public void planet(String name, Planets.Body body) { showDailySkyTrack(name, false, body, null); }
+            @Override public void pass(IssPasses.Pass pass) { iss.showIssPass(pass, latitude, longitude, place, data); }
+        });
         sunMoon = new SunMoonSection(activity, views, widgets, this::formats, moon ->
                 showDailySkyTrack(activity.getString(moon ? R.string.moon : R.string.sun), moon, null, null),
                 new ApsisDetails(activity, skyTrack), new MoonPhaseDetails(activity, skyTrack),
@@ -104,7 +111,7 @@ public final class AstronomyTab {
     public void attachSky(LinearLayout page, JSONObject data, double latitude, double longitude, String place) {
         show(page, data, latitude, longitude, place);
         sunMoon.attach(page, data, latitude, longitude);
-        tonight.attach(page, data, latitude, longitude);
+        tonight.attach(page, data, latitude, longitude, place);
         planets.attach(page, ZoneId.of(data.optString("timezone", "UTC")), latitude, longitude);
         auroraSection.attach(page, data, latitude, longitude, place);
         astronomicalSeasons();
@@ -152,12 +159,14 @@ public final class AstronomyTab {
         resumed = true;
         refreshAstronomyVisibility();
         skyTrack.onResume();
+        tonightPage.onResume();
     }
 
     public void onPause() {
         resumed = false;
         main.removeCallbacks(updateAstronomyVisibility);
         skyTrack.onPause();
+        tonightPage.onPause();
     }
 
     /** Minute update of live positions and the aurora outlook. */
@@ -185,6 +194,7 @@ public final class AstronomyTab {
     /** Degrees between magnetic and true north at the phone, for the sky track compass. */
     public void setMagneticDeclination(double degrees) {
         skyTrack.setMagneticDeclination(degrees);
+        tonightPage.setMagneticDeclination(degrees);
     }
 
     /** Time zone for event times while no forecast is loaded. */

@@ -92,17 +92,11 @@ final class IssSection {
         double height = data.optDouble("elevation", 0);
         int start = rows.getChildCount();
         int end = Math.min(start + AstronomyTab.ASTRONOMY_PAGE_SIZE, passes.size());
-        DateTimeFormatter dayFormat = formats().shortDate(true);
-        DateTimeFormatter timeFormat = formats().clockFormat();
         for (int i = start; i < end; i++) {
             IssPasses.Pass pass = passes.get(i);
-            ZonedDateTime rise = Instant.ofEpochSecond(pass.rise.time).atZone(zone);
-            ZonedDateTime set = Instant.ofEpochSecond(pass.set.time).atZone(zone);
-            String range = timeFormat.format(rise) + " – " + timeFormat.format(set);
-            if (!rise.toLocalDate().equals(set.toLocalDate())) range += activity.getString(R.string.next_day_suffix);
             long duration = pass.set.time - pass.rise.time;
             View entry = activity.getLayoutInflater().inflate(R.layout.astronomy_iss_pass, rows, false);
-            String headingText = dayFormat.format(rise) + " · " + range;
+            String headingText = period(pass, zone);
             ((TextView) entry.findViewById(R.id.pass_period)).setText(headingText.replace(" – ", "\u00a0–\u00a0"));
             widgets.setMagnitudeBadge(entry.findViewById(R.id.pass_magnitude), pass.magnitude, widgets.magnitudeColor(pass.magnitude));
             LinearLayout heading = entry.findViewById(R.id.pass_heading);
@@ -138,6 +132,21 @@ final class IssSection {
         }
         more.setVisibility(end < passes.size() ? View.VISIBLE : View.GONE);
         refreshVisibility.run();
+    }
+
+    /** Opens a pass from outside this section, with the same heading as its own rows. */
+    void showIssPass(IssPasses.Pass pass, double lat, double lon, String place, JSONObject data) {
+        ZoneId zone = ZoneId.of(data.optString("timezone", "UTC"));
+        showIssPass(pass, zone, period(pass, zone), issPassUrl(pass, zone, lat, lon, data.optDouble("elevation", 0), place));
+    }
+
+    private String period(IssPasses.Pass pass, ZoneId zone) {
+        DateTimeFormatter timeFormat = formats().clockFormat();
+        ZonedDateTime rise = Instant.ofEpochSecond(pass.rise.time).atZone(zone);
+        ZonedDateTime set = Instant.ofEpochSecond(pass.set.time).atZone(zone);
+        String range = timeFormat.format(rise) + " – " + timeFormat.format(set);
+        if (!rise.toLocalDate().equals(set.toLocalDate())) range += activity.getString(R.string.next_day_suffix);
+        return formats().shortDate(true).format(rise) + " · " + range;
     }
 
     void showIssPass(IssPasses.Pass pass, ZoneId zone, String period, String url) {

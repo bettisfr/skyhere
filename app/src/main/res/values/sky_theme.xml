@@ -45,6 +45,8 @@
     <color name="sky_pressure_marker">#205264</color>
     <color name="sky_uv_marker">#163e38</color>
     <color name="sky_dome_horizon">#e3eaf6</color>
+    <color name="milky_way">#7f86c8</color>
+    <color name="night_path_moon">#8391a8</color>
     <color name="sky_ground">#a9c79b</color>
     <color name="sky_path_outline">#8a96a5</color>
     <color name="sky_path_below">#5b7196</color>

@@ -49,4 +49,32 @@ public class TonightTest {
         assertNotNull(polarNight);
         assertEquals(86400, polarNight.night.end() - polarNight.night.start(), 120);
     }
+
+    @Test public void showsTheMomentWorthSeeing() {
+        Instant day = Instant.parse("2026-12-25T14:00:00Z"), evening = Instant.parse("2026-12-25T21:30:00Z"),
+                dawn = Instant.parse("2026-12-26T06:20:00Z");
+        long dusk = at(day.toString()).shownAt(day);
+        assertEquals(-8, Twilights.elevation(dusk, 43.07, 12.55), .3);
+        assertTrue(dusk > day.getEpochSecond());
+        assertEquals(evening.getEpochSecond(), at(evening.toString()).shownAt(evening));
+        // At dawn the night is ending: it does not jump to the next one.
+        assertEquals(dawn.getEpochSecond(), at(dawn.toString()).shownAt(dawn));
+    }
+
+    @Test public void showsTheMiddleOfABrightNight() {
+        Instant noon = Instant.parse("2027-06-21T10:00:00Z");
+        Tonight bright = Tonight.at(noon, ZoneId.of("Europe/Helsinki"), 63, 25);
+        assertEquals((bright.night.start() + bright.night.end()) / 2, bright.shownAt(noon));
+    }
+
+    @Test public void followsTheMoonAndPlanetsOfANight() {
+        Tonight tonight = at("2026-12-25T21:30:00Z");
+        long second = Instant.parse("2026-12-25T21:30:00Z").getEpochSecond();
+        for (NightObject object : NightObject.of(tonight, tonight.moon)) {
+            object.moveTo(second);
+            if (object.body.equals("Venus")) assertTrue(object.current() == null && object.next().start() > second);
+            if (object.body.equals("Jupiter")) assertTrue(object.current() != null && object.climbsTo().elevation > 50);
+            if (object.body.equals("Saturn")) assertTrue(object.current() != null && object.climbsTo() == null);
+        }
+    }
 }

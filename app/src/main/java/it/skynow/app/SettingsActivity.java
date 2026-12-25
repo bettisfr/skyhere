@@ -415,6 +415,8 @@ public final class SettingsActivity extends Activity {
         addCredit(links, R.string.orbital_apsides_credit, OrbitalApsides.SOURCE);
         addCredit(links, R.string.distance_credit, HorizonsDistance.SOURCE);
         addCredit(links, R.string.planet_facts_credit, PlanetFacts.SOURCE);
+        addCredit(links, R.string.star_distances_credit, it.skynow.app.astronomy.BrightStar.DISTANCES);
+        addCredit(links, R.string.star_magnitudes_credit, it.skynow.app.astronomy.BrightStar.MAGNITUDES);
         addCredit(links, R.string.planet_moons_credit, PlanetFacts.MOONS_SOURCE);
         addCredit(links, R.string.font_credit, "https://github.com/googlefonts/roboto-classic");
     }
