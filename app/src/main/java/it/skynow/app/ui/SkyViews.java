@@ -20,6 +20,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import it.skynow.app.R;
 import it.skynow.app.weather.WeatherCodes;
+import it.skynow.app.weather.WeatherIconStyle;
 import it.skynow.app.weather.views.WeatherIconSpan;
 
 /** The app's view kit: theme colours and factories for the cards, labels and buttons built in code. */
@@ -134,12 +135,14 @@ public final class SkyViews {
     /** Sets {@code text}, drawing the weather icon glyphs from {@link WeatherCodes#symbol} as images. */
     public void setLabelText(TextView view, String text) {
         SpannableString decorated = null;
+        boolean outline = WeatherIconStyle.outline(context);
         for (int i = 0; i < text.length(); i++) {
-            int resource = WeatherCodes.glyphDrawable(text.charAt(i));
+            int resource = WeatherCodes.glyphDrawable(text.charAt(i), outline);
             if (resource == 0) continue;
             if (decorated == null) decorated = new SpannableString(text);
             Drawable icon = context.getDrawable(resource);
-            int pixels = Math.round(view.getTextSize() * 1.05f);
+            // As wide as an emoji of the same text size.
+            int pixels = Math.round(view.getTextSize() * 1.25f);
             icon.setBounds(0, 0, pixels, pixels);
             decorated.setSpan(new WeatherIconSpan(icon), i, i + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }

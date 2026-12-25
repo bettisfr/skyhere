@@ -1,0 +1,12 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:strokeColor="@color/weather_outline_light" android:strokeWidth="2.0" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M8,19C4.7,19 2,16.6 2,13.5C2,10.5 4.5,8 7.6,8C8.4,8 9.2,8.2 9.8,8.5C11,5.1 14,3 17.4,3C21.8,3 25.4,6.3 25.9,10.4C28.3,10.6 30,12.5 30,14.7C30,17.1 28,19 25.5,19Z" />
+    <path android:strokeColor="@color/weather_outline_rain" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M11.4,22.3L10.6,24.5" />
+    <path android:strokeColor="@color/weather_outline_rain" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M16.4,22.3L15.6,24.5" />
+    <path android:strokeColor="@color/weather_outline_rain" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M21.4,22.3L20.6,24.5" />
+</vector>

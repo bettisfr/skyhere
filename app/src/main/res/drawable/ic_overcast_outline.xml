@@ -1,0 +1,12 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <group android:translateX="9.6" android:translateY="3.4" android:scaleX="0.7" android:scaleY="0.7">
+        <path android:fillColor="@color/weather_outline_mid"
+            android:pathData="M 17.4 1.572 C 13.831 1.572 10.686 3.662 9.051 6.904 C 8.565 6.789 8.13 6.572 7.6 6.572 C 3.732 6.572 0.572 9.706 0.572 13.5 C 0.572 14.66 0.871 15.738 1.396 16.682 C 1.982 15.749 2.694 14.933 3.501 14.251 C 3.453 14.008 3.428 13.757 3.428 13.5 C 3.428 11.294 5.268 9.428 7.6 9.428 C 8.162 9.428 8.787 9.591 9.16 9.777 A 1.429 1.429 0 0 0 11.146 8.975 C 12.159 6.105 14.589 4.428 17.4 4.428 C 21.086 4.428 24.071 7.199 24.482 10.572 A 1.429 1.429 0 0 0 25.781 11.824 C 27.491 11.967 28.572 13.235 28.572 14.699 C 28.572 16.306 27.276 17.572 25.5 17.572 L 19.783 17.572 C 20.272 18.461 20.636 19.421 20.855 20.428 L 25.5 20.428 C 28.724 20.428 31.428 17.893 31.428 14.699 C 31.428 12.1 29.567 9.916 27.006 9.248 C 25.987 4.917 22.145 1.572 17.4 1.572 z" />
+    </group>
+    <group android:translateX="1" android:translateY="9" android:scaleX="0.9" android:scaleY="0.9">
+        <path android:strokeColor="@color/weather_outline_light" android:strokeWidth="2.2222222222222223" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M8,19C4.7,19 2,16.6 2,13.5C2,10.5 4.5,8 7.6,8C8.4,8 9.2,8.2 9.8,8.5C11,5.1 14,3 17.4,3C21.8,3 25.4,6.3 25.9,10.4C28.3,10.6 30,12.5 30,14.7C30,17.1 28,19 25.5,19Z" />
+    </group>
+</vector>

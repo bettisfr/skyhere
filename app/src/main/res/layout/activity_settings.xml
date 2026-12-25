@@ -49,6 +49,13 @@
                     app:showArrow="true" />
 
                 <it.skynow.app.ui.SettingRow
+                    android:id="@+id/setting_weather_icons"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowTitle="@string/weather_icons"
+                    app:showArrow="true" />
+
+                <it.skynow.app.ui.SettingRow
                     android:id="@+id/setting_map_style"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

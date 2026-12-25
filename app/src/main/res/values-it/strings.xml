@@ -1016,6 +1016,9 @@
     <string name="current_temperature_format">Temperatura attuale</string>
     <string name="current_temperature_decimal">Con decimale (9,3°)</string>
     <string name="current_temperature_whole">Intera (9°)</string>
+    <string name="weather_icons">Icone meteo</string>
+    <string name="weather_icons_filled">Piene</string>
+    <string name="weather_icons_outline">A contorno</string>
     <string name="map_style">Tipo di mappa</string>
     <string name="map_style_standard">Standard</string>
     <string name="map_style_soft">Tenue</string>

@@ -41,6 +41,7 @@ import it.skynow.app.notifications.EarthquakeAlerts;
 import it.skynow.app.notifications.WeatherAlerts;
 import it.skynow.app.seismic.EarthquakeFeed;
 import it.skynow.app.seismic.SeismogramActivity;
+import it.skynow.app.weather.WeatherIconStyle;
 
 public final class SettingsActivity extends Activity {
     static final String PREFERENCES_FILE = "preferencesFile";
@@ -87,6 +88,10 @@ public final class SettingsActivity extends Activity {
             SkyLanguage.savePreference(this, index);
             recreate();
         });
+        choice(screen, R.id.setting_weather_icons,
+                new String[]{getString(R.string.weather_icons_filled), getString(R.string.weather_icons_outline)},
+                () -> WeatherIconStyle.outline(this) ? 1 : 0,
+                index -> WeatherIconStyle.saveOutline(this, index == 1));
         // In the order of MapStyle.NAMES.
         choice(screen, R.id.setting_map_style, new String[]{getString(R.string.map_style_standard),
                 getString(R.string.map_style_soft), getString(R.string.map_style_gray)},

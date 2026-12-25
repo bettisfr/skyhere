@@ -1022,6 +1022,9 @@
     <string name="current_temperature_format">Current temperature</string>
     <string name="current_temperature_decimal">With tenths (9.3°)</string>
     <string name="current_temperature_whole">Whole degrees (9°)</string>
+    <string name="weather_icons">Weather icons</string>
+    <string name="weather_icons_filled">Filled</string>
+    <string name="weather_icons_outline">Outline</string>
     <string name="map_style">Map style</string>
     <string name="map_style_standard">Standard</string>
     <string name="map_style_soft">Soft</string>

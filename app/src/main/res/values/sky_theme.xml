@@ -80,4 +80,14 @@
     <array name="weather_wind_scale"><item>#bcd6ec</item><item>#a5d3c8</item><item>#b8d28f</item><item>#f0cf77</item><item>#eb9a66</item><item>#cf6680</item></array>
     <array name="weather_visibility_scale"><item>#aab4c3</item><item>#c3ccd9</item><item>#b4cdea</item><item>#8db6e8</item><item>#5f96de</item></array>
     <array name="weather_muggy_scale"><item>#b4cdea</item><item>#a5d3c8</item><item>#f0cf77</item><item>#eb9a66</item><item>#cf6680</item></array>
+    <!-- The outline weather icons. -->
+    <color name="weather_outline_light">#7f97bf</color>
+    <color name="weather_outline_mid">#4b6696</color>
+    <color name="weather_outline_dark">#24385f</color>
+    <color name="weather_outline_rain">#2f80cf</color>
+    <color name="weather_outline_ice">#1fa3bd</color>
+    <color name="weather_outline_snow">#5b9fd8</color>
+    <color name="weather_outline_sun">#eb9a1c</color>
+    <color name="weather_outline_moon">#d9a233</color>
+    <color name="weather_outline_star">#f2bf55</color>
 </resources>

@@ -1,0 +1,34 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <group android:scaleX="0.58" android:scaleY="0.58">
+        <path android:fillColor="@color/weather_outline_sun"
+            android:pathData="M 16 0.275 A 1.724 1.724 0 0 0 14.275 2 L 14.275 5 A 1.724 1.724 0 0 0 16 6.724 A 1.724 1.724 0 0 0 17.725 5 L 17.725 2 A 1.724 1.724 0 0 0 16 0.275 z M 6.1 4.376 A 1.724 1.724 0 0 0 4.881 4.881 A 1.724 1.724 0 0 0 4.881 7.32 L 7.002 9.441 A 1.724 1.724 0 0 0 9.441 9.441 A 1.724 1.724 0 0 0 9.441 7.002 L 7.32 4.881 A 1.724 1.724 0 0 0 6.1 4.376 z M 25.899 4.376 A 1.724 1.724 0 0 0 24.68 4.881 L 22.559 7.002 A 1.724 1.724 0 0 0 22.559 9.441 A 1.724 1.724 0 0 0 24.998 9.441 L 27.119 7.32 A 1.724 1.724 0 0 0 27.119 4.881 A 1.724 1.724 0 0 0 25.899 4.376 z M 16 7.275 C 11.202 7.275 7.275 11.202 7.275 16 C 7.275 19.507 9.374 22.549 12.376 23.932 C 12.94 22.831 13.756 21.87 14.752 21.129 C 12.429 20.575 10.725 18.504 10.725 16 C 10.725 13.066 13.066 10.725 16 10.725 C 18.934 10.725 21.275 13.066 21.275 16 C 21.275 17.36 20.772 18.593 19.94 19.524 C 20.992 19.571 22.023 19.846 22.814 20.241 C 23.271 18.945 23.909 17.78 24.691 16.766 C 24.713 16.513 24.725 16.258 24.725 16 C 24.725 11.202 20.798 7.275 16 7.275 z M 2 14.275 A 1.724 1.724 0 0 0 0.275 16 A 1.724 1.724 0 0 0 2 17.725 L 5 17.725 A 1.724 1.724 0 0 0 6.724 16 A 1.724 1.724 0 0 0 5 14.275 L 2 14.275 z M 8.222 22.053 A 1.724 1.724 0 0 0 7.002 22.559 L 4.881 24.68 A 1.724 1.724 0 0 0 4.881 27.119 A 1.724 1.724 0 0 0 7.32 27.119 L 9.441 24.998 A 1.724 1.724 0 0 0 9.441 22.559 A 1.724 1.724 0 0 0 8.222 22.053 z" />
+    </group>
+    <group android:translateX="5" android:translateY="4.6" android:scaleX="0.84" android:scaleY="0.84">
+        <path android:strokeColor="@color/weather_outline_mid" android:strokeWidth="2.380952380952381" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M8,19C4.7,19 2,16.6 2,13.5C2,10.5 4.5,8 7.6,8C8.4,8 9.2,8.2 9.8,8.5C11,5.1 14,3 17.4,3C21.8,3 25.4,6.3 25.9,10.4C28.3,10.6 30,12.5 30,14.7C30,17.1 28,19 25.5,19Z" />
+    </group>
+    <group android:translateX="2.6" android:translateY="0" android:scaleX="0.95" android:scaleY="0.95">
+        <group android:translateX="0" android:translateY="1">
+            <path android:strokeColor="@color/weather_outline_snow" android:strokeWidth="1.5" android:strokeLineCap="round" android:strokeLineJoin="round"
+                android:pathData="M16,22.6V28.6" />
+        </group>
+    </group>
+    <group android:translateX="2.6" android:translateY="0" android:scaleX="0.95" android:scaleY="0.95">
+        <group android:translateX="0" android:translateY="1">
+            <group android:rotation="60" android:pivotX="16" android:pivotY="25.6">
+                <path android:strokeColor="@color/weather_outline_snow" android:strokeWidth="1.5" android:strokeLineCap="round" android:strokeLineJoin="round"
+                    android:pathData="M16,22.6V28.6" />
+            </group>
+        </group>
+    </group>
+    <group android:translateX="2.6" android:translateY="0" android:scaleX="0.95" android:scaleY="0.95">
+        <group android:translateX="0" android:translateY="1">
+            <group android:rotation="120" android:pivotX="16" android:pivotY="25.6">
+                <path android:strokeColor="@color/weather_outline_snow" android:strokeWidth="1.5" android:strokeLineCap="round" android:strokeLineJoin="round"
+                    android:pathData="M16,22.6V28.6" />
+            </group>
+        </group>
+    </group>
+</vector>

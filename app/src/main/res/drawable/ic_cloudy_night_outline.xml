@@ -1,0 +1,12 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <group android:translateX="0.5" android:translateY="0" android:scaleX="0.72" android:scaleY="0.72">
+        <path android:fillColor="@color/weather_outline_moon"
+            android:pathData="M 15.76 2.435 C 11.798 2.641 8.293 4.626 6.002 7.529 C 2.948 11.4 1.987 16.99 4.678 22.08 C 5.823 24.246 7.415 25.916 9.245 27.094 C 9.806 26.311 10.533 25.647 11.376 25.156 C 9.676 24.226 8.188 22.778 7.133 20.781 C 4.955 16.662 5.746 12.34 8.184 9.25 C 10.012 6.932 12.73 5.356 15.879 5.201 C 16.381 5.177 16.923 5.315 17.445 5.365 C 15.293 10.641 17.43 16.526 21.947 19.411 C 23.066 18.762 24.314 18.341 25.631 18.183 C 20.123 16.649 17.352 10.125 20.67 4.949 A 1.389 1.389 0 0 0 19.846 2.855 C 18.451 2.497 17.08 2.367 15.76 2.435 z" />
+    </group>
+    <group android:translateX="4.5" android:translateY="10.4" android:scaleX="0.88" android:scaleY="0.88">
+        <path android:strokeColor="@color/weather_outline_light" android:strokeWidth="2.272727272727273" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M8,19C4.7,19 2,16.6 2,13.5C2,10.5 4.5,8 7.6,8C8.4,8 9.2,8.2 9.8,8.5C11,5.1 14,3 17.4,3C21.8,3 25.4,6.3 25.9,10.4C28.3,10.6 30,12.5 30,14.7C30,17.1 28,19 25.5,19Z" />
+    </group>
+</vector>

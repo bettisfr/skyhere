@@ -62,6 +62,7 @@ public final class MainActivity extends Activity {
     private static final int SETTINGS_REQUEST = 403;
     private int appliedTheme;
     private int appliedLanguage;
+    private boolean outlineIcons;
 
     private int day = -1;
     private DashboardTab dashboardTab = DashboardTab.WEATHER;
@@ -584,6 +585,9 @@ public final class MainActivity extends Activity {
                 || formats.clock24 != selected.clock24 || formats.windUnit != selected.windUnit
                 || formats.pressureUnit != selected.pressureUnit || formats.decimalNow != selected.decimalNow;
         changed |= earthquakes.readPreferences(prefs);
+        boolean outline = it.skynow.app.weather.WeatherIconStyle.outline(this);
+        changed |= outline != outlineIcons;
+        outlineIcons = outline;
         formats = selected;
         return changed;
     }
