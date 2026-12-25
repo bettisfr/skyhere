@@ -45,7 +45,7 @@ public final class EclipseView extends View {
         EclipseView icon = new EclipseView(context, false, true, true);
         TransitCatalog.DiskPosition position = event.transit.diskPosition(event.visibleStart, event.visibleEnd);
         icon.show(new EclipseSimulation.Frame(event.bestVisible().getEpochSecond(), position.x, -position.y,
-                0, 0, 0, 90, 0, 1));
+                event.transit.planet.equals("Mercury") ? .005 : .03, 0, 0, 90, 0, 1));
         return icon;
     }
 
@@ -147,8 +147,10 @@ public final class EclipseView extends View {
         Path disk = new Path();
         disk.addCircle(x, y, radius, Path.Direction.CW);
         canvas.clipPath(disk);
+        // To scale they would not show in an icon: both are larger, Mercury still the smaller one.
+        float least = small ? radius * (frame.radius() < .015 ? .06f : .11f) : .8f * density;
         paint.setColor(0xff2b2f3a);
-        canvas.drawCircle(planetX, planetY, Math.max(planetRadius, small ? radius * .11f : .8f * density), paint);
+        canvas.drawCircle(planetX, planetY, Math.max(planetRadius, least), paint);
         canvas.restoreToCount(saved);
         if (small) return;
         paint.setStyle(Paint.Style.STROKE);
