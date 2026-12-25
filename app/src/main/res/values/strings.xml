@@ -1105,7 +1105,7 @@
     <string name="eclipse_view_speed_name">Speed: %1$s</string>
     <string name="eclipse_view_speed_auto" translatable="false">Auto</string>
     <string name="eclipse_view_transit">The planet crossing the Sun as seen from this place, with the horizon at the bottom. Move the slider or tap a moment.</string>
-    <string name="eclipse_view_transit_scale">%1$s is drawn to scale, about %2$d times smaller than the Sun: the ring shows where it is.</string>
+    <string name="eclipse_view_transit_scale">In the sky %1$s looks about %2$d times narrower than the Sun, and it is drawn to scale here. The ring only shows where it is.</string>
     <string name="eclipse_view_transit_start">The planet touches the Sun</string>
     <string name="eclipse_view_transit_inside">Fully in front of the Sun</string>
     <string name="eclipse_view_transit_closest">Closest to the Sun’s center</string>

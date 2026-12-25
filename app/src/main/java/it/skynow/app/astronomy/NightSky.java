@@ -231,27 +231,28 @@ public final class NightSky extends View implements AimedSky {
         }
     }
 
-    /** @param always draws the name over something else rather than leave it out */
+    /** @param always draws the name where it covers the least rather than leave it out */
     private void label(Canvas canvas, String text, SkyTrajectory.Point point, float away, float size, int color, boolean always) {
         float x = x(point), y = y(point);
         paint.setTextSize(size);
         float width = paint.measureText(text);
         float[][] places = {{x + away, y + size * .35f}, {x - away - width, y + size * .35f},
-                {x - width / 2, y + away + size * .8f}, {x - width / 2, y - away - 1}};
-        RectF box = null;
+                {x - width / 2, y + away + size * .8f}, {x - width / 2, y - away - 1},
+                {x + away * .7f, y + away + size * .5f}, {x + away * .7f, y - away + size * .1f},
+                {x - away * .7f - width, y + away + size * .5f}, {x - away * .7f - width, y - away + size * .1f}};
+        RectF box = null, overlap = new RectF();
+        float least = Float.MAX_VALUE;
         for (float[] place : places) {
             RectF candidate = box(place, width, size);
             if (candidate.left < 1 || candidate.right > centerX * 2 - 1) continue;
-            boolean free = true;
-            for (RectF other : taken) free &= !RectF.intersects(other, candidate);
-            if (!free) continue;
+            float covered = 0;
+            for (RectF other : taken) if (overlap.setIntersect(other, candidate)) covered += overlap.width() * overlap.height();
+            if (covered >= least) continue;
             box = candidate;
-            break;
+            least = covered;
+            if (covered == 0) break;
         }
-        if (box == null) {
-            if (!always) return;
-            box = box(places[x > centerX ? 1 : 0], width, size);
-        }
+        if (box == null || least > 0 && !always) return;
         taken.add(box);
         float baseline = box.bottom - size * .25f;
         paint.setTextAlign(Paint.Align.LEFT);

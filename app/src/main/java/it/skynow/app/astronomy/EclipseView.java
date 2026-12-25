@@ -147,8 +147,8 @@ public final class EclipseView extends View {
         Path disk = new Path();
         disk.addCircle(x, y, radius, Path.Direction.CW);
         canvas.clipPath(disk);
-        // To scale they would not show in an icon: both are larger, Mercury still the smaller one.
-        float least = small ? radius * (frame.radius() < .015 ? .06f : .11f) : .8f * density;
+        // To scale in the scene. In an icon they would not show: both are larger, Mercury still the smaller one.
+        float least = small ? radius * (frame.radius() < .015 ? .06f : .11f) : 0;
         paint.setColor(0xff2b2f3a);
         canvas.drawCircle(planetX, planetY, Math.max(planetRadius, least), paint);
         canvas.restoreToCount(saved);

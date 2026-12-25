@@ -1097,7 +1097,7 @@
     <string name="eclipse_view_after_moonset">Il massimo dell’eclissi è alle %1$s, quando qui la Luna è già tramontata.</string>
     <string name="eclipse_view_speed_name">Velocità: %1$s</string>
     <string name="eclipse_view_transit">Il pianeta che passa davanti al Sole visto da questo luogo, con l’orizzonte in basso. Sposta il cursore o tocca un momento.</string>
-    <string name="eclipse_view_transit_scale">%1$s è in scala, circa %2$d volte più piccolo del Sole: il cerchietto indica dov’è.</string>
+    <string name="eclipse_view_transit_scale">Nel cielo il diametro di %1$s è circa %2$d volte più piccolo di quello del Sole, e qui è disegnato in scala. Il cerchietto serve solo a trovarlo.</string>
     <string name="eclipse_view_transit_start">Il pianeta tocca il Sole</string>
     <string name="eclipse_view_transit_inside">Tutto davanti al Sole</string>
     <string name="eclipse_view_transit_closest">Più vicino al centro del Sole</string>
