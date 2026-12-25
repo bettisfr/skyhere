@@ -198,7 +198,7 @@ final class UpcomingEventsSection {
         String note = event.kind() == SkyEvents.Kind.SHOWER ? activity.getString(R.string.event_radiant_note) : null;
         entry.setOnClickListener(v -> openTrack(title, SkyEventPath.of(event, latitude, longitude), zone, magnitude,
                 bodies, details(event, zone), note, null, null,
-                EventDiagram.of(activity, event, formats)));
+                EventDiagram.of(activity, event, formats, latitude, longitude)));
         list.addView(entry);
     }
 

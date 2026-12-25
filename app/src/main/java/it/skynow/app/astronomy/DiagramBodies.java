@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RectF;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
 import it.skynow.app.R;
@@ -150,6 +151,34 @@ final class DiagramBodies {
         paint.setColor(0xffeeece6);
         canvas.drawCircle(x - 2 * r, y + 8 * r, 1.4f * r, paint);
         canvas.drawCircle(x + 7 * r, y - 3 * r, 1.1f * r, paint);
+        canvas.restoreToCount(saved);
+    }
+
+    /**
+     * The Moon with its phase.
+     *
+     * @param phase 0 to 1 from one new moon to the next
+     * @param sun   direction of the lit side, clockwise from the right in degrees
+     * @param pole  direction of the celestial north pole, likewise
+     */
+    void moon(Canvas canvas, float x, float y, float radius, double phase, double sun, double pole) {
+        int saved = canvas.save();
+        canvas.rotate((float) pole + 90, x, y);
+        moon(canvas, x, y, radius);
+        canvas.restoreToCount(saved);
+        saved = canvas.save();
+        canvas.rotate((float) sun, x, y);
+        double terminator = Math.cos(2 * Math.PI * phase);
+        Path dark = new Path();
+        dark.arcTo(new RectF(x - radius, y - radius, x + radius, y + radius), -90, -180, true);
+        for (int i = 1; i <= 48; i++) {
+            double t = 1 - i / 24.0;
+            dark.lineTo(x + (float) (terminator * radius * Math.sqrt(Math.max(0, 1 - t * t))), y + (float) t * radius);
+        }
+        dark.close();
+        // The dark part shows faintly, as with earthshine.
+        paint.setColor(context.getColor(R.color.moon_phase_shadow) & 0xffffff | 0xe0000000);
+        canvas.drawPath(dark, paint);
         canvas.restoreToCount(saved);
     }
 

@@ -57,8 +57,10 @@ public final class EventDiagram extends View {
     private final double[] brightnessSamples;
     /** Whether the planet of an elongation is seen after sunset rather than before sunrise. */
     private final boolean evening;
+    /** Where the bodies of a conjunction or occultation are in the sky; otherwise null. */
+    private final EventAppearance appearance;
 
-    public static EventDiagram of(Context context, SkyEvents.Event event, Formats formats) {
+    public static EventDiagram of(Context context, SkyEvents.Event event, Formats formats, double latitude, double longitude) {
         String[] bodies = event.bodies();
         double[] brightness = null;
         String[] labels = {formats.number(event.value(), event.kind() == SkyEvents.Kind.CONJUNCTION ? "%.1f" : "%.0f") + "°"};
@@ -83,15 +85,18 @@ public final class EventDiagram extends View {
             labels = new String[]{formats.number(brightness[0], "%+.2f"), context.getString(R.string.astronomy_magnitude,
                     formats.number(event.value(), "%+.2f")), formats.number(brightness[28], "%+.2f")};
         }
-        return new EventDiagram(context, Kind.valueOf(event.kind().name()), bodies, event.value(), labels, brightness, evening);
+        EventAppearance appearance = event.kind() == SkyEvents.Kind.CONJUNCTION || event.kind() == SkyEvents.Kind.OCCULTATION
+                ? EventAppearance.of(event, bodies[0], bodies[1], latitude, longitude) : null;
+        return new EventDiagram(context, Kind.valueOf(event.kind().name()), bodies, event.value(), labels, brightness, evening,
+                appearance);
     }
 
     public EventDiagram(Context context, Kind kind, String[] bodies, double angle) {
-        this(context, kind, bodies, angle, new String[]{""}, null, true);
+        this(context, kind, bodies, angle, new String[]{""}, null, true, null);
     }
 
     private EventDiagram(Context context, Kind kind, String[] bodies, double angle, String[] labels,
-                         double[] brightnessSamples, boolean evening) {
+                         double[] brightnessSamples, boolean evening, EventAppearance appearance) {
         super(context);
         this.kind = kind;
         this.bodies = bodies;
@@ -100,6 +105,7 @@ public final class EventDiagram extends View {
         angleLabel = labels[0];
         this.brightnessSamples = brightnessSamples;
         this.evening = evening;
+        this.appearance = appearance;
         drawings = new DiagramBodies(context);
         sky = new EventSky(context, drawings);
         density = getResources().getDisplayMetrics().density;
@@ -155,7 +161,7 @@ public final class EventDiagram extends View {
             float side = Math.min(width * .34f, height - 48);
             float top = (height - side - 18) / 2;
             RectF window = new RectF(width - MARGIN - side, top, width - MARGIN, top + side);
-            sky.draw(canvas, kind, window, bodies, angle, angleLabel);
+            sky.draw(canvas, kind, window, bodies, angle, angleLabel, appearance);
             label(canvas, getContext().getString(R.string.event_diagram_as_seen), window.centerX(), window.bottom + 16,
                     Paint.Align.CENTER, 11, R.color.sky_muted);
             geometry = window.left - 4;

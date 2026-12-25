@@ -29,14 +29,15 @@ final class EventSky {
         muted = context.getColor(R.color.sky_muted);
     }
 
-    void draw(Canvas canvas, EventDiagram.Kind kind, RectF window, String[] subjects, double angle, String angleLabel) {
+    void draw(Canvas canvas, EventDiagram.Kind kind, RectF window, String[] subjects, double angle, String angleLabel,
+              EventAppearance appearance) {
         int saved = open(canvas, window, kind == EventDiagram.Kind.TRANSIT || kind == EventDiagram.Kind.SOLAR_ECLIPSE
                 ? 0xff1a2338 : 0xff0f1a33);
         float x = window.centerX();
         float y = window.centerY();
         switch (kind) {
-            case CONJUNCTION -> conjunction(canvas, window, subjects, angle, angleLabel);
-            case OCCULTATION -> occultation(canvas, window, subjects[1]);
+            case CONJUNCTION -> conjunction(canvas, window, subjects, angle, angleLabel, appearance);
+            case OCCULTATION -> occultation(canvas, window, subjects[1], appearance);
             case TRANSIT -> {
                 bodies.draw(canvas, "Sun", x, y, window.width() * .36f);
                 float chord = y - window.width() * .11f;
@@ -154,40 +155,51 @@ final class EventSky {
         label(canvas, after, x[last] - 8, window.bottom - 11, 11, muted);
     }
 
-    private void conjunction(Canvas canvas, RectF window, String[] subjects, double angle, String angleLabel) {
+    /** The pair as it is placed in the sky; sizes and distance are not to scale. */
+    private void conjunction(Canvas canvas, RectF window, String[] subjects, double angle, String angleLabel,
+                             EventAppearance appearance) {
         float x = window.centerX();
         float y = window.centerY() - 8;
         // Closer pairs are drawn closer, within what the window can show.
-        float half = (float) Math.max(12, Math.min(27, 10 + angle * 3));
-        float dx = half * .85f;
-        float dy = half * .53f;
-        dashed(canvas, x - dx, y + dy, x + dx, y - dy, LINE);
-        inSky(canvas, subjects[0], x - dx, y + dy);
-        inSky(canvas, subjects[1], x + dx, y - dy);
+        float half = (float) Math.max(13, Math.min(27, 10 + angle * 3));
+        float dx = half * (float) Math.cos(Math.toRadians(appearance.other()));
+        float dy = half * (float) Math.sin(Math.toRadians(appearance.other()));
+        dashed(canvas, x - dx, y - dy, x + dx, y + dy, LINE);
+        inSky(canvas, subjects[0], x - dx, y - dy, appearance);
+        inSky(canvas, subjects[1], x + dx, y + dy, appearance);
         text(canvas, angleLabel, x, window.bottom - 10, 14);
     }
 
-    private void inSky(Canvas canvas, String body, float x, float y) {
+    private void inSky(Canvas canvas, String body, float x, float y, EventAppearance appearance) {
         if (body.equals("Moon")) {
-            bodies.glow(canvas, x, y, 20, 0x66dfe6f5);
-            bodies.draw(canvas, body, x, y, 10);
+            bodies.glow(canvas, x, y, 24, 0x40dfe6f5);
+            bodies.moon(canvas, x, y, 14, appearance.phase(), appearance.sun(), appearance.pole());
         } else {
             bodies.glow(canvas, x, y, 12, 0x99fff0cf);
             bodies.draw(canvas, body, x, y, 5);
         }
     }
 
-    private void occultation(Canvas canvas, RectF window, String hidden) {
+    /** The hidden body at the edge of the Moon where it disappears, or reappears when only that is seen, and its path. */
+    private void occultation(Canvas canvas, RectF window, String hidden, EventAppearance appearance) {
         float radius = window.width() * .31f;
-        float x = window.centerX() + 9;
+        float x = window.centerX();
         float y = window.centerY();
-        float pathY = y - radius * .3f;
-        float limb = x - (float) Math.sqrt(radius * radius - (y - pathY) * (y - pathY));
-        dashed(canvas, window.left, pathY, window.right, pathY, LINE);
-        bodies.glow(canvas, limb - 2, pathY, 13, 0x99fff0cf);
-        bodies.draw(canvas, hidden, limb - 2, pathY, 5.5f);
-        bodies.draw(canvas, "Moon", x, y, radius);
-        dashed(canvas, limb + 3, pathY, x + (x - limb), pathY, 0x80303a52);
+        double enters = Math.toRadians(appearance.enters());
+        double leaves = Math.toRadians(appearance.leaves());
+        float fromX = x + radius * (float) Math.cos(enters), fromY = y + radius * (float) Math.sin(enters);
+        float toX = x + radius * (float) Math.cos(leaves), toY = y + radius * (float) Math.sin(leaves);
+        // Long enough to leave the window even when the body only grazes the Moon.
+        float chord = Math.max(1, (float) Math.hypot(toX - fromX, toY - fromY));
+        float beyondX = (toX - fromX) / chord * window.width(), beyondY = (toY - fromY) / chord * window.width();
+        dashed(canvas, fromX, fromY, fromX - beyondX, fromY - beyondY, LINE);
+        dashed(canvas, toX, toY, toX + beyondX, toY + beyondY, LINE);
+        bodies.moon(canvas, x, y, radius, appearance.phase(), appearance.sun(), appearance.pole());
+        dashed(canvas, fromX, fromY, toX, toY, 0x80a0acc8);
+        double edge = appearance.leaving() ? leaves : enters;
+        float bodyX = x + (radius + 3) * (float) Math.cos(edge), bodyY = y + (radius + 3) * (float) Math.sin(edge);
+        bodies.glow(canvas, bodyX, bodyY, 13, 0x99fff0cf);
+        bodies.draw(canvas, hidden, bodyX, bodyY, 5);
     }
 
     private void lunarEclipse(Canvas canvas, RectF window) {
