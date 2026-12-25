@@ -13,7 +13,7 @@ dependencies {
 }
 
 def buildDate = java.time.LocalDate.now().toString()
-def releaseVersion = '0.8.1'
+def releaseVersion = '0.8.2'
 
 android {
     namespace 'it.skynow.app'
@@ -22,7 +22,7 @@ android {
         applicationId 'it.skynow.app'
         minSdk 26
         targetSdk 35
-        versionCode 29
+        versionCode 30
         // Releases carry the plain version, so tools such as Obtainium match it to the GitHub tag.
         versionName releaseVersion
         resValue 'string', 'sky_version_name', releaseVersion
