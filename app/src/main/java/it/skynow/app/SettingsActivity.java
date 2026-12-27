@@ -471,6 +471,9 @@ public final class SettingsActivity extends Activity {
         addCredit(links, R.string.iss_credit, "https://www.amsat.org/keplerian-elements/");
         addCredit(links, R.string.iss_facts_credit, "https://www.nasa.gov/international-space-station/space-station-facts-and-figures/");
         addCredit(links, R.string.magnetic_credit, "https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field");
+        addCredit(links, R.string.peaks_credit, "https://www.openstreetmap.org/copyright");
+        addCredit(links, R.string.towns_credit, "https://www.geonames.org/");
+        addCredit(links, R.string.ground_credit, "https://registry.opendata.aws/terrain-tiles/");
         addCredit(links, R.string.land_credit, "https://www.naturalearthdata.com/downloads/110m-physical-vectors/");
         addCredit(links, R.string.sgp4_credit, "https://github.com/aholinch/sgp4");
         addCredit(links, R.string.positions_credit, "https://www.stjarnhimlen.se/comp/ppcomp.html");

@@ -1,0 +1,8 @@
+<!-- Two mountains, the farther one paler, with snow on the nearer top. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="23dp" android:height="23dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M12,27L22,10.5L31,27Z" android:fillColor="#B9CBE3" />
+    <path android:pathData="M1,27L12,6L23,27Z" android:fillColor="#6F9A78" />
+    <path android:pathData="M12,6L15.7,13L13.4,12L12,14L10.4,12.2L8.3,13Z" android:fillColor="#F4F8FC" />
+</vector>

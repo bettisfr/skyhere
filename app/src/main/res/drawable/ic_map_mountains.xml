@@ -1,0 +1,7 @@
+<!-- Outline of two mountains, for the button that opens the Mountains tool. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp" android:height="16dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M2,19.5L9,6L16,19.5ZM13.2,12.2L16,8L22,19.5H16" android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

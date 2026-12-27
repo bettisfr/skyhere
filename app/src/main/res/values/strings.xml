@@ -1312,4 +1312,24 @@
     <string name="air_nitrogen_when">more beside busy roads</string>
     <string name="air_sulphur_source">Coal, ships, volcanoes</string>
     <string name="air_sulphur_when">now low in most of Europe</string>
+    <string name="mountains">Mountains</string>
+    <string name="mountains_summary">Point the phone at a mountain to learn its name, how high it is and how far</string>
+    <string name="mountains_open">Open</string>
+    <string name="mountains_loading">Downloading the terrain and the names…</string>
+    <string name="mountains_loading_percent">Downloading the terrain and the names… %1$d%%</string>
+    <string name="mountains_computing">Working out the horizon…</string>
+    <string name="mountains_unavailable">The mountain data cannot be downloaded. Check the connection.</string>
+    <string name="mountains_from">From %1$s, at %2$s</string>
+    <string name="mountains_drag">No match? Point the red arrow at a mountain\nand tap its name, or drag the outline.</string>
+    <string name="mountains_aligned">Aligned on %1$s, moved by %2$s° · Put it back</string>
+    <string name="mountains_corrected">Outline moved by %1$s° · Put it back</string>
+    <string name="mountains_no_compass">No compass: drag the outline.\nZoom with two fingers.</string>
+    <string name="mountains_details">%1$s · direction %2$s°</string>
+    <string name="mountains_none">No named mountain in this direction</string>
+    <string name="mountains_stretch">heights × %1$s</string>
+    <string name="mountains_peakfinder">Open in PeakFinder</string>
+    <string name="mountains_note">Zoom the drawing with two fingers. The outline is worked out from the terrain within 150 km, with the curvature of the Earth. The lines are the ridges; the paler the colour, the farther the mountain. Mountains keep their true shape; where all are low, heights are stretched by the same amount in every direction, as written at the bottom. Under the degrees are the towns on that side, even if they are not in sight. Trees, buildings and haze are not taken into account.</string>
+    <string name="peaks_credit">Mountain names and heights · OpenStreetMap</string>
+    <string name="towns_credit">Towns · GeoNames</string>
+    <string name="ground_credit">Terrain heights · Terrain Tiles (Mapzen, AWS)</string>
 </resources>

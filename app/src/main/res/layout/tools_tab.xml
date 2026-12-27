@@ -39,6 +39,45 @@
             android:gravity="center_horizontal"
             android:paddingTop="4dp" />
     </LinearLayout>
+
+    <LinearLayout
+        style="@style/SkyCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+
+            <TextView
+                style="@style/SkyText.PanelTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawableStart="@drawable/ic_mountains_card"
+                android:drawablePadding="7dp"
+                android:drawableTint="@null"
+                android:text="@string/mountains" />
+
+            <Button
+                android:id="@+id/tools_mountains_open"
+                style="@style/SkyButton.Icon"
+                android:drawableStart="@drawable/ic_map_mountains"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/mountains_open" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/SkyText.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="6dp"
+            android:text="@string/mountains_summary" />
+    </LinearLayout>
+
     <!-- Clocks: the chosen place, the phone, UTC and the saved places. -->
     <LinearLayout
         style="@style/SkyCard"

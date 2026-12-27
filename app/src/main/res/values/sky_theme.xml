@@ -99,4 +99,12 @@
     <color name="weather_outline_sun">#eb9a1c</color>
     <color name="weather_outline_moon">#d9a233</color>
     <color name="weather_outline_star">#f2bf55</color>
+    <!-- The outline of the mountains, from the nearest land to the farthest. -->
+    <color name="horizon_sky">#eef4fb</color>
+    <color name="horizon_near">#9dbb8f</color>
+    <color name="horizon_far">#dae3ef</color>
+    <color name="horizon_near_edge">#45633f</color>
+    <color name="horizon_far_edge">#7f94b0</color>
+    <color name="horizon_shadow">#2f4a3a</color>
+    <color name="horizon_selected">#e8edf7</color>
 </resources>

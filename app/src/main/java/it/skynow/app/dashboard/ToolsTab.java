@@ -21,7 +21,7 @@ import java.util.function.Supplier;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** The Tools tab: clocks around the world, where it is day and night, and a compass. */
+/** The Tools tab: clocks around the world, where it is day and night, a compass and the mountains in sight. */
 public final class ToolsTab {
     public interface Host {
         /** Places saved in the place picker, as the geocoder returned them. */
@@ -31,6 +31,8 @@ public final class ToolsTab {
         void openDayNightMap();
         void openTimeZoneMap();
         void openDistanceMap();
+        /** Shows the mountains in sight from the chosen place. */
+        void openMountains();
         /** Searches a place and saves it, adding its clock. */
         void addClockPlace();
         /** Removes a saved place, and so its clock. */
@@ -113,6 +115,7 @@ public final class ToolsTab {
         page.findViewById(R.id.tools_day_night_open).setOnClickListener(v -> host.openDayNightMap());
         page.findViewById(R.id.tools_time_zones_open).setOnClickListener(v -> host.openTimeZoneMap());
         page.findViewById(R.id.tools_clock_add).setOnClickListener(v -> host.addClockPlace());
+        page.findViewById(R.id.tools_mountains_open).setOnClickListener(v -> host.openMountains());
         page.findViewById(R.id.tools_distance_open).setOnClickListener(v -> host.openDistanceMap());
         declination = phoneDeclination;
         tick(Instant.now());

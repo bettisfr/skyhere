@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mountains in sight: their outline, which follows the phone, and a list of those in view. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/mountains_header"
+        layout="@layout/sky_detail_header" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:id="@+id/mountains_status"
+                style="@style/SkyText.Body.Muted"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <Button
+                android:id="@+id/mountains_retry"
+                style="@style/SkyButton.Icon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/retry"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/mountains_content"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/mountains_direction"
+                    style="@style/SkyText.Heading"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="8dp" />
+
+                <it.skynow.app.terrain.HorizonView
+                    android:id="@+id/mountains_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="310dp"
+                    android:background="@drawable/sky_panel"
+                    android:importantForAccessibility="no"
+                    android:keepScreenOn="true" />
+
+                <TextView
+                    android:id="@+id/mountains_hint"
+                    style="@style/SkyText.Callout.Muted"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:minHeight="@dimen/sky_touch_target" />
+
+                <LinearLayout
+                    android:id="@+id/mountains_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/mountains_none"
+                    style="@style/SkyText.Body.Muted"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:text="@string/mountains_none"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/mountains_peakfinder"
+                    style="@style/SkyButton.Icon"
+                    android:drawableStart="@drawable/ic_open_external"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/mountains_peakfinder" />
+
+                <TextView
+                    style="@style/SkyText.Caption.Muted"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="12dp"
+                    android:text="@string/mountains_note" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

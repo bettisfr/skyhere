@@ -7,7 +7,7 @@ import java.io.File;
 import java.util.Set;
 
 /**
- * What the app downloaded and can download again: maps and images, the webcam list and the ISS orbit.
+ * What the app downloaded and can download again: maps and images, the terrain, the webcam list and the ISS orbit.
  * The last forecast stays, so there is something to show without a connection, and so do the settings
  * and the memory of the alerts already given.
  */

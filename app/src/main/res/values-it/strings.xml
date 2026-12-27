@@ -1302,4 +1302,24 @@
     <string name="air_nitrogen_when">di più vicino alle strade</string>
     <string name="air_sulphur_source">Carbone, navi, vulcani</string>
     <string name="air_sulphur_when">ormai poco in quasi tutta Europa</string>
+    <string name="mountains">Montagne</string>
+    <string name="mountains_summary">Punta il telefono verso un monte per sapere come si chiama, quanto è alto e quanto è lontano</string>
+    <string name="mountains_open">Apri</string>
+    <string name="mountains_loading">Scarico il rilievo e i nomi dei monti…</string>
+    <string name="mountains_loading_percent">Scarico il rilievo e i nomi dei monti… %1$d%%</string>
+    <string name="mountains_computing">Calcolo l’orizzonte…</string>
+    <string name="mountains_unavailable">Non riesco a scaricare i dati dei monti. Controlla la connessione.</string>
+    <string name="mountains_from">Da %1$s, a %2$s</string>
+    <string name="mountains_drag">Non combacia? Punta un monte con la freccia rossa\ne toccane il nome, o trascina il profilo.</string>
+    <string name="mountains_aligned">Allineato su %1$s, spostato di %2$s° · Rimetti a posto</string>
+    <string name="mountains_corrected">Profilo spostato di %1$s° · Rimetti a posto</string>
+    <string name="mountains_no_compass">Bussola non disponibile: trascina il profilo.\nIngrandisci con due dita.</string>
+    <string name="mountains_details">%1$s · direzione %2$s°</string>
+    <string name="mountains_none">Nessun monte con un nome in questa direzione</string>
+    <string name="mountains_stretch">altezze × %1$s</string>
+    <string name="mountains_peakfinder">Apri in PeakFinder</string>
+    <string name="mountains_note">Ingrandisci il disegno con due dita. Il profilo è calcolato dal rilievo entro 150 km, con la curvatura della Terra. Le linee sono le creste; più il colore è chiaro, più il monte è lontano. I monti hanno le proporzioni vere; dove sono tutti bassi le altezze sono ingrandite, in ogni direzione allo stesso modo, e lo dice la scritta in basso. Sotto i gradi ci sono i paesi da quella parte, anche se non si vedono. Alberi, case e foschia non sono nel calcolo.</string>
+    <string name="peaks_credit">Nomi e quote dei monti · OpenStreetMap</string>
+    <string name="towns_credit">Paesi e città · GeoNames</string>
+    <string name="ground_credit">Rilievo del terreno · Terrain Tiles (Mapzen, AWS)</string>
 </resources>
