@@ -57,7 +57,7 @@ final class SeasonDetails {
                     new SeasonDiagram(activity, true, season, latitude, tilt, heightText, day, night, months));
             double distance = Astronomy.helioVector(Body.Earth, Time.fromMillisecondsSince1970(event.toEpochMilli()))
                     .length() * AU_MILLION_KM;
-            views.addSpaced(panel, views.styled(R.style.SkyText_Heading, activity.getString(R.string.season_distance_title)), 6);
+            views.addSpaced(panel, views.styled(R.style.SkyText_Heading, activity.getString(R.string.season_distance_title)), 8);
             views.addSpaced(panel, views.styled(R.style.SkyText_Caption,
                     activity.getString(R.string.season_distance, formats.number(distance, "%.1f"))), 8);
         });

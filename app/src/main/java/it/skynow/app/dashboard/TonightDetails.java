@@ -249,7 +249,7 @@ final class TonightDetails {
     }
 
     private void heading(String text) {
-        views.addSpaced(list, views.styled(R.style.SkyText_Heading, text), 4);
+        views.addSpaced(list, views.styled(R.style.SkyText_Heading, text), 8);
     }
 
     private void gap() {
