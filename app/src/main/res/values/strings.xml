@@ -923,6 +923,7 @@
         <item>Hurricane force</item>
     </string-array>
     <string name="faults_title">Faults</string>
+    <string name="faults_unavailable">could not be downloaded</string>
     <string name="fault_last_activity">Last activity:</string>
     <string name="fault_activity_historical">Historical (&lt;3,000 years)</string>
     <string name="fault_activity_holocene">Holocene (&lt;10,000 years)</string>

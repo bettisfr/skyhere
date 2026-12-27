@@ -2,6 +2,7 @@ package it.skynow.app.maps;
 
 import it.skynow.app.seismic.EarthquakePreferences;
 import it.skynow.app.net.Background;
+import it.skynow.app.net.RepositoryData;
 import it.skynow.app.net.HttpText;
 import it.skynow.app.R;
 import it.skynow.app.SkyTheme;
@@ -52,6 +53,7 @@ public final class RadarActivity extends Activity {
         }
     }
     private static final String USER_AGENT_PROJECT = " (+https://github.com/bettisfr/skyhere)";
+    private static final String FAULTS_PATH = "/radar/ithaca-faults.json";
     private final ExecutorService network = Executors.newSingleThreadExecutor();
     private WebView web;
     private Layer layer;
@@ -99,6 +101,7 @@ public final class RadarActivity extends Activity {
                 if (isNoaaInfrared(url)) return infraredWithoutMap(url);
                 if (!"https".equals(url.getScheme()) || !"appassets.androidplatform.net".equals(url.getHost())) return null;
                 String path = url.getPath();
+                if (FAULTS_PATH.equals(path)) return faults();
                 String type = mapAssetType(path);
                 if (type == null) return null;
                 try {
@@ -338,7 +341,19 @@ public final class RadarActivity extends Activity {
         return null;
     }
 
-    /** Labels for the ISPRA ITHACA fault layer of the earthquake map; codes as in ithaca-faults.js. */
+    /** The fault table, downloaded the first time it is asked for. Runs on a thread of the WebView. */
+    private WebResourceResponse faults() {
+        try {
+            return new WebResourceResponse("application/json", "UTF-8",
+                    new java.io.FileInputStream(RepositoryData.file(this, "faults/ithaca-faults.json")));
+        } catch (IOException error) {
+            android.util.Log.w("SkyHere", "Faults unavailable", error);
+            return new WebResourceResponse("text/plain", "UTF-8", 503, "Unavailable", java.util.Map.of(),
+                    new java.io.ByteArrayInputStream(new byte[0]));
+        }
+    }
+
+    /** Labels for the ISPRA ITHACA fault layer of the earthquake map; codes as in data/faults. */
     private JSONObject faultStrings() throws org.json.JSONException {
         org.json.JSONArray activity = new org.json.JSONArray();
         for (int label : new int[]{R.string.fault_activity_historical, R.string.fault_activity_holocene,
@@ -354,7 +369,7 @@ public final class RadarActivity extends Activity {
                 .put("NOD", getString(R.string.fault_oblique_normal)).put("NOS", getString(R.string.fault_oblique_normal))
                 .put("ROD", getString(R.string.fault_oblique_reverse)).put("ROS", getString(R.string.fault_oblique_reverse))
                 .put("A", getString(R.string.fault_anticline));
-        return new JSONObject().put("title", getString(R.string.faults_title))
+        return new JSONObject().put("title", getString(R.string.faults_title)).put("unavailable", getString(R.string.faults_unavailable))
                 .put("lastActivity", getString(R.string.fault_last_activity)).put("activity", activity)
                 .put("kinematics", kinematics)
                 .put("attribution", "<a href=\"https://ithaca.isprambiente.it/\">ISPRA ITHACA</a> · CC BY 4.0");

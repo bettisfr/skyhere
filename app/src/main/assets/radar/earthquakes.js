@@ -7,7 +7,8 @@ let numberFormat;
 let markers;
 let faultLayer;
 let faultLines = [];
-// By activity class (see ithaca-faults.js); grey and purple as on the ITHACA site for faults to investigate and debated.
+let faultsLoading = false;
+// By activity class (see data/faults); grey and purple as on the ITHACA site for faults to investigate and debated.
 const faultColors = ['#d84b53', '#e8872d', '#d6a92a', '#6f86b4', '#8d9bb2', '#7d8794', '#8e44ad'];
 
 function status(message) {
@@ -133,14 +134,18 @@ function showFaults(visible) {
         faultLayer.addTo(map);
         return;
     }
-    const script = document.createElement('script');
-    script.src = 'ithaca-faults.js';
-    script.onload = () => {
+    if (faultsLoading) return;
+    faultsLoading = true;
+    // The app answers from its cache, or downloads the table the first time.
+    fetch('ithaca-faults.json').then(response => {
+        if (!response.ok) throw new Error(response.status);
+        return response.json();
+    }).then(faults => {
         const pane = map.createPane('faults');
         pane.style.zIndex = 380;
         const renderer = L.canvas({pane: 'faults', padding: .3});
         faultLayer = L.layerGroup();
-        for (const [name, system, kinematics, activity, lines] of self.ithacaFaults) {
+        for (const [name, system, kinematics, activity, lines] of faults) {
             const latLngs = lines.map(line => {
                 const points = [];
                 for (let index = 0; index < line.length; index += 2) points.push([line[index], line[index + 1]]);
@@ -153,8 +158,15 @@ function showFaults(visible) {
             polyline.addTo(faultLayer);
         }
         if (document.getElementById('fault-toggle').checked) faultLayer.addTo(map);
-    };
-    document.body.append(script);
+    }).catch(() => {
+        // Turning the layer off and on tries again.
+        if (!document.getElementById('fault-toggle').checked) return;
+        row.querySelectorAll('.fault-band').forEach(element => element.remove());
+        const note = document.createElement('span');
+        note.className = 'fault-band';
+        note.textContent = config.faults.unavailable;
+        row.append(note);
+    }).finally(() => { faultsLoading = false; });
 }
 
 // The fault drawn nearest to a tap, within a few pixels, or null.

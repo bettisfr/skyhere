@@ -918,6 +918,7 @@
         <item>Uragano</item>
     </string-array>
     <string name="faults_title">Faglie</string>
+    <string name="faults_unavailable">non riesco a scaricarle</string>
     <string name="fault_last_activity">Ultima attività:</string>
     <string name="fault_activity_historical">Storica (&lt;3.000 anni)</string>
     <string name="fault_activity_holocene">Olocene (&lt;10.000 anni)</string>

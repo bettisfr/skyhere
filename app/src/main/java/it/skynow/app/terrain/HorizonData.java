@@ -6,13 +6,13 @@ import android.graphics.BitmapFactory;
 import it.skynow.app.R;
 import it.skynow.app.net.Background;
 import it.skynow.app.net.HttpText;
+import it.skynow.app.net.RepositoryData;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -28,14 +28,15 @@ final class HorizonData {
     private static final String GROUND = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/";
     private static final String[] PEAKS = {"https://overpass-api.de/api/interpreter?data=",
             "https://overpass.private.coffee/api/interpreter?data="};
-    private static final String CATALOGS = "https://raw.githubusercontent.com/bettisfr/skyhere/main/data/mountains/";
 
+    private final Context context;
     private final File folder;
     private final String userAgent;
     private final boolean italian;
     private volatile boolean cancelled;
 
     HorizonData(Context context) {
+        this.context = context;
         // Overpass refuses programs that give only a name.
         userAgent = "SkyHere/" + context.getString(R.string.sky_version_name);
         italian = context.getString(R.string.app_language_tag).startsWith("it");
@@ -119,7 +120,7 @@ final class HorizonData {
             file.delete();
             throw new IOException("Invalid ground tile " + name);
         }
-        if (!file.exists()) save(file, image);
+        if (!file.exists()) RepositoryData.save(file, image);
         int[] pixels = new int[256 * 256];
         bitmap.getPixels(pixels, 0, 256, 0, 0, 256, 256);
         bitmap.recycle();
@@ -133,14 +134,14 @@ final class HorizonData {
     }
 
     private List<Town> towns(double latitude, double longitude) throws IOException {
-        try (BufferedReader table = Files.newBufferedReader(catalog("towns.tsv").toPath())) {
+        try (BufferedReader table = Files.newBufferedReader(RepositoryData.file(context, "mountains/towns.tsv").toPath())) {
             return Town.around(latitude, longitude, table.lines()::iterator, italian);
         }
     }
 
     private List<Peak> peaks(double latitude, double longitude) throws IOException {
         double north = Horizon.RADIUS / 111_200, east = Horizon.degreesEast(latitude, north);
-        try (BufferedReader table = Files.newBufferedReader(catalog("peaks.tsv").toPath())) {
+        try (BufferedReader table = Files.newBufferedReader(RepositoryData.file(context, "mountains/peaks.tsv").toPath())) {
             // Near the edge of the area only a few of the farthest peaks are missing: better than asking for all.
             double most = .85;
             if (Peak.covers(table.readLine(), latitude - north * most, longitude - east * most,
@@ -155,16 +156,6 @@ final class HorizonData {
             android.util.Log.w("SkyHere", "Peak catalog unavailable", error);
         }
         return askedPeaks(latitude, longitude);
-    }
-
-    /**
-     * A table of names. They live in the repository (data/mountains), not in the app, like the webcams. Mountains and
-     * towns stay where they are, so each table is downloaded only once.
-     */
-    private File catalog(String name) throws IOException {
-        File file = new File(folder, name);
-        if (!file.exists()) save(file, HttpText.bytes(CATALOGS + name, 20_000));
-        return file;
     }
 
     /** Outside the area of the catalog the peaks are asked to OpenStreetMap. */
@@ -183,7 +174,7 @@ final class HorizonData {
             try {
                 String table = HttpText.read(server + URLEncoder.encode(query, "UTF-8"), 25_000, "User-Agent", userAgent);
                 List<Peak> peaks = Peak.parse(table, italian);
-                save(file, table.getBytes(StandardCharsets.UTF_8));
+                RepositoryData.save(file, table.getBytes(StandardCharsets.UTF_8));
                 return peaks;
             } catch (IOException error) {
                 android.util.Log.w("SkyHere", "Peaks unavailable", error);
@@ -195,13 +186,5 @@ final class HorizonData {
 
     private static int wrap(int longitude) {
         return Math.floorMod(longitude + 180, 360) - 180;
-    }
-
-    /** Written aside and then renamed, so that a half-written file is never read. */
-    private void save(File file, byte[] content) throws IOException {
-        Files.createDirectories(folder.toPath());
-        File part = File.createTempFile("part", null, folder);
-        Files.write(part.toPath(), content);
-        Files.move(part.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
     }
 }
