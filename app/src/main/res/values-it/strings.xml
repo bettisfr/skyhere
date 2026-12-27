@@ -115,6 +115,8 @@
     <string name="tomorrow">Domani</string>
     <string name="distance_from_earth">Distanza dalla Terra</string>
     <string name="orbital_distance_rate">%1$s km/h</string>
+    <string name="last_full_moon">Ultima luna piena</string>
+    <string name="last_new_moon">Ultima luna nuova</string>
     <string name="next_full_moon">Prossima luna piena</string>
     <string name="next_new_moon">Prossima luna nuova</string>
     <string name="astronomical_seasons">Stagioni astronomiche</string>
@@ -549,8 +551,8 @@
     <string name="quake_page_section_title">Dove è nato</string>
     <string name="quake_page_section">Il terreno visto di lato, dal punto in cui è nata la scossa fino a te. Le onde partono tutte insieme, ma le prime sono più veloci: più sei lontano, più le seconde restano indietro.</string>
     <string name="quake_page_distance">Distanza in superficie: %1$s</string>
-    <string name="quake_page_first_waves">Prime onde (P)</string>
-    <string name="quake_page_second_waves">Seconde onde (S)</string>
+    <string name="quake_page_first_waves">Onde P dopo %1$s</string>
+    <string name="quake_page_second_waves">Onde S dopo %1$s</string>
     <string name="quake_page_first">Prime onde qui</string>
     <string name="quake_page_second">Seconde onde qui</string>
     <string name="quake_page_after">dopo circa %1$s</string>
@@ -561,7 +563,12 @@
     <string name="quake_page_straight">In linea retta</string>
     <string name="quake_page_straight_hint">da te al punto di origine</string>
     <string name="quake_page_strength_title">Quanto è stato forte</string>
-    <string name="quake_page_strength">Ogni grado di magnitudo in più vuol dire circa 32 volte l’energia. In rosso questo terremoto, ai lati uno con un grado in meno e uno con un grado in più.</string>
+    <string name="quake_page_strength">La magnitudo è una scala logaritmica: ogni grado in più vuol dire circa 32 volte l’energia, cioè 10<sup><small>1,5</small></sup>. Due gradi in più sono già 1000 volte, 10<sup><small>3</small></sup>. In rosso questo terremoto, ai lati uno con un grado in meno e uno con un grado in più.</string>
+    <string name="quake_page_scale_title">La scala Richter</string>
+    <string name="quake_page_scale_local">ML è la magnitudo locale, cioè la scala Richter, ideata da Charles Richter nel 1935.</string>
+    <string name="quake_page_scale_moment">%1$s è la magnitudo momento, che per i terremoti più forti ha preso il posto della scala Richter: si ricava da quanto è grande la faglia che si è mossa e di quanto è scivolata. I valori sono pensati per continuare quelli della Richter.</string>
+    <string name="quake_page_scale_other">%1$s è una magnitudo nata dalla scala Richter: usa altre onde o la durata della scossa, ma i valori sono pensati per somigliarle.</string>
+    <string name="quake_page_scale">Nella Richter si misura quanto è ampia l’oscillazione più grande sul sismogramma e la si corregge per la distanza della stazione, così il valore è lo stesso ovunque. Ogni grado in più è un’oscillazione 10 volte più ampia. Lo zero non è il minimo: le scosse più deboli hanno magnitudo negativa. Non misura i danni: per quelli c’è la scala Mercalli.</string>
     <string name="quake_page_energy_note">L’area è l’energia</string>
     <string name="quake_page_energy">Energia</string>
     <string name="quake_page_energy_hint">di tritolo, all’incirca</string>
@@ -798,7 +805,7 @@
     <string name="earthquake_depth">Profondità</string>
     <string name="earthquake_magnitude">Magnitudo</string>
     <string name="earthquake_minimum_magnitude">Magnitudo minima</string>
-    <string name="earthquake_minimum_magnitude_value">Magnitudo minima %1$d</string>
+    <string name="earthquake_minimum_magnitude_value">Magnitudo minima %1$.1f</string>
     <string name="earthquake_all_magnitudes">Tutte le magnitudo</string>
     <string name="earthquake_filter_empty">Nessun terremoto corrisponde al filtro di magnitudo</string>
     <string name="map_updated">Dati ricevuti</string>
@@ -847,7 +854,7 @@
     <string name="aurora_alert_text_here">La tua località è sotto l\'ovale aurorale previsto dalla NOAA e il cielo è buio.</string>
     <string name="earthquake_alerts">Avvisi terremoti</string>
     <string name="earthquake_alerts_italy">Avvisi terremoti in Italia</string>
-    <string name="earthquake_magnitude_threshold">M ≥ %1$d</string>
+    <string name="earthquake_magnitude_threshold">M ≥ %1$.1f</string>
     <string name="aurora_kp_value">Kp %1$s/9</string>
     <string name="earthquake_alert_off">Disattivati</string>
     <string name="earthquake_alert_on">Attivati</string>

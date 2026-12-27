@@ -117,7 +117,7 @@ public final class SkyViews {
     // Text
 
     /** Text in one of the SkyText styles from styles.xml. */
-    public TextView styled(int style, String text) {
+    public TextView styled(int style, CharSequence text) {
         TextView view = new TextView(context, null, 0, style);
         setLabelText(view, text);
         return view;
@@ -133,7 +133,7 @@ public final class SkyViews {
     }
 
     /** Sets {@code text}, drawing the weather icon glyphs from {@link WeatherCodes#symbol} as images. */
-    public void setLabelText(TextView view, String text) {
+    public void setLabelText(TextView view, CharSequence text) {
         SpannableString decorated = null;
         boolean outline = WeatherIconStyle.outline(context);
         for (int i = 0; i < text.length(); i++) {

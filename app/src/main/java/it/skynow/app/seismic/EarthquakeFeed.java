@@ -214,7 +214,7 @@ public final class EarthquakeFeed {
 
         public String url() { return catalog.website + catalog.eventPath + id; }
 
-        public boolean matchesMagnitude(int minimum) { return minimum == 0 || magnitude >= minimum; }
+        public boolean matchesMagnitude(double minimum) { return minimum == 0 || magnitude >= minimum; }
 
         public JSONObject mapData() throws JSONException {
             return new JSONObject().put("time", time.toEpochMilli()).put("lat", latitude).put("lon", longitude)

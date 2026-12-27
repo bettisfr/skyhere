@@ -10,6 +10,7 @@
     </style>
     <color name="iss_map_sea">#35506f</color>
     <color name="quake_ground">#3a342f</color>
+    <color name="quake_ground_deep">#504337</color>
     <color name="quake_surface">#5f8f68</color>
     <color name="iss_map_land">#5f8f68</color>
     <color name="iss_map_night">#66060d1c</color>

@@ -87,89 +87,42 @@
         layout="@layout/astronomy_distance" />
 
     <LinearLayout
-        android:id="@+id/moon_dates"
+        android:id="@+id/moon_last_dates"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:gravity="top">
 
-        <LinearLayout
-            android:id="@+id/moon_full_box"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="@drawable/sky_subtle_item"
-            android:foreground="@drawable/sky_list_item_ripple"
-            android:orientation="vertical"
-            android:padding="10dp">
+        <include
+            android:id="@+id/moon_last_full"
+            layout="@layout/astronomy_moon_date" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <TextView
-                    android:id="@+id/moon_full_title"
-                    style="@style/SkyText.Caption.Muted"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/next_full_moon" />
-
-                <TextView
-                    style="@style/SkyText.Caption.Muted"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:importantForAccessibility="no"
-                    android:text="›" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/moon_full_date"
-                style="@style/SkyText.Value"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingTop="4dp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/moon_new_box"
+        <include
+            android:id="@+id/moon_last_new"
+            layout="@layout/astronomy_moon_date"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:background="@drawable/sky_subtle_item"
-            android:foreground="@drawable/sky_list_item_ripple"
-            android:orientation="vertical"
-            android:padding="10dp">
+            android:layout_weight="1" />
+    </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+    <LinearLayout
+        android:id="@+id/moon_next_dates"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="top">
 
-                <TextView
-                    android:id="@+id/moon_new_title"
-                    style="@style/SkyText.Caption.Muted"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/next_new_moon" />
+        <include
+            android:id="@+id/moon_next_full"
+            layout="@layout/astronomy_moon_date" />
 
-                <TextView
-                    style="@style/SkyText.Caption.Muted"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:importantForAccessibility="no"
-                    android:text="›" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/moon_new_date"
-                style="@style/SkyText.Value"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingTop="4dp" />
-        </LinearLayout>
+        <include
+            android:id="@+id/moon_next_new"
+            layout="@layout/astronomy_moon_date"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1" />
     </LinearLayout>
 </LinearLayout>

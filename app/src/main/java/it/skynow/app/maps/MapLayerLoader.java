@@ -79,7 +79,7 @@ final class MapLayerLoader {
     private void loadEarthquakes() {
         try {
             JSONArray events = new JSONArray();
-            int minimum = options.getIntExtra("minimumMagnitude", 0);
+            double minimum = options.getDoubleExtra("minimumMagnitude", 0);
             for (EarthquakeFeed.Event event : EarthquakeFeed.recent(options.getDoubleExtra("lat", 42),
                     options.getDoubleExtra("lon", 12), options.getIntExtra("radiusKm", EarthquakePreferences.DEFAULT_RADIUS),
                     catalog)) {

@@ -184,7 +184,7 @@ final class SkyTrackDialog {
     }
 
     /** Adds a heading, its explanation and the drawing they are about, {@code height} dp tall. */
-    void addDrawing(LinearLayout panel, String title, String text, View drawing, int height) {
+    void addDrawing(LinearLayout panel, String title, CharSequence text, View drawing, int height) {
         views.addSpaced(panel, views.styled(R.style.SkyText_Heading, title), 6);
         views.addSpaced(panel, views.styled(R.style.SkyText_Caption, text), 10);
         // The text above says what the drawing shows.
@@ -194,6 +194,12 @@ final class SkyTrackDialog {
         LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, views.dp(height));
         size.bottomMargin = views.dp(20);
         panel.addView(drawing, size);
+    }
+
+    /** Adds a heading and a paragraph. */
+    void addText(LinearLayout panel, String title, CharSequence text) {
+        views.addSpaced(panel, views.styled(R.style.SkyText_Heading, title), 6);
+        views.addSpaced(panel, views.styled(R.style.SkyText_Caption, text), 20);
     }
 
     private void showPage(String title, String period, double magnitude, int magnitudeFill,

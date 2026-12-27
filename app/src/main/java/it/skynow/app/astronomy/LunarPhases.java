@@ -44,6 +44,14 @@ public final class LunarPhases {
         return date;
     }
 
+    /** The latest full or new moon on a day before {@code day}. */
+    public static LocalDate lastDate(LocalDate day, ZoneId zone, boolean fullMoon) {
+        // Longer than any lunar month: the first one found may be followed by another before the day.
+        LocalDate last = nextDate(day.minusDays(31), zone, fullMoon);
+        LocalDate following = nextDate(last.plusDays(1), zone, fullMoon);
+        return following.isBefore(day) ? following : last;
+    }
+
     // Meeus, Astronomical Algorithms, chapter 49. The leading periodic terms
     // are sufficient for the approximate local calendar date shown in the app.
     private static LocalDate dateAtPhase(double cycle, ZoneId zone, int quarter) {

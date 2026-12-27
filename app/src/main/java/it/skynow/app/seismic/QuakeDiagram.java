@@ -11,15 +11,15 @@ import it.skynow.app.astronomy.Diagram;
 public final class QuakeDiagram extends Diagram {
     public enum Kind { SECTION, ENERGY }
 
-    private static final int FIRST = 0xff3f7de0, SECOND = 0xffe0762f;
+    private static final int FIRST = 0xff3f7de0, SECOND = 0xffe0762f, RED = 0xffe0474c;
 
     private final Kind kind;
     private final double distance, depth;
     private final String[] labels;
 
     /**
-     * @param labels for the section the place, the depth, the distance and the two kinds of waves; for the energy the
-     *               magnitudes one below, this one and one above
+     * @param labels for the section the place, the depth, the distance, the same in words and the two kinds of waves; for the energy the
+     *               magnitudes one below, this one and one above, then their energies
      */
     public QuakeDiagram(Context context, Kind kind, double distanceKm, double depthKm, String note, String... labels) {
         super(context, note);
@@ -30,7 +30,7 @@ public final class QuakeDiagram extends Diagram {
     }
 
     @Override public int height() {
-        return kind == Kind.SECTION ? 206 : 176;
+        return kind == Kind.SECTION ? 232 : 188;
     }
 
     @Override protected void drawContent(Canvas canvas, float width) {
@@ -39,60 +39,94 @@ public final class QuakeDiagram extends Diagram {
     }
 
     private void drawSection(Canvas canvas, float width) {
-        float ground = 56, left = 62, right = width - 50, deepest = 104;
+        float ground = 74, bottom = 200, left = 66, right = width - 46, deepest = 100;
         // The same scale both ways, so that the slope is the true one.
         float scale = (float) Math.min((right - left) / Math.max(distance, 1), deepest / Math.max(depth, 1));
-        float across = (float) distance * scale, down = (float) depth * scale;
+        float across = (float) distance * scale, down = (float) depth * scale, reach = (float) Math.hypot(across, down);
         float epicentre = left + (right - left - across) / 2, here = epicentre + across, source = ground + down;
+        int soil = color(R.color.quake_ground), muted = color(R.color.sky_muted);
 
-        fill(color(R.color.quake_ground));
-        canvas.drawRect(-width, ground, 2 * width, ground + deepest + 22, paint);
+        gradient(0, ground, 0, bottom, soil, color(R.color.quake_ground_deep));
+        canvas.drawRect(-width, ground, 2 * width, bottom, paint);
+        paint.setShader(null);
         int saved = canvas.save();
-        canvas.clipRect(-width, ground, 2 * width, ground + deepest + 22);
-        double reach = Math.hypot(across, down);
-        for (int i = 1; i <= 5; i++) {
-            stroke(1.3f, color(R.color.sky_muted) & 0xffffff | (0x70 - i * 0x10) << 24);
-            canvas.drawCircle(epicentre, source, (float) (reach * i / 5), paint);
-        }
+        canvas.clipRect(-width, ground, 2 * width, bottom);
+        // When the first waves are most of the way, the second are behind by the ratio of the speeds.
+        float first = reach * .8f, second = first * 3.5f / 6;
+        fill(FIRST & 0xffffff | 0x1c000000);
+        canvas.drawCircle(epicentre, source, first, paint);
+        fill(SECOND & 0xffffff | 0x2a000000);
+        canvas.drawCircle(epicentre, source, second, paint);
+        front(canvas, epicentre, source, first, FIRST);
+        front(canvas, epicentre, source, second, SECOND);
         canvas.restoreToCount(saved);
-        line(canvas, -width, ground, 2 * width, ground, 2, color(R.color.quake_surface));
-
-        if (down > 6) dashed(canvas, epicentre, ground, epicentre, source, 1.2f, color(R.color.sky_muted));
         if (reach > 24) {
-            float x = (here - epicentre) / (float) reach, y = (ground - source) / (float) reach;
-            // The second waves are behind, by the ratio of the speeds.
-            line(canvas, epicentre + x * 9, source + y * 9, here - x * 9, ground - y * 9, 1.4f, SECOND & 0xffffff | 0x80000000);
-            wave(canvas, epicentre, source, x * (float) reach, y * (float) reach, .8f, FIRST);
-            wave(canvas, epicentre, source, x * (float) reach, y * (float) reach, .8f * 3.5f / 6, SECOND);
+            float x = across / reach, y = -down / reach;
+            dashed(canvas, epicentre + x * 10, source + y * 10, here - x * 4, ground - y * 4, 1.2f,
+                    color(R.color.sky_text) & 0xffffff | 0x90000000);
         }
-        star(canvas, epicentre, source, 9);
-        dot(canvas, here, ground, 4.6f);
+        line(canvas, -width, ground, 2 * width, ground, 2.4f, color(R.color.quake_surface));
 
-        outlined(canvas, labels[0], Math.min(here, width - 14), ground - 12,
-                here > width * .62f ? Paint.Align.RIGHT : Paint.Align.CENTER, 12, R.color.sky_text, true);
-        text(canvas, labels[2], 14, 20, Paint.Align.LEFT, 12, R.color.sky_muted, false);
-        text(canvas, labels[1], epicentre - 14, Math.max(source + 4, ground + 17), Paint.Align.RIGHT, 12, R.color.sky_text, true);
-        float y = height() - 12.5f;
-        fill(FIRST);
-        canvas.drawCircle(18, y, 3.6f, paint);
-        text(canvas, labels[3], 26, height() - 9, Paint.Align.LEFT, 10, R.color.sky_muted, false);
-        float next = 26 + paint.measureText(labels[3]) + 14;
-        fill(SECOND);
-        canvas.drawCircle(next, y, 3.6f, paint);
-        text(canvas, labels[4], next + 8, height() - 9, Paint.Align.LEFT, 10, R.color.sky_muted, false);
+        float middle = ground + down / 2;
+        if (down > 28) {
+            arrow(canvas, epicentre, middle, epicentre, source - 11, 1.1f, muted);
+            arrow(canvas, epicentre, middle, epicentre, ground + 2, 1.1f, muted);
+        }
+        float baseline = Math.max(middle + 4, ground + 17);
+        fill(soil & 0xffffff | 0xe0000000);
+        canvas.drawRoundRect(epicentre - 17 - measure(labels[1], 12, true), baseline - 12, epicentre - 9, baseline + 4, 5, 5, paint);
+        text(canvas, labels[1], epicentre - 13, baseline, Paint.Align.RIGHT, 12, R.color.sky_text, true);
+        star(canvas, epicentre, source, 9);
+
+        float room = measure(labels[2], 12, true) / 2 + 7;
+        if (across > 2 * room + 24) {
+            float y = 22, center = (epicentre + here) / 2;
+            line(canvas, epicentre, y + 5, epicentre, ground - 3, .8f, muted & 0xffffff | 0x70000000);
+            line(canvas, here, y + 5, here, ground - 26, .8f, muted & 0xffffff | 0x70000000);
+            arrow(canvas, center - room, y, epicentre, y, 1.1f, muted);
+            arrow(canvas, center + room, y, here, y, 1.1f, muted);
+            text(canvas, labels[2], center, y + 4, Paint.Align.CENTER, 12, R.color.sky_text, true);
+        } else {
+            text(canvas, labels[3], 14, 26, Paint.Align.LEFT, 12, R.color.sky_text, true);
+        }
+        house(canvas, here, ground);
+        boolean before = here > width * .6f;
+        outlined(canvas, labels[0], before ? here - 15 : here + 15, ground - 8,
+                before ? Paint.Align.RIGHT : Paint.Align.LEFT, 12, R.color.sky_text, true);
+
+        float x = 18, y = height() - 12.5f;
+        for (int i = 0; i < 2; i++) {
+            fill(i == 0 ? FIRST : SECOND);
+            canvas.drawCircle(x, y, 3.6f, paint);
+            text(canvas, labels[4 + i], x + 8, y + 3.5f, Paint.Align.LEFT, 10.5f, R.color.sky_text, false);
+            x += 8 + measure(labels[4 + i], 10.5f, false) + 16;
+        }
     }
 
-    /** A piece of a wave front, {@code part} of the way along. */
-    private void wave(Canvas canvas, float x, float y, float across, float up, float part, int color) {
-        float radius = (float) Math.hypot(across, up) * part;
-        float angle = (float) Math.toDegrees(Math.atan2(up, across)), sweep = Math.min(50, 1900 / Math.max(radius, 1));
-        stroke(3, color);
-        paint.setStrokeCap(Paint.Cap.ROUND);
-        int saved = canvas.save();
-        canvas.clipRect(-1000, 56, 2000, 182);
-        canvas.drawArc(x - radius, y - radius, x + radius, y + radius, angle - sweep / 2, sweep, false, paint);
-        canvas.restoreToCount(saved);
-        paint.setStrokeCap(Paint.Cap.BUTT);
+    /** The front of the waves, with fainter ones following. */
+    private void front(Canvas canvas, float x, float y, float radius, int color) {
+        for (int i = 1; i <= 3 && radius > 5 * i; i++) {
+            stroke(1.1f, color & 0xffffff | (0x68 - i * 0x19) << 24);
+            canvas.drawCircle(x, y, radius - 5 * i, paint);
+        }
+        stroke(2.6f, color);
+        canvas.drawCircle(x, y, radius, paint);
+    }
+
+    /** The user's place, on the ground at {@code y}. */
+    private void house(Canvas canvas, float x, float y) {
+        fill(color(R.color.sky_card));
+        canvas.drawRect(x - 8, y - 12, x + 8, y - 1, paint);
+        stroke(1.2f, RED);
+        canvas.drawRect(x - 8, y - 12, x + 8, y - 1, paint);
+        Path roof = new Path();
+        roof.moveTo(x - 11, y - 11);
+        roof.lineTo(x, y - 21);
+        roof.lineTo(x + 11, y - 11);
+        roof.close();
+        fill(RED);
+        canvas.drawPath(roof, paint);
+        canvas.drawRect(x - 2.2f, y - 8, x + 2.2f, y - 1, paint);
     }
 
     private void star(Canvas canvas, float x, float y, float radius) {
@@ -107,21 +141,25 @@ public final class QuakeDiagram extends Diagram {
         path.close();
         fill(0xffffffff);
         canvas.drawCircle(x, y, radius * 1.05f, paint);
-        fill(0xffe0474c);
+        fill(RED);
         canvas.drawPath(path, paint);
     }
 
     private void drawEnergy(Canvas canvas, float width) {
-        // Areas in the ratio of the energies: 10 to the power of 1.5 for each magnitude.
-        float large = 58, step = (float) Math.pow(10, .75), base = 134;
-        float[] radii = {large / step / step, large / step, large}, centers = {width * .14f, width * .38f, width * .74f};
-        int[] colors = {color(R.color.sky_muted), 0xffe0474c, color(R.color.sky_muted) & 0xffffff | 0x60000000};
+        // Areas in the ratio of the energies, 10 to the power of 1.5 for each magnitude, at equal steps along the scale.
+        float large = 50, step = (float) Math.pow(10, .75), base = 132, middle = width * .44f, apart = width * .305f;
+        line(canvas, 14, base, width - 14, base, 1, color(R.color.sky_grid));
         for (int i = 0; i < 3; i++) {
-            fill(colors[i]);
-            canvas.drawCircle(centers[i], base - radii[i], radii[i], paint);
-            text(canvas, labels[i], centers[i], base + 16, Paint.Align.CENTER, 12, i == 1 ? R.color.sky_text : R.color.sky_muted, i == 1);
+            float x = middle + (i - 1) * apart, radius = large * (float) Math.pow(step, i - 2);
+            boolean here = i == 1;
+            fill(here ? RED : color(R.color.sky_muted) & 0xffffff | 0x70000000);
+            canvas.drawCircle(x, base - radius, radius, paint);
+            text(canvas, labels[i + 3], x, base - 2 * radius - 7, Paint.Align.CENTER, 11, R.color.sky_muted, false);
+            text(canvas, labels[i], x, base + 19, Paint.Align.CENTER, 12, here ? R.color.sky_text : R.color.sky_muted, here);
+            if (i == 2) break;
+            float from = x + measure(labels[i], 12, here) / 2 + 6, to = x + apart - measure(labels[i + 1], 12, !here) / 2 - 6;
+            arrow(canvas, from, base + 15, to, base + 15, 1.2f, color(R.color.sky_accent));
+            text(canvas, "× 32", (from + to) / 2, base + 31, Paint.Align.CENTER, 11, R.color.sky_accent, true);
         }
-        text(canvas, "× 32", (centers[0] + centers[1]) / 2, base - 26, Paint.Align.CENTER, 12, R.color.sky_muted, false);
-        text(canvas, "× 32", (centers[1] + radii[1] + centers[2] - radii[2]) / 2, base - 36, Paint.Align.CENTER, 12, R.color.sky_muted, false);
     }
 }

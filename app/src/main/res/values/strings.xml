@@ -116,6 +116,8 @@
     <string name="tomorrow">Tomorrow</string>
     <string name="distance_from_earth">Distance from Earth</string>
     <string name="orbital_distance_rate">%1$s km/h</string>
+    <string name="last_full_moon">Last full moon</string>
+    <string name="last_new_moon">Last new moon</string>
     <string name="next_full_moon">Next full moon</string>
     <string name="next_new_moon">Next new moon</string>
     <string name="astronomical_seasons">Astronomical seasons</string>
@@ -550,8 +552,8 @@
     <string name="quake_page_section_title">Where it began</string>
     <string name="quake_page_section">The ground seen from the side, from where the earthquake began to you. The waves all start together, but the first ones are faster: the farther you are, the more the second ones fall behind.</string>
     <string name="quake_page_distance">Distance along the surface: %1$s</string>
-    <string name="quake_page_first_waves">First waves (P)</string>
-    <string name="quake_page_second_waves">Second waves (S)</string>
+    <string name="quake_page_first_waves">P waves after %1$s</string>
+    <string name="quake_page_second_waves">S waves after %1$s</string>
     <string name="quake_page_first">First waves here</string>
     <string name="quake_page_second">Second waves here</string>
     <string name="quake_page_after">after about %1$s</string>
@@ -562,7 +564,12 @@
     <string name="quake_page_straight">In a straight line</string>
     <string name="quake_page_straight_hint">from you to where it began</string>
     <string name="quake_page_strength_title">How strong it was</string>
-    <string name="quake_page_strength">Each step up in magnitude means about 32 times the energy. This earthquake is in red, next to ones a step below and a step above.</string>
+    <string name="quake_page_strength">Magnitude is a logarithmic scale: each step up means about 32 times the energy, that is 10<sup><small>1.5</small></sup>. Two steps are already 1000 times, 10<sup><small>3</small></sup>. This earthquake is in red, next to ones a step below and a step above.</string>
+    <string name="quake_page_scale_title">The Richter scale</string>
+    <string name="quake_page_scale_local">ML is the local magnitude, that is the Richter scale, devised by Charles Richter in 1935.</string>
+    <string name="quake_page_scale_moment">%1$s is the moment magnitude, which has replaced the Richter scale for the strongest earthquakes: it comes from the size of the fault that moved and how far it slipped. Its values are meant to carry on from Richter’s.</string>
+    <string name="quake_page_scale_other">%1$s is a magnitude that grew out of the Richter scale: it uses other waves or how long the shaking lasts, but its values are meant to be similar.</string>
+    <string name="quake_page_scale">On the Richter scale, the widest swing on the seismogram is measured and corrected for the distance of the station, so the value is the same everywhere. Each step up is a swing 10 times as wide. Zero is not the minimum: the weakest shocks have a negative magnitude. It does not measure damage: that is what the Mercalli scale is for.</string>
     <string name="quake_page_energy_note">The area is the energy</string>
     <string name="quake_page_energy">Energy</string>
     <string name="quake_page_energy_hint">of TNT, roughly</string>
@@ -802,7 +809,7 @@
     <string name="earthquake_depth">Depth</string>
     <string name="earthquake_magnitude">Magnitude</string>
     <string name="earthquake_minimum_magnitude">Minimum magnitude</string>
-    <string name="earthquake_minimum_magnitude_value">Minimum magnitude %1$d</string>
+    <string name="earthquake_minimum_magnitude_value">Minimum magnitude %1$.1f</string>
     <string name="earthquake_all_magnitudes">All magnitudes</string>
     <string name="earthquake_filter_empty">No earthquakes match this magnitude filter</string>
     <string name="map_updated">Data received</string>
@@ -849,7 +856,7 @@
     <string name="aurora_alert_text_here">Your place is under NOAA\'s forecast aurora oval and the sky is dark.</string>
     <string name="earthquake_alerts">Earthquake alerts</string>
     <string name="earthquake_alerts_italy">Earthquake alerts in Italy</string>
-    <string name="earthquake_magnitude_threshold">M ≥ %1$d</string>
+    <string name="earthquake_magnitude_threshold">M ≥ %1$.1f</string>
     <string name="aurora_kp_value">Kp %1$s/9</string>
     <string name="earthquake_alert_off">Off</string>
     <string name="earthquake_alert_on">On</string>

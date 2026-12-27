@@ -54,7 +54,7 @@ public final class EarthquakeTab {
     private final Host host;
     private final EarthquakeDetails details;
     private int radiusKm;
-    private int minimumMagnitude;
+    private double minimumMagnitude;
     private LinearLayout eventsPanel;
     private LinearLayout seismogramPanel;
     private Spinner station;
@@ -74,7 +74,7 @@ public final class EarthquakeTab {
     /** Reads the alert radius and magnitude filter; returns whether either changed. */
     public boolean readPreferences(SharedPreferences preferences) {
         int radius = EarthquakePreferences.radius(preferences);
-        int magnitude = EarthquakePreferences.minimumMagnitude(preferences);
+        double magnitude = EarthquakePreferences.minimumMagnitude(preferences);
         boolean changed = radius != radiusKm || magnitude != minimumMagnitude;
         radiusKm = radius;
         minimumMagnitude = magnitude;
@@ -125,7 +125,7 @@ public final class EarthquakeTab {
         }
         EarthquakeFeed.Catalog catalog = EarthquakeFeed.Catalog.forLocation(italy, lat, lon);
         int radius = radiusKm;
-        int magnitude = minimumMagnitude;
+        double magnitude = minimumMagnitude;
         String place = italy ? host.devicePlace() : host.selectedPlace();
         String here = place == null ? activity.getString(R.string.current_location) : place;
         ZoneId zone = italy ? ITALY : host.selectedZone();

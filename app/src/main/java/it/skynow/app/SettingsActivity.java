@@ -25,6 +25,7 @@ import java.time.format.FormatStyle;
 import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
+import java.util.function.IntFunction;
 import java.util.function.IntSupplier;
 
 import it.skynow.app.update.GitHubUpdates;
@@ -119,10 +120,8 @@ public final class SettingsActivity extends Activity {
 
         subpage(screen, R.id.setting_quake_radius, getString(R.string.earthquake_radius_value,
                 EarthquakePreferences.radius(preferences)), this::addEarthquakeRadius);
-        choice(screen, R.id.setting_quake_magnitude, EarthquakePreferences.magnitudeOptions(this),
-                () -> EarthquakePreferences.magnitudeIndex(EarthquakePreferences.minimumMagnitude(preferences)),
-                index -> preferences.edit()
-                        .putInt(EarthquakePreferences.MINIMUM_MAGNITUDE_KEY, EarthquakePreferences.magnitudeThreshold(index)).apply());
+        subpage(screen, R.id.setting_quake_magnitude, EarthquakePreferences.magnitudeText(this,
+                EarthquakePreferences.minimumMagnitude(preferences)), this::addEarthquakeMagnitude);
 
         String[] options = {getString(R.string.iss_alert_off), getString(R.string.iss_alert_at_start),
                 getString(R.string.iss_alert_lead, 5), getString(R.string.iss_alert_lead, 10),
@@ -342,22 +341,37 @@ public final class SettingsActivity extends Activity {
     }
 
     private void addEarthquakeRadius(LinearLayout panel) {
-        View page = getLayoutInflater().inflate(R.layout.settings_earthquake_radius, panel, false);
+        int step = EarthquakePreferences.RADIUS_STEP_KM;
+        addSlider(panel, R.string.earthquake_radius, 1, EarthquakePreferences.MAX_RADIUS / step,
+                EarthquakePreferences.radius(preferences) / step,
+                position -> getString(R.string.earthquake_radius_value, position * step),
+                position -> preferences.edit().putInt(EarthquakePreferences.RADIUS_KEY, position * step).apply());
+    }
+
+    private void addEarthquakeMagnitude(LinearLayout panel) {
+        double step = EarthquakePreferences.MAGNITUDE_STEP;
+        addSlider(panel, R.string.earthquake_minimum_magnitude, 0, (int) (EarthquakePreferences.MAX_MAGNITUDE / step),
+                (int) Math.round(EarthquakePreferences.minimumMagnitude(preferences) / step),
+                position -> EarthquakePreferences.magnitudeText(this, position * step),
+                position -> EarthquakePreferences.saveMinimumMagnitude(preferences, position * step));
+    }
+
+    private void addSlider(LinearLayout panel, int title, int min, int max, int position, IntFunction<String> text, IntConsumer save) {
+        View page = getLayoutInflater().inflate(R.layout.settings_slider, panel, false);
         panel.addView(page);
-        SettingRow row = page.findViewById(R.id.radius_row);
-        SeekBar slider = page.findViewById(R.id.radius_slider);
+        SettingRow row = page.findViewById(R.id.slider_row);
+        SeekBar slider = page.findViewById(R.id.slider);
+        row.title().setText(title);
         row.title().setLabelFor(slider.getId());
-        slider.setMin(1);
-        slider.setMax(EarthquakePreferences.MAX_RADIUS / EarthquakePreferences.RADIUS_STEP_KM);
-        int radius = EarthquakePreferences.radius(preferences);
-        slider.setProgress(radius / EarthquakePreferences.RADIUS_STEP_KM);
+        slider.setMin(min);
+        slider.setMax(max);
+        slider.setProgress(position);
         slider.setKeyProgressIncrement(1);
-        row.setValue(getString(R.string.earthquake_radius_value, radius));
+        row.setValue(text.apply(position));
         slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar view, int progress, boolean fromUser) {
-                int kilometers = progress * EarthquakePreferences.RADIUS_STEP_KM;
-                row.setValue(getString(R.string.earthquake_radius_value, kilometers));
-                if (fromUser) preferences.edit().putInt(EarthquakePreferences.RADIUS_KEY, kilometers).apply();
+                row.setValue(text.apply(progress));
+                if (fromUser) save.accept(progress);
             }
             @Override public void onStartTrackingTouch(SeekBar view) {}
             @Override public void onStopTrackingTouch(SeekBar view) {}

@@ -10,6 +10,7 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffXfermode;
+import android.graphics.RectF;
 import android.graphics.Shader;
 import android.view.View;
 import java.time.Instant;
@@ -17,6 +18,8 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 public final class SkyPath extends View {
@@ -44,6 +47,12 @@ public final class SkyPath extends View {
     private final float maximumFraction;
     private final String minimumTime;
     private final String maximumTime;
+    /** When the body rises and sets within the day, as fractions of it, and the labels; null when it does not. */
+    private Float riseFraction, setFraction;
+    private String riseTime, setTime;
+    /** Where the labels cannot go: the body and the labels already drawn. */
+    private final List<RectF> taken = new ArrayList<>();
+    private final RectF bodySpace = new RectF();
     private float nowFraction;
     private float nowElevation;
     private static final float BODY_RADIUS = 6;
@@ -151,6 +160,21 @@ public final class SkyPath extends View {
         return format.format(Instant.ofEpochSecond(start + second).plusSeconds(fraction == 1 ? 0 : 30));
     }
 
+    /** Marks on the horizon the forecast's own times, as on the card; null, or outside the day, for none. */
+    public void setHorizonTimes(Instant rise, Instant set, DateTimeFormatter format) {
+        riseFraction = fractionOfDay(rise);
+        setFraction = fractionOfDay(set);
+        riseTime = riseFraction == null ? null : format.format(rise);
+        setTime = setFraction == null ? null : format.format(set);
+        invalidate();
+    }
+
+    private Float fractionOfDay(Instant time) {
+        if (time == null) return null;
+        float fraction = (time.getEpochSecond() - start) / (float) span;
+        return fraction < 0 || fraction > 1 ? null : fraction;
+    }
+
     public void updateNow(Instant now, double elevation) {
         nowFraction = (now.getEpochSecond() - start) / (float) span;
         nowElevation = (float) elevation;
@@ -230,14 +254,22 @@ public final class SkyPath extends View {
             drawCurve(canvas, left, elapsed, top, horizon, bottom, above, below, 255);
             drawCurve(canvas, elapsed, left + width, top, horizon, bottom, above, below, 130);
         }
-        if (minimumSample != maximumSample) {
-            drawExtremumTime(canvas, minimumTime, left + width * minimumFraction,
-                    horizon - elevations[minimumSample] * scale, false, left, left + width,
-                    top, bottom, density, R.color.sky_solar_minimum);
-            drawExtremumTime(canvas, maximumTime, left + width * maximumFraction,
-                    horizon - elevations[maximumSample] * scale, true, left, left + width,
-                    top, bottom, density, R.color.sky_solar_maximum);
+        taken.clear();
+        if (nowFraction >= 0 && nowFraction < 1) {
+            float reach = (BODY_RADIUS + 2) * density;
+            bodySpace.set(nowX - reach, nowY - reach, nowX + reach, nowY + reach);
+            taken.add(bodySpace);
         }
+        if (minimumSample != maximumSample) {
+            taken.add(drawExtremumTime(canvas, minimumTime, left + width * minimumFraction,
+                    horizon - elevations[minimumSample] * scale, false, left, left + width,
+                    top, bottom, density, R.color.sky_solar_minimum));
+            taken.add(drawExtremumTime(canvas, maximumTime, left + width * maximumFraction,
+                    horizon - elevations[maximumSample] * scale, true, left, left + width,
+                    top, bottom, density, R.color.sky_solar_maximum));
+        }
+        if (riseTime != null) drawHorizonTime(canvas, riseTime, left + width * riseFraction, true, left, left + width, horizon, density);
+        if (setTime != null) drawHorizonTime(canvas, setTime, left + width * setFraction, false, left, left + width, horizon, density);
         if (nowFraction >= 0 && nowFraction < 1) drawBody(canvas, nowX, nowY, density);
     }
 
@@ -334,7 +366,8 @@ public final class SkyPath extends View {
         paint.setShader(null);
     }
 
-    private void drawExtremumTime(Canvas canvas, String label, float guideX, float pointY, boolean abovePoint,
+    /** Returns the space the label takes. */
+    private RectF drawExtremumTime(Canvas canvas, String label, float guideX, float pointY, boolean abovePoint,
                                   float left, float right, float top, float bottom, float density, int color) {
         float textWidth = paint.measureText(label);
         float x = Math.max(left, Math.min(right - textWidth, guideX - textWidth / 2));
@@ -357,13 +390,55 @@ public final class SkyPath extends View {
             }
             baseline = abovePoint ? edge + gap - metrics.ascent : edge - gap - metrics.descent;
         }
+        RectF box = new RectF(x - density, baseline + metrics.ascent, x + textWidth + density, baseline + metrics.descent);
+        drawTime(canvas, label, box, density, color);
+        return box;
+    }
+
+    private void drawTime(Canvas canvas, String label, RectF box, float density, int color) {
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(getContext().getColor(R.color.sky_card));
-        canvas.drawRoundRect(x - density, baseline + metrics.ascent, x + textWidth + density,
-                baseline + metrics.descent, 2 * density, 2 * density, paint);
+        canvas.drawRoundRect(box, 2 * density, 2 * density, paint);
         paint.setColor(getContext().getColor(color));
         paint.setTextAlign(Paint.Align.LEFT);
-        canvas.drawText(label, x, baseline, paint);
+        canvas.drawText(label, box.left + density, box.bottom - paint.getFontMetrics().descent, paint);
+    }
+
+    /**
+     * A dot where the body crosses the horizon and the time beside it, where the curve is not: above the horizon
+     * on the side where the body is down, or below it on the other side.
+     */
+    private void drawHorizonTime(Canvas canvas, String label, float x, boolean rising, float left, float right,
+                                 float horizon, float density) {
+        Paint.FontMetrics metrics = paint.getFontMetrics();
+        float height = metrics.descent - metrics.ascent;
+        float width = paint.measureText(label) + 2 * density;
+        RectF chosen = null;
+        // Next to the crossing, or right beside the body when it is there now.
+        for (boolean besideBody : new boolean[]{false, true}) {
+            for (boolean above : new boolean[]{true, false}) {
+                boolean before = above == rising;
+                float gap = !besideBody ? 3 * density : before ? x - bodySpace.left : bodySpace.right - x;
+                float from = before ? x - gap - width : x + gap;
+                float top = above ? horizon - 2 * density - height : horizon + 2 * density;
+                RectF box = new RectF(from, top, from + width, top + height);
+                if (box.left < left || box.right > right) continue;
+                boolean free = true;
+                for (RectF other : taken) free &= !RectF.intersects(other, box);
+                if (free) {
+                    chosen = box;
+                    break;
+                }
+            }
+            if (chosen != null) break;
+        }
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(getContext().getColor(R.color.sky_text));
+        canvas.drawCircle(x, horizon, 2 * density, paint);
+        // The card has the time too, so where there is no room the dot is enough.
+        if (chosen == null) return;
+        drawTime(canvas, label, chosen, density, R.color.sky_text);
+        taken.add(chosen);
     }
 
     private void drawExtremumGuide(Canvas canvas, float x, float from, float to, int color) {

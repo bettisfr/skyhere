@@ -264,6 +264,7 @@ final class SunMoonSection {
             updateSunCountdown(Instant.now());
         }
         sunPath = new SkyPath(activity, date, zone, Instant.now(), latitude, longitude, false, formats().clock24);
+        if (!polar) sunPath.setHorizonTimes(sunriseAt, sunsetAt, formats().clockFormat().withZone(zone));
         ((FrameLayout) tile.findViewById(R.id.sun_chart)).addView(sunPath, 0, new FrameLayout.LayoutParams(-1, -1));
         ((TextView) tile.findViewById(R.id.sun_maximum)).setText(
                 activity.getString(R.string.sun_max_today, solarMaximumElevation(date, zone, seconds)));
@@ -336,6 +337,9 @@ final class SunMoonSection {
             }
         }
         moonPath = new SkyPath(activity, date, zone, Instant.now(), latitude, longitude, true, formats().clock24);
+        // The events of this day, which can be earlier than the next ones above.
+        moonPath.setHorizonTimes(instant(at(daily, "moonrise", index), zone), instant(at(daily, "moonset", index), zone),
+                formats().clockFormat().withZone(zone));
         ((FrameLayout) tile.findViewById(R.id.moon_chart)).addView(moonPath, new FrameLayout.LayoutParams(-1, -1));
         TextView illuminated = tile.findViewById(R.id.moon_illuminated);
         TextView phaseName = tile.findViewById(R.id.moon_phase_name);
@@ -362,17 +366,27 @@ final class SunMoonSection {
         moonDistance.bind(tile.findViewById(R.id.moon_distance));
         tile.findViewById(R.id.moon_distance).setOnClickListener(
                 v -> details.open(true, zone, latitude, longitude, formats()));
-        DateTimeFormatter format = formats().shortDate(false);
-        for (boolean full : new boolean[]{true, false}) {
-            LocalDate next = LunarPhases.nextDate(date, zone, full);
-            ((TextView) tile.findViewById(full ? R.id.moon_full_date : R.id.moon_new_date)).setText(next.format(format));
-            tile.findViewById(full ? R.id.moon_full_box : R.id.moon_new_box)
-                    .setOnClickListener(v -> phaseDetails.open(next, full, zone, formats()));
+        bindMoonDate(tile.findViewById(R.id.moon_last_full), R.string.last_full_moon, LunarPhases.lastDate(date, zone, true), true, zone);
+        bindMoonDate(tile.findViewById(R.id.moon_last_new), R.string.last_new_moon, LunarPhases.lastDate(date, zone, false), false, zone);
+        bindMoonDate(tile.findViewById(R.id.moon_next_full), R.string.next_full_moon, LunarPhases.nextDate(date, zone, true), true, zone);
+        bindMoonDate(tile.findViewById(R.id.moon_next_new), R.string.next_new_moon, LunarPhases.nextDate(date, zone, false), false, zone);
+        if (views.stackedCards()) {
+            widgets.stack(tile.findViewById(R.id.moon_last_dates), 8);
+            widgets.stack(tile.findViewById(R.id.moon_next_dates), 8);
         }
-        if (views.stackedCards()) widgets.stack(tile.findViewById(R.id.moon_dates), 8);
         addOrbitalApsides(tile, zone, true);
         upcomingTimes.add(page, tile, daily, index, true, phase, zone, latitude, longitude);
         page.addView(tile);
+    }
+
+    private static Instant instant(String timestamp, ZoneId zone) {
+        return timestamp.length() < 16 ? null : LocalDateTime.parse(timestamp).atZone(zone).toInstant();
+    }
+
+    private void bindMoonDate(View box, int title, LocalDate date, boolean full, ZoneId zone) {
+        ((TextView) box.findViewById(R.id.moon_date_title)).setText(title);
+        ((TextView) box.findViewById(R.id.moon_date_value)).setText(date.format(formats().shortDate(true)));
+        box.setOnClickListener(v -> phaseDetails.open(date, full, zone, formats()));
     }
 
     /** A "distance from Earth" reading for the Sun or Moon card, kept current from NASA/JPL Horizons. */

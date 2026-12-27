@@ -41,14 +41,15 @@ final class EarthquakeDetails {
     private void addSection(LinearLayout panel, EarthquakeFeed.Event event, double distance, String place, ZoneId zone,
                             Formats formats) {
         String depth = formats.number(event.depth, "%.0f") + " km", away = formats.number(distance, "%,.0f") + " km";
+        double first = QuakeWaves.first(distance, event.depth), second = QuakeWaves.second(distance, event.depth);
         QuakeDiagram section = new QuakeDiagram(activity, QuakeDiagram.Kind.SECTION, distance, event.depth,
-                activity.getString(R.string.phase_true_proportions), place, depth,
+                activity.getString(R.string.phase_true_proportions), place, depth, away,
                 activity.getString(R.string.quake_page_distance, away),
-                activity.getString(R.string.quake_page_first_waves), activity.getString(R.string.quake_page_second_waves));
+                activity.getString(R.string.quake_page_first_waves, duration(first, formats)),
+                activity.getString(R.string.quake_page_second_waves, duration(second, formats)));
         pages.addDrawing(panel, activity.getString(R.string.quake_page_section_title),
                 activity.getString(R.string.quake_page_section), section, section.height());
         boxes.closeUp(section);
-        double first = QuakeWaves.first(distance, event.depth), second = QuakeWaves.second(distance, event.depth);
         boxes.addPair(panel,
                 boxes.fact(R.string.quake_page_first, after(first, formats), arrival(event.time, first, zone, formats)),
                 boxes.fact(R.string.quake_page_second, after(second, formats), arrival(event.time, second, zone, formats)));
@@ -62,11 +63,16 @@ final class EarthquakeDetails {
     }
 
     private void addStrength(LinearLayout panel, EarthquakeFeed.Event event, String magnitude, Formats formats) {
+        String[] labels = new String[6];
+        for (int i = 0; i < 3; i++) {
+            double shown = event.magnitude + i - 1;
+            labels[i] = i == 1 ? magnitude : formats.number(shown, "%.1f").replace('-', '−');
+            labels[i + 3] = tnt(QuakeWaves.tonnesOfTnt(shown), formats);
+        }
         QuakeDiagram energy = new QuakeDiagram(activity, QuakeDiagram.Kind.ENERGY, 0, 0,
-                activity.getString(R.string.quake_page_energy_note), formats.number(event.magnitude - 1, "%.1f"),
-                magnitude, formats.number(event.magnitude + 1, "%.1f"));
+                activity.getString(R.string.quake_page_energy_note), labels);
         pages.addDrawing(panel, activity.getString(R.string.quake_page_strength_title),
-                activity.getString(R.string.quake_page_strength), energy, energy.height());
+                activity.getText(R.string.quake_page_strength), energy, energy.height());
         boxes.closeUp(energy);
         boxes.addPair(panel,
                 boxes.fact(R.string.quake_page_energy, tnt(QuakeWaves.tonnesOfTnt(event.magnitude), formats),
@@ -75,11 +81,21 @@ final class EarthquakeDetails {
                         : event.magnitude < 5.5 ? R.string.quake_page_felt : event.magnitude < 6.1 ? R.string.quake_page_slight
                         : event.magnitude < 7 ? R.string.quake_page_strong : R.string.quake_page_major),
                         activity.getString(R.string.quake_page_effects_hint)));
+        boxes.addGap(panel);
+        // ML is Richter's own scale; the others were made to agree with it.
+        String type = event.magnitudeType.toUpperCase(java.util.Locale.ROOT);
+        pages.addText(panel, activity.getString(R.string.quake_page_scale_title),
+                (type.equals("ML") ? activity.getString(R.string.quake_page_scale_local)
+                        : activity.getString(type.startsWith("MW") ? R.string.quake_page_scale_moment : R.string.quake_page_scale_other,
+                                event.magnitudeType)) + "\n\n" + activity.getString(R.string.quake_page_scale));
     }
 
     private String after(double seconds, Formats formats) {
-        return activity.getString(R.string.quake_page_after, seconds < 90 ? Math.max(1, Math.round(seconds)) + " s"
-                : formats.number(seconds / 60, "%.1f") + " min");
+        return activity.getString(R.string.quake_page_after, duration(seconds, formats));
+    }
+
+    private static String duration(double seconds, Formats formats) {
+        return seconds < 90 ? Math.max(1, Math.round(seconds)) + " s" : formats.number(seconds / 60, "%.1f") + " min";
     }
 
     private String arrival(Instant start, double seconds, ZoneId zone, Formats formats) {
@@ -89,10 +105,10 @@ final class EarthquakeDetails {
 
     /** Two digits at most: the energy is an estimate. */
     private String tnt(double tonnes, Formats formats) {
-        double kilos = tonnes * 1000, value = kilos < 1000 ? kilos : tonnes;
+        double grams = tonnes * 1e6, value = grams < 1000 ? grams : grams < 1e6 ? grams / 1000 : tonnes;
         double unit = Math.pow(10, Math.floor(Math.log10(value)) - 1);
         value = Math.round(value / unit) * unit;
         return formats.number(value, value < 1 ? "%.2f" : value < 10 ? "%.1f" : "%,.0f") + " "
-                + (kilos < 1000 ? "kg" : activity.getString(R.string.quake_page_tonnes));
+                + (grams < 1000 ? "g" : grams < 1e6 ? "kg" : activity.getString(R.string.quake_page_tonnes));
     }
 }

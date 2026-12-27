@@ -32,6 +32,22 @@ public class LunarPhasesTest {
         assertEquals(LocalDate.of(2024, 2, 24), LunarPhases.nextDate(fullMoon.plusDays(1), UTC, 2));
     }
 
+    @Test public void lastDateIsTheOneBeforeTheDay() {
+        assertEquals(LocalDate.of(2024, 1, 25), LunarPhases.lastDate(LocalDate.of(2024, 1, 26), UTC, true));
+        assertEquals(LocalDate.of(2023, 12, 27), LunarPhases.lastDate(LocalDate.of(2024, 1, 25), UTC, true));
+        assertEquals(LocalDate.of(2024, 1, 11), LunarPhases.lastDate(LocalDate.of(2024, 1, 26), UTC, false));
+    }
+
+    @Test public void lastAndNextDatesAreConsecutive() {
+        for (boolean full : new boolean[]{true, false}) {
+            for (LocalDate day = LocalDate.of(2026, 1, 1); day.getYear() < 2031; day = day.plusDays(1)) {
+                LocalDate last = LunarPhases.lastDate(day, ROME, full);
+                org.junit.Assert.assertTrue(last.isBefore(day));
+                assertEquals(LunarPhases.nextDate(day, ROME, full), LunarPhases.nextDate(last.plusDays(1), ROME, full));
+            }
+        }
+    }
+
     @Test public void reportsTheLocalCalendarDate() {
         // Full moon 2024-08-19 18:26 UTC is already 20 August in New Zealand.
         LocalDate from = LocalDate.of(2024, 8, 10);

@@ -225,7 +225,7 @@ public final class RadarActivity extends Activity {
             }
             if (layer == Layer.EARTHQUAKES) {
                 int radius = options.getIntExtra("radiusKm", EarthquakePreferences.DEFAULT_RADIUS);
-                int minimum = options.getIntExtra("minimumMagnitude", 0);
+                double minimum = options.getDoubleExtra("minimumMagnitude", 0);
                 result.put("radiusKm", radius);
                 String scope = getString(R.string.earthquake_map_scope, radius);
                 if (minimum > 0) scope += " · " + getString(R.string.earthquake_magnitude_threshold, minimum);
