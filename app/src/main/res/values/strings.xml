@@ -15,6 +15,10 @@
     <string name="settings_display">Display</string>
     <string name="settings_measurement_units">Measurement units</string>
     <string name="settings_about">About</string>
+    <string name="clear_cache">Clear the cache</string>
+    <string name="clear_cache_confirm">This deletes %1$s of downloaded maps and images. The last forecast, the settings and the alerts stay; maps download again when you open them.</string>
+    <string name="clear_cache_delete">Delete</string>
+    <string name="cache_cleared">Cache cleared.</string>
     <string name="settings_back">Back</string>
     <string name="appearance_theme">Theme</string>
     <string name="theme_system">System</string>

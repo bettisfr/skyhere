@@ -252,6 +252,12 @@
             <LinearLayout style="@style/SettingsSection">
 
                 <it.skynow.app.ui.SettingRow
+                    android:id="@+id/setting_clear_cache"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowTitle="@string/clear_cache" />
+
+                <it.skynow.app.ui.SettingRow
                     android:id="@+id/setting_about"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

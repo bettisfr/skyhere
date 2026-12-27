@@ -183,6 +183,7 @@ public final class SettingsActivity extends Activity {
         enable(alertRows, AlertSwitch.isOn(this));
         backgroundSummary = subpage(screen, R.id.setting_background, "", this::addBackgroundSettings);
         updateBackgroundStatus();
+        bindCache(screen.findViewById(R.id.setting_clear_cache), 0);
         subpage(screen, R.id.setting_about, null, this::showAbout);
         subpage(screen, R.id.setting_credits, null, this::addCredits);
         setContentView(screen);
@@ -195,6 +196,32 @@ public final class SettingsActivity extends Activity {
             row.setEnabled(enabled);
             row.setAlpha(enabled ? 1 : .4f);
         }
+    }
+
+    /** Shows the size of the cache, after removing what is left from before {@code clearedAt}. */
+    private void bindCache(SettingRow row, long clearedAt) {
+        Context app = getApplicationContext();
+        new Thread(() -> {
+            AppCache.sweep(app.getCacheDir(), clearedAt);
+            long bytes = AppCache.size(app);
+            row.post(() -> showCache(row, bytes));
+        }).start();
+    }
+
+    private void showCache(SettingRow row, long bytes) {
+        String size = android.text.format.Formatter.formatShortFileSize(this, bytes);
+        row.setValue(size);
+        row.onClick(() -> new android.app.AlertDialog.Builder(this).setTitle(R.string.clear_cache)
+                .setMessage(getString(R.string.clear_cache_confirm, size))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.clear_cache_delete, (dialog, which) -> {
+                    AppCache.clear(this);
+                    android.widget.Toast.makeText(this, R.string.cache_cleared, android.widget.Toast.LENGTH_SHORT).show();
+                    long now = System.currentTimeMillis();
+                    // The engine deletes its files a moment later; then the leftovers go.
+                    row.postDelayed(() -> bindCache(row, now), 1000);
+                }).show());
+        row.setEnabled(bytes > 0);
     }
 
     private void back() {

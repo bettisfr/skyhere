@@ -14,6 +14,10 @@
     <string name="settings_display">Visualizzazione</string>
     <string name="settings_measurement_units">Unità di misura</string>
     <string name="settings_about">Informazioni</string>
+    <string name="clear_cache">Cancella la cache</string>
+    <string name="clear_cache_confirm">Verranno eliminati %1$s di mappe e immagini scaricate. L’ultima previsione, le impostazioni e gli avvisi restano; le mappe si scaricano di nuovo quando le apri.</string>
+    <string name="clear_cache_delete">Elimina</string>
+    <string name="cache_cleared">Cache cancellata.</string>
     <string name="settings_back">Indietro</string>
     <string name="appearance_theme">Tema</string>
     <string name="theme_system">Sistema</string>
