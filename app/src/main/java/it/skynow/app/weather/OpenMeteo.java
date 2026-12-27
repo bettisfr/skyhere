@@ -183,7 +183,7 @@ public final class OpenMeteo {
     private static final String AIR_QUALITY = "https://air-quality-api.open-meteo.com/v1/air-quality?";
 
     private static final String[] AIR_QUALITY_FIELDS =
-            {"european_aqi", "pm2_5", "pm10", "ozone", "nitrogen_dioxide", "sulphur_dioxide"};
+            {"european_aqi", "pm2_5", "pm10", "ozone", "nitrogen_dioxide", "sulphur_dioxide", "dust"};
 
     /** The current air quality, or null when the service has no reading for the place. */
     public static JSONObject airQuality(double latitude, double longitude) throws Exception {

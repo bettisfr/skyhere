@@ -15,9 +15,9 @@ record Town(String name, double distance, double azimuth, double score) {
     static List<Town> around(double latitude, double longitude, Iterable<String> lines, boolean italian) {
         List<Town> towns = new ArrayList<>();
         for (String line : lines) {
-            String[] cells = line.split("\t");
-            double townLatitude = Double.parseDouble(cells[0]);
+            double townLatitude = Double.parseDouble(line.substring(0, line.indexOf('\t')));
             if (Math.abs(townLatitude - latitude) > .8) continue;
+            String[] cells = line.split("\t");
             double townLongitude = Double.parseDouble(cells[1]);
             double distance = Horizon.distance(latitude, longitude, townLatitude, townLongitude);
             if (distance < NEAREST || distance > FARTHEST) continue;

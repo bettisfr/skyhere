@@ -1,6 +1,7 @@
 package it.skynow.app.dashboard;
 
 import android.app.Activity;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
@@ -21,6 +22,9 @@ import java.util.function.Consumer;
 import org.json.JSONObject;
 
 final class AirQualityCard {
+    /** Desert dust from which its dot is full, in µg/m³. It has no official levels. */
+    private static final double DUST_PRESENT = 10;
+
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Activity activity;
     private final SkyViews views;
@@ -96,10 +100,10 @@ final class AirQualityCard {
         dividerSize.topMargin = views.dp(10);
         dividerSize.bottomMargin = views.dp(10);
         grid.addView(divider, dividerSize);
-        String[] fields = {"pm2_5", "pm10", "ozone", "nitrogen_dioxide", "sulphur_dioxide"};
-        String[] symbols = {activity.getString(R.string.air_quality_pm25), "PM10", "O₃", "NO₂", "SO₂"};
+        String[] fields = {"pm2_5", "pm10", "ozone", "nitrogen_dioxide", "sulphur_dioxide", "dust"};
+        String[] symbols = {activity.getString(R.string.air_quality_pm25), "PM10", "O₃", "NO₂", "SO₂", activity.getString(R.string.air_quality_dust)};
         int[] names = {R.string.air_quality_pm25, R.string.air_quality_pm10, R.string.air_quality_ozone,
-                R.string.air_quality_nitrogen_dioxide, R.string.air_quality_sulphur_dioxide};
+                R.string.air_quality_nitrogen_dioxide, R.string.air_quality_sulphur_dioxide, R.string.air_quality_dust};
         String unit = activity.getString(R.string.air_quality_unit);
         int columns = views.largeText() ? 2 : 3;
         for (int start = 0; start < fields.length; start += columns) {
@@ -122,13 +126,14 @@ final class AirQualityCard {
                 LinearLayout readingRow = views.row();
                 AirQualityBand band = AirQualityBand.forConcentration(fields[i], concentration);
                 String description = formats.readingDescription(activity.getString(names[i]), concentration, unit);
-                if (band != null) {
+                boolean dust = fields[i].equals("dust") && Double.isFinite(concentration);
+                if (band != null || dust) {
                     View dot = new View(activity);
-                    dot.setBackground(views.background(activity.getColor(band.colorRes), 4));
+                    dot.setBackground(dust ? dustDot(concentration) : views.background(activity.getColor(band.colorRes), 4));
                     LinearLayout.LayoutParams dotSize = new LinearLayout.LayoutParams(views.dp(8), views.dp(8));
                     dotSize.setMarginEnd(views.dp(6));
                     readingRow.addView(dot, dotSize);
-                    description += " · " + activity.getString(band.label);
+                    if (band != null) description += " · " + activity.getString(band.label);
                 }
                 TextView reading = views.styled(R.style.SkyText_Callout, "");
                 reading.setText(valueWithUnit);
@@ -152,5 +157,15 @@ final class AirQualityCard {
             if (start > 0) lineSize.topMargin = views.dp(10);
             grid.addView(line, lineSize);
         }
+    }
+
+    /** A ring while there is next to no dust, a full dot when there is some. */
+    private GradientDrawable dustDot(double concentration) {
+        GradientDrawable dot = new GradientDrawable();
+        dot.setShape(GradientDrawable.OVAL);
+        int sand = activity.getColor(R.color.air_dust);
+        if (concentration >= DUST_PRESENT) dot.setColor(sand);
+        else dot.setStroke(Math.round(1.5f * activity.getResources().getDisplayMetrics().density), sand);
+        return dot;
     }
 }

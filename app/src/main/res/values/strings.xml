@@ -886,6 +886,7 @@
     <string name="air_quality_ozone">Ozone</string>
     <string name="air_quality_nitrogen_dioxide">Nitrogen dioxide</string>
     <string name="air_quality_sulphur_dioxide">Sulphur dioxide</string>
+    <string name="air_quality_dust">Dust</string>
     <string name="air_quality_unit">µg/m³</string>
     <string name="astronomy_alert_exact_enable">Allow exact alarms for timely alerts</string>
     <string name="astronomy_alert_exact_allowed">Exact alarms allowed</string>
@@ -1312,6 +1313,9 @@
     <string name="air_nitrogen_when">more beside busy roads</string>
     <string name="air_sulphur_source">Coal, ships, volcanoes</string>
     <string name="air_sulphur_when">now low in most of Europe</string>
+    <string name="air_dust_name">Desert dust</string>
+    <string name="air_dust_source">Fine sand carried by the wind</string>
+    <string name="air_dust_when">in Europe it comes from the Sahara · already counted in PM10, so not to be added · full dot from 10 µg/m³</string>
     <string name="mountains">Mountains</string>
     <string name="mountains_summary">Point the phone at a mountain to learn its name, how high it is and how far</string>
     <string name="mountains_open">Open</string>

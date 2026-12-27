@@ -882,6 +882,7 @@
     <string name="air_quality_ozone">Ozono</string>
     <string name="air_quality_nitrogen_dioxide">Biossido di azoto</string>
     <string name="air_quality_sulphur_dioxide">Biossido di zolfo</string>
+    <string name="air_quality_dust">Polvere</string>
     <string name="air_quality_unit">µg/m³</string>
     <string name="astronomy_alert_exact_enable">Consenti allarmi esatti per ricevere gli avvisi in orario</string>
     <string name="astronomy_alert_exact_allowed">Allarmi esatti consentiti</string>
@@ -1302,6 +1303,9 @@
     <string name="air_nitrogen_when">di più vicino alle strade</string>
     <string name="air_sulphur_source">Carbone, navi, vulcani</string>
     <string name="air_sulphur_when">ormai poco in quasi tutta Europa</string>
+    <string name="air_dust_name">Polvere del deserto</string>
+    <string name="air_dust_source">Sabbia fine portata dal vento</string>
+    <string name="air_dust_when">in Europa arriva dal Sahara · fa già parte delle PM10, quindi non si somma · pallino pieno da 10 µg/m³</string>
     <string name="mountains">Montagne</string>
     <string name="mountains_summary">Punta il telefono verso un monte per sapere come si chiama, quanto è alto e quanto è lontano</string>
     <string name="mountains_open">Apri</string>

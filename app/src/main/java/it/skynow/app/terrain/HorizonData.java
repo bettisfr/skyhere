@@ -134,21 +134,25 @@ final class HorizonData {
             double most = .85;
             if (Peak.covers(table.readLine(), latitude - north * most, longitude - east * most,
                     latitude + north * most, longitude + east * most)) {
-                return Peak.parse(table.lines().collect(Collectors.joining("\n")));
+                // The table goes from south to north and is long: only the part around the place is read as peaks.
+                return Peak.parse(table.lines().filter(line -> {
+                    double at = Double.parseDouble(line.substring(0, line.indexOf('\t')));
+                    return Math.abs(at - latitude) <= north;
+                }).collect(Collectors.joining("\n")), italian);
             }
         }
         // Elsewhere they are asked for. Whole degrees, so that moving a little does not ask for them again.
         int south = (int) Math.max(-90, Math.floor(latitude - north)), top = (int) Math.min(90, Math.ceil(latitude + north));
         int west = wrap((int) Math.floor(longitude - east)), right = wrap((int) Math.ceil(longitude + east));
         String box = String.format(Locale.US, "%d,%d,%d,%d", south, west, top, right);
-        File file = new File(folder, "peaks_" + box.replace(',', '_') + ".tsv");
-        if (file.exists()) return Peak.parse(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
-        String query = "[out:csv(::lat,::lon,ele,name;false;\"\t\")][timeout:40];node[natural~\"^(peak|volcano)$\"][name](" + box + ");out;";
+        File file = new File(folder, "names_" + box.replace(',', '_') + ".tsv");
+        if (file.exists()) return Peak.parse(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8), italian);
+        String query = "[out:csv(::lat,::lon,ele,name,\"name:it\",\"name:en\";false;\"\t\")][timeout:40];node[natural~\"^(peak|volcano)$\"][name](" + box + ");out;";
         IOException failure = null;
         for (String server : PEAKS) {
             try {
                 String table = HttpText.read(server + URLEncoder.encode(query, "UTF-8"), 45_000, "User-Agent", userAgent);
-                List<Peak> peaks = Peak.parse(table);
+                List<Peak> peaks = Peak.parse(table, italian);
                 save(file, table.getBytes(StandardCharsets.UTF_8));
                 return peaks;
             } catch (IOException error) {

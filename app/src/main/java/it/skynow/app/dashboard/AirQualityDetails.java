@@ -47,6 +47,7 @@ final class AirQualityDetails {
                     boxes.fact(R.string.air_quality_ozone, activity.getString(R.string.air_ozone_source), activity.getString(R.string.air_ozone_when)));
             boxes.addPair(panel, boxes.fact(R.string.air_quality_nitrogen_dioxide, activity.getString(R.string.air_nitrogen_source), activity.getString(R.string.air_nitrogen_when)),
                     boxes.fact(R.string.air_quality_sulphur_dioxide, activity.getString(R.string.air_sulphur_source), activity.getString(R.string.air_sulphur_when)));
+            boxes.addWide(panel, boxes.fact(R.string.air_dust_name, activity.getString(R.string.air_dust_source), activity.getString(R.string.air_dust_when)));
         });
     }
 

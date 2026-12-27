@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes app/src/main/assets/towns.tsv, the towns of Italy and around it named under the Mountains tool's outline.
+"""Writes app/src/main/assets/towns.tsv, the towns named under the Mountains tool's outline.
 
 Usage: tools/towns.py cities500.txt alternate-names-IT.txt
 Both come from https://download.geonames.org/export/dump/ (cities500.zip and alternatenames/IT.zip), CC BY 4.0.
@@ -10,7 +10,9 @@ import math
 import pathlib
 import sys
 
+# Every village in and around Italy, elsewhere only towns, to keep the table small.
 SOUTH, WEST, NORTH, EAST = 35, 5.5, 48, 19.5
+VILLAGE, TOWN = 500, 10_000
 italian = {}
 for line in open(sys.argv[2], encoding="utf-8"):
     cells = line.rstrip("\n").split("\t")
@@ -26,7 +28,8 @@ for line in open(sys.argv[1], encoding="utf-8"):
     cells = line.split("\t")
     latitude, longitude, population = float(cells[4]), float(cells[5]), int(cells[14])
     # PPLX is a part of a town.
-    if not (SOUTH <= latitude <= NORTH and WEST <= longitude <= EAST) or cells[7] == "PPLX" or population < 500:
+    around_italy = SOUTH <= latitude <= NORTH and WEST <= longitude <= EAST
+    if cells[7] == "PPLX" or population < (VILLAGE if around_italy else TOWN):
         continue
     name, local = cells[1], italian.get(cells[0], "")
     if local.lower() == name.lower():

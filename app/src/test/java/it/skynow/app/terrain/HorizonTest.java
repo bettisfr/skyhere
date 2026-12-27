@@ -110,7 +110,7 @@ public class HorizonTest {
     }
 
     @Test public void readsTheTableOfPeaks() throws Exception {
-        List<Peak> peaks = Peak.parse("43.05\t12.67\t1290\tMonte Subasio\n42.8\t13.2\t\tSenza quota\n1\t2\t3\t\nx\ty\t3\tRotto\n42.4\t13.5\t2912,5 m\tCorno Grande\n");
+        List<Peak> peaks = Peak.parse("43.05\t12.67\t1290\tMonte Subasio\n42.8\t13.2\t\tSenza quota\n1\t2\t3\t\nx\ty\t3\tRotto\n42.4\t13.5\t2912,5 m\tCorno Grande\n", true);
         assertEquals(List.of("Monte Subasio", "Senza quota", "Corno Grande"), peaks.stream().map(Peak::name).toList());
         assertTrue(Double.isNaN(peaks.get(1).height()));
         assertEquals(2912.5, peaks.get(2).height(), 1e-9);
@@ -120,6 +120,13 @@ public class HorizonTest {
         assertTrue(Peak.covers("41\t10\t45\t15", 41.5, 10.5, 44.5, 14.5));
         assertFalse(Peak.covers("41\t10\t45\t15", 40.5, 10.5, 43.5, 14.5));
         assertFalse(Peak.covers("41\t10\t45\t15", 41.5, 11.5, 44.5, 15.5));
+    }
+
+    @Test public void peaksHaveANameThatCanBeRead() throws Exception {
+        String table = "46\t7.7\t4478\tMatterhorn\tCervino\t\n46.4\t11.9\t3343\tPunta Penia\t\tMarmolada\n"
+                + "28\t86.9\t8849\t珠穆朗玛峰\t\tMount Everest\n28\t86\t6000\t普尔\n";
+        assertEquals(List.of("Cervino", "Punta Penia", "Mount Everest", "普尔"), Peak.parse(table, true).stream().map(Peak::name).toList());
+        assertEquals("Matterhorn", Peak.parse(table, false).get(0).name());
     }
 
     @Test public void townsAroundThePlaceComeWithTheUsefulOnesFirst() {

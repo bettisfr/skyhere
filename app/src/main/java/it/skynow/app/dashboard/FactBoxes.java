@@ -43,6 +43,10 @@ final class FactBoxes {
         views.addSpaced(panel, row, 8);
     }
 
+    void addWide(LinearLayout panel, View box) {
+        views.addSpaced(panel, box, 8);
+    }
+
     View fact(int title, String reading, String detail) {
         return fact(activity.getString(title), reading, detail);
     }
