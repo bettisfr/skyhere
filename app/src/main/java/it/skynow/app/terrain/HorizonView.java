@@ -289,6 +289,8 @@ public final class HorizonView extends View {
     private double stretch() {
         double highest = 1;
         for (Horizon.Sight sight : horizon.sights) highest = Math.max(highest, sight.altitude());
+        // Without names, whatever is highest.
+        if (horizon.sights.isEmpty()) for (float angle : horizon.outline) highest = Math.max(highest, angle);
         double room = bottom() - LEVELS * levelHeight - 14 * density - GROUND * density;
         double perDegree = getWidth() / START_FIELD / Math.max(1, getWidth() / density / 380);
         double tall = (highest - lowest()) * perDegree;

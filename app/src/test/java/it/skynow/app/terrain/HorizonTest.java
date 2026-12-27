@@ -116,7 +116,7 @@ public class HorizonTest {
         assertEquals(2912.5, peaks.get(2).height(), 1e-9);
     }
 
-    @Test public void theBuiltInPeaksServeOnlyTheirArea() {
+    @Test public void theCatalogServesOnlyItsArea() {
         assertTrue(Peak.covers("41\t10\t45\t15", 41.5, 10.5, 44.5, 14.5));
         assertFalse(Peak.covers("41\t10\t45\t15", 40.5, 10.5, 43.5, 14.5));
         assertFalse(Peak.covers("41\t10\t45\t15", 41.5, 11.5, 44.5, 15.5));

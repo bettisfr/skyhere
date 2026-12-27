@@ -1,7 +1,6 @@
 package it.skynow.app.terrain;
 
 import android.content.Context;
-import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import it.skynow.app.R;
@@ -10,7 +9,6 @@ import it.skynow.app.net.HttpText;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -20,6 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.IntConsumer;
 import java.util.stream.Collectors;
@@ -29,15 +28,14 @@ final class HorizonData {
     private static final String GROUND = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/";
     private static final String[] PEAKS = {"https://overpass-api.de/api/interpreter?data=",
             "https://overpass.private.coffee/api/interpreter?data="};
+    private static final String CATALOGS = "https://raw.githubusercontent.com/bettisfr/skyhere/main/data/mountains/";
 
-    private final AssetManager assets;
     private final File folder;
     private final String userAgent;
     private final boolean italian;
     private volatile boolean cancelled;
 
     HorizonData(Context context) {
-        assets = context.getAssets();
         // Overpass refuses programs that give only a name.
         userAgent = "SkyHere/" + context.getString(R.string.sky_version_name);
         italian = context.getString(R.string.app_language_tag).startsWith("it");
@@ -48,8 +46,8 @@ final class HorizonData {
         cancelled = true;
     }
 
-    /** The outline with its peaks, and the towns around. */
-    record Scene(Horizon horizon, List<Town> towns) {}
+    /** The outline with its peaks, and the towns around; {@code unnamed} when some names could not be had. */
+    record Scene(Horizon horizon, List<Town> towns, boolean unnamed) {}
 
     /** {@code progress} gets the percentage downloaded, on a background thread. */
     CompletableFuture<Scene> load(double latitude, double longitude, IntConsumer progress) {
@@ -57,9 +55,10 @@ final class HorizonData {
         List<GroundTiles.Tile> tiles = ground.needed();
         AtomicInteger done = new AtomicInteger();
         List<CompletableFuture<?>> work = new ArrayList<>();
-        CompletableFuture<List<Peak>> peaks = run(() -> peaks(latitude, longitude));
+        AtomicBoolean unnamed = new AtomicBoolean();
+        CompletableFuture<List<Peak>> peaks = names(() -> peaks(latitude, longitude), unnamed);
         work.add(peaks);
-        CompletableFuture<List<Town>> towns = run(() -> towns(latitude, longitude));
+        CompletableFuture<List<Town>> towns = names(() -> towns(latitude, longitude), unnamed);
         work.add(towns);
         for (int i = 0; i < tiles.size(); i++) {
             int index = i;
@@ -70,11 +69,24 @@ final class HorizonData {
             }));
         }
         return CompletableFuture.allOf(work.toArray(new CompletableFuture<?>[0]))
-                .thenApplyAsync(all -> new Scene(new Horizon(latitude, longitude, ground, peaks.join()), towns.join()), Background.IO);
+                .thenApplyAsync(all -> new Scene(new Horizon(latitude, longitude, ground, peaks.join()), towns.join(), unnamed.get()), Background.IO);
     }
 
     private interface Work<T> {
         T run() throws IOException;
+    }
+
+    /** The outline is worth showing even without names. */
+    private <T> CompletableFuture<List<T>> names(Work<List<T>> work, AtomicBoolean unnamed) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                return work.run();
+            } catch (IOException error) {
+                android.util.Log.w("SkyHere", "Names unavailable", error);
+                unnamed.set(true);
+                return List.of();
+            }
+        }, Background.IO);
     }
 
     private <T> CompletableFuture<T> run(Work<T> work) {
@@ -121,37 +133,55 @@ final class HorizonData {
     }
 
     private List<Town> towns(double latitude, double longitude) throws IOException {
-        try (BufferedReader table = new BufferedReader(new InputStreamReader(assets.open("towns.tsv"), StandardCharsets.UTF_8))) {
+        try (BufferedReader table = Files.newBufferedReader(catalog("towns.tsv").toPath())) {
             return Town.around(latitude, longitude, table.lines()::iterator, italian);
         }
     }
 
     private List<Peak> peaks(double latitude, double longitude) throws IOException {
-        double north = Horizon.RADIUS / 111_200;
-        double east = Horizon.degreesEast(latitude, north);
-        try (BufferedReader table = new BufferedReader(new InputStreamReader(assets.open("peaks.tsv"), StandardCharsets.UTF_8))) {
+        double north = Horizon.RADIUS / 111_200, east = Horizon.degreesEast(latitude, north);
+        try (BufferedReader table = Files.newBufferedReader(catalog("peaks.tsv").toPath())) {
             // Near the edge of the area only a few of the farthest peaks are missing: better than asking for all.
             double most = .85;
             if (Peak.covers(table.readLine(), latitude - north * most, longitude - east * most,
                     latitude + north * most, longitude + east * most)) {
-                // The table goes from south to north and is long: only the part around the place is read as peaks.
+                // The table is long: only the part around the place is read as peaks.
                 return Peak.parse(table.lines().filter(line -> {
                     double at = Double.parseDouble(line.substring(0, line.indexOf('\t')));
                     return Math.abs(at - latitude) <= north;
                 }).collect(Collectors.joining("\n")), italian);
             }
+        } catch (IOException error) {
+            android.util.Log.w("SkyHere", "Peak catalog unavailable", error);
         }
-        // Elsewhere they are asked for. Whole degrees, so that moving a little does not ask for them again.
+        return askedPeaks(latitude, longitude);
+    }
+
+    /**
+     * A table of names. They live in the repository (data/mountains), not in the app, like the webcams. Mountains and
+     * towns stay where they are, so each table is downloaded only once.
+     */
+    private File catalog(String name) throws IOException {
+        File file = new File(folder, name);
+        if (!file.exists()) save(file, HttpText.bytes(CATALOGS + name, 20_000));
+        return file;
+    }
+
+    /** Outside the area of the catalog the peaks are asked to OpenStreetMap. */
+    private List<Peak> askedPeaks(double latitude, double longitude) throws IOException {
+        double north = Horizon.RADIUS / 111_200;
+        double east = Horizon.degreesEast(latitude, north);
+        // Whole degrees, so that moving a little does not ask for them again.
         int south = (int) Math.max(-90, Math.floor(latitude - north)), top = (int) Math.min(90, Math.ceil(latitude + north));
         int west = wrap((int) Math.floor(longitude - east)), right = wrap((int) Math.ceil(longitude + east));
         String box = String.format(Locale.US, "%d,%d,%d,%d", south, west, top, right);
         File file = new File(folder, "names_" + box.replace(',', '_') + ".tsv");
         if (file.exists()) return Peak.parse(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8), italian);
-        String query = "[out:csv(::lat,::lon,ele,name,\"name:it\",\"name:en\";false;\"\t\")][timeout:40];node[natural~\"^(peak|volcano)$\"][name](" + box + ");out;";
+        String query = "[out:csv(::lat,::lon,ele,name,\"name:it\",\"name:en\";false;\"\t\")][timeout:20];node[natural~\"^(peak|volcano)$\"][name](" + box + ");out;";
         IOException failure = null;
         for (String server : PEAKS) {
             try {
-                String table = HttpText.read(server + URLEncoder.encode(query, "UTF-8"), 45_000, "User-Agent", userAgent);
+                String table = HttpText.read(server + URLEncoder.encode(query, "UTF-8"), 25_000, "User-Agent", userAgent);
                 List<Peak> peaks = Peak.parse(table, italian);
                 save(file, table.getBytes(StandardCharsets.UTF_8));
                 return peaks;

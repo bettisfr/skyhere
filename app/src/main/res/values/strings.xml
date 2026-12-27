@@ -1323,6 +1323,7 @@
     <string name="mountains_loading_percent">Downloading the terrain and the names… %1$d%%</string>
     <string name="mountains_computing">Working out the horizon…</string>
     <string name="mountains_unavailable">The mountain data cannot be downloaded. Check the connection.</string>
+    <string name="mountains_unnamed">Some names are missing: they could not be downloaded.</string>
     <string name="mountains_from">From %1$s, at %2$s</string>
     <string name="mountains_drag">No match? Point the red arrow at a mountain\nand tap its name, or drag the outline.</string>
     <string name="mountains_aligned">Aligned on %1$s, moved by %2$s° · Put it back</string>

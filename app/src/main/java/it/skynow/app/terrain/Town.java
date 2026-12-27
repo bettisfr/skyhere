@@ -6,7 +6,8 @@ import java.util.List;
 
 /** A town named under the outline, to recognise directions; {@code distance} in metres, {@code azimuth} in degrees. */
 record Town(String name, double distance, double azimuth, double score) {
-    private static final double NEAREST = 1200, FARTHEST = 60_000;
+    static final double FARTHEST = 60_000;
+    private static final double NEAREST = 1200;
 
     /**
      * Reads latitude, longitude, importance, name and Italian name, and keeps the towns around a place: first

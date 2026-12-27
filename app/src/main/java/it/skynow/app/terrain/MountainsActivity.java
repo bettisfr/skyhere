@@ -93,6 +93,7 @@ public final class MountainsActivity extends Activity {
     }
 
     private void load() {
+        loaded = false;
         retry.setVisibility(View.GONE);
         status.setText(R.string.mountains_loading);
         data = new HorizonData(this);
@@ -115,6 +116,10 @@ public final class MountainsActivity extends Activity {
     private void show(HorizonData.Scene scene) {
         loaded = true;
         status.setText(getString(R.string.mountains_from, getIntent().getStringExtra("place"), view.metres(scene.horizon().ground)));
+        if (scene.unnamed()) {
+            status.append("\n" + getString(R.string.mountains_unnamed));
+            retry.setVisibility(View.VISIBLE);
+        }
         content.setVisibility(View.VISIBLE);
         view.setScene(scene, this::updateSoon);
         update();

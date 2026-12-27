@@ -1313,6 +1313,7 @@
     <string name="mountains_loading_percent">Scarico il rilievo e i nomi dei monti… %1$d%%</string>
     <string name="mountains_computing">Calcolo l’orizzonte…</string>
     <string name="mountains_unavailable">Non riesco a scaricare i dati dei monti. Controlla la connessione.</string>
+    <string name="mountains_unnamed">Mancano alcuni nomi: non riesco a scaricarli.</string>
     <string name="mountains_from">Da %1$s, a %2$s</string>
     <string name="mountains_drag">Non combacia? Punta un monte con la freccia rossa\ne toccane il nome, o trascina il profilo.</string>
     <string name="mountains_aligned">Allineato su %1$s, spostato di %2$s° · Rimetti a posto</string>
