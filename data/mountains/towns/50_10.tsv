@@ -1,0 +1,416 @@
+50.004	12.086	4.3	Marktredwitz
+50.011	14.41	4.5	Modřany
+50.014	14.483	4.0	Kunratice
+50.029	14.599	4.0	Uhříněves
+50.035	10.516	4.6	Haßfurt
+50.035	14.415	4.2	Braník
+50.037	14.504	4.7	Chodov
+50.039	12.003	4.5	Wunsiedel
+50.042	14.446	4.4	Krč
+50.048	14.462	4.3	Michle
+50.049	10.222	5.2	Schweinfurt
+50.05	14.317	4.8	Stodůlky
+50.055	14.42	4.1	Podolí
+50.057	14.504	4.5	Záběhlice
+50.065	14.44	4.5	Nusle
+50.067	14.363	4.2	Košíře
+50.067	14.46	4.6	Vršovice
+50.071	14.301	4.4	Řepy
+50.072	14.404	4.5	Smíchov
+50.074	14.444	4.7	Královské Vinohrady
+50.076	14.51	4.6	Staré Strašnice
+50.076	14.659	4.0	Újezd nad Lesy
+50.078	14.421	4.4	Nové Město
+50.08	12.374	4.5	Cheb
+50.083	14.45	4.8	Žižkov
+50.085	14.509	4.1	Malešice
+50.088	14.421	6.6	Prague
+50.093	14.447	4.1	Karlín
+50.099	14.345	4.0	Vokovice
+50.101	11.45	4.9	Kulmbach
+50.101	14.391	4.4	Dejvice
+50.102	11.001	4.0	Bad Staffelstein
+50.104	13.733	4.2	Rakovník
+50.105	14.449	4.6	Holešovice
+50.105	14.58	4.4	Černý Most
+50.106	14.537	4.1	Hloubětín
+50.108	14.475	4.6	Libeň
+50.109	14.517	4.2	Vysočany
+50.117	14.425	4.2	Troja
+50.124	14.452	4.4	Kobylisy
+50.127	14.494	4.2	Střížkov
+50.133	14.417	4.2	Bohnice
+50.133	14.517	4.3	Letňany
+50.146	11.059	4.8	Lichtenfels
+50.147	14.103	4.8	Kladno
+50.151	14.524	4.1	Čakovice
+50.16	14.75	4.1	Čelákovice
+50.171	12.131	4.2	Selb
+50.181	12.64	4.3	Sokolov
+50.187	14.663	4.3	Brandýs nad Labem-Stará Boleslav
+50.19	11.788	4.1	Münchberg
+50.202	10.078	4.8	Bad Kissingen
+50.223	11.935	4.1	Schwarzenbach an der Saale
+50.224	12.195	4.1	Aš
+50.226	14.889	4.2	Milovice
+50.23	14.087	4.2	Slaný
+50.233	12.871	5.2	Karlovy Vary
+50.24	11.333	4.8	Kronach
+50.24	12.746	4.1	Chodov
+50.241	14.311	4.2	Kralupy nad Vltavou
+50.249	12.034	4.0	Rehau
+50.259	10.964	5.1	Coburg
+50.259	14.518	4.2	Neratovice
+50.295	11.041	4.1	Rödental
+50.306	12.939	4.2	Ostrov
+50.313	11.913	5.2	Hof
+50.322	10.207	4.2	Bad Neustadt an der Saale
+50.327	13.546	4.3	Žatec
+50.33	11.121	4.2	Neustadt bei Coburg
+50.35	14.474	4.3	Mělník
+50.357	13.797	4.3	Louny
+50.359	11.175	4.9	Sonneberg
+50.383	13.267	4.3	Kadaň
+50.389	13.183	4.1	Klášterec nad Ohří
+50.411	14.903	4.7	Mladá Boleslav
+50.415	12.169	4.1	Oelsnitz
+50.425	14.262	4.1	Roudnice nad Labem
+50.426	10.732	4.1	Hildburghausen
+50.46	13.418	4.7	Chomutov
+50.497	12.138	5.3	Plauen
+50.5	13.448	4.3	Jirkov
+50.503	13.636	4.8	Most
+50.512	12.401	4.3	Auerbach
+50.533	14.132	4.4	Litoměřice
+50.538	12.785	4.2	Schwarzenberg
+50.549	13.775	4.2	Bílina
+50.568	10.415	4.8	Meiningen
+50.58	13.006	4.9	Annaberg-Buchholz
+50.59	12.707	4.3	Aue
+50.595	12.641	4.2	Schneeberg
+50.604	13.618	4.3	Litvínov
+50.609	10.694	5.1	Suhl
+50.622	12.731	4.0	Lößnitz
+50.623	12.303	4.4	Reichenbach/Vogtland
+50.63	12.81	4.6	Zwönitz
+50.64	13.825	4.7	Teplice
+50.648	11.365	4.9	Saalfeld
+50.65	11.984	4.2	Zeulenroda-Triebes
+50.651	13.161	4.2	Marienberg
+50.653	11.984	4.1	Zeulenroda
+50.656	10.66	4.1	Zella-Mehlis
+50.658	12.199	4.9	Greiz
+50.659	13.342	4.0	Olbernhau
+50.661	14.032	5.5	Ústí nad Labem
+50.675	12.515	4.1	Wilkau-Haßlau
+50.683	10.919	4.6	Ilmenau
+50.684	13.858	4.1	Krupka
+50.686	14.538	4.6	Česká Lípa
+50.694	11.592	4.1	Pößneck
+50.71	12.78	4.0	Stollberg
+50.72	11.34	4.4	Rudolstadt
+50.721	10.444	4.3	Schmalkalden
+50.726	12.701	4.1	Oelsnitz
+50.727	12.488	5.5	Zwickau
+50.736	12.375	4.3	Werdau
+50.748	13.077	4.1	Zschopau
+50.75	12.567	4.6	Mülsen
+50.757	12.63	4.0	Lichtenstein
+50.758	14.556	4.1	Nový Bor
+50.782	14.215	4.7	Děčín
+50.801	12.713	4.2	Hohenstein-Ernstthal
+50.813	10.236	4.7	Bad Salzungen
+50.816	12.39	4.3	Crimmitschau
+50.82	12.545	4.3	Glauchau
+50.836	12.929	5.9	Chemnitz
+50.84	10.952	4.9	Arnstadt
+50.847	12.465	4.2	Meerane
+50.856	12.072	4.0	Debschwitz
+50.856	13.074	4.0	Flöha
+50.859	12.762	4.4	Limbach-Oberfrohna
+50.866	13.323	4.1	Brand-Erbisdorf
+50.88	12.082	5.5	Gera
+50.893	11.584	4.0	Winzerla
+50.896	11.602	4.4	Lobeda
+50.896	13.669	4.0	Dippoldiswalde
+50.897	12.353	4.1	Schmölln
+50.898	10.558	4.1	Waltershausen
+50.898	14.808	4.4	Zittau
+50.907	14.956	4.2	Bogatynia
+50.911	13.339	5.1	Freiberg
+50.912	14.618	4.2	Varnsdorf
+50.913	12.806	4.1	Burgstädt
+50.913	13.04	4.1	Frankenberg
+50.929	11.59	5.5	Jena
+50.933	12.704	4.0	Penig
+50.948	10.702	5.2	Gotha
+50.952	11.073	4.0	Melchendorf
+50.952	14.557	4.0	Rumburk
+50.958	13.937	5.1	Pirna
+50.969	11.902	4.6	Eisenberg
+50.972	13.867	4.2	Heidenau
+50.977	11.035	5.8	Erfurt
+50.98	11.329	5.3	Weimar
+50.981	10.315	4.6	Eisenach
+50.985	11.058	4.3	Krämpfervorstadt
+50.986	12.975	4.2	Mittweida
+50.988	12.437	5.1	Altenburg
+50.993	13.717	4.5	Bannewitz
+51.002	13.649	4.6	Freital
+51.026	11.516	4.9	Apolda
+51.028	14.218	4.1	Neustadt in Sachsen
+51.043	12.299	4.0	Meuselwitz
+51.044	13.694	4.3	Löbtau
+51.045	13.661	4.3	Gorbitz
+51.05	12.137	4.5	Zeitz
+51.051	13.738	6.3	Dresden
+51.052	13.537	4.1	Wilsdruff
+51.083	13.709	4.1	Mickten
+51.1	14.667	4.3	Löbau
+51.107	13.66	4.5	Radebeul
+51.108	10.646	4.2	Bad Langensalza
+51.111	13.769	4.3	Klotzsche
+51.111	13.912	4.3	Radeberg
+51.122	13.11	4.4	Döbeln
+51.124	12.496	4.8	Borna
+51.128	14.18	4.0	Bischofswerda
+51.132	13.583	4.3	Coswig
+51.15	11.81	5.0	Naumburg
+51.155	14.989	5.3	Görlitz
+51.159	11.115	4.8	Sömmerda
+51.162	13.474	5.0	Meissen
+51.167	13.567	4.5	Weinböhla
+51.18	14.435	5.1	Bautzen
+51.183	13.833	4.5	Ottendorf-Okrilla
+51.184	10.053	4.8	Eschwege
+51.201	11.968	4.6	Weißenfels
+51.209	10.453	5.1	Mühlhausen
+51.234	12.72	4.4	Grimma
+51.268	14.094	4.2	Kamenz
+51.276	12.369	4.4	Markkleeberg
+51.29	13.534	4.3	Großenhain
+51.292	14.821	4.0	Niesky
+51.295	12.066	4.1	Bad Dürrenberg
+51.3	13.11	4.2	Oschatz
+51.301	12.22	4.1	Markranstädt
+51.308	13.292	4.5	Riesa
+51.34	12.371	6.2	Leipzig
+51.355	11.989	5.0	Merseburg
+51.37	10.87	4.8	Sondershausen
+51.371	12.739	4.2	Wurzen
+51.378	10.137	4.7	Heilbad Heiligenstadt
+51.383	12.483	4.2	Taucha
+51.388	10.326	4.1	Leinefelde-Worbis
+51.392	13.227	4.0	Lößnig
+51.397	12.221	4.3	Schkeuditz
+51.438	14.235	4.5	Hoyerswerda
+51.46	12.633	4.2	Eilenburg
+51.472	11.295	4.9	Sangerhausen
+51.482	11.979	5.4	Halle (Saale)
+51.488	13.766	4.3	Lauchhammer
+51.502	10.796	5.1	Nordhausen
+51.504	14.64	4.2	Weißwasser
+51.513	10.26	4.4	Duderstadt
+51.518	13.395	4.0	Bad Liebenwerda
+51.525	12.343	4.4	Delitzsch
+51.525	14.002	5.0	Senftenberg
+51.528	11.548	4.4	Eisleben Lutherstadt
+51.56	12.996	4.8	Torgau
+51.588	14.011	4.1	Großräschen
+51.624	12.324	4.6	Bitterfeld-Wolfen
+51.626	13.562	4.0	Doberlug-Kirchhain
+51.633	10.47	4.1	Bad Lauterberg im Harz
+51.634	13.707	4.3	Finsterwalde
+51.65	11.511	4.7	Hettstedt
+51.655	10.339	4.1	Herzberg am Harz
+51.661	12.269	4.4	Wolfen
+51.687	13.22	4.5	Herzberg
+51.707	10.0	5.0	Northeim
+51.729	12.457	4.1	Gräfenhainichen
+51.735	14.64	4.9	Forst
+51.749	11.041	4.1	Thale
+51.75	14.25	4.5	Kolkwitz
+51.752	11.971	5.0	Köthen
+51.757	11.461	4.4	Aschersleben
+51.758	14.329	5.4	Cottbus
+51.785	14.972	4.7	Lubsko
+51.788	11.15	4.4	Quedlinburg
+51.79	10.955	4.2	Blankenburg
+51.793	12.958	4.0	Jessen
+51.795	11.74	5.0	Bernburg
+51.809	10.338	4.2	Clausthal-Zellerfeld
+51.837	10.782	4.5	Wernigerode
+51.839	12.246	4.8	Dessau
+51.852	11.585	4.4	Staßfurt
+51.852	13.707	4.0	Luckau
+51.862	13.952	4.2	Lubnjow
+51.866	12.65	5.0	Wittenberg
+51.872	10.025	4.0	Bad Gandersheim
+51.883	10.562	4.4	Bad Harzburg
+51.891	10.178	4.3	Seesen
+51.896	11.056	5.1	Halberstadt
+51.904	10.428	5.1	Goslar
+51.907	11.775	4.1	Calbe
+51.938	10.333	4.1	Langelsheim
+51.938	13.888	4.7	Lubin
+51.95	14.706	4.3	Guben
+51.95	14.728	4.7	Gubin
+51.952	10.564	4.1	Vienenburg
+51.966	12.085	4.3	Zerbst
+51.996	13.08	4.1	Jüterbog
+52.01	10.132	4.5	Bockenem
+52.017	11.731	4.5	Schönebeck
+52.03	11.229	4.3	Oschersleben
+52.058	10.006	4.2	Bad Salzdetfurth
+52.09	13.168	4.8	Luckenwalde
+52.131	11.632	5.9	Magdeburg
+52.138	10.967	4.1	Schöningen
+52.142	12.593	4.6	Bad Belzig
+52.15	14.65	5.0	Eisenhüttenstadt
+52.157	10.415	5.0	Salzgitter
+52.164	10.541	5.2	Wolfenbüttel
+52.205	10.308	4.6	Lengede
+52.216	13.449	4.7	Zossen
+52.228	11.01	4.9	Helmstedt
+52.238	12.971	4.1	Beelitz
+52.248	10.655	4.1	Cremlingen
+52.249	11.629	4.0	Wolmirstedt
+52.251	10.817	4.2	Königslutter am Elm
+52.26	10.365	4.7	Vechelde
+52.263	10.199	4.6	Ilsede
+52.266	10.527	5.9	Braunschweig
+52.272	11.855	4.9	Burg bei Magdeburg
+52.289	11.41	4.8	Haldensleben I
+52.301	13.633	4.5	Königs Wusterhausen
+52.303	13.254	4.4	Ludwigsfelde
+52.314	13.03	4.5	Michendorf
+52.319	10.235	5.2	Peine
+52.328	10.669	4.1	Lehre
+52.33	10.393	4.5	Wendeburg
+52.336	13.413	5.0	Blankenfelde-Mahlow
+52.337	13.412	4.1	Blankenfelde
+52.347	14.551	4.8	Frankfurt (Oder)
+52.348	13.622	4.5	Zeuthen
+52.351	14.561	4.7	Słubice
+52.36	13.41	4.1	Mahlow
+52.361	14.062	4.5	Fürstenwalde
+52.379	12.934	4.3	Werder
+52.383	13.217	4.6	Stahnsdorf
+52.389	13.504	4.6	Schönefeld
+52.395	13.039	4.1	Brandenburger Vorstadt
+52.397	13.276	4.8	Teltow
+52.399	13.066	5.8	Potsdam
+52.408	13.225	4.8	Kleinmachnow
+52.409	12.159	4.6	Genthin
+52.417	12.55	4.8	Brandenburg an der Havel
+52.42	13.754	4.1	Erkner
+52.424	10.776	5.6	Wolfsburg
+52.446	10.006	4.5	Burgdorf
+52.473	13.692	4.1	Schöneiche
+52.479	10.552	5.1	Gifhorn
+52.517	10.633	4.5	Sassenburg
+52.521	13.787	4.1	Petershagen
+52.524	13.411	7.0	Berlin
+52.525	11.395	4.1	Gardelegen
+52.53	12.342	4.5	Premnitz
+52.53	13.689	4.2	Neuenhagen
+52.563	13.087	5.1	Falkensee
+52.577	13.58	4.7	Ahrensfelde
+52.579	13.887	4.4	Strausberg
+52.587	14.65	4.2	Kostrzyn nad Odrą
+52.589	12.995	4.5	Brieselang
+52.606	11.861	5.1	Stendal
+52.607	12.337	4.9	Rathenow
+52.607	12.874	4.2	Nauen
+52.623	10.08	5.4	Celle
+52.636	13.204	4.4	Hennigsdorf
+52.677	13.279	4.8	Hohen Neuendorf
+52.68	13.587	4.5	Bernau bei Berlin
+52.689	13.177	4.6	Velten
+52.727	10.736	4.1	Wittingen
+52.739	14.698	4.6	Dębno
+52.742	13.458	4.8	Wandlitz
+52.748	13.252	5.1	Oranienburg
+52.787	14.03	4.1	Bad Freienwalde
+52.835	13.82	5.1	Eberswalde
+52.853	11.153	4.8	Hansestadt Salzwedel
+52.924	14.868	4.6	Myślibórz
+52.928	12.803	5.0	Neuruppin
+52.942	12.397	4.0	Kyritz
+52.964	10.567	5.0	Uelzen
+52.979	13.332	4.2	Zehdenick
+52.985	10.09	4.7	Munster
+53.0	11.749	4.8	Wittenberge
+53.015	13.999	4.2	Angermünde
+53.06	14.282	4.5	Schwedt (Oder)
+53.075	11.857	4.6	Perleberg
+53.119	13.502	4.2	Templin
+53.146	14.893	4.6	Pyrzyce
+53.149	12.174	4.1	Pritzwalk
+53.161	12.483	4.2	Wittstock
+53.251	10.415	5.4	Lüneburg
+53.252	14.488	4.8	Gryfino
+53.317	13.864	4.8	Prenzlau
+53.325	11.497	4.1	Ludwigslust
+53.358	10.212	5.0	Winsen
+53.36	13.073	4.8	Neustrelitz
+53.372	10.557	4.1	Lauenburg
+53.381	10.738	4.0	Boizenburg
+53.384	10.111	4.5	Stelle
+53.426	11.849	4.8	Parchim
+53.429	14.553	6.1	Szczecin
+53.432	11.192	4.6	Hagenow
+53.437	10.373	5.0	Geesthacht
+53.495	10.254	4.6	Wentorf bei Hamburg
+53.505	10.482	4.7	Schwarzenbek
+53.506	13.99	4.1	Pasewalk
+53.518	10.249	4.9	Reinbek
+53.52	12.681	4.8	Waren
+53.54	10.213	4.7	Glinde
+53.552	14.572	5.0	Police
+53.557	13.261	5.3	Neubrandenburg
+53.564	14.829	4.9	Goleniów
+53.569	10.168	4.6	Barsbüttel
+53.621	10.687	4.8	Mölln
+53.629	11.413	5.5	Schwerin
+53.634	14.012	4.5	Torgelow
+53.677	10.237	5.0	Ahrensburg
+53.7	10.773	4.6	Ratzeburg
+53.73	10.267	4.6	Bargteheide
+53.738	14.045	4.0	Ueckermünde
+53.797	12.173	5.0	Güstrow
+53.812	10.374	4.9	Bad Oldesloe
+53.842	14.615	4.6	Wolin
+53.856	13.69	4.2	Anklam
+53.861	11.191	4.5	Grevesmühlen
+53.869	10.687	5.8	Lübeck
+53.892	10.647	4.7	Stockelsdorf
+53.892	11.456	5.2	Wismar
+53.908	13.031	4.1	Demmin
+53.911	14.247	5.1	Świnoujście
+53.919	10.697	4.3	Bad Schwartau
+53.938	10.307	4.7	Bad Segeberg
+53.946	10.731	4.7	Ratekau
+54.024	10.752	4.6	Scharbeutz
+54.052	13.771	4.6	Wolgast
+54.072	10.009	4.0	Brachenfeld-Ruthenberg
+54.089	12.14	5.8	Rostock
+54.089	13.402	5.2	Universitäts- und Hansestadt Greifswald
+54.107	10.815	4.2	Neustadt in Holstein
+54.107	11.901	4.1	Bad Doberan
+54.112	13.041	4.0	Grimmen
+54.135	10.611	4.7	Eutin
+54.162	10.428	4.6	Plön
+54.172	10.56	4.5	Malente
+54.236	10.279	4.7	Preetz
+54.242	12.457	4.2	Ribnitz-Damgarten
+54.289	10.19	4.2	Elmschenhagen
+54.309	13.082	5.3	Stralsund
+54.321	10.135	5.9	Kiel
+54.337	10.082	4.6	Kronshagen
+54.418	13.433	4.1	Bergen auf Rügen
+54.438	11.194	4.1	Fehmarn
+54.516	13.645	4.0	Sassnitz
+54.769	11.874	4.8	Nykøbing Falster
+54.83	11.136	4.1	Nakskov
+54.998	10.844	4.1	Tranekær

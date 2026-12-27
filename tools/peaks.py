@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Writes app/src/main/assets/peaks.tsv, the named peaks the Mountains tool knows without asking for them.
+"""Writes data/mountains/peaks, the named peaks the Mountains tool downloads for the area around a place.
 
 Usage: tools/peaks.py south west north east cities500.txt overpass.tsv...
-The box is the area covered. The tables are Overpass answers, sent with a User-Agent that has a version, for
+The box is the area covered, in even degrees. The tables are Overpass answers, sent with a User-Agent that has a version, for
   [out:csv(::id,::lat,::lon,ele,name,"name:it","name:en";false)];node["natural"~"^(peak|volcano)$"]["name"](south,west,north,east);out;
 cities500.txt is from https://download.geonames.org/export/dump/ and tells which peaks are in Italy: those whose
 nearest town is. Abroad only the highest of the peaks close together is kept, to make the table smaller.
-The first line of the result is the box, the others are latitude, longitude, height, name and, when they are others,
-the Italian and the English name, from south to north.
+There is a file for each square of 2 degrees, named by its south-west corner; without peaks it is empty, which tells
+the app that the square is covered. Lines are latitude, longitude, height, name and, when they are others, the
+Italian and the English name, from south to north.
 Data (c) OpenStreetMap contributors, ODbL.
 """
 import math
@@ -17,8 +18,9 @@ import sys
 
 ABROAD_KM = 1.5
 SQUARE = .1
+FILE_DEGREES = 2
 
-box = [float(value) for value in sys.argv[1:5]]
+south, west, north, east = (int(value) for value in sys.argv[1:5])
 towns = {}
 for line in open(sys.argv[5], encoding="utf-8"):
     cells = line.split("\t")
@@ -67,8 +69,13 @@ for peak in sorted(peaks.values(), key=lambda peak: (-height(peak), peak)):
         continue
     kept.append(peak)
     squares.setdefault((int(peak[0] // .025), int(peak[1] // .025)), []).append(peak)
-target = pathlib.Path(__file__).parent.parent / "app/src/main/assets/peaks.tsv"
-lines = ["\t".join(f"{value:g}" for value in box)]
-lines += ["\t".join((f"{peak[0]:.4f}", f"{peak[1]:.4f}", *peak[2:])).rstrip("\t") for peak in sorted(kept)]
-target.write_text("\n".join(lines) + "\n", encoding="utf-8")
-print(len(peaks), "peaks read,", len(kept), "kept,", italian, "in Italy,", target.stat().st_size // 1024, "KB")
+files = {(row, column): [] for row in range(south, north, FILE_DEGREES) for column in range(west, east, FILE_DEGREES)}
+for peak in sorted(kept):
+    corner = tuple(math.floor(value / FILE_DEGREES) * FILE_DEGREES for value in peak[:2])
+    if corner in files:
+        files[corner].append("\t".join((f"{peak[0]:.4f}", f"{peak[1]:.4f}", *peak[2:])).rstrip("\t") + "\n")
+folder = pathlib.Path(__file__).parent.parent / "data/mountains/peaks"
+folder.mkdir(parents=True, exist_ok=True)
+for (row, column), lines in files.items():
+    (folder / f"{row}_{column}.tsv").write_text("".join(lines), encoding="utf-8")
+print(len(peaks), "peaks read,", sum(map(len, files.values())), "kept,", italian, "in Italy,", len(files), "files")

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Writes app/src/main/assets/towns.tsv, the towns named under the Mountains tool's outline.
+"""Writes data/mountains/towns, the towns named under the Mountains tool's outline.
 
 Usage: tools/towns.py cities500.txt alternate-names-IT.txt
 Both come from https://download.geonames.org/export/dump/ (cities500.zip and alternatenames/IT.zip), CC BY 4.0.
+There is a file for each square of 5 degrees with towns, named by its south-west corner.
 Each line has latitude, longitude, importance, name and, when it is another, the Italian name.
 The importance is the power of ten of the population, and half more for the seat of a municipality.
 """
@@ -13,6 +14,7 @@ import sys
 # Every village in and around Italy, elsewhere only towns, to keep the table small.
 SOUTH, WEST, NORTH, EAST = 35, 5.5, 48, 19.5
 VILLAGE, TOWN = 500, 10_000
+FILE_DEGREES = 5
 italian = {}
 for line in open(sys.argv[2], encoding="utf-8"):
     cells = line.rstrip("\n").split("\t")
@@ -37,6 +39,12 @@ for line in open(sys.argv[1], encoding="utf-8"):
     importance = math.log10(population) + (.5 if cells[7].startswith("PPLA") or cells[7] == "PPLC" else 0)
     rows.append((round(latitude, 3), round(longitude, 3), round(importance, 1), name, "" if local == name else local))
 rows.sort()
-target = pathlib.Path(__file__).parent.parent / "app/src/main/assets/towns.tsv"
-target.write_text("".join("\t".join(map(str, row)).rstrip("\t") + "\n" for row in rows), encoding="utf-8")
-print(len(rows), "towns,", target.stat().st_size // 1024, "KB")
+files = {}
+for row in rows:
+    corner = tuple(math.floor(value / FILE_DEGREES) * FILE_DEGREES for value in row[:2])
+    files.setdefault(corner, []).append("\t".join(map(str, row)).rstrip("\t") + "\n")
+folder = pathlib.Path(__file__).parent.parent / "data/mountains/towns"
+folder.mkdir(parents=True, exist_ok=True)
+for (row, column), lines in files.items():
+    (folder / f"{row}_{column}.tsv").write_text("".join(lines), encoding="utf-8")
+print(len(rows), "towns,", len(files), "files")

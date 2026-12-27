@@ -1,0 +1,609 @@
+25.01	79.049	4.2	Jatāra
+25.019	79.732	4.4	Mahārājpur
+25.02	79.228	4.2	Palera
+25.03	78.127	4.2	Khaniādhāna
+25.044	78.434	4.1	Tālbahat
+25.045	79.688	4.1	Garhi
+25.061	79.441	4.6	Nowgong
+25.073	78.868	4.1	Ladhaura
+25.1	76.517	5.1	Bārān
+25.124	75.972	4.4	Kaithoon
+25.15	76.3	4.5	Anta
+25.161	75.323	4.2	Bijolia
+25.176	78.189	4.3	Pichor
+25.183	75.839	6.0	Kota
+25.194	75.072	4.3	Māndalgarh
+25.208	78.752	4.4	Pirthīpur
+25.219	77.612	4.3	Kolāras
+25.239	78.47	4.6	Babīna
+25.25	79.062	4.3	Rānīpur
+25.288	79.333	4.3	Harpālpur
+25.291	79.875	5.0	Mahobā
+25.293	75.939	4.4	Keshorai Pātan
+25.32	79.639	4.3	Kulpahār
+25.331	76.51	4.4	Māngrol
+25.341	78.531	4.1	Khailār
+25.349	78.8	4.4	Nivāri
+25.352	78.64	4.1	Orchha
+25.403	79.749	4.4	Charkhāri
+25.405	76.074	4.3	Kāpren
+25.424	77.662	5.3	Shivpuri
+25.439	75.637	5.0	Būndi
+25.455	79.114	4.0	Tori-Fatehpur
+25.458	78.136	4.5	Karera
+25.459	78.58	5.6	Jhānsi
+25.5	76.65	4.3	Baroda
+25.543	79.812	4.1	Kharela
+25.572	78.814	4.2	Chirgaon
+25.595	79.567	4.8	Rāth
+25.617	79.181	4.4	Gursarāi
+25.62	75.276	4.3	Jahāzpur
+25.644	77.913	4.3	Narwar
+25.665	76.696	4.9	Sheopur
+25.672	76.177	4.5	Lākheri
+25.673	78.459	5.0	Datia
+25.685	78.375	4.0	Barauni
+25.726	78.95	4.1	Moth
+25.736	78.746	4.4	Bhānder
+25.756	75.223	4.3	Sawar
+25.757	75.38	4.3	Deoli
+25.771	75.85	4.3	Nainwa
+25.792	78.111	4.3	Bhitarwār
+25.843	78.907	4.3	Samthar
+25.886	78.332	4.8	Dabra
+25.89	78.345	4.1	Buzurg
+25.911	78.562	4.4	Indargarh
+25.915	76.026	4.1	Uniāra
+25.971	75.15	4.6	Kekri
+25.98	79.99	4.1	Kurāra
+25.985	79.838	4.1	Kadaura
+25.99	79.453	5.2	Orai
+25.994	78.283	4.1	Tekanpur
+25.995	79.151	4.7	Konch
+26.002	78.877	4.3	Daboh
+26.023	76.344	5.1	Sawai Madhopur
+26.024	75.482	4.4	Todaraisingh
+26.025	78.797	4.0	Alampur
+26.05	78.275	4.1	Bilaua
+26.051	77.371	4.2	Bijaipur
+26.065	75.022	4.3	Bāda
+26.117	79.733	4.6	Kālpi
+26.145	79.337	4.7	Jālaun
+26.153	75.215	4.1	Uniāra
+26.154	78.781	4.4	Seondha
+26.166	75.788	5.2	Tonk
+26.194	78.941	4.6	Lahār
+26.224	79.837	4.4	Pukhrāyān
+26.226	78.225	4.7	Morār
+26.23	78.173	6.0	Gwalior
+26.243	75.129	4.3	Sarwar
+26.249	77.408	4.6	Sabalgarh
+26.266	78.671	4.3	Mau
+26.275	79.186	4.0	Mādhogarh
+26.284	75.365	4.6	Mālpura
+26.284	78.98	4.2	Mihona
+26.305	77.616	4.4	Kailāras
+26.326	76.228	4.2	Bāonlī
+26.339	78.101	4.5	Bāmaur
+26.342	77.809	4.6	Jora
+26.35	79.182	4.1	Rāmpura
+26.361	75.918	4.6	Niwai
+26.367	79.63	4.1	Sikandra
+26.384	79.949	4.3	Akbarpur
+26.404	75.87	4.1	Banasthali
+26.433	78.442	4.8	Gohad
+26.465	79.509	4.8	Auraiya
+26.469	76.733	4.0	Mahu Khurd
+26.472	76.717	5.1	Gangāpur
+26.489	77.976	4.5	Jora Khurd
+26.49	79.901	4.2	Rura
+26.495	78.616	4.3	Mahgawān
+26.498	77.028	4.9	Karauli
+26.499	77.995	5.3	Morena
+26.515	77.372	4.3	Sir Muttra
+26.533	78.904	4.1	Akoda
+26.56	76.329	4.5	Lālsot
+26.561	79.734	4.4	Jhīnjhak
+26.567	78.787	5.3	Bhind
+26.599	79.464	4.2	Phaphūnd
+26.6	78.512	4.3	Gormi
+26.605	75.948	4.5	Chaksu
+26.645	78.874	4.1	Phūp Kalān
+26.647	77.616	4.8	Bāri
+26.648	79.148	4.1	Lakhnā
+26.662	79.176	4.2	Bakewar
+26.674	78.371	4.6	Porsa
+26.693	77.88	5.1	Dhaulpur
+26.704	78.227	4.7	Ambāh
+26.734	77.035	5.0	Hindaun
+26.744	79.094	4.0	Sarai Ekdil
+26.752	79.222	4.6	Bharthana
+26.776	79.021	5.4	Etāwah
+26.791	75.206	4.2	Naraina
+26.802	79.508	4.4	Bidhūna
+26.811	75.547	4.5	Bagru
+26.831	76.049	4.4	Basi
+26.831	76.152	4.0	Bānskhoh
+26.864	77.602	4.0	Jagnair
+26.869	78.594	4.2	Bāh
+26.871	75.948	4.1	Kānota
+26.874	75.242	4.4	Phulera
+26.883	78.903	4.4	Jaswantnagar
+26.885	75.932	4.0	Bagrāna
+26.885	78.376	4.3	Pināhat
+26.89	76.336	4.9	Dausa
+26.898	78.171	4.5	Rājākhera
+26.908	75.191	4.4	Sāmbhar
+26.908	77.29	4.6	Bayāna
+26.917	76.817	4.4	Todabhim
+26.92	75.788	7.0	Jaipur
+26.935	79.671	4.2	Indergarh
+26.944	77.818	4.8	Khairāgarh
+26.973	75.388	4.1	Jobner
+27.001	78.939	4.4	Karhal
+27.017	78.124	4.5	Shamsābād
+27.019	77.176	4.3	Weir
+27.02	75.002	4.3	Nāwa
+27.026	78.303	4.3	Fatehābād
+27.031	79.488	4.1	Saurikh
+27.039	77.048	4.3	Bhusawar
+27.046	76.932	4.4	Mahwa
+27.048	79.648	4.0	Tālgrām
+27.051	76.573	4.6	Bāndīkūi
+27.055	79.919	4.9	Kannauj
+27.057	78.687	4.5	Sirsāganj
+27.094	77.66	4.5	Fatehpur Sīkri
+27.108	78.587	5.0	Shikohābād
+27.115	79.732	4.6	Gursahāiganj
+27.117	76.911	4.1	Pākhar
+27.138	77.785	4.3	Kiraoli
+27.149	79.501	4.8	Chhibrāmau
+27.15	76.583	4.4	Baswa
+27.151	78.398	5.5	Fīrozābād
+27.158	75.358	4.5	Renwāl
+27.17	75.722	4.8	Chaumu
+27.178	77.757	4.3	Achhnera
+27.183	78.017	6.7	Agra
+27.189	78.793	4.1	Ghiror
+27.215	78.237	4.7	Tūndla
+27.217	77.49	5.4	Bharatpur
+27.219	79.298	4.4	Bewar
+27.223	77.196	4.4	Nādbai
+27.229	79.029	5.0	Mainpuri
+27.235	78.198	4.4	Etmadpur
+27.237	76.622	4.4	Rājgarh
+27.251	75.179	4.5	Rāmgarh
+27.255	79.181	4.5	Bhongaon
+27.262	79.631	4.2	Kamalganj
+27.274	76.986	4.2	Kherli
+27.289	79.952	4.4	Sāndi
+27.296	75.187	4.2	Danta
+27.298	75.95	4.5	Manoharpur
+27.309	79.433	4.3	Muhammadābād
+27.317	77.371	4.4	Kūmher
+27.364	75.568	4.4	Reengus
+27.364	79.631	4.2	Fatehgarh
+27.391	75.96	4.5	Shāhpura
+27.391	79.579	5.4	Farrukhābād
+27.407	77.822	4.0	Baldev
+27.411	77.692	4.2	Bād
+27.419	75.821	4.2	Ajeetgarh
+27.424	77.099	4.4	Nagar
+27.435	76.183	4.3	Viratnagar
+27.438	78.038	4.6	Sadābād
+27.466	75.597	4.5	Sri Mādhopur
+27.472	77.326	4.7	Dīg
+27.473	78.303	4.6	Jalesar
+27.494	79.171	4.4	Alīganj
+27.497	77.463	4.3	Govardhan
+27.503	77.672	5.5	Mathura
+27.504	76.999	4.1	Govindgarh
+27.537	79.438	4.4	Shamsābād
+27.545	79.687	4.1	Allāhganj
+27.554	79.335	4.5	Kaimganj
+27.555	76.659	4.0	Diwākari
+27.556	77.79	4.3	Rāya
+27.559	78.657	5.1	Etah
+27.562	76.625	5.5	Alwar
+27.578	77.941	4.1	Mursān
+27.581	77.697	4.8	Vrindāvan
+27.596	78.052	5.1	Hāthras
+27.605	75.502	4.5	Khandela
+27.612	75.14	5.4	Sīkar
+27.633	78.869	4.2	Sidhpura
+27.643	79.94	4.9	Shāhābād
+27.658	77.269	4.6	Kāman
+27.689	78.38	4.6	Sikandra Rao
+27.691	78.998	4.1	Patiāli
+27.702	76.199	4.7	Kotputli
+27.703	78.083	4.1	Sāsni
+27.711	77.387	4.0	Nandgaon
+27.711	77.94	4.1	Iglās
+27.712	78.738	4.0	Amānpur
+27.723	75.472	4.5	Udaipur
+27.724	77.508	4.3	Chhāta
+27.726	79.655	4.5	Jalālābād
+27.73	75.472	4.5	Udaipurwati
+27.733	78.941	4.7	Ganj Dundwāra
+27.737	78.569	4.3	Mārahra
+27.74	75.787	4.6	Neem ka Thana
+27.789	76.945	4.4	Fīrozpur Jhirka
+27.794	77.437	4.7	Kosi
+27.796	78.834	4.3	Sahāwar
+27.798	79.238	4.2	Usehat
+27.804	76.639	4.6	Khairtal
+27.809	78.646	5.0	Kāsganj
+27.81	79.792	4.4	Kānt
+27.819	76.73	4.0	Kishangarh
+27.823	75.028	4.7	Laxmangarh
+27.852	75.274	4.8	Nawalgarh
+27.864	76.55	4.0	Mandāwar
+27.864	77.204	4.4	Pūnāhāna
+27.867	78.253	4.3	Jalālī
+27.881	78.075	5.9	Alīgarh
+27.882	79.909	5.5	Shāhjānpur
+27.888	75.762	4.0	Babai
+27.888	76.281	4.5	Behror
+27.891	78.746	4.5	Soron
+27.892	77.367	4.7	Hodal
+27.893	79.195	4.6	Kakrāla
+27.896	77.102	4.1	Pingawān
+27.917	76.982	4.1	Nagīna
+27.925	78.401	4.4	Chharra
+27.934	76.855	4.4	Tijāra
+27.942	77.842	4.5	Khair
+27.944	78.158	4.1	Harduāganj
+27.952	75.224	4.3	Mukandgarh
+27.963	79.738	4.8	Tilhar
+27.969	77.495	4.1	Hasanpur
+28.001	75.786	4.3	Khetri
+28.003	79.008	4.8	Ujhāni
+28.025	79.408	4.4	Dātāganj
+28.03	78.286	4.7	Atraulī
+28.03	79.668	4.5	Mīrānpur Katra
+28.038	79.127	5.2	Budaun
+28.042	77.24	4.2	Hattīn
+28.044	76.108	4.9	Narnaul
+28.055	75.148	4.4	Mandāwa
+28.066	75.818	4.2	Gothara
+28.072	76.583	4.2	Bāwal
+28.072	78.751	4.8	Sahaswān
+28.1	75.839	4.1	Singhāna
+28.103	77.001	4.2	Nūh
+28.122	77.557	4.5	Jewar
+28.126	75.398	5.1	Jhunjhunūn
+28.129	78.911	4.4	Bilsi
+28.145	77.325	5.1	Palwal
+28.146	77.351	4.4	Palwal Rural
+28.146	79.715	4.1	Khudāganj
+28.15	75.54	4.0	Islāmpur
+28.172	78.064	4.3	Pahāsu
+28.179	77.705	4.0	Jahāngīrpur
+28.188	75.5	4.2	Bagar
+28.199	76.618	5.2	Rewāri
+28.201	78.387	4.4	Naraura
+28.206	76.797	4.5	Dhāruhera
+28.208	78.262	4.6	Dibai
+28.21	76.861	5.0	Bhiwadi
+28.21	79.541	4.9	Farīdpur
+28.211	79.057	4.3	Wazīrganj
+28.212	76.95	4.4	Tāoru
+28.239	75.64	4.6	Chidawa
+28.24	78.44	4.3	Gunnaur
+28.243	79.951	4.2	Bilsanda
+28.247	75.077	4.4	Bissāu
+28.247	77.065	4.6	Sohna
+28.252	77.603	4.1	Rabūpura
+28.254	77.855	5.0	Khurja
+28.264	78.406	4.2	Babrāla
+28.269	76.153	4.5	Mahendragarh
+28.274	79.165	4.7	Aonla
+28.281	78.014	4.5	Shikārpūr
+28.293	79.805	4.8	Bīsalpur
+28.308	78.937	4.5	Bisauli
+28.31	75.733	4.3	Sūrajgarh
+28.325	76.779	4.3	Pataudi
+28.329	78.725	4.5	Islāmnagar
+28.331	76.311	4.1	Kanīna Khās
+28.345	76.757	4.3	Heli Mandi
+28.351	77.061	4.2	Bhundsi
+28.351	77.555	4.1	Dankaur
+28.353	76.94	4.4	Mānesar
+28.354	75.297	4.1	Malsīsar
+28.357	78.269	4.4	Anūpshahr
+28.367	75.604	4.5	Pilāni
+28.367	79.432	5.9	Bareilly
+28.368	75.584	4.2	Vidyavihar
+28.393	77.049	4.2	Bādshāhpur
+28.395	78.627	4.5	Bahjoi
+28.404	77.858	5.3	Bulandshahr
+28.405	78.106	4.8	Jahāngīrābād
+28.411	77.313	6.7	Faridabad
+28.43	75.808	4.1	Lohāru
+28.43	77.226	4.3	Bhati
+28.436	77.176	4.2	Dera Māndi
+28.447	76.824	4.1	Farrukhnagar
+28.452	77.7	4.9	Sikandarābād
+28.452	78.783	5.1	Chanduasi
+28.452	79.807	4.0	Barkhera Kalān
+28.457	77.184	4.1	Asola
+28.46	77.026	6.4	Gurugram
+28.465	77.333	4.3	Tilpat
+28.466	77.154	4.0	Jona Pur
+28.466	79.307	4.4	Fatehganj West
+28.472	77.133	4.5	Aya Nagar
+28.485	78.715	4.3	Narauli
+28.494	77.191	4.0	Raj Pur Khurd
+28.494	79.092	4.3	Sarauli
+28.495	77.144	4.2	Ghitorni
+28.495	77.306	4.8	Taj Pul
+28.496	77.161	4.2	Sultan Pur
+28.496	77.536	5.5	Greater Noida
+28.497	77.319	4.8	Mīthepur
+28.498	77.183	4.7	Chhatarpur
+28.499	77.291	4.8	Pul Pehlad
+28.5	77.206	4.0	Maidan Garhi
+28.503	77.231	5.2	Deoli
+28.503	77.314	5.0	Molārband
+28.506	77.33	4.8	Jaitpur
+28.508	77.201	4.2	Neb Sarai
+28.512	77.241	4.7	Tighri
+28.514	77.115	4.3	Rijokri
+28.516	77.31	4.4	Ali
+28.519	77.204	4.3	Saiyad-ul-ajaib
+28.526	77.084	4.9	Kāpas Herd
+28.528	77.29	4.0	Saidabad
+28.534	78.065	4.2	Khānpur
+28.535	77.091	4.2	Samālka
+28.54	77.121	4.4	Malakpur Kohi Rangpur
+28.54	79.208	4.2	Mīrganj
+28.541	79.635	4.5	Nawābganj
+28.55	79.318	4.2	Shāhi
+28.553	77.554	4.8	Dādri
+28.555	77.157	4.2	Kusum Pur
+28.563	77.003	4.2	Chhāwāla
+28.565	77.151	4.3	Murādābād Pahāri
+28.567	79.01	4.5	Shāhābād
+28.58	77.33	5.5	Noida
+28.585	78.57	5.8	Sambhal
+28.588	77.304	4.1	Chilla Saroda Khadar
+28.589	77.793	4.7	Gulāothi
+28.592	76.272	5.3	Charkhi Dādri
+28.596	77.302	4.9	Chilla Soroda Bāngar
+28.6	77.133	5.0	Delhi Cantonment
+28.601	76.989	4.8	Roshanpura
+28.606	76.656	4.7	Jhajjar
+28.606	77.319	5.2	Dalūpura
+28.609	76.98	6.1	Najafgarh
+28.61	79.17	4.5	Milak
+28.611	77.909	4.2	Saidpur
+28.612	77.327	4.6	Kondli
+28.616	77.288	4.6	Gharonda Neemka Bangar
+28.617	77.332	5.0	Gharroli
+28.621	77.215	6.0	New Delhi
+28.621	78.804	4.5	Bilāri
+28.63	79.476	4.3	Deoraniān
+28.63	79.718	4.1	Jahānābād
+28.631	79.804	5.1	Pīlibhīt
+28.634	77.058	5.2	Hashtsāl
+28.635	77.033	4.3	Raja Pur Khurd
+28.639	78.643	4.4	Sirsi
+28.641	77.014	4.7	Bāprola
+28.642	75.386	4.8	Rājgarh
+28.65	77.027	4.1	Tilang Pur Kotla
+28.651	79.368	4.1	Shergarh
+28.652	77.056	4.6	Nilithi
+28.652	77.231	7.5	Delhi
+28.653	76.952	4.3	Jharoda Kalān
+28.657	77.04	4.5	Shafi Pur Ranhola
+28.665	77.439	6.6	Ghāziābād
+28.668	77.02	4.3	Bakarwāla
+28.669	75.032	4.5	Tārānagar
+28.677	77.054	4.4	Kamaruddinnagar
+28.677	77.523	4.4	Dāsna
+28.68	77.03	4.7	Mūndka
+28.68	77.068	5.3	Nāngloi Jāt
+28.683	78.786	4.4	Kundarkhi
+28.69	77.076	5.3	Sultan Pur Majra
+28.693	76.936	5.2	Bahadurgarh
+28.695	79.523	4.3	Richha
+28.697	77.065	5.5	Kirāri Sulemānnagar
+28.699	77.274	4.0	Yamuna Vihar
+28.701	76.577	4.2	Beri Khās
+28.703	77.31	5.1	Mandoli
+28.705	77.053	4.7	Nithari
+28.705	77.264	4.3	Mir Pur Turk
+28.706	77.026	4.2	Rāni Khera
+28.709	77.277	4.8	Ziauddin Pur
+28.71	77.039	4.1	Mubārakpur Dobās
+28.71	77.259	4.9	Khajoori Khas
+28.712	77.079	5.0	Pūth Kalān
+28.713	77.656	4.9	Pilkhua
+28.718	77.265	4.3	Dayal Pur
+28.722	78.284	4.8	Hasanpur
+28.727	77.067	4.7	Begampur
+28.728	77.248	5.0	Sādatpur Gujran
+28.729	77.038	4.2	Auhammadpur Mājri
+28.729	79.315	4.4	Shīshgarh
+28.73	77.209	4.4	Jharoda Mazra Burāri
+28.73	77.781	5.9	Hāpur
+28.733	77.247	4.2	Baqiabad
+28.735	77.035	4.6	Karāla
+28.736	77.167	5.3	Bhālswa Jahangirpur
+28.737	77.005	4.0	Kanjhawāla
+28.739	77.183	4.8	Mukandpur
+28.747	77.115	4.7	Sāhibābād Daulotpur
+28.747	77.193	4.6	Kamal Pur Majra Burari
+28.751	77.081	4.4	Pehlādpur Bāngar
+28.751	77.146	4.6	Libāspur
+28.751	77.29	5.7	Loni
+28.756	77.199	5.2	Burāri
+28.758	77.131	4.5	Siraspur
+28.769	77.629	4.1	Farīdnagar
+28.77	77.049	4.0	Pūth Khurd
+28.774	77.163	4.3	Kādīpur
+28.774	79.497	4.8	Baheri
+28.776	77.178	4.0	Ibrāhīmpur
+28.777	76.772	4.3	Sāmpla
+28.778	76.776	4.0	Kheri Sāmpla
+28.781	77.499	5.0	Murādnagar
+28.787	78.102	4.6	Garhmuktesar
+28.793	76.14	5.3	Bhiwāni
+28.798	77.034	4.9	Bawāna
+28.799	77.133	4.8	Alīpur
+28.807	79.205	4.4	Kemrī
+28.81	79.027	5.5	Rāmpur
+28.823	77.175	4.1	Bakhtāwarpur
+28.828	76.395	4.4	Kalānaur
+28.831	77.573	6.2	Modīnagar
+28.835	77.12	4.1	Tīkri Khurd
+28.836	77.742	4.1	Kharkhauda
+28.839	78.777	6.4	Morādābād
+28.846	78.24	4.7	Gajraula
+28.852	77.584	4.2	Bisokhar
+28.853	77.079	4.2	Bānkner
+28.853	77.093	5.9	Narela
+28.866	77.284	4.6	Khekra
+28.867	77.939	4.4	Kithor
+28.869	77.121	4.3	Kundli
+28.87	75.916	4.2	Toshām
+28.87	77.827	4.1	Mundāli
+28.876	77.538	4.0	Niwāri
+28.879	76.911	4.4	Kharkhauda
+28.887	79.27	4.6	Bīlāspur
+28.894	76.589	5.6	Rohtak
+28.903	78.47	5.2	Amroha
+28.909	75.615	4.3	Siwāni
+28.912	79.52	4.5	Kichha
+28.921	79.971	4.2	Khatīma
+28.927	78.235	4.5	Bachhraon
+28.929	79.704	4.4	Sitārganj
+28.945	77.219	4.6	Bāghpat
+28.949	76.031	4.3	Bawāni Khera
+28.959	78.256	4.5	Dhanaura
+28.969	76.295	4.3	Maham
+28.976	78.942	4.7	Tānda
+28.978	77.934	4.3	Parīchhatgarh
+28.98	77.706	6.1	Meerut
+28.98	79.4	5.2	Rudrapur
+28.995	77.019	5.5	Sonīpat
+29.028	79.057	4.5	Suār
+29.059	78.63	4.4	Kānth
+29.102	75.963	4.9	Hānsi
+29.102	77.263	5.0	Baraut
+29.103	75.171	4.6	Bhādra
+29.103	75.815	4.1	Sātraud Kalān
+29.103	77.922	4.9	Mawāna
+29.111	77.778	4.3	Lāwar Khās
+29.113	75.696	4.4	Ganguwa
+29.113	77.705	4.0	Daurāla
+29.121	78.623	4.4	Sahaspur
+29.124	76.405	4.3	Shādīpur Julāna
+29.13	77.018	4.6	Ganaur
+29.131	75.792	4.0	Satrod Khas
+29.135	78.272	4.9	Chāndpur
+29.138	76.702	4.8	Gohāna
+29.146	77.614	4.7	Sardhana
+29.15	78.408	4.6	Nūrpur
+29.153	79.108	4.4	Bāzpur
+29.154	75.723	5.5	Hisar
+29.16	78.008	4.4	Hastināpur
+29.162	78.485	4.2	Tājpur
+29.188	77.83	4.3	Phalauda
+29.192	78.861	4.6	Thakurdwara
+29.201	77.972	4.0	Bahsūma
+29.209	78.588	4.7	Seohāra
+29.21	77.175	4.3	Chhaprauli
+29.214	78.957	5.0	Kashipur
+29.22	76.143	4.2	Nārnaund
+29.223	79.529	5.1	Haldwani
+29.229	77.355	4.1	Tīkri
+29.236	77.013	4.6	Samālkha
+29.247	77.309	4.2	Asāra
+29.278	77.733	4.8	Khatauli
+29.279	78.828	4.6	Jaspur
+29.28	75.468	4.4	Adampur
+29.288	77.475	4.5	Budhāna
+29.29	77.949	4.4	Mīrānpur
+29.29	78.284	4.3	Haldaur
+29.309	78.511	4.7	Dhāmpur
+29.316	76.315	5.2	Jīnd
+29.321	77.271	4.6	Kāndhla
+29.324	78.387	4.7	Nihtaur
+29.325	77.85	4.3	Jānsath
+29.327	78.574	4.8	Sherkot
+29.336	78.226	4.3	Jhālu
+29.35	77.552	4.3	Shāhpur
+29.354	76.977	4.3	Kheri Nāngal
+29.361	76.943	4.5	Panipat Taraf Rajputan
+29.367	75.908	4.6	Barwāla
+29.373	78.136	4.9	Bijnor
+29.378	77.009	4.4	Ugrākheri
+29.387	76.968	5.5	Panipat
+29.392	79.128	4.7	Rāmnagar
+29.394	78.674	4.4	Afzalgarh
+29.395	77.205	4.9	Kairāna
+29.397	79.447	4.6	Naini Tāl
+29.406	76.67	4.5	Safidon
+29.412	76.955	4.6	Panipat Taraf Ansar
+29.414	77.469	4.2	Sisauli
+29.416	76.988	4.8	Panipat Taraf Makhdum Zadgan
+29.444	78.436	4.9	Nagīna
+29.448	75.672	4.1	Gorakhpur
+29.45	77.31	5.5	Shāmli
+29.464	77.355	4.3	Banat
+29.467	76.178	4.2	Bara Uchāna
+29.471	77.703	6.0	Muzaffarnagar
+29.478	78.784	4.1	Kālāgarh Project Colony
+29.487	78.127	4.3	Mandāwar
+29.507	78.206	4.8	Kīratpur
+29.511	75.878	4.1	Uklāna
+29.515	75.456	4.8	Fatehābād
+29.521	76.606	4.4	Āsandh
+29.521	77.225	4.3	Jhinjhāna
+29.535	75.029	5.3	Sirsa
+29.537	76.971	4.6	Gharaunda
+29.547	77.594	4.3	Charthāwal
+29.55	77.309	4.1	Garhi Pūkhta
+29.585	77.255	4.2	Ūn
+29.586	77.418	4.5	Thāna Bhawan
+29.597	79.659	4.5	Almora
+29.599	76.119	4.8	Narwāna
+29.612	78.343	4.9	Najībābād
+29.619	77.439	4.4	Jalālābad
+29.641	79.432	4.3	Rānikhet
+29.668	77.324	4.1	Titron
+29.677	76.256	4.3	Kalāyat
+29.69	75.577	4.6	Ratia
+29.692	75.236	4.3	Sardulgarh
+29.692	76.755	4.2	Nīsang
+29.692	76.984	5.5	Karnāl
+29.695	77.68	4.9	Deoband
+29.712	77.417	4.3	Nanauta
+29.713	75.904	4.8	Tohāna
+29.746	78.522	4.4	Kotdwāra
+29.759	78.041	4.3	Laksar
+29.761	76.56	4.5	Pūndri
+29.78	77.263	4.8	Gangoh
+29.791	77.878	4.7	Manglaur
+29.801	76.928	4.4	Tirāwari
+29.802	76.4	5.2	Kaithal
+29.806	77.453	4.4	Rāmpur
+29.825	75.891	4.3	Moonak
+29.837	76.932	4.3	Nīlokheri
+29.843	76.114	4.1	Pakhi Khanauri
+29.857	77.336	4.2	Ambahta
+29.864	75.696	4.2	Bareta
+29.866	77.891	5.0	Roorkee
+29.88	77.06	4.2	Indri
+29.92	77.304	4.4	Nakūr
+29.928	75.562	4.4	Budhlāda
+29.943	75.801	4.4	Lehragaga
+29.948	78.16	5.3	Haridwar
+29.958	76.049	4.4	Patran
+29.968	77.545	5.7	Sahāranpur
+29.973	76.832	5.2	Thānesar
+29.979	76.582	4.6	Pehowa
+29.984	75.082	4.3	Talwandi Sābo
+29.988	75.402	4.9	Mānsa
+29.994	77.046	4.5	Lādwa

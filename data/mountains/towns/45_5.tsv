@@ -1,0 +1,5128 @@
+45.0	5.629	2.9	Saint-Barthélemy
+45.0	7.653	5.2	Nichelino
+45.0	9.103	3.5	Montebello	Montebello della Battaglia
+45.0	9.395	3.3	Ziano Piacentino
+45.001	7.507	3.8	Gerbole
+45.001	8.733	3.6	Bassignana
+45.002	7.132	3.5	Roure
+45.002	8.486	3.5	Lu
+45.002	9.618	4.0	Gossolengo
+45.005	7.538	4.8	Orbassano
+45.005	7.765	2.9	San Pietro
+45.007	8.113	3.6	Montechiaro d'Asti
+45.007	9.346	3.4	Rovescala
+45.008	8.257	3.4	Calliano
+45.008	8.927	3.8	Casei	Casei Gerola
+45.01	8.397	3.3	Vignale Monferrato
+45.01	9.206	3.4	Mornico Losana
+45.011	7.552	3.3	Pasta
+45.011	7.821	5.1	Chieri
+45.011	9.162	3.5	Corvino San Quirico
+45.012	6.125	3.2	Les Deux Alpes
+45.012	8.644	4.7	Valenza
+45.012	9.571	3.9	Gragnano Trebbiense
+45.014	9.125	4.3	Casteggio
+45.014	9.443	4.3	Borgonovo Valtidone	Borgonovo Val Tidone
+45.014	9.664	2.9	Pittolo
+45.015	7.478	4.4	Bruino
+45.016	7.577	3.3	Borgo Melano
+45.016	7.733	3.4	Revigliasco
+45.017	5.617	3.3	Le Gua
+45.018	7.751	3.9	Pecetto
+45.022	7.951	3.7	Buttigliera d'Asti
+45.022	8.338	3.3	Casorzo
+45.023	8.189	3.4	Tonco
+45.023	9.153	2.8	Fumo
+45.024	8.894	3.3	Molino dei Torti
+45.025	7.45	4.0	Sangano
+45.025	7.586	4.3	Beinasco
+45.026	9.999	3.5	Villanova
+45.027	6.861	3.5	Sauze d'Oulx
+45.027	9.349	3.2	San Damiano al Colle
+45.028	7.599	3.4	Fornaci
+45.032	5.05	4.0	Bourg-de-Péage
+45.032	8.741	3.3	Suardi
+45.033	7.52	4.5	Rivalta di Torino
+45.034	7.866	3.7	Andezeno
+45.034	9.181	3.6	Santa Giuletta
+45.035	8.524	3.6	Mirabello Monferrato
+45.036	6.131	3.1	Mont-de-Lans
+45.036	6.834	3.9	Oulx
+45.036	7.397	2.9	San Bernardino
+45.036	9.313	3.3	Montù Beccaria
+45.038	9.202	3.5	Redavalle
+45.039	7.421	3.7	Trana
+45.039	8.946	3.3	Silvano Pietra
+45.039	9.05	3.3	Pizzale
+45.04	7.777	4.3	Pino Torinese
+45.04	7.902	3.3	Arignano
+45.041	7.964	3.8	Castelnuovo Don Bosco
+45.042	9.078	3.9	Lungavilla
+45.043	7.319	2.9	Pontepietra
+45.043	8.911	3.3	Cornale
+45.044	7.347	4.6	Giaveno
+45.044	7.614	3.4	Gerbido
+45.045	5.706	3.3	Saint-Georges-de-Commiers
+45.045	7.468	3.8	Villarbasse
+45.046	5.791	2.9	Saint-Pierre-de-Mésage
+45.046	9.131	3.4	Casatisma
+45.047	8.682	3.5	Frascarolo
+45.049	5.829	2.8	Saint-Barthélemy-de-Séchilienne
+45.049	7.493	2.8	Corbiglia
+45.049	8.803	3.8	Pieve del Cairo
+45.049	9.875	4.0	Caorso
+45.05	5.066	4.5	Romans-sur-Isère
+45.05	9.279	3.6	Canneto Pavese
+45.051	8.263	3.8	Moncalvo
+45.052	7.301	3.9	Coazze
+45.052	7.428	3.7	Reano
+45.052	9.245	2.8	Vallescuropasso-Località Stefano
+45.052	9.693	5.5	Piacenza
+45.053	7.541	3.1	Tetti Neirotti
+45.054	7.876	3.4	Marentino
+45.055	6.034	3.5	Le Bourg-d'Oisans
+45.055	9.55	3.8	Rottofreno
+45.057	5.672	3.8	Vif
+45.057	9.497	3.9	Sarmato
+45.057	9.605	3.9	San Nicolò a Trebbia	San Nicolò
+45.058	5.832	2.9	Séchilienne
+45.06	8.507	3.6	Occimiano
+45.06	8.847	3.3	Mezzana Bigli
+45.06	9.438	4.6	Castel San Giovanni
+45.061	8.567	3.3	Giarole
+45.061	9.017	3.5	Cervesina
+45.062	5.759	3.1	Notre-Dame-de-Mésage
+45.062	9.463	2.8	Fontana Pradosa
+45.064	7.349	3.4	Valgioie
+45.064	9.26	4.4	Broni
+45.065	7.58	5.1	Grugliasco
+45.067	7.839	3.3	Pavarolo
+45.068	7.433	4.0	Buttigliera Alta
+45.068	7.465	4.1	Rosta
+45.068	7.813	3.8	Baldissero Torinese
+45.069	5.732	3.5	Champ-sur-Drac
+45.069	9.098	3.5	Castelletto di Branduzzo
+45.069	9.101	3.3	Castelletto Po
+45.069	9.994	2.7	San Giuliano
+45.07	7.687	6.4	Turin	Torino
+45.07	9.167	3.6	Pinarolo Po
+45.071	7.515	5.2	Rivoli
+45.072	5.556	3.6	Villard-de-Lans
+45.072	5.642	3.3	Saint-Paul-de-Varces
+45.074	9.302	4.5	Stradella
+45.075	6.699	4.0	Bardonecchia
+45.076	9.206	3.2	Barbianello
+45.076	9.899	2.9	San Nazzaro
+45.077	7.77	2.8	Superga
+45.077	9.756	2.8	Mortizza
+45.078	5.771	3.9	Vizille
+45.078	9.131	3.9	Bressana	Bressana Bottarone
+45.079	7.567	5.2	Collegno
+45.08	7.396	4.5	Avigliana
+45.082	6.059	3.3	Huez
+45.082	8.136	3.4	Murisengo
+45.082	8.444	3.3	Terruggia
+45.082	9.697	4.0	San Rocco al Porto
+45.084	7.43	3.5	Ferriera
+45.086	8.04	3.5	Cocconato
+45.086	9.085	3.5	Bastida Pancarana
+45.087	9.596	3.4	Calendasco
+45.089	9.934	4.0	Monticelli d'Ongina
+45.093	7.524	4.7	Alpignano
+45.093	8.524	3.7	Borgo San Martino
+45.094	9.246	3.5	Campospinoso
+45.094	9.363	3.2	Arena Po
+45.095	7.878	3.7	Sciolze
+45.096	7.366	4.2	Sant'Ambrogio di Torino
+45.096	7.419	3.3	Drubiaglio-Grangia
+45.096	8.553	3.6	Ticineto
+45.097	8.737	4.3	Mede
+45.098	9.318	3.7	Portalbera
+45.099	5.679	3.8	Allières-et-Risset
+45.1	5.825	3.1	Vaulnaveys-le-Bas
+45.101	8.584	3.4	Valmacca
+45.102	7.289	3.7	Vaie
+45.102	8.906	4.2	Sannazzaro de' Burgondi
+45.102	9.99	4.1	Castelvetro Piacentino
+45.103	9.796	3.5	Caselle Landi
+45.104	7.327	3.7	Chiusa di San Michele
+45.104	7.434	3.1	Milanere
+45.104	7.55	4.6	Pianezza
+45.104	7.768	4.8	San Mauro Torinese
+45.106	8.372	3.6	Ozzano Monferrato
+45.106	9.963	2.7	Olza-Fogarole
+45.107	8.416	3.6	San Giorgio Monferrato
+45.107	9.175	3.6	Verrua Po
+45.107	9.685	3.9	Guardamiglio
+45.108	5.933	3.2	Livet-et-Gavet
+45.108	7.273	4.1	Sant'Antonino di Susa
+45.108	8.414	3.3	San Giorgio
+45.109	9.362	3.3	San Zenone al Po
+45.11	7.486	4.0	Caselette
+45.11	9.44	3.8	Pieve Porto Morone
+45.111	9.864	3.7	Castelnuovo Bocca d'Adda
+45.112	5.727	3.0	Champagnier
+45.112	7.236	3.8	Baratte
+45.112	7.238	3.8	Villar Focchiardo
+45.113	8.96	3.4	Pieve Albignola
+45.114	7.615	3.3	Savonera
+45.114	8.667	3.7	Sartirana Lomellina
+45.115	7.384	3.9	Villar Dora
+45.115	8.212	2.7	Valle Cerrina
+45.115	8.865	3.5	Ferrera Erbognone
+45.116	7.309	4.1	Condove
+45.117	5.76	3.6	Jarrie
+45.118	7.115	3.3	Mattie
+45.118	7.355	3.0	Novaretto
+45.119	6.984	3.4	Chiomonte
+45.119	7.333	3.5	Caprie
+45.119	7.401	4.2	Almese-Rivera	Almese
+45.119	7.807	4.2	Castiglione Torinese
+45.119	9.735	3.7	Santo Stefano Lodigiano
+45.12	5.673	3.9	Claix
+45.12	8.796	3.8	Lomello
+45.122	7.065	3.3	Meana di Susa
+45.122	9.001	2.8	Zinasco Nuovo
+45.123	5.698	4.1	Le Pont-de-Claix
+45.123	7.236	3.8	Borgone Susa
+45.124	5.784	3.3	Brié-et-Angonnes
+45.125	5.817	3.5	Vaulnaveys-le-Haut
+45.125	7.018	3.3	Gravere
+45.125	8.91	3.5	Scaldasole
+45.125	9.205	3.5	Mezzanino
+45.126	7.631	5.0	Venaria Reale
+45.126	7.73	2.9	Olimpia
+45.126	9.122	3.4	Gallo-Tre Re-Mezzana Corti
+45.128	5.875	2.8	Chamrousse
+45.128	7.177	3.4	San Giorio
+45.128	8.626	3.4	Breme
+45.128	9.03	3.5	Zinasco Vecchio	Zinasco
+45.129	5.586	3.4	Lans-en-Vercors
+45.129	6.037	2.9	Allemond
+45.129	7.829	4.4	Gassino Torinese
+45.13	5.529	3.1	Méaudre
+45.13	7.94	3.5	Casalborgone
+45.133	7.575	4.4	Druento
+45.133	8.453	5.0	Casale Monferrato
+45.133	8.535	3.6	Frassineto Po
+45.133	9.087	3.5	Sommo
+45.134	9.758	3.5	Corno Giovine
+45.135	7.213	3.2	San Didero
+45.136	7.384	3.8	Rubiana
+45.137	5.748	2.9	Bresson
+45.137	7.058	4.2	Susa
+45.137	9.052	3.1	Sairano
+45.138	9.721	3.7	San Fiorano
+45.139	7.015	3.3	Giaglione
+45.139	7.77	5.2	Settimo Torinese
+45.14	5.793	3.1	Herbeys
+45.14	7.144	4.2	Bussoleno
+45.14	9.108	4.0	Cava Manara
+45.141	7.195	3.7	Bruzolo
+45.141	7.533	3.9	San Gillio
+45.141	9.68	3.6	Fombio
+45.142	7.163	2.8	Grangia
+45.142	8.333	3.4	Pontestura
+45.142	9.121	2.9	Bivio Cava Manara
+45.146	5.714	4.5	Échirolles
+45.147	7.043	3.3	Mompantero
+45.147	7.849	3.9	San Raffaele Cimena
+45.148	5.75	4.0	Eybens
+45.148	7.708	4.4	Mappano	Mappano Torinese
+45.148	9.482	3.8	Chignolo Po
+45.149	9.16	3.8	Travacò Siccomario
+45.149	9.633	3.9	Somaglia
+45.149	9.699	3.0	Retegno
+45.149	9.926	3.7	Spinadesco
+45.15	8.014	3.3	Monteu da Po
+45.15	9.594	3.6	Senna Lodigiana
+45.15	9.614	2.7	Mirabello
+45.151	7.655	4.6	Borgaro Torinese
+45.151	8.67	3.8	Valle Lomellina
+45.152	8.047	3.8	Pomaretto
+45.152	8.049	3.9	Cavagnolo
+45.152	9.125	2.7	Madonna
+45.153	7.85	3.8	Piana San Raffaele
+45.154	7.443	3.8	Montelera
+45.154	8.832	3.5	Ottobiano
+45.154	8.951	4.2	Dorno
+45.155	7.445	4.0	Val della Torre
+45.155	8.061	3.6	Brusasco
+45.157	7.011	3.5	Venaus
+45.157	8.092	3.7	Verrua Savoia
+45.158	9.372	3.8	Corteolona
+45.158	9.4	3.8	Santa Cristina
+45.158	9.527	3.1	Lambrinia
+45.159	5.761	3.3	Poisat
+45.159	7.886	3.5	Castagneto Po
+45.159	9.313	4.3	Belgioioso
+45.159	9.857	3.2	Crotta d'Adda
+45.16	7.995	3.4	Lauriano
+45.162	5.687	3.9	Seyssins
+45.162	7.496	4.1	Givoletto
+45.162	9.146	3.1	Rotta
+45.162	9.27	3.8	Linarolo
+45.162	9.554	3.8	Orio Litta
+45.162	9.702	4.7	Codogno
+45.163	9.141	4.1	San Martino Siccomario
+45.163	9.963	3.0	Casanova del Morbasco
+45.164	9.065	3.6	Carbonara al Ticino
+45.164	9.47	2.8	Camporinaldo
+45.164	9.621	2.8	San Martino Pizzolano
+45.165	6.43	3.1	Valloire
+45.166	8.367	3.6	Morano sul Po
+45.166	9.762	4.0	Maleo
+45.167	9.967	3.2	Costa Sant'Abramo
+45.168	7.957	3.2	San Sebastiano da Po
+45.169	8.889	3.4	Alagna
+45.169	9.579	3.8	Ospedaletto Lodigiano
+45.169	9.891	3.4	Acquanegra Cremonese
+45.17	9.041	3.4	Villanova d'Ardenghi
+45.171	5.631	2.9	Saint-Nizier-du-Moucherotte
+45.171	9.444	3.9	Miradolo Terme
+45.175	7.643	4.6	Caselle Torinese
+45.175	8.79	3.5	San Giorgio di Lomellina
+45.175	9.316	3.4	Filighera
+45.176	5.543	3.2	Autrans
+45.176	5.808	2.9	Venon
+45.176	9.914	3.7	Sesto Cremonese
+45.176	9.914	3.9	Sesto ed Uniti
+45.177	5.694	4.1	Seyssinet-Pariset
+45.177	7.836	4.4	Brandizzo
+45.177	8.595	3.7	Candia Lomellina
+45.177	8.994	4.1	Gropello Cairoli
+45.179	5.715	5.7	Grenoble
+45.179	5.763	4.6	Saint-Martin-d'Hères
+45.179	9.648	4.6	Casalpusterlengo
+45.18	5.789	3.8	Gières
+45.18	7.516	3.6	La Cassa
+45.181	8.478	3.7	Villanova Monferrato
+45.183	7.714	4.6	Leini	Leinì
+45.183	9.49	4.3	San Colombano al Lambro
+45.184	8.403	3.6	Balzola
+45.184	9.807	3.1	Roggione
+45.184	9.887	2.7	Fengo
+45.186	5.872	3.1	Revel
+45.186	6.481	2.7	Valmeinier
+45.186	8.233	3.6	Palazzolo Vercellese
+45.187	9.274	3.8	Albuzzano
+45.187	9.788	4.1	Pizzighettone
+45.188	9.997	4.0	Castelverde
+45.19	6.649	3.0	Fourneaux
+45.19	7.971	3.9	Verolengo
+45.19	9.742	3.4	Cavacurta
+45.191	5.819	2.9	Murianette
+45.191	7.89	4.9	Chivasso
+45.192	9.159	5.3	Pavia
+45.192	9.546	3.8	Livraga
+45.193	5.688	4.4	Fontaine
+45.193	8.022	2.8	Borgo Revel
+45.194	8.192	3.6	Fontanetto Po
+45.194	8.521	3.4	Motta Dè Conti
+45.194	9.22	2.7	Fossarmato
+45.194	9.409	2.8	Monteleone
+45.194	9.864	3.7	Grumello Cremonese
+45.195	8.296	4.3	Trino
+45.195	8.923	4.4	Garlasco
+45.196	9.282	2.7	Vigalfo
+45.197	8.667	3.5	Zeme
+45.197	9.325	3.8	Copiano
+45.198	7.568	3.9	Robassomero
+45.198	8.772	3.4	Cergnago
+45.198	9.385	3.5	Inverno e Monteleone
+45.199	7.775	4.7	Volpiano
+45.199	8.086	4.3	Crescentino
+45.199	9.384	3.3	Inverno
+45.199	9.678	3.3	Fornaci
+45.2	6.669	3.6	Modane
+45.2	9.616	3.2	Zorlesco
+45.201	7.662	2.8	Malanghero
+45.203	5.716	3.7	Saint-Martin-le-Vinoux
+45.203	5.833	3.8	Domène
+45.205	5.746	3.9	La Tronche
+45.205	9.727	3.3	Camairago
+45.205	9.819	2.8	Regona
+45.206	6.42	2.8	Albanne
+45.206	9.361	3.6	Gerenzago
+45.206	9.454	3.9	Graffignana
+45.207	9.014	3.4	Zerbolò
+45.208	6.71	2.7	Villarodin
+45.208	7.484	3.4	Varisella
+45.209	8.871	4.0	Tromello
+45.21	5.778	4.3	Meylan
+45.211	9.308	3.6	Vistarino
+45.212	9.256	4.0	Cura Carpignano
+45.212	9.572	3.9	Brembio
+45.213	5.663	4.0	Sassenage
+45.213	8.717	3.4	Olevano di Lomellina
+45.213	9.282	2.8	Calignano
+45.213	9.499	4.0	Borghetto Lodigiano
+45.215	7.977	3.9	Torrazza Piemonte
+45.215	9.662	3.4	Terranova dei Passerini
+45.216	7.526	3.8	Fiano
+45.217	7.631	4.4	San Maurizio	San Maurizio Canavese
+45.217	9.693	4.2	Castiglione d'Adda
+45.218	9.361	4.0	Villanterio
+45.219	5.765	3.6	Corenc
+45.22	5.865	3.6	Le Versoud
+45.22	6.469	3.5	Saint-Michel-de-Maurienne
+45.221	7.946	2.7	Casabianca
+45.221	8.505	3.5	Caresana
+45.222	9.226	3.3	Sant'Alessio Con Vialone
+45.223	9.771	3.4	Formigara
+45.224	5.897	2.8	La Combe-de-Lancey
+45.224	7.496	3.4	Vallo Torinese
+45.224	9.329	3.7	Magherno
+45.225	5.802	3.7	Montbonnot-Saint-Martin
+45.226	7.784	4.2	San Benigno Canavese
+45.227	7.655	4.1	San Francesco al Campo
+45.228	9.068	2.8	Casottole
+45.228	9.275	3.6	Roncaro
+45.229	6.742	2.8	Aussois
+45.23	8.455	3.6	Stroppiana
+45.231	8.098	3.2	Lamporo
+45.231	9.127	2.7	Cascine Calderari
+45.231	9.594	3.8	Secugnago
+45.233	5.682	4.2	Saint-Égrève
+45.233	5.8	3.4	Biviers
+45.233	7.855	4.2	Montanaro
+45.233	9.668	3.5	Bertonico
+45.234	7.905	2.7	Boschetto
+45.234	9.18	4.0	San Genesio ed Uniti
+45.235	5.883	3.9	Villard-Bonnot
+45.235	7.508	3.0	Monasterolo
+45.235	7.601	4.7	Ciriè	Cirié
+45.235	8.687	3.5	Castello d'Agogna
+45.235	8.913	3.4	Borgo San Siro
+45.235	9.407	4.6	Sant'Angelo Lodigiano
+45.236	5.506	2.7	La Rivière
+45.236	7.737	3.6	Lombardore
+45.236	8.327	3.3	Tricerro
+45.236	9.233	3.6	Lardirago
+45.237	5.922	2.7	Sainte-Agnès
+45.237	8.015	4.0	Saluggia
+45.237	8.369	3.4	Costanzana
+45.238	9.929	3.4	Paderno Ponchielli
+45.239	6.447	2.8	Saint-Martin-de-la-Porte
+45.24	8.804	2.9	Remondò
+45.24	9.447	3.0	Bargano
+45.241	9.141	3.9	Borgarello
+45.242	7.57	4.2	Nole
+45.242	9.537	3.6	Ossago Lodigiano
+45.243	9.317	3.4	Torre d'Arese
+45.243	9.879	3.7	Annicco
+45.244	5.634	3.4	Noyarey
+45.244	7.552	3.5	Villanova Canavese
+45.244	9.81	3.8	San Bassano
+45.245	7.606	4.0	San Carlo Canavese
+45.246	7.964	3.7	Rondissone
+45.247	8.643	3.4	Sant'Angelo Lomellina
+45.247	9.838	3.2	Cappella Cantone
+45.248	9.295	3.4	Marzano
+45.248	9.622	3.6	Turano Lodigiano
+45.249	5.853	3.4	Saint-Nazaire-les-Eymes
+45.249	7.519	3.9	Cafasse
+45.249	8.733	4.6	Mortara
+45.25	5.717	2.9	Quaix-en-Chartreuse
+45.25	6.3	2.7	Fontcouverte-la Toussuire
+45.25	7.72	3.5	Rivarossa
+45.25	8.579	3.2	Rosasco
+45.252	5.831	3.8	Saint-Ismier
+45.252	8.049	2.9	Sant'Antonino
+45.252	9.13	4.0	Torre del Mangano
+45.252	9.578	3.3	Mairago
+45.252	9.962	4.1	Casalbuttano	Casalbuttano ed Uniti
+45.253	5.663	3.4	Fontanil-Cornillon
+45.253	5.933	3.0	Laval-en-Belledonne
+45.253	8.277	3.2	Ronsecco
+45.253	9.079	3.8	Marcignago
+45.253	9.377	3.7	Marudo
+45.254	8.611	3.2	Castelnovetto
+45.254	9.133	4.0	Certosa di Pavia
+45.255	7.542	4.1	Mathi
+45.256	7.557	3.4	Grosso
+45.257	9.027	3.8	Bereguardo
+45.257	9.159	3.1	Guinzano
+45.257	9.336	3.7	Valera Fratta
+45.257	9.402	3.9	Vidardo
+45.257	9.405	3.7	Castiraga Vidardo
+45.258	9.043	3.8	Trivolzio
+45.258	9.201	3.7	Zeccone
+45.26	5.697	2.7	Proveysieux
+45.26	9.243	3.8	Ceranova
+45.261	8.409	3.6	Asigliano Vercellese
+45.262	5.775	3.0	Le Sappey-en-Chartreuse
+45.262	8.484	3.6	Pezzana
+45.262	8.858	4.4	Gambolò
+45.262	9.12	3.0	Torriano
+45.262	9.729	3.3	Gombito
+45.263	5.56	2.7	Montaud
+45.263	7.469	3.5	Germagnano
+45.263	9.458	3.6	Pieve Fissiraga
+45.264	6.377	3.0	Villargondran
+45.265	9.49	4.1	Massalengo-Motta Vigana
+45.265	9.59	2.8	Basiasco
+45.266	7.766	3.9	Bosconero
+45.267	7.879	2.7	Vallo
+45.267	9.218	3.6	Bornasco
+45.268	5.865	3.5	Bernin
+45.268	7.431	3.2	Traves
+45.269	8.358	3.5	Desana
+45.269	9.101	3.7	Vellezzo Bellini
+45.269	9.38	2.8	Calvenzano
+45.269	9.985	2.8	Cignone
+45.27	7.519	4.0	Balangero
+45.271	5.966	2.8	Les Adrets
+45.273	5.614	3.1	Veurey-Voroize
+45.273	9.116	3.1	Giovenzano
+45.273	9.31	3.0	Vigonzone
+45.274	5.921	3.5	Froges
+45.274	7.821	3.9	Foglizzo
+45.275	6.353	4.5	Saint-Jean-de-Maurienne
+45.275	9.526	4.0	San Martino in Strada
+45.277	5.878	4.0	Crolles
+45.277	7.482	4.2	Lanzo Torinese
+45.278	5.545	3.1	Saint-Quentin-sur-Isère
+45.278	9.435	3.8	Borgo San Giovanni
+45.279	7.619	3.5	Vauda Canavese Superiore
+45.279	7.664	3.4	Front
+45.279	9.274	2.8	Zibido al Lambro
+45.28	5.94	3.1	Le Champ-près-Froges
+45.28	9.204	3.0	Gualdrasco
+45.28	9.36	3.9	Caselle Lurani
+45.281	7.875	2.9	Rodallo
+45.282	8.751	3.7	Parona
+45.282	9.296	3.7	Torrevecchia Pia
+45.283	8.078	4.1	Livorno Ferraris
+45.283	9.035	3.4	Trovo
+45.283	9.599	3.7	Cavenago d'Adda
+45.284	9.14	3.7	Giussago
+45.284	9.709	3.9	Montodine
+45.285	7.893	2.8	Are
+45.285	9.472	3.9	Muzza di Cornegliano Laudense
+45.286	6.876	2.8	Lanslebourg-Mont-Cenis
+45.286	7.94	3.3	Tonengo-Casale
+45.286	8.344	3.2	Lignana
+45.288	8.993	4.4	Motta Visconti
+45.288	9.859	4.4	Soresina
+45.288	9.899	3.7	Casalmorano
+45.289	8.593	4.3	Robbio
+45.29	7.552	2.8	Benne
+45.291	7.635	3.4	Barbania
+45.292	9.235	4.2	Vidigulfo
+45.292	9.987	3.3	Bordolano
+45.293	8.706	3.2	Albonese
+45.293	9.168	2.8	Turago Bordone
+45.294	9.681	3.3	Moscazzano
+45.295	5.632	4.0	Voreppe
+45.295	7.396	3.3	Mezzenile
+45.296	9.761	4.4	Castelleone
+45.297	9.385	3.9	Salerano sul Lambro
+45.298	6.361	2.8	Hermillon
+45.298	6.584	3.4	Val Thorens
+45.298	7.46	3.7	Coassolo Torinese
+45.3	5.883	3.3	Saint-Hilaire
+45.3	7.933	3.6	Mazze	Mazzè
+45.301	5.998	3.2	Theys
+45.302	9.729	3.5	Ripalta Arpina
+45.303	7.745	3.8	Feletto
+45.303	8.533	3.8	Palestro
+45.303	9.655	3.4	Credera
+45.304	9.418	4.4	Lodi Vecchio
+45.305	7.891	4.2	Caluso
+45.306	9.314	3.7	Bascapè
+45.306	9.704	3.2	Ripalta Guerina
+45.308	8.023	4.1	Cigliano
+45.308	8.122	3.7	Bianzè
+45.309	7.579	3.3	Rocca Canavese
+45.309	7.977	3.4	Villareggia
+45.31	5.915	3.2	Lumbin
+45.31	9.039	3.2	Moncucco
+45.31	9.359	3.3	Mairano
+45.31	9.501	5.1	Lodi
+45.311	5.958	3.1	Tencin
+45.311	8.745	4.2	Cilavegna
+45.311	9.017	4.4	Casorate Primo
+45.312	7.534	3.7	Corio
+45.312	9.26	4.2	Landriano
+45.313	8.97	3.8	Besate
+45.313	9.92	3.3	Azzanello
+45.314	8.854	5.3	Vigevano
+45.315	7.81	4.0	San Giusto Canavese
+45.316	9.204	4.2	Siziano
+45.316	9.562	3.4	Terraverde-Corte Palasio
+45.317	9.104	4.1	Casarile
+45.318	7.765	3.2	Lusigliè
+45.318	9.617	3.5	Casaletto Ceredano
+45.319	5.656	2.8	Pommiers-la-Placette
+45.319	8.699	3.8	Borgolavezzaro
+45.32	9.287	2.9	Pairana
+45.321	5.928	3.3	La Terrasse
+45.322	5.519	3.2	Vourey
+45.322	8.42	5.2	Vercelli
+45.323	9.138	4.4	Lacchiarella
+45.326	7.873	3.2	Barone Canavese
+45.327	7.884	3.6	Candia Canavese
+45.327	9.015	3.8	Bubbiano
+45.327	9.077	2.8	Pasturago
+45.327	9.356	4.0	San Zenone al Lambro
+45.328	7.721	4.5	Rivarolo Canavese
+45.328	8.764	3.9	Gravellona
+45.328	9.405	4.2	Tavazzano
+45.329	5.903	2.7	Saint-Bernard
+45.329	7.86	3.4	Orio Canavese
+45.33	7.649	3.8	Rivara
+45.33	9.339	3.9	Cerro al Lambro
+45.33	9.545	2.8	Cadilana
+45.33	9.814	3.7	Trigolo
+45.331	5.554	3.9	Moirans
+45.331	7.657	3.7	Busano
+45.331	7.688	4.2	Favria
+45.331	8.559	3.7	Confienza
+45.331	9.094	4.4	Binasco
+45.332	7.996	3.5	Moncrivello
+45.332	9.021	3.5	Bettola
+45.332	9.692	3.8	Ripalta Nuova	Ripalta Cremasca
+45.333	9.673	2.7	Zappello
+45.333	9.877	3.5	Genivolta
+45.334	9.662	2.8	Bolzone
+45.335	9.466	3.8	Montanaso Lombardo
+45.336	7.798	3.8	San Giorgio Canavese
+45.336	7.945	3.5	Vische
+45.337	7.838	3.5	Montalenghe
+45.337	9.778	3.5	Fiesco
+45.338	6.304	2.8	Sainte-Marie-de-Cuines
+45.339	9.645	3.7	Capergnanica
+45.34	7.385	3.2	Cantoira
+45.34	9.089	3.0	Santa Corinna
+45.34	9.274	4.0	Carpiano
+45.34	9.616	3.8	Chieve
+45.342	7.692	3.5	Oglianico
+45.342	8.174	4.0	Tronzano Vercellese
+45.342	9.364	4.0	Sordio
+45.343	5.815	2.9	Saint-Pierre-de-Chartreuse
+45.343	7.59	4.0	Forno Canavese
+45.344	5.528	3.2	Charnècles
+45.344	5.979	3.3	Goncelin
+45.345	5.585	3.5	Saint-Jean-de-Moirans
+45.345	9.723	3.9	Madignano
+45.346	5.614	3.4	La Buisse
+45.346	9.322	3.4	Riozzo
+45.348	7.745	3.5	Ozegna
+45.348	9.968	4.1	Borgo San Giacomo
+45.35	6.283	3.1	Saint-Etienne-de-Cuines
+45.35	8.052	3.9	Borgo d'Ale
+45.35	8.669	3.8	Vespolate
+45.35	9.017	4.2	Rosate
+45.351	8.247	3.7	San Germano Vercellese
+45.351	9.127	3.1	Badile
+45.351	9.203	4.6	Pieve Emanuele
+45.351	9.577	3.8	Crespiatica
+45.352	9.371	3.9	Casalmaiocco
+45.353	5.501	3.8	Rives
+45.354	9.931	3.5	Villachiara
+45.355	6.306	2.8	Saint-Avre
+45.356	7.642	3.2	Pertusio
+45.356	9.348	4.0	Vizzolo Predabissi
+45.356	9.751	3.8	Izano
+45.356	9.779	3.5	Salvirola
+45.357	5.548	3.0	Saint-Cassien
+45.357	8.392	3.5	Caresanablot
+45.357	8.465	3.8	Borgo Vercelli
+45.357	8.717	3.4	Tornaco
+45.357	9.225	4.5	Locate di Triulzi
+45.358	9.069	3.4	Mairano
+45.358	9.324	4.7	Melegnano
+45.358	9.418	3.1	Quartiano
+45.358	9.445	3.5	Galgagnano
+45.359	5.611	3.6	Coublevie
+45.359	5.953	3.5	Le Touvet
+45.359	6.3	3.1	La Chambre
+45.359	7.816	3.5	Cuceglio
+45.359	9.052	3.2	Noviglio
+45.359	9.159	4.4	Basiglio
+45.359	9.496	3.7	Boffalora d'Adda
+45.36	7.88	3.4	Mercenasco
+45.36	8.573	3.6	Granozzo con Monticello
+45.36	9.111	4.1	Zibido San Giacomo
+45.361	8.812	4.3	Cassolnovo
+45.361	9.613	4.2	Bagnolo Cremasco
+45.362	7.683	3.7	Salassa
+45.362	7.988	3.4	Borgomasino
+45.363	8.31	3.3	Olcenengo
+45.363	9.682	5.0	Crema
+45.364	9.361	2.9	Madonnina e Cologno
+45.364	9.544	4.1	Dovera
+45.365	5.586	4.3	Voiron
+45.366	5.524	2.9	Réaumont
+45.366	9.339	3.0	Quartiere Sarmazzano
+45.368	7.768	3.7	Agliè
+45.368	8.17	4.4	Santhià
+45.368	8.924	3.6	Ozzero
+45.368	9.979	2.7	Farfengo
+45.369	8.073	3.8	Alice Castello
+45.37	7.661	3.9	Valperga
+45.37	9.137	2.8	Moirago
+45.371	5.993	3.4	Le Cheylas
+45.371	9.588	4.1	Vaiano Cremasco
+45.372	5.954	3.2	Saint-Vincent-de-Mercuze
+45.372	8.657	3.4	Nibbiola
+45.372	9.191	3.5	Fizzonasco
+45.372	9.398	4.0	Mulazzano
+45.372	9.573	3.9	Monte Cremasco
+45.373	9.358	4.0	Dresano
+45.374	9.0	3.7	Gudo Visconti
+45.374	9.211	4.6	Opera
+45.374	9.424	3.8	Cervignano d'Adda
+45.376	5.696	3.0	Saint-Joseph-de-Rivière
+45.378	5.518	3.0	Saint-Blaise-du-Buis
+45.378	9.676	2.8	Santo Stefano in Vairano
+45.378	9.788	4.0	Romanengo
+45.379	5.542	3.2	La Murette
+45.379	9.742	4.3	Offanengo
+45.38	5.644	3.4	Saint-Étienne-de-Crossey
+45.38	7.89	4.2	Strambino
+45.381	9.098	2.8	San Pietro
+45.382	6.505	3.5	Saint-Martin-de-Belleville
+45.382	9.029	2.9	Vigano
+45.382	9.156	5.1	Rozzano
+45.382	9.334	3.5	Colturano
+45.382	9.357	2.8	Balbiano
+45.383	6.719	2.9	Pralognan-la-Vanoise
+45.383	7.709	4.4	Castellamonte
+45.383	9.976	2.9	Coniolo
+45.386	7.755	3.3	Bairo
+45.386	8.433	3.7	Villata
+45.387	7.953	3.2	Vestignè
+45.388	8.985	3.7	Zelo Surrigone
+45.389	8.661	3.6	Garbagna Novarese
+45.39	9.57	3.6	Palazzo Pignano
+45.392	5.733	3.7	Saint-Laurent-du-Pont
+45.392	7.76	3.2	Torre Canavese
+45.392	9.391	3.0	Cassino d'Alberi
+45.393	7.65	4.4	Cuorgnè
+45.393	9.593	3.4	Scannabue-Cascine Capri
+45.394	6.075	3.6	Allevard
+45.394	9.291	5.0	San Giuliano Milanese
+45.394	9.431	2.7	Mignete
+45.395	9.332	3.3	Mediglia
+45.395	9.638	3.7	Cremosano
+45.396	8.979	4.1	Vermezzo
+45.396	9.267	3.7	Civesio
+45.397	8.537	3.0	Cameriano
+45.398	8.723	3.5	Sozzago
+45.398	8.917	5.0	Abbiategrasso
+45.398	9.669	3.2	Campagnola Cremasca
+45.399	7.869	3.9	Romano Canavese
+45.399	7.892	2.9	Cerone
+45.4	5.983	2.8	La Buissière
+45.4	6.267	3.0	Saint-Rémy-de-Maurienne
+45.4	7.96	3.5	Caravino
+45.4	8.465	3.4	Casalvolone
+45.4	9.343	2.8	Bustighera
+45.4	9.868	4.2	Soncino
+45.401	9.182	2.9	Ronchetto Delle Rane
+45.401	9.487	4.3	Spino d'Adda
+45.402	9.325	3.6	Triginto
+45.402	9.695	3.9	Pianengo
+45.402	9.923	4.5	Orzinuovi
+45.403	5.602	2.9	Saint-Nicolas-de-Macherin
+45.403	5.667	3.0	Saint-Aupre
+45.403	9.231	3.4	Poasco-Sorigherio
+45.403	9.53	3.0	Nosadello
+45.403	9.623	4.0	Trescore Cremasco
+45.405	9.035	4.3	Gaggiano
+45.406	8.092	3.9	Cavaglià
+45.406	9.552	4.4	Pandino
+45.406	9.724	3.5	Ricengo
+45.408	8.588	3.2	Lumellogno
+45.408	9.629	3.7	Casaletto Vaprio
+45.409	8.784	4.3	Cerano
+45.409	9.126	4.4	Assago
+45.41	5.556	3.3	Chirens
+45.41	8.2	3.2	Carisio
+45.41	9.268	5.0	San Donato Milanese
+45.412	9.432	4.3	Zelo Buon Persico
+45.413	9.377	4.0	Tribiano
+45.414	7.457	3.4	Locana
+45.414	7.545	3.4	Sparone
+45.415	6.565	3.4	Méribel
+45.415	6.636	3.2	Courchevel
+45.416	9.742	2.7	Bottaiano
+45.417	8.885	2.8	Cascinazza
+45.417	9.014	2.9	San Vito
+45.418	8.615	3.3	Torrion Quartara
+45.418	9.31	3.0	Robbiano
+45.418	9.4	4.5	Paullo
+45.42	8.937	4.1	Albairate
+45.42	9.619	3.5	Quintano
+45.421	6.033	2.8	Saint-Maximin
+45.421	7.6	4.0	Pont Canavese	Pont-Canavese
+45.421	8.07	3.2	Roppolo
+45.421	9.963	3.9	Orzivecchi
+45.422	8.906	3.8	Cassinetta di Lugagnano
+45.422	9.063	4.8	Trezzano sul Naviglio
+45.423	7.992	3.5	Azeglio
+45.423	9.107	4.9	Romano Banco
+45.424	9.365	3.5	Mombretto
+45.426	9.61	3.5	Pieranica
+45.427	8.049	3.5	Viverone
+45.428	9.701	4.0	Sergnano
+45.429	5.515	3.2	Charavines
+45.43	8.87	2.9	Casterno
+45.431	5.752	3.2	Entre-Deux-Guiers
+45.431	9.111	5.0	Corsico
+45.431	9.309	4.6	Bettola-Zeloforomagno
+45.431	9.989	4.0	Pompiano
+45.432	5.708	3.3	Miribel-les-Échelles
+45.432	5.98	3.2	Barraux
+45.432	9.714	3.6	Casale Cremasco
+45.433	5.883	2.7	Entremont-le-Vieux
+45.433	6.556	3.3	Les Allues
+45.433	7.799	3.2	Colleretto Giacosa
+45.433	9.344	3.5	Vigliano-Bettolino
+45.433	9.43	3.6	Merlino
+45.434	6.637	3.3	Saint-Bon-Tarentaise
+45.434	7.948	3.7	Albiano d'Ivrea
+45.434	8.736	4.8	Trecate
+45.434	9.383	3.5	Caleppio
+45.435	9.352	4.3	Pantigliate
+45.436	6.018	3.8	Pontcharra
+45.437	8.886	4.1	Robecco sul Naviglio
+45.438	8.425	3.3	San Nazzaro Sesia
+45.438	8.467	3.5	Casalbeltrame
+45.438	9.838	3.0	Gallignano
+45.439	5.774	2.9	Saint-Christophe-sur-Guiers
+45.44	5.598	2.9	Massieu
+45.441	5.749	3.1	Les Échelles
+45.442	7.853	4.0	Pavone Canavese
+45.442	9.094	4.9	Cesano Boscone
+45.442	9.463	3.6	Comazzo
+45.443	6.118	2.9	Arvillard
+45.443	6.649	3.3	Bozel
+45.443	7.813	3.4	Loranzè
+45.443	8.899	2.9	Castellazzo de' Barzi
+45.444	8.987	4.0	Cisliano
+45.444	9.295	3.5	Mezzate
+45.444	9.644	3.8	Capralba
+45.445	9.554	4.1	Agnadello
+45.445	9.745	3.6	Camisano
+45.446	8.007	3.5	Piverone
+45.446	9.877	3.5	Torre Pallavicina
+45.447	8.111	3.3	Salussola
+45.447	8.621	5.5	Novara
+45.447	8.931	3.1	Cerello-Battuello
+45.447	9.272	3.0	Linate
+45.448	5.543	3.0	Bilieu
+45.448	6.039	2.8	Laissaud
+45.448	9.933	3.1	Ludriano
+45.449	7.842	3.7	Samone
+45.45	9.037	3.9	Cusago
+45.451	6.975	3.2	Val-d'Isère
+45.453	6.295	2.8	Épierre
+45.453	6.568	2.8	Brides-les-Bains
+45.453	8.464	3.6	Biandrate
+45.454	7.856	4.0	Banchette
+45.454	9.387	3.9	Settala
+45.455	6.693	2.8	Champagny-en-Vanoise
+45.455	8.544	3.4	San Pietro Mosezzo
+45.456	5.505	3.1	Le Pin
+45.457	5.635	3.3	Saint-Geoire-en-Valdaine
+45.458	6.114	3.5	La Rochette
+45.459	9.043	2.9	Monzoro
+45.46	7.978	3.4	Palazzo Canavese
+45.46	8.435	3.4	Recetto
+45.46	8.678	3.5	Pernate
+45.461	8.115	2.7	Vigellio
+45.462	9.444	2.8	Lavagna
+45.462	9.603	4.1	Vailate
+45.463	6.058	2.8	Les Mollettes
+45.463	8.718	4.2	Romentino
+45.463	9.313	3.6	San Bovio-San Felice
+45.464	9.19	6.6	Milan	Milano
+45.464	9.913	4.0	Roccafranca
+45.465	5.992	3.4	Chapareillan
+45.465	8.885	4.9	Magenta
+45.467	7.876	4.9	Ivrea
+45.467	8.831	4.1	Boffalora sopra Ticino
+45.467	8.919	4.6	Corbetta
+45.468	7.755	3.2	Rueglio
+45.468	7.834	3.4	Fiorano Canavese
+45.468	9.385	3.2	Premenugo
+45.469	9.621	3.9	Misano di Gera d'Adda
+45.469	9.802	4.1	Fontanella
+45.469	9.958	4.0	Cizzago-Comezzano
+45.47	9.338	3.3	Millepini
+45.47	9.513	4.4	Rivolta d'Adda
+45.472	6.531	3.0	Salins-les-Thermes
+45.472	7.941	3.6	Bollengo
+45.474	8.944	2.9	Castellazzo
+45.475	8.461	3.4	Vicolungo
+45.475	9.777	3.3	Barbata
+45.476	5.556	3.0	Paladru
+45.476	9.353	3.8	Lucino-Rodano	Rodano
+45.477	5.687	2.8	Saint-Bueil
+45.477	9.688	4.2	Mozzanica
+45.478	7.816	3.7	Lessolo
+45.478	9.056	4.7	Settimo Milanese
+45.479	8.698	4.7	Galliate
+45.479	8.818	3.7	Bernate Ticino
+45.479	8.998	4.7	Bareggio
+45.479	9.445	2.9	Cavaione
+45.48	7.906	3.7	Cascinette d'Ivrea
+45.48	8.266	3.4	Buronzo
+45.48	9.868	3.6	Pumenengo
+45.481	7.934	3.4	Burolo
+45.481	9.564	3.9	Arzago d'Adda
+45.483	6.065	2.8	Sainte-Hélène-du-Lac
+45.483	8.872	4.2	Marcallo	Marcallo con Casone
+45.483	9.41	4.1	Liscate
+45.485	5.59	3.2	Montferrat
+45.485	6.531	3.7	Moûtiers
+45.485	9.47	3.8	Truccazzano
+45.486	8.916	4.2	Santo Stefano Ticino
+45.486	9.791	4.0	Antegnate
+45.488	8.086	3.2	Vergnasco
+45.488	8.493	3.5	Casaleggio Novara
+45.488	8.951	4.4	Vittuone
+45.49	7.863	4.0	Montalto Dora
+45.49	9.886	4.2	Rudiano
+45.491	8.972	4.5	Sedriano
+45.492	8.828	3.1	Casate
+45.492	9.298	5.0	Segrate
+45.494	6.313	2.9	Argentine
+45.495	9.043	3.6	Vighignolo
+45.495	9.569	4.0	Casirate d'Adda
+45.496	6.925	3.4	Tignes
+45.496	8.388	3.4	Arborio
+45.496	9.6	4.1	Calvenzano
+45.496	9.642	4.6	Caravaggio
+45.497	8.422	3.3	Landiona
+45.497	9.677	4.0	Fornovo San Giovanni
+45.498	8.876	3.1	Casone
+45.498	9.42	4.8	Melzo
+45.499	6.034	2.9	Francin
+45.499	7.903	3.6	Chiaverano
+45.499	9.377	4.4	Vignate
+45.499	9.771	4.1	Covo
+45.5	5.95	3.0	Apremont
+45.5	6.004	3.4	Les Marches
+45.5	8.211	3.2	Mottalciata
+45.501	5.845	2.9	Saint-Thibaud-de-Couz
+45.501	9.027	4.8	Cornaredo
+45.501	9.331	5.0	Pioltello
+45.501	9.493	3.4	Albignano
+45.502	8.662	4.5	Cameri
+45.502	8.855	4.1	Mesero
+45.502	9.946	4.3	Castelcovati
+45.503	5.728	3.1	Saint-Béron
+45.503	8.942	4.5	Arluno
+45.505	6.056	3.6	Montmélian
+45.505	6.502	3.5	Aigueblanche
+45.506	8.969	2.9	Rogorotto
+45.506	9.532	3.0	Cascine San Pietro
+45.507	8.816	4.4	Cuggiono
+45.507	8.893	4.1	Ossona
+45.508	5.777	2.7	Attignat-Oncin
+45.508	8.039	3.4	Borriana
+45.508	8.115	3.6	Verrone
+45.508	9.849	4.2	Calcio
+45.509	6.707	3.0	Belle-Plagne
+45.509	8.973	3.2	Mantegazza
+45.51	5.598	2.9	La Bâtie-Divisin
+45.51	9.087	4.5	Pero
+45.511	9.981	4.3	Castrezzato
+45.512	6.071	2.9	Arbin
+45.513	5.994	3.0	Myans
+45.513	9.704	4.1	Bariano
+45.514	8.85	4.4	Inveruno
+45.514	9.456	4.2	Pozzuolo Martesana
+45.514	9.676	3.0	Masano
+45.515	8.124	3.6	Benna
+45.515	8.881	3.1	Furato
+45.515	9.288	4.7	Vimodrone
+45.515	9.479	3.4	Trecella
+45.516	7.859	4.0	Borgofranco d'Ivrea
+45.516	9.007	4.3	Pregnana Milanese
+45.516	9.36	4.5	Cassina de' Pecchi
+45.516	9.87	4.0	Urago d'Oglio
+45.518	5.548	2.7	Saint-Ondras
+45.521	8.586	3.7	Caltignaga
+45.521	9.591	4.9	Treviglio
+45.521	9.754	4.7	Romano di Lombardia
+45.522	8.077	3.7	Sandigliano
+45.522	9.384	3.3	Sant'Agata Martesana
+45.522	9.641	3.0	Vidalengo
+45.523	8.902	4.2	Casorezzo
+45.524	5.628	3.0	Pressins
+45.524	6.012	2.9	Chignin
+45.524	8.007	4.0	Ceresane-Curanuova
+45.525	5.741	3.1	La Bridoire
+45.525	9.333	5.0	Cernusco sul Naviglio
+45.526	8.991	4.4	Vanzago
+45.526	9.515	4.7	Cassano d'Adda
+45.527	9.117	4.5	Baranzate
+45.527	9.359	3.0	Ronco
+45.528	6.144	3.0	Coise
+45.528	8.007	4.1	Mongrando
+45.528	8.771	4.2	Robecchetto con Induno
+45.528	9.467	3.1	Villaggio Residenziale
+45.529	6.092	3.0	Cruet
+45.529	8.385	3.4	Ghislarengo
+45.53	5.586	2.8	Charancieu
+45.53	5.99	3.0	Saint-Jeoire-Prieuré
+45.53	9.278	5.2	Cologno Monzese
+45.531	5.952	3.5	Saint-Baldoph
+45.531	8.737	4.4	Turbigo
+45.531	9.14	4.8	Novate Milanese
+45.531	9.405	4.8	Gorgonzola
+45.531	9.706	3.9	Morengo
+45.532	9.04	5.2	Rho
+45.533	8.417	3.9	Carpignano Sesia
+45.533	9.226	5.4	Sesto San Giovanni
+45.534	5.512	2.8	Le Passage
+45.534	6.214	2.9	Chamoux-sur-Gelon
+45.534	9.372	4.4	Bussero
+45.534	9.671	3.8	Pagazzano
+45.535	5.895	2.9	Saint-Cassin
+45.536	9.575	3.3	Geromina
+45.537	5.673	3.5	Le Pont-de-Beauvoisin
+45.537	8.078	4.1	Gaglianico
+45.537	8.573	2.8	Sologno
+45.538	8.056	4.1	Ponderano
+45.538	8.994	4.4	Pogliano Milanese
+45.538	9.189	4.9	Bresso
+45.538	9.927	4.7	Chiari
+45.539	8.316	3.4	Rovasenda
+45.539	9.788	3.6	Cortenuova
+45.54	7.947	3.2	Netro
+45.54	9.483	4.4	Inzago
+45.541	5.913	2.9	Montagnole
+45.541	8.107	4.4	Candelo
+45.541	8.849	4.3	Arconate
+45.542	8.48	3.5	Briona
+45.542	9.446	4.1	Bellinzago Lombardo
+45.542	9.555	3.0	Badalasco
+45.543	9.644	4.3	Brignano Gera d'Adda
+45.543	9.994	3.0	Sant'Andrea
+45.544	6.304	3.0	Aiguebelle
+45.544	7.823	3.4	Tavagnasco
+45.544	8.813	4.2	Buscate
+45.544	9.781	2.7	Cortenuova di Sopra
+45.545	5.529	3.4	Saint-André-le-Gaz
+45.545	5.58	3.5	Les Abrets
+45.546	5.865	3.2	Vimines
+45.546	6.31	2.9	Randens
+45.546	6.756	2.8	Peisey-Nancroix
+45.546	9.121	5.0	Bollate
+45.547	5.562	3.1	Fitilieu
+45.547	5.705	3.2	Domessin
+45.547	5.981	3.6	Challes-les-Eaux
+45.548	8.883	4.6	Busto Garolfo
+45.548	9.044	3.4	Passirana
+45.548	9.438	4.4	Gessate
+45.549	6.172	2.8	Châteauneuf
+45.549	7.833	3.4	Settimo Vittone
+45.549	9.16	4.8	Cormano
+45.549	9.381	4.4	Pessano Con Bornago
+45.55	6.667	3.2	Mâcot-la-Plagne
+45.55	8.021	4.1	Occhieppo Inferiore
+45.55	9.077	4.8	Arese
+45.55	9.34	4.7	Carugate
+45.551	8.725	3.3	Nosate
+45.552	8.776	4.5	Castano Primo
+45.552	9.184	4.8	Cusano	Cusano Milanino
+45.552	9.62	4.0	Castel Rozzone
+45.553	8.979	4.7	Nerviano
+45.553	9.299	5.0	Brugherio
+45.554	8.457	3.8	Fara Novarese
+45.555	9.83	4.2	Cividate al Piano
+45.556	6.129	3.0	Saint-Jean-de-la-Porte
+45.556	6.65	3.5	Aime
+45.557	8.384	3.4	Lenta
+45.557	9.537	4.3	Fara Gera d'Adda
+45.558	5.915	3.6	Jacob-Bellecombette
+45.558	7.979	3.4	Graglia
+45.558	9.215	5.4	Cinisello Balsamo
+45.56	5.891	3.8	Cognin
+45.56	6.471	2.7	Feissons-sur-Isère
+45.56	8.945	4.9	Parabiago
+45.561	6.26	3.1	Aiton
+45.562	5.943	3.7	Barberaz
+45.562	7.808	3.5	Quincinetto
+45.563	5.958	3.8	La Ravoire
+45.563	8.058	5.1	Biella
+45.563	8.105	4.4	Vigliano Biellese
+45.564	8.006	3.9	Occhieppo Superiore
+45.564	8.161	3.3	Cerreto Castello
+45.564	9.972	4.4	Coccaglio
+45.566	5.921	5.3	Chambéry
+45.566	8.863	4.2	Dairago
+45.566	9.376	4.2	Caponago
+45.566	9.399	3.0	Torrazza dei Mandelli
+45.566	9.64	3.9	Lurano
+45.567	5.845	2.9	Saint-Sulpice
+45.567	6.008	2.8	Curienne
+45.567	8.138	3.8	Valdengo
+45.567	8.887	4.3	Villa Cortese
+45.567	9.464	4.0	Masate
+45.568	5.98	3.5	Barby
+45.568	8.927	4.6	Canegrate
+45.569	8.643	4.5	Bellinzago Novarese
+45.569	9.165	5.2	Paderno Dugnano
+45.569	9.569	4.1	Pontirolo Nuovo
+45.569	9.853	4.3	Pontoglio
+45.57	6.714	2.9	Bellentre
+45.57	8.185	4.6	Cossato
+45.571	5.641	3.1	Romagnieu
+45.572	6.739	2.8	Landry
+45.572	9.027	4.9	Lainate
+45.572	9.768	4.5	Martinengo
+45.573	7.973	3.6	Sordevolo
+45.573	9.503	3.9	Pozzo d'Adda
+45.574	8.554	3.8	Momo
+45.574	8.914	4.3	San Giorgio Su Legnano
+45.574	9.075	4.9	Garbagnate Milanese
+45.574	9.348	4.7	Agrate Brianza
+45.575	5.596	3.1	Chimilin
+45.576	5.939	3.6	Bassens
+45.576	8.514	3.4	Barengo
+45.576	9.126	4.8	Senago
+45.576	9.524	4.4	Vaprio d'Adda
+45.576	9.542	4.1	Canonica d'Adda
+45.576	9.709	4.5	Cologno al Serio
+45.577	5.529	3.2	La Bâtie-Montgascon
+45.577	8.436	3.6	Sizzano
+45.577	9.615	4.2	Arcene
+45.578	8.091	3.6	Ronco Biellese
+45.578	8.983	3.4	Cantalupo
+45.579	8.802	4.4	Magnago
+45.579	9.942	4.3	Cologne
+45.58	8.006	3.7	Pollone
+45.58	8.782	4.2	Vanzaghello
+45.58	9.272	5.6	Monza
+45.58	9.435	4.2	Cambiago
+45.581	8.164	3.6	Quaregna
+45.581	9.669	4.2	Spirano
+45.582	9.463	4.1	Basiano
+45.582	9.486	4.2	Trezzano Rosa
+45.583	5.95	3.7	Saint-Alban-Leysse
+45.583	8.715	2.8	Tornavento
+45.583	9.413	4.3	Cavenago di Brianza
+45.584	7.809	3.3	Carema
+45.585	9.994	3.4	Villa Pedergnano
+45.586	8.941	4.4	San Vittore Olona
+45.586	9.64	3.7	Pognano
+45.587	8.194	3.6	Lessona
+45.588	9.601	4.3	Ciserano
+45.589	6.885	2.9	Sainte-Foy-Tarentaise
+45.589	9.198	4.8	Nova Milanese
+45.589	9.228	4.9	Muggiò
+45.589	9.334	4.7	Concorezzo
+45.589	9.836	4.2	Palosco
+45.59	8.04	3.8	Pralungo
+45.59	8.252	3.8	Brusnengo
+45.591	5.521	3.1	Faverges-de-la-Tour
+45.591	6.454	2.9	Cevins
+45.591	8.051	3.9	Tollegno
+45.591	9.497	3.9	Grezzago
+45.591	9.809	3.9	Mornico al Serio
+45.592	8.752	4.5	Lonate Pozzolo
+45.593	8.274	2.7	Sant'Eusebio
+45.594	5.607	3.3	Aoste
+45.594	8.089	3.3	Zumaglia
+45.594	8.954	4.6	Cerro Maggiore
+45.594	9.758	4.3	Ghisalba
+45.595	5.778	3.2	Novalaise
+45.595	7.795	4.1	Pont-Saint-Martin
+45.595	8.197	2.9	Capovilla-Castello
+45.595	8.222	3.7	Masserano
+45.595	8.609	2.7	Fornaci
+45.596	9.076	4.6	Cesate
+45.596	9.382	4.1	Burago di Molgora
+45.597	5.867	4.1	La Motte-Servolex
+45.597	8.642	4.6	Oleggio
+45.597	9.016	4.4	Origgio
+45.597	9.887	4.8	Palazzolo sull'Oglio
+45.598	6.439	2.8	Saint-Paul-sur-Isère
+45.598	8.915	5.3	Legnano
+45.598	9.046	4.7	Caronno Pertusella
+45.598	9.163	4.6	Varedo
+45.599	5.636	3.3	Saint-Genix-sur-Guiers
+45.599	6.254	3.1	Grésy-sur-Isère
+45.599	8.42	4.0	Ghemme
+45.599	9.695	4.4	Urgnano
+45.599	9.972	4.0	Erbusco
+45.6	9.125	5.0	Limbiate
+45.6	9.421	4.1	Ornago
+45.601	9.578	4.2	Boltiere
+45.601	9.608	4.4	Verdellino
+45.602	9.455	4.1	Roncello
+45.603	7.775	3.8	Donnas
+45.603	8.287	3.5	San Maurizio
+45.603	8.554	3.5	Vaprio d'Agogna
+45.604	8.8	3.0	Cascina Elisa
+45.604	9.629	4.4	Verdello
+45.605	8.285	3.9	Roasio
+45.605	9.514	4.6	Trezzo sull'Adda
+45.605	9.555	4.3	Brembate
+45.606	9.308	4.6	Villasanta
+45.607	5.543	3.3	Corbelin
+45.607	7.358	3.4	Cogne
+45.609	8.774	2.9	San Macario
+45.609	9.268	4.4	Vedano al Lambro
+45.61	9.153	4.7	Bovisio-Masciago
+45.611	8.056	4.0	Andorno Cacciorna	Andorno Micca
+45.611	8.849	5.4	Busto Arsizio
+45.611	8.896	4.7	Castellanza
+45.612	6.846	2.8	Montvalezan
+45.612	8.106	3.5	Livera
+45.612	9.24	5.1	Lissone
+45.612	9.984	2.8	Torbiato
+45.613	5.151	4.3	Villefontaine
+45.613	8.045	3.3	Miagliano
+45.613	8.104	3.7	Pettinengo
+45.613	8.365	4.4	Gattinara
+45.613	8.486	3.6	Cavaglio D'Agogna
+45.613	9.53	4.4	Capriate San Gervasio
+45.613	9.885	4.5	Castelli Calepio
+45.614	6.321	3.0	Sainte-Hélène-sur-Isère
+45.614	6.436	2.9	Esserts-Blay
+45.614	7.739	3.5	Hone
+45.614	9.083	4.6	Solaro
+45.614	9.107	3.2	Villaggio del Sole
+45.614	9.729	3.0	Basella
+45.615	6.768	3.9	Bourg-Saint-Maurice
+45.615	8.136	3.2	Bioglio-Portula-Andrè	Bioglio
+45.615	8.757	4.3	Ferno
+45.615	9.004	4.5	Uboldo
+45.615	9.368	4.9	Vimercate
+45.616	9.464	4.3	Busnago
+45.616	9.589	4.5	Osio Sotto
+45.617	6.278	2.8	Montailleur
+45.618	5.915	3.1	Sonnaz
+45.618	9.202	5.1	Desio
+45.618	9.542	3.2	Grignano
+45.619	5.888	3.2	Voglans
+45.619	8.323	3.4	Lozzolo
+45.619	8.519	2.8	Baraggia
+45.62	5.225	4.1	L'Isle-d'Abeau
+45.62	8.606	3.6	Mezzomerico
+45.62	8.949	4.7	Rescaldina
+45.62	9.419	4.3	Bellusco
+45.62	9.798	4.2	Calcinate
+45.621	9.962	4.2	Adro
+45.622	6.337	2.9	Notre-Dame-des-Millières
+45.622	8.052	3.4	Tavigliano
+45.623	9.662	4.1	Comun Nuovo
+45.624	6.801	3.3	Séez
+45.624	8.785	4.7	Samarate
+45.624	9.558	2.8	Marne
+45.625	9.035	5.1	Saronno
+45.625	9.624	4.0	Levate
+45.625	9.766	3.9	Cavernago
+45.626	8.043	3.7	Sagliano Micca
+45.627	8.19	3.3	Mezzana Mortigliengo
+45.627	9.325	4.7	Arcore
+45.628	6.299	2.8	Saint-Vital
+45.628	6.449	3.3	La Bâthie
+45.628	8.632	3.7	Marano Ticino
+45.628	9.474	4.4	Cornate d'Adda
+45.628	9.849	4.2	Telgate
+45.629	8.909	4.4	Marnate
+45.629	9.08	4.2	Ceriano Laghetto
+45.629	9.152	5.1	Cesano Maderno
+45.629	9.271	4.5	Biassono
+45.629	9.445	4.1	Mezzago
+45.629	9.585	4.2	Osio Sopra
+45.629	9.987	3.6	Nigoline-Bonomelli
+45.63	9.988	4.3	Corte Franca
+45.631	8.148	3.8	Valle Mosso
+45.631	8.544	3.7	Suno
+45.631	9.055	2.9	Dal Pozzo
+45.632	9.355	3.2	Velasca
+45.632	9.814	4.2	Bolgare
+45.633	6.312	3.2	Frontenex
+45.633	8.387	4.1	Romagnano Sesia
+45.633	9.932	4.4	Capriolo
+45.634	9.23	3.7	Santa Margherita
+45.635	9.875	4.3	Grumello del Monte
+45.636	5.561	3.7	Les Avenières
+45.637	8.881	4.6	Olgiate Olona
+45.638	9.556	3.9	Filago
+45.639	8.199	3.4	Soprana
+45.639	9.509	4.2	Bottanuco
+45.64	5.508	3.2	Thuellin
+45.64	9.001	4.5	Gerenzano
+45.64	9.274	4.3	Macherio
+45.64	9.392	3.2	Villanova
+45.64	9.415	3.8	Aicurzio
+45.64	9.428	4.1	Sulbiate
+45.641	5.936	3.1	Méry
+45.641	8.114	3.3	Veglio
+45.641	8.903	4.4	Gorla Minore
+45.641	9.686	4.4	Zanica
+45.642	5.624	2.8	Brégnier-Cordon
+45.643	8.479	3.6	Fontaneto d'Agogna
+45.644	8.154	3.0	Crocemosso
+45.644	9.994	3.6	Colombaro-Timoline
+45.645	8.974	2.9	Massina
+45.646	9.079	4.4	Cogliate
+45.646	9.263	4.4	Sovico
+45.647	7.717	3.5	Arnad
+45.647	9.143	4.9	Seveso
+45.648	8.499	2.9	Baraggione
+45.648	8.509	3.3	Cressa
+45.648	9.362	4.5	Usmate-Velate	Usmate Velate
+45.648	9.378	4.4	Carnate
+45.648	9.405	4.5	Bernareggio
+45.649	8.769	4.6	Cardano al Campo
+45.649	9.307	4.4	Lesmo
+45.649	9.606	4.9	Dalmine
+45.65	5.9	3.2	Viviers-du-Lac
+45.65	8.137	3.5	Mosso Santa Maria
+45.65	8.138	3.8	Mosso
+45.65	8.882	4.2	Solbiate Olona
+45.65	9.205	5.1	Seregno
+45.65	9.55	4.1	Madone
+45.65	9.652	4.6	Stezzano
+45.651	6.378	3.3	Grignon
+45.651	8.373	3.7	Prato Sesia
+45.651	9.849	4.2	Chiuduno
+45.652	9.039	4.3	Rovello Porro
+45.653	8.27	3.3	Sostegno
+45.653	9.064	3.0	Cascina Nuova
+45.654	5.855	3.6	Le Bourget-du-Lac
+45.654	6.441	2.9	Tours-en-Savoie
+45.654	7.684	3.5	La Place
+45.654	8.161	2.8	Giardino-Botto
+45.655	6.318	2.8	Verrens
+45.655	7.686	3.6	Issogne
+45.655	9.25	4.3	Albiate
+45.655	9.323	3.8	Camparada
+45.656	8.628	3.8	Pombia
+45.656	9.129	4.3	Barlassina
+45.656	9.287	3.3	Canonica
+45.657	9.004	4.4	Turate
+45.657	9.502	4.1	Suisio
+45.657	9.726	4.3	Grassobbio
+45.658	9.673	4.4	Azzano San Paolo
+45.659	6.351	3.4	Gilly-sur-Isère
+45.659	8.973	4.5	Cislago
+45.659	9.958	4.1	Paratico
+45.66	8.174	4.1	Trivero-Prativero-Ponzone	Trivero
+45.66	8.792	5.2	Gallarate
+45.661	5.922	3.3	Drumettaz
+45.661	9.081	4.1	Misinto
+45.661	9.153	4.9	Meda
+45.661	9.267	4.1	Triuggio
+45.661	9.781	4.1	Bagnatica
+45.661	9.931	3.9	Credaro
+45.662	8.397	3.5	Cavallirio
+45.662	8.6	3.6	Divignano
+45.662	8.684	2.9	Maddalena
+45.662	9.476	3.0	Porto d'Adda
+45.663	8.535	3.5	Bogogno
+45.663	9.629	4.1	Lallio
+45.663	9.796	4.0	Costa di Mezzate
+45.664	8.895	4.2	Gorla Maggiore
+45.664	9.83	4.1	Carobbio
+45.665	9.829	4.0	Carobbio degli Angeli
+45.665	9.902	2.9	Celatica-Tolari
+45.666	9.377	4.2	Lomagna
+45.666	9.405	4.0	Ronco Briantino
+45.666	9.433	3.9	Verderio Inferiore
+45.667	7.689	3.9	Verres	Verrès
+45.667	9.049	4.4	Rovellasca
+45.667	9.308	3.9	Correzzana
+45.668	8.629	4.2	Varallo Pombia
+45.668	9.317	3.1	Campofiorenzo-California
+45.668	9.44	3.9	Verderio Superiore
+45.668	9.528	4.0	Chignolo d'Isola
+45.668	9.559	4.3	Bonate Sotto
+45.669	9.931	4.4	Villongo
+45.67	8.86	4.6	Fagnano Olona-Bergoro	Fagnano Olona
+45.671	8.745	4.3	Casorate Sempione
+45.671	9.498	3.9	Medolago
+45.671	9.76	4.2	Brusaporto
+45.671	9.962	4.3	Sarnico
+45.672	5.521	2.7	Le Bouchage
+45.672	8.827	4.8	Cassano Magnago
+45.672	9.084	4.4	Lazzate
+45.672	9.806	4.0	Montello
+45.673	9.041	3.1	Manera
+45.673	9.593	3.0	Roncola
+45.674	9.174	4.4	Cabiate
+45.674	9.612	4.5	Treviolo
+45.674	9.823	4.2	Gorlago
+45.675	6.337	3.4	Mercury
+45.675	6.391	4.8	Albertville
+45.675	8.172	3.3	Portula
+45.675	8.21	3.6	Pray
+45.675	8.46	3.7	Cureggio
+45.675	8.56	3.6	Agrate Conturbia
+45.675	8.561	3.5	Agrate
+45.675	8.956	4.4	Mozzate
+45.675	9.392	4.2	Osnago
+45.675	9.691	3.7	Orio al Serio
+45.676	5.899	3.5	Tresserve
+45.676	9.118	4.5	Lentate sul Seveso
+45.676	9.237	4.7	Carate Brianza
+45.677	9.333	3.6	Rogoredo-Valaperta-Rimoldo
+45.678	9.288	3.3	Tregasio
+45.679	8.409	3.4	Boca
+45.679	9.263	3.1	Calò
+45.679	9.445	4.1	Paderno d'Adda
+45.679	9.491	3.8	Solza
+45.68	8.344	4.1	Grignasco
+45.681	8.645	2.8	Coarezza
+45.681	8.989	2.9	Cascina Restelli
+45.682	8.708	4.7	Somma Lombardo
+45.682	9.56	4.3	Bonate Sopra
+45.682	9.581	3.2	Ghiaie
+45.684	6.389	2.8	Pallud
+45.685	8.244	3.7	Crevacuore
+45.685	8.309	4.2	Serravalle Sesia
+45.685	8.938	4.0	Carbonate
+45.685	9.238	2.9	Agliate
+45.685	9.247	3.1	Costa Lambro
+45.685	9.531	4.4	Terno d'Isola
+45.685	9.725	4.9	Seriate
+45.685	9.961	3.4	Viadanica
+45.686	6.137	2.8	Le Châtelard
+45.686	6.41	2.8	Venthon
+45.686	8.183	3.7	Coggiola
+45.686	8.845	3.6	Bolladello-Peveranza
+45.686	9.858	3.8	Zandobbio
+45.688	8.735	4.2	Arsago Seprio
+45.688	8.868	4.0	Cairate
+45.688	9.356	3.2	Maresso
+45.688	9.437	4.3	Robbiate
+45.688	9.471	4.4	Calusco d'Adda
+45.688	9.767	4.4	Albano Sant'Alessandro
+45.688	9.802	4.2	San Paolo d'Argon
+45.689	8.422	3.7	Maggiora
+45.689	8.529	3.5	Veruno
+45.689	8.604	4.1	Borgo Ticino
+45.689	8.98	3.9	Limido Comasco
+45.689	9.128	2.8	Cimnago
+45.689	9.225	4.5	Verano Brianza
+45.689	9.421	4.6	Merate
+45.689	9.609	4.4	Curno
+45.69	7.705	3.3	Challand-Saint-Victor
+45.69	8.93	4.1	Locate Varesino
+45.69	9.913	4.0	Chiesa
+45.691	9.399	4.1	Cernusco Lombardone
+45.691	9.92	4.0	Foresto Sparso
+45.692	5.909	4.4	Aix-les-Bains
+45.692	8.803	4.3	Cavaria con Premezzo
+45.692	9.262	3.3	Villa Raverio
+45.692	9.57	4.2	Presezzo
+45.693	7.182	3.2	Introd
+45.693	8.553	2.8	Revislate
+45.694	5.531	2.7	Brangues
+45.694	9.842	4.4	Trescore Balneario
+45.695	5.589	2.8	Saint-Benoît
+45.695	9.111	2.8	Cascina Valle-Stazione di Carimate
+45.695	9.313	4.3	Casatenovo
+45.696	9.377	3.3	Quattro Strade
+45.696	9.537	2.8	Valtrighe
+45.696	9.667	5.6	Bergamo
+45.696	9.735	4.3	Pedrengo
+45.697	5.83	2.8	Saint-Jean-de-Chevelu
+45.697	9.034	4.4	Lomazzo
+45.697	9.182	4.9	Mariano Comense
+45.697	9.254	3.3	Zoccorino-Vergo
+45.697	9.763	3.8	Torre de' Roveri
+45.698	8.661	3.9	Golasecca
+45.698	9.059	4.2	Bregnano
+45.698	9.121	4.0	Novedrate
+45.699	5.948	2.9	Pugny-Chatenod
+45.699	8.462	4.8	Borgomanero
+45.699	8.767	4.2	Besnate
+45.699	9.609	4.4	Mozzo
+45.699	9.826	3.9	Cenate di Sotto
+45.7	5.5	3.0	Saint-Victor-de-Morestel
+45.7	9.013	3.8	Cirimido
+45.7	9.209	4.9	Giussano
+45.701	7.247	3.8	Aymavilles
+45.701	9.714	4.3	Gorle
+45.702	7.163	3.4	Arvier
+45.702	9.0	4.0	Fenegrò
+45.702	9.084	4.5	Cermenate
+45.702	9.295	4.4	Besana in Brianza
+45.702	9.486	4.2	Carvico
+45.702	9.949	3.7	Adrara San Martino
+45.703	9.358	2.7	Lomaniga
+45.704	5.758	3.4	Yenne
+45.704	8.817	4.1	Oggiona con Santo Stefano
+45.705	8.796	4.2	Jerago Con Orago
+45.705	8.983	3.9	Lurago Marinone
+45.705	9.503	4.0	Piazza Caduti
+45.706	5.955	2.8	Trévignin
+45.706	9.444	3.8	Imbersago
+45.706	9.503	4.0	Sotto il Monte Giovanni XXIII
+45.706	9.591	4.6	Ponte San Pietro
+45.707	7.676	3.3	Berriat
+45.707	8.52	4.0	Gattico
+45.707	9.108	3.8	Carimate
+45.707	9.335	4.3	Missaglia
+45.708	7.674	3.7	Montjovet
+45.708	8.908	4.7	Tradate
+45.708	9.197	4.2	Carugo
+45.708	9.873	3.7	Entratico
+45.709	8.879	4.1	Lonate Ceppino
+45.709	9.316	4.1	Monticello Brianza
+45.709	9.514	2.7	Pratolongo
+45.71	8.846	3.0	Rovate
+45.71	9.131	4.2	Figino Serenza
+45.71	9.241	4.0	Briosco
+45.71	9.758	3.2	Negrone
+45.711	9.058	3.0	Puginate
+45.711	9.735	4.3	Scanzorosciate
+45.711	9.825	3.8	Casco
+45.712	7.227	4.0	Saint-Pierre
+45.712	9.315	4.0	Monticello
+45.713	6.105	2.8	Lescheraines
+45.713	9.554	4.2	Mapello
+45.713	9.822	3.8	Cenate Sopra
+45.714	6.951	3.4	La Thuile
+45.714	8.862	3.6	Castelseprio
+45.714	9.462	4.2	Villa d'Adda
+45.715	7.273	3.3	Jovencan
+45.715	7.735	3.3	Challand-Saint-Anselme
+45.715	8.564	3.4	Comignago
+45.715	8.822	3.1	Monte
+45.715	9.881	3.4	Luzzana
+45.716	8.985	4.0	Veniano
+45.716	9.298	2.9	Cortenuova
+45.716	9.959	3.4	Adrara San Rocco
+45.717	9.099	2.9	Cantù Asnago
+45.717	9.579	4.4	Brembate di Sopra
+45.717	9.708	4.4	Torre Boldone
+45.717	9.775	3.2	Gavarno-Tribulina
+45.718	7.255	3.8	Saint Maurice
+45.718	9.433	2.8	Cassina Fra Martino
+45.719	5.713	2.9	Virignin
+45.719	6.459	2.9	Queige
+45.719	6.573	3.3	Beaufort
+45.719	9.208	4.2	Arosio
+45.719	9.609	4.0	Scano al Brembo
+45.719	9.903	3.6	Berzo San Fermo
+45.72	7.324	3.4	Charvensod
+45.72	8.275	4.5	Borgosesia
+45.72	8.634	4.5	Castelletto sopra Ticino
+45.72	8.814	4.0	Solbiate Arno
+45.72	9.55	3.8	Ambivere
+45.721	7.293	4.0	Gressan
+45.721	9.118	3.2	Montesolaro
+45.721	9.4	4.2	Canova-San Zeno
+45.721	9.891	3.5	Borgo di Terzo
+45.722	8.695	4.3	Vergiate
+45.722	8.834	4.2	Carnago
+45.723	5.925	3.5	Grésy-sur-Aix
+45.723	9.255	3.4	Capriano
+45.723	9.713	4.3	Ranica
+45.723	9.735	4.3	Villa di Serio
+45.724	5.889	3.3	Brison-Saint-Innocent
+45.724	9.055	3.0	Bulgorello
+45.724	9.28	4.1	Renate
+45.724	9.413	4.0	Calco
+45.724	9.442	3.2	Arlate
+45.725	5.983	2.9	Montcel
+45.725	9.073	4.1	Vertemate con Minoprio
+45.725	9.325	3.8	Viganò
+45.725	9.763	3.1	Gavarno Rinnovata
+45.726	6.3	2.7	Seythenex
+45.726	6.54	2.8	Villard-sur-Doron
+45.726	8.634	4.4	Sesto Calende
+45.726	9.241	2.8	Fornaci
+45.726	9.896	3.5	Vigano San Martino
+45.727	6.403	3.1	Marthod
+45.727	7.319	2.8	Pont Suaz-Ampaillant
+45.727	7.334	3.0	Plan Felinaz-Felinaz
+45.727	8.327	3.6	Valduggia
+45.727	8.803	4.2	Albizzate
+45.727	9.038	4.3	Cadorago-Caslino al Piano
+45.727	9.909	3.3	Grone
+45.728	7.276	3.4	Montan-Angelin-Arensod
+45.728	7.351	3.6	Pollein
+45.728	9.02	4.2	Guanzate
+45.729	8.425	3.8	Gargallo
+45.729	8.456	4.0	Briga Novarese
+45.729	9.541	3.2	Gromlongo
+45.73	5.691	2.9	Brens
+45.73	8.745	3.3	Crugnola
+45.73	9.403	4.3	Olgiate Molgora
+45.731	5.002	4.1	Genas
+45.731	5.764	2.7	Nattages
+45.731	7.448	3.5	Saint Marcel
+45.731	9.511	3.9	Pontida
+45.731	9.606	4.1	Paladina
+45.731	9.637	4.4	Sorisole
+45.732	7.414	2.8	Neyran-Etabloz
+45.732	9.652	4.3	Ponteranica
+45.733	9.314	4.2	Barzanò
+45.733	9.568	3.7	Barzana
+45.734	6.003	2.7	Saint-Offenge-dessous
+45.734	9.27	4.1	Veduggio Con Colzano
+45.735	7.495	3.7	Fénis
+45.735	8.981	4.3	Appiano Gentile
+45.736	8.567	3.9	Dormelletto
+45.736	8.72	3.0	Cimbro
+45.736	8.832	4.2	Caronno Varesino
+45.736	8.895	4.3	Venegono Inferiore
+45.736	9.394	2.9	Monticello-Mondonico
+45.737	8.784	4.3	Sumirago
+45.737	9.331	3.8	Sirtori
+45.737	9.371	3.8	Rovagnate
+45.737	9.442	4.2	Brivio
+45.737	9.726	4.6	Alzano Lombardo
+45.738	7.317	5.0	Aosta
+45.738	9.218	4.4	Inverigo
+45.738	9.293	4.1	Cassago Brianza
+45.738	9.363	3.6	Perego
+45.739	7.588	3.4	Pontey
+45.739	7.589	3.3	Lassolaz
+45.739	8.599	3.0	Lisanza
+45.739	9.093	4.0	Cucciago
+45.739	9.301	3.7	Cremella
+45.739	9.581	4.1	Almenno San Bartolomeo
+45.739	9.616	4.3	Almè
+45.74	7.467	3.8	Nus
+45.74	8.41	3.3	Soriso
+45.741	7.415	4.0	Quart
+45.741	7.416	3.3	Villefranche
+45.741	9.131	5.1	Cantù
+45.742	8.86	3.7	Gornate Olona
+45.742	9.471	4.2	Cisano Bergamasco
+45.743	5.539	2.9	Lhuis
+45.743	8.437	4.2	Gozzano
+45.743	9.05	4.4	Fino Mornasco
+45.743	9.187	3.7	Brenna
+45.744	9.076	3.0	Andrate-Molinetto
+45.744	9.374	3.8	Santa Maria Hoè
+45.744	9.761	4.5	Nembro
+45.745	7.073	3.4	La Salle
+45.745	8.75	3.7	Mornago
+45.745	9.256	2.7	Gaggio
+45.746	8.688	3.1	Corgeno
+45.746	9.269	3.1	Nibionno
+45.746	9.782	4.2	Pradalunga
+45.747	8.773	2.9	Montonate
+45.747	9.006	4.1	Bulgarograsso
+45.748	7.39	3.3	Villair-Amerique
+45.748	8.515	3.8	Paruzzaro
+45.748	8.67	3.8	Mercallo
+45.748	8.814	4.1	Castronno
+45.748	9.617	4.3	Villa d'Almè
+45.748	9.842	3.2	Abbazia
+45.749	6.581	2.9	Hauteluce
+45.749	7.411	2.7	Chantignan
+45.749	8.527	3.8	Oleggio Castello
+45.749	9.492	3.9	Caprino	Caprino Bergamasco
+45.749	9.906	4.1	Casazza
+45.75	7.617	4.1	Chatillon	Châtillon
+45.75	8.728	3.0	Villadosia
+45.75	9.597	4.3	Almenno San Salvatore
+45.751	6.292	3.8	Faverges
+45.751	7.354	4.0	Chef-Lieu
+45.751	7.648	4.1	Saint-Vincent
+45.751	9.196	2.9	Fabbrica Durini
+45.751	9.218	4.2	Lurago d'Erba
+45.751	9.285	4.0	Bulciago
+45.752	8.897	4.3	Venegono Superiore
+45.752	9.025	3.9	Cassina Rizzardi
+45.753	8.873	4.4	Castiglione Olona
+45.753	9.534	3.8	Palazzago
+45.754	7.306	2.7	Arpuilles
+45.754	7.347	4.0	Saint-Christophe
+45.754	8.861	2.8	Gornate Superiore
+45.754	9.428	3.9	Airuno
+45.755	5.766	2.7	Massignieu-de-Rives
+45.755	9.095	3.0	Navedano
+45.755	9.314	3.8	Barzago
+45.756	6.415	3.9	Ugine
+45.756	7.327	2.8	Porossan
+45.756	8.977	3.8	Oltrona di San Mamette
+45.756	9.073	4.2	Casnate Con Bernate
+45.756	9.267	3.7	Tabiago-Cibrone
+45.756	9.346	3.7	Cologna-Caraverio
+45.757	5.989	2.7	Saint-Ours
+45.757	7.041	3.7	Morgex
+45.757	8.487	4.0	Invorio
+45.757	9.485	2.8	Sant'Antonio
+45.758	5.929	3.3	La Biolle
+45.758	8.386	3.7	Pogno
+45.759	5.688	4.5	Belley
+45.759	8.557	4.6	Arona
+45.759	8.812	2.9	Cascine Maggio
+45.759	9.24	3.9	Lambrugo
+45.759	9.345	3.8	Castello di Brianza
+45.76	8.267	4.1	Quarona
+45.76	8.77	3.3	Crosio della Valle
+45.761	9.826	3.2	Vall'Alta
+45.762	8.617	4.1	Taino
+45.762	9.363	3.5	Nava
+45.762	9.364	3.7	Colle Brianza
+45.763	8.442	3.5	Bolzano Novarese
+45.763	9.035	3.9	Luisago
+45.763	9.111	3.8	Senna Comasco
+45.763	9.931	3.2	Monasterolo
+45.763	9.932	3.5	Monasterolo del Castello
+45.764	6.309	2.9	Saint-Ferréol
+45.764	8.828	4.1	Morazzone
+45.764	9.799	4.6	Albino
+45.765	8.795	3.4	Brunello
+45.765	8.944	3.4	Castelnuovo Bozzente
+45.765	9.313	3.1	Brongio
+45.765	9.922	3.5	Spinone al Lago
+45.766	5.003	4.5	Meyzieu
+45.766	6.028	3.1	Cusy
+45.766	6.344	2.9	Marlens
+45.767	8.999	4.5	Lurate Caccivio
+45.767	9.053	3.9	Grandate
+45.767	9.256	2.8	Camisasca
+45.767	9.339	3.9	Dolzago
+45.768	8.741	3.5	Casale Litta
+45.768	9.614	2.9	Botta
+45.769	7.311	2.7	Variney Chez Roncoz
+45.769	9.128	4.2	Capiago-Intimiano-Olmeda
+45.77	8.959	3.0	Beregazzo
+45.77	9.182	4.1	Alzate Brianza
+45.77	9.198	3.7	Anzano del Parco
+45.77	9.276	4.1	Costa Masnaga
+45.77	9.298	3.6	Garbagnate
+45.772	9.455	3.7	Monte Marenzo
+45.773	5.996	2.8	Chainaz-les-Frasses
+45.773	8.396	3.9	San Maurizio d'Opaglio
+45.773	9.301	3.8	Garbagnate Monastero
+45.773	9.322	3.8	Sirone
+45.773	9.579	3.4	Strozza
+45.774	8.678	3.5	Comabbio
+45.774	8.704	3.9	Varano Borghi
+45.775	6.226	3.5	Doussard
+45.775	9.023	4.4	Villa Guardia
+45.776	8.579	4.2	Angera
+45.776	8.858	3.6	Lozza
+45.776	8.888	4.3	Vedano Olona
+45.778	8.773	4.0	Daverio
+45.778	8.794	4.1	Azzate
+45.778	9.18	3.8	Orsenigo
+45.778	9.304	3.9	Molteno
+45.779	9.2	3.5	Alserio
+45.779	9.413	4.0	Valgreghentino
+45.78	8.833	4.1	Gazzada Schianno
+45.78	8.945	3.7	Figliaro
+45.78	9.23	3.8	Nobile-Monguzzo
+45.781	8.944	3.9	Beregazzo con Figliaro
+45.781	9.624	3.6	Sedrina
+45.781	9.827	4.1	Cene
+45.782	8.503	2.7	Ghevio
+45.782	8.535	2.7	Dagnente
+45.782	8.811	4.0	Buguggiate
+45.782	8.922	4.2	Binago
+45.782	9.274	3.9	Rogeno
+45.782	9.454	2.9	Favirano
+45.783	9.043	3.9	Lucino
+45.783	9.617	3.4	Ubiale
+45.784	6.204	2.9	Lathuile
+45.784	7.313	3.4	La Cretaz-Roisan	Roisan
+45.784	8.968	4.5	Olgiate Comasco
+45.784	9.042	4.1	Montano Lucino
+45.784	9.619	3.6	Ubiale Clanezzo
+45.784	9.688	2.8	Poscante
+45.785	8.77	3.5	Galliate Lombardo
+45.785	9.569	3.3	Camoneone
+45.785	9.753	3.8	Selvino
+45.786	8.736	3.5	Inarzo
+45.786	9.144	3.9	Montorfano
+45.786	9.365	3.6	Ello
+45.787	8.699	3.9	Ternate
+45.787	9.244	4.1	Merone
+45.788	5.945	3.5	Albens
+45.789	6.056	3.1	Gruffy
+45.789	8.655	3.4	Osmate
+45.789	8.751	3.8	Bodio Lomnago
+45.789	9.307	2.8	Case Manzoni-Pascolo-Coroldo
+45.789	9.995	3.2	Piangaiano
+45.79	8.751	3.8	Bodio
+45.79	8.933	3.7	Solbiate
+45.79	9.976	3.6	Endine	Endine Gaiano
+45.791	8.538	3.7	Meina
+45.791	9.348	4.4	Oggiono
+45.791	9.419	4.3	Olginate
+45.791	9.552	3.4	Bedulita
+45.793	9.12	4.2	Lipomo
+45.793	9.83	4.1	Gazzaniga
+45.794	8.81	2.8	Capolago
+45.794	8.881	4.7	Malnate
+45.794	9.022	3.3	Montano
+45.794	9.375	3.0	Vergano-Villa
+45.794	9.66	4.3	Zogno
+45.795	9.164	4.1	Albese Con Cassano
+45.795	9.438	4.6	Calolziocorte
+45.796	8.515	3.3	Pisano
+45.796	8.735	3.4	Cazzago Brabbia
+45.797	6.011	2.9	Héry-sur-Alby
+45.797	6.969	3.9	Courmayeur
+45.797	8.384	3.2	Pella
+45.797	8.414	3.3	Orta San Giulio
+45.797	8.571	3.5	Ranco
+45.797	9.189	4.3	Vill'Albese
+45.798	9.884	4.2	Leffe
+45.799	8.643	3.7	Cadrezzate
+45.799	8.91	2.9	Concagno
+45.799	9.899	3.8	Peia
+45.8	9.185	4.3	Albavilla
+45.8	9.843	4.0	Fiorano al Serio
+45.801	5.844	3.5	Châtillon
+45.801	6.34	2.7	Serraval
+45.801	9.003	3.2	Gironico al Piano	Gironico
+45.801	9.141	4.2	Tavernerio
+45.801	9.29	4.0	Bosisio Parini
+45.802	9.331	3.9	Annone di Brianza
+45.802	9.463	3.6	Carenno
+45.803	5.977	3.3	Saint-Félix
+45.803	9.504	3.2	Costa Valle Imagna
+45.803	9.831	2.8	Masserini
+45.804	5.682	2.9	Chazey-Bons
+45.804	8.671	4.0	Travedona Monate
+45.805	8.979	3.2	Camnago-Boscone
+45.805	9.822	2.7	Orezzo
+45.806	6.038	2.9	Mûres
+45.806	8.939	3.9	Albiolo
+45.808	5.794	2.7	Chanaz
+45.808	6.518	2.7	Notre-Dame-de-Bellecombe
+45.808	8.526	3.5	Nebbiuno
+45.808	8.964	3.9	Gaggino
+45.808	9.083	5.4	Como
+45.808	9.536	4.0	Sant'Omobono Terme
+45.809	9.047	4.1	San Fermo della Battaglia
+45.809	9.226	4.7	Erba
+45.809	9.422	3.9	Vercurago
+45.809	9.6	3.0	Laxolo
+45.809	9.681	2.9	Ambria-Spino
+45.81	8.964	4.0	Faloppio
+45.81	9.033	3.5	Cavallasca
+45.81	9.258	2.9	Penzano
+45.81	9.535	3.9	Selino Basso
+45.81	9.849	4.2	Vertova
+45.811	8.917	3.8	Cagno
+45.811	9.009	3.7	Parè
+45.811	9.885	3.7	Cazzano Sant'Andrea
+45.811	9.898	4.2	Gandino
+45.812	6.066	3.1	Viuz-la-Chiésaz
+45.812	9.4	3.9	Garlate
+45.813	8.709	4.0	Biandronno
+45.813	9.869	4.0	Casnigo
+45.814	8.258	4.2	Varallo	Varallo Sesia
+45.814	9.251	3.7	Longone al Segrino
+45.815	7.689	3.6	Ayas
+45.815	8.613	4.2	Ispra
+45.815	8.931	3.9	Valmorea
+45.815	8.995	3.0	Drezzo
+45.815	9.282	3.6	Pusiano
+45.815	9.571	3.6	Berbenno
+45.816	8.763	3.0	Calcinate del Pesce
+45.816	9.379	4.2	Galbiate
+45.817	6.017	3.3	Alby-sur-Chéran
+45.817	8.407	3.6	Pettenasco
+45.817	9.267	3.8	Corneno-Galliano-Carella Mariaga
+45.817	9.3	3.8	Cesana Brianza
+45.817	9.312	3.7	Suello
+45.817	9.856	3.7	Colzate
+45.818	6.514	2.9	Flumet
+45.819	5.85	3.1	Chindrieux
+45.821	8.446	3.7	Armeno
+45.821	8.56	3.8	Lesa
+45.821	8.825	5.4	Varese
+45.821	9.099	3.7	Brunate
+45.821	9.362	3.3	Sala al Barro
+45.822	6.729	3.1	Les Contamines-Montjoie
+45.822	8.896	4.1	Cantello
+45.822	9.453	3.4	Erve
+45.822	9.597	3.8	Brembilla
+45.823	8.96	4.1	Uggiate Trevano
+45.824	8.541	3.5	Massino Visconti
+45.824	8.915	3.5	Rodero
+45.825	6.201	2.9	Duingt
+45.825	9.225	4.1	Ponte Lambro
+45.826	8.688	3.4	Bregano
+45.828	8.676	3.4	Malgesso
+45.828	9.246	3.4	Proserpio
+45.828	9.343	4.1	Civate
+45.829	5.92	2.8	Massingy
+45.83	8.65	4.0	Brebbia
+45.831	5.981	2.8	Marigny-Saint-Marcel
+45.831	6.158	3.7	Saint-Jorioz
+45.831	9.512	3.4	Rota d'Imagna
+45.832	8.783	4.1	Casciago
+45.832	8.984	3.6	Ronago
+45.832	9.031	3.9	Chiasso
+45.832	9.233	3.5	Castelmarte
+45.832	9.533	3.4	Botta
+45.833	9.394	3.8	Pescate
+45.834	8.943	3.6	Bizzarone
+45.834	9.512	3.4	Calchera-Frontale
+45.834	9.668	4.1	San Pellegrino Terme
+45.835	5.726	2.9	Ceyzérieu
+45.835	9.534	3.4	Locatello
+45.836	8.697	3.6	Bardello
+45.837	6.019	2.8	Saint-Sylvestre
+45.837	6.573	3.1	Praz-sur-Arly
+45.837	8.726	4.5	Gavirate
+45.838	8.91	2.9	Gaggiolo
+45.839	9.226	3.7	Caslino d'Erba
+45.84	8.757	3.7	Barasso
+45.84	8.772	3.6	Luvinate
+45.841	6.214	3.2	Talloires
+45.841	8.982	3.9	Novazzano
+45.842	8.532	3.2	Brovello-Carpugnino
+45.842	8.742	3.9	Comerio
+45.842	9.105	3.6	Blevio
+45.843	6.084	3.0	Quintal
+45.843	9.048	4.0	Maslianico
+45.843	9.072	4.3	Cernobbio
+45.846	8.415	2.8	Agrano
+45.846	8.841	4.5	Induno Olona
+45.846	9.007	3.5	Balerna
+45.846	9.358	4.6	Valmadrera-Caserta	Valmadrera
+45.848	5.651	3.0	Virieu-le-Grand
+45.848	8.936	3.6	Stabio
+45.849	5.785	3.5	Culoz
+45.849	5.843	2.9	Ruffieux
+45.849	8.665	4.4	Besozzo
+45.849	9.019	3.6	Morbio Inferiore
+45.849	9.271	4.2	Canzo
+45.849	9.376	4.1	Malgrate
+45.85	6.033	2.8	Chapeiry
+45.853	8.961	2.9	Genestrerio
+45.855	8.909	3.2	Baraggia
+45.856	8.868	4.4	Arcisate
+45.856	9.117	3.6	Torno
+45.856	9.397	5.2	Lecco
+45.857	6.618	3.7	Megève
+45.858	8.631	3.8	Monvalle
+45.859	9.159	3.6	Faggeto Lario
+45.86	6.196	3.3	Menthon-Saint-Bernard
+45.86	9.023	2.8	Morbio Superiore
+45.86	9.098	3.7	Moltrasio
+45.86	9.993	3.0	Cerete Basso
+45.861	5.945	4.1	Rumilly
+45.861	6.329	2.7	Les Clefs
+45.861	6.369	2.9	Manigod
+45.861	8.878	3.3	Brenno Useria
+45.861	9.267	4.0	Asso
+45.862	8.952	3.2	Ligornetto
+45.862	9.008	3.3	Castel San Pietro
+45.862	9.842	3.7	Gorno
+45.863	8.688	4.1	Cocquio	Cocquio-Trevisago
+45.863	8.931	3.7	Clivio
+45.863	9.845	3.5	Villassio
+45.864	6.14	3.6	Sevrier
+45.864	6.494	2.7	La Giettaz
+45.866	9.884	3.8	Ponte Nossa
+45.87	8.982	4.7	Mendrisio
+45.87	9.875	3.5	Premolo
+45.871	8.692	2.9	Caldana
+45.871	8.868	4.1	Bisuschio
+45.871	8.909	4.0	Viggiù
+45.871	9.731	3.7	Serina
+45.871	9.819	3.4	Oneta
+45.872	9.122	3.6	Carate Urio
+45.873	8.924	4.0	Saltrio
+45.873	9.654	4.0	San Giovanni Bianco
+45.874	5.694	3.0	Artemare
+45.874	5.96	3.2	Sales
+45.875	5.999	3.2	Marcellaz-Albanais
+45.875	8.633	3.7	Sangiano
+45.875	9.296	3.9	Osigo
+45.875	9.891	3.9	Parre
+45.876	5.913	3.0	Moye
+45.876	7.624	3.8	Valtournenche
+45.876	8.621	4.0	Leggiuno
+45.876	8.941	3.1	Arzo
+45.877	9.299	3.9	Valbrona
+45.878	9.246	3.3	Sormano
+45.879	7.626	3.5	Paquier
+45.879	8.654	3.9	Caravate
+45.879	8.675	3.9	Gemonio
+45.879	9.99	3.3	Songavazzo
+45.88	8.407	4.7	Omegna
+45.88	9.158	3.4	Pognana Lario
+45.88	9.697	3.2	Dossena
+45.88	9.975	3.1	San Lorenzo di Rovetta
+45.881	6.326	3.8	Thônes
+45.881	8.716	3.4	Orino
+45.881	9.137	3.5	Laglio
+45.882	5.843	3.0	Serrières-en-Chautagne
+45.882	6.177	3.4	Veyrier-du-Lac
+45.882	8.538	4.1	Stresa
+45.885	6.088	4.3	Seynod
+45.885	8.709	3.4	Azzio
+45.887	9.946	4.4	Clusone
+45.889	8.787	3.4	Brinzio
+45.889	8.891	3.9	Besano
+45.889	9.769	3.2	Oltre il Colle
+45.89	6.039	3.3	Chavanod
+45.89	6.236	2.9	Alex
+45.891	6.717	3.8	Saint-Gervais-les-Bains
+45.892	9.982	3.9	Rovetta
+45.893	6.006	2.8	Étercy
+45.893	6.806	3.5	Les Houches
+45.893	9.565	3.3	Taleggio
+45.893	9.994	3.6	Fino del Monte
+45.894	8.684	3.8	Brenta
+45.894	8.758	3.2	Castello Cabiaglio
+45.895	8.88	3.2	Cuasso al Piano
+45.896	8.666	4.1	Cittiglio
+45.896	8.734	3.7	Cuvio
+45.896	9.423	4.1	Ballabio
+45.896	9.927	3.5	Piario
+45.898	6.644	3.4	Combloux
+45.899	9.335	3.9	Abbadia Lariana
+45.9	5.939	3.1	Vallières
+45.9	6.1	4.3	Cran-Gevrier
+45.9	9.656	3.3	Camerata Cornello
+45.901	8.972	3.4	Riva San Vitale
+45.902	8.823	3.7	Valganna
+45.902	8.826	3.3	Ganna
+45.904	5.973	2.9	Hauteville-sur-Fier
+45.904	6.033	3.0	Lovagny
+45.904	8.979	2.8	Capolago
+45.905	8.709	3.6	Casalzuigno
+45.905	8.871	2.7	Cavagnano
+45.905	9.931	3.8	Villa d'Ogna
+45.906	8.733	4.0	Cuveglio
+45.907	6.226	3.0	Dingy-Saint-Clair
+45.907	6.434	3.4	La Clusaz
+45.908	8.343	3.6	Valstrona
+45.908	8.5	4.1	Baveno
+45.909	6.126	5.2	Annecy
+45.909	8.62	4.4	Laveno	Laveno-Mombello
+45.91	8.421	3.3	Gabbio-Cereda-Ramate
+45.911	5.809	2.9	Anglefort
+45.911	8.796	3.3	Bedero Valcuvia
+45.911	9.266	3.3	Barni
+45.912	6.653	3.3	Domancy
+45.912	9.157	3.5	Nesso
+45.913	8.897	4.0	Porto Ceresio
+45.913	9.334	2.7	Crebbio
+45.914	6.375	3.0	Les Villards-sur-Thônes
+45.915	8.414	3.6	Casale Corte Cerro
+45.915	8.879	3.2	Cuasso al Monte
+45.916	8.772	3.2	Rancio Valcuvia
+45.918	6.094	3.9	Meythet
+45.919	5.508	3.1	Tenay
+45.92	6.022	2.7	Nonglard
+45.92	6.144	4.3	Annecy-le-Vieux
+45.921	6.064	3.8	Poisy
+45.921	6.605	3.0	Cordon
+45.921	8.552	5.0	Verbania
+45.921	9.263	3.3	Magreglio
+45.922	8.984	3.1	Melano
+45.922	9.32	4.5	Mandello del Lario
+45.923	6.412	3.0	Saint-Jean-de-Sixt
+45.923	6.696	4.1	Passy
+45.924	6.869	4.0	Chamonix-Mont-Blanc
+45.925	8.822	2.9	Ghirla
+45.925	8.916	2.8	Morcote
+45.926	9.459	2.9	Maggio
+45.929	5.926	3.3	Versonnex
+45.929	8.432	4.3	Gravellona Toce
+45.929	9.099	3.4	Occagno
+45.93	5.996	2.9	Vaulx
+45.93	8.479	2.9	Feriolo
+45.93	9.102	3.5	Schignano
+45.932	6.762	3.0	Servoz
+45.933	6.11	3.5	Metz-Tessy
+45.933	8.789	3.3	Ferrera di Varese
+45.933	8.987	2.9	Rovio
+45.934	7.632	2.9	Breuil-Cervinia
+45.934	8.808	3.9	Cunardo
+45.935	6.192	3.0	Nâves-Parmelan
+45.935	9.471	3.3	Cremeno
+45.936	6.083	3.6	Épagny
+45.936	9.93	3.9	Ardesio
+45.938	8.571	5.0	Pallanza-Intra-Suna
+45.94	9.271	2.8	Civenna
+45.942	6.431	3.4	Le Grand-Bornand
+45.942	9.126	3.3	Argegno
+45.943	9.467	3.6	Barzio
+45.943	9.679	3.2	Lenna
+45.944	6.632	4.2	Sallanches
+45.944	9.185	3.8	Lezzeno
+45.945	8.89	3.5	Brusimpiano
+45.946	5.954	2.9	Thusy
+45.946	6.126	3.5	Pringy
+45.946	8.492	2.8	Fondotoce
+45.946	8.819	4.0	Cugliate-Fabiasco
+45.948	6.044	3.5	Sillingy
+45.948	8.666	3.8	Castelveccana
+45.948	8.833	4.0	Marchirolo
+45.948	9.673	3.6	Piazza Brembana
+45.949	8.774	3.6	Grantola
+45.95	8.676	3.8	Castello
+45.951	6.194	3.4	Villaz
+45.952	5.612	2.9	Cormaranche-en-Bugey
+45.952	8.512	2.7	Bieno
+45.952	8.765	3.7	Mesenzana
+45.952	9.444	3.8	Pasturo
+45.953	8.604	3.9	Ghiffa
+45.955	8.947	3.2	Melide
+45.956	6.389	2.7	Entremont
+45.956	8.519	3.6	San Bernardino Verbano
+45.957	8.583	3.8	Arizzano
+45.958	9.09	3.4	Castiglione d'Intelvi
+45.958	9.153	3.2	Colonno
+45.958	9.305	3.8	Lierna
+45.959	5.352	4.1	Ambérieu-en-Bugey
+45.959	5.831	3.0	Seyssel
+45.959	5.837	3.0	Seyssel
+45.959	8.843	3.7	Cadegliano-Viconago	Cadegliano Viconago
+45.959	8.984	3.0	Arogno
+45.961	8.564	3.5	Vignone
+45.961	8.681	3.9	Porto Valtravaglia
+45.962	8.454	3.7	Mergozzo
+45.962	8.545	3.6	Cambiasca
+45.962	9.926	3.4	Gromo
+45.963	6.158	3.3	Saint-Martin-Bellevue
+45.963	8.575	3.3	Bee
+45.964	5.934	2.7	Menthonnex-sous-Clermont
+45.964	8.753	2.7	Piano
+45.964	9.166	3.3	Sala Comacina
+45.967	8.857	4.2	Lavena Ponte Tresa
+45.967	9.067	3.2	San Fedele Superiore
+45.968	5.822	3.0	Corbonod
+45.968	8.416	4.0	Ornavasso
+45.968	8.972	3.8	Campione	Campione d'Italia
+45.968	9.081	3.7	San Fedele Intelvi
+45.969	6.042	3.6	La Balme-de-Sillingy
+45.969	7.968	3.3	Macugnaga
+45.97	9.18	3.5	Ossuccio
+45.973	9.191	3.8	Lenno
+45.974	8.877	3.6	Caslano
+45.974	9.45	3.8	Introbio
+45.976	6.118	2.9	Cuvat
+45.977	6.16	2.9	Charvonnex
+45.978	5.601	3.6	Hauteville-Lompnes
+45.978	6.181	2.9	Les Ollières
+45.978	6.228	2.9	Aviernoz
+45.978	8.717	3.5	Brezzo di Bedero
+45.978	8.719	3.3	Bedero
+45.979	9.022	3.6	Lanzo d'Intelvi
+45.98	9.059	3.5	Pellio Intelvi
+45.981	9.203	3.5	Azzano
+45.982	9.205	3.5	Mezzegra
+45.983	8.918	3.4	Montagnola
+45.983	9.623	3.2	Colla-Muggiasca
+45.984	9.075	3.2	Laino
+45.984	9.216	3.6	Tremezzo
+45.984	9.438	3.8	Primaluna
+45.985	9.621	3.3	Santa Brigida
+45.986	8.869	3.5	Pura
+45.988	9.262	4.0	Bellagio
+45.989	8.803	3.4	Cremenaga
+45.989	9.236	3.0	Cadenabbia
+45.99	6.004	2.8	Mésigny
+45.991	8.647	3.4	Oggebbio
+45.991	8.724	4.1	Germignaga
+45.992	5.955	3.0	Chilly
+45.992	7.187	2.9	Liddes
+45.994	6.059	3.2	Choisy
+45.994	9.334	3.3	Esino Lario
+45.995	5.888	2.8	Desingy
+45.995	6.246	3.5	Thorens-Glières
+45.995	8.65	3.2	Gonte
+45.995	9.236	3.3	Griante
+45.998	8.938	3.2	Sorengo
+45.999	8.82	2.8	Sessa
+45.999	8.9	4.1	Agno
+46.0	9.385	3.6	Cortenova
+46.001	6.119	3.1	Allonzier-la-Caille
+46.001	6.396	3.0	Le Petit-Bornand-les-Glières
+46.002	8.745	4.6	Luino
+46.002	9.759	3.3	Branzi
+46.004	8.33	3.6	Premosello-Chiovenda
+46.004	9.087	3.2	Osteno-Claino
+46.005	5.785	2.8	Chanay
+46.005	5.997	2.7	Sallenôves
+46.007	9.084	3.2	Osteno
+46.01	6.17	3.5	Groisy
+46.01	8.291	3.7	Vogogna
+46.01	8.856	2.9	Novaggio
+46.01	8.96	5.3	Lugano
+46.011	9.285	3.4	Varenna
+46.013	8.261	3.8	Pieve Vergonte
+46.013	8.944	3.8	Massagno
+46.014	8.765	2.9	Poppino
+46.014	8.911	3.3	Bioggio
+46.015	9.296	3.3	Perledo
+46.02	5.932	3.3	Frangy
+46.02	7.749	3.8	Zermatt
+46.021	6.621	3.5	Magland
+46.021	8.215	3.4	Calasca-Castiglione
+46.021	8.787	3.4	Dumenza
+46.021	9.239	4.0	Menaggio
+46.022	8.679	3.5	Cannero Riviera
+46.023	9.364	3.2	Taceno
+46.024	8.259	3.6	Piedimulera
+46.025	9.054	3.2	San Mamete
+46.025	9.213	3.6	Grandola ed Uniti
+46.026	6.049	2.8	Cercier
+46.027	8.756	2.7	Colmegna
+46.028	9.21	3.5	Codogna-Cardano
+46.029	7.144	3.4	Orsières
+46.03	6.108	3.6	Cruseilles
+46.036	8.955	3.2	Comano
+46.036	8.966	3.3	Canobbio
+46.037	8.934	3.1	Cadempino
+46.037	9.129	4.1	Porlezza
+46.038	6.225	3.1	Évires
+46.039	9.387	3.3	Casargo
+46.042	8.259	3.6	Pallanzeno
+46.042	8.918	3.0	Gravesano
+46.042	9.165	4.0	Carlazzo
+46.043	6.631	3.3	Arâches-la-Frasse
+46.044	8.734	3.7	Maccagno
+46.044	9.307	4.0	Bellano
+46.046	6.358	2.8	Saint-Laurent
+46.046	8.987	3.2	Cadro
+46.047	9.229	3.2	Plesio
+46.048	9.136	3.4	Corrido
+46.051	5.988	2.7	Minzier
+46.051	6.073	2.8	Copponex
+46.051	6.474	3.1	Mont-Saxonnex
+46.052	6.173	2.8	Menthonnex-en-Bornes
+46.052	6.328	2.8	Saint-Sixt
+46.052	9.421	3.8	Premana
+46.053	5.802	3.0	Génissiat
+46.058	6.065	2.8	Andilly
+46.06	6.553	3.8	Scionzier
+46.06	8.115	3.2	Antrona Schieranco
+46.062	8.696	4.1	Cannobio
+46.063	6.049	2.9	Cernex
+46.063	6.575	4.3	Cluses
+46.064	6.527	3.7	Marnaz
+46.066	9.269	3.7	San Siro
+46.067	5.953	2.8	Savigny
+46.067	8.973	2.7	Cagiallo
+46.068	6.295	3.1	Etaux
+46.068	6.472	3.0	Vougy
+46.068	7.778	2.9	Täsch
+46.068	8.965	3.2	Tesserete
+46.071	5.992	2.8	Jonzier
+46.071	6.304	4.0	La Roche-sur-Foron
+46.071	8.267	4.3	Villadossola
+46.073	6.329	3.3	Amancy
+46.075	6.613	2.8	Saint-Sigismond
+46.077	9.307	3.9	Dervio
+46.078	7.051	3.2	Martigny-Combe
+46.078	7.153	2.9	Sembrancher
+46.08	5.861	2.9	Éloise
+46.08	6.407	4.6	Bonneville
+46.08	8.298	3.4	Beura	Beura-Cardezza
+46.081	6.446	3.3	Ayse
+46.082	6.538	3.7	Thyez
+46.083	6.676	2.7	Morillon
+46.083	6.726	3.4	Samoëns
+46.083	7.217	3.8	Bagnes
+46.083	9.149	3.5	San Bartolomeo Val Cavargna
+46.086	9.271	3.4	Cremia
+46.088	6.58	3.0	Châtillon-sur-Cluses
+46.088	9.275	3.2	Vignola
+46.089	6.031	2.8	Vers
+46.09	6.5	3.8	Marignier
+46.092	6.078	2.8	Présilly
+46.092	9.054	2.8	Colla
+46.093	6.219	2.9	Arbusigny
+46.093	6.299	3.0	Cornier
+46.098	5.883	2.7	Léaz
+46.098	6.682	2.8	Verchaix
+46.1	7.227	3.3	Verbier
+46.101	9.275	3.5	Calozzo
+46.102	5.934	3.0	Vulbens
+46.103	7.072	4.8	Martigny-Ville
+46.103	9.277	3.5	Pianello del Lario
+46.104	6.121	3.2	Beaumont
+46.106	6.27	3.4	Pers-Jussy
+46.107	6.333	3.1	Arenthon
+46.108	5.824	4.1	Bellegarde-sur-Valserine
+46.108	7.927	3.2	Saas-Fee
+46.109	6.592	3.5	Taninges
+46.111	5.97	3.4	Valleiry
+46.112	6.079	3.1	Feigères
+46.113	6.038	3.5	Viry
+46.113	6.395	2.9	Saint-Jean-de-Tholome
+46.113	9.274	3.5	Musso
+46.114	7.494	3.2	Evolène
+46.114	8.309	2.9	Croppo
+46.114	8.933	2.7	Bironico
+46.116	6.325	2.9	Scientrier
+46.117	8.293	4.7	Domodossola
+46.119	7.021	3.1	Salvan
+46.12	8.712	3.3	Brissago
+46.122	6.104	3.1	Neydens
+46.123	6.204	2.9	La Muraz
+46.123	7.937	3.0	Saas-Grund
+46.125	7.131	3.1	Charrat
+46.127	5.542	2.8	Maillat
+46.127	5.833	3.0	Lancrans
+46.128	8.498	3.6	Malesco
+46.129	6.377	3.1	Peillonnex
+46.13	9.282	4.0	Dongo
+46.131	8.546	3.2	Re
+46.131	8.717	3.6	Riviera
+46.132	6.126	3.1	Archamps
+46.132	8.803	2.8	San Nazzaro
+46.132	9.377	4.4	Colico Piano	Colico
+46.133	6.267	3.8	Reignier-Ésery
+46.133	6.431	3.1	La Tour
+46.133	9.546	4.2	Regoledo
+46.134	6.524	3.3	Mieussy
+46.134	8.433	3.3	Druogno
+46.134	9.25	3.3	Garzeno
+46.135	9.552	4.2	Cosio Valtellino
+46.136	5.55	3.1	Saint-Martin-du-Frêne
+46.136	9.462	4.0	Delebio
+46.136	9.474	3.2	Andalo Valtellino
+46.137	6.462	3.5	Saint-Jeoire
+46.137	7.039	3.2	Vernayaz
+46.137	8.461	3.6	Santa Maria Maggiore
+46.137	9.428	3.6	Piantedo
+46.137	9.485	3.2	Rogolo
+46.137	9.574	4.5	Morbegno
+46.138	5.905	3.1	Collonges
+46.138	9.613	4.2	Talamona
+46.139	7.115	3.8	Fully
+46.139	8.325	3.6	Masera
+46.139	9.275	3.3	Stazzona
+46.14	5.949	2.9	Pougny
+46.142	5.633	2.8	Les Neyrolles
+46.142	6.154	3.5	Collonges-sous-Salève
+46.142	6.332	3.2	Contamine-sur-Arve
+46.143	5.8	3.4	Châtillon-en-Michaille
+46.143	8.842	2.8	Vira
+46.143	9.293	3.1	Consiglio di Rumo
+46.144	6.043	2.8	Soral
+46.144	6.083	4.5	Saint-Julien-en-Genevois
+46.145	6.421	2.9	Ville-en-Sallaz
+46.145	8.469	3.4	Toceno
+46.146	8.728	2.8	Ronco sopra Ascona
+46.146	9.301	4.1	Gravedona-San Gregorio	Gravedona
+46.146	9.59	2.8	Campovico
+46.147	6.356	2.9	Marcellaz
+46.147	6.408	3.6	Viuz-en-Sallaz
+46.147	9.533	3.9	Traona
+46.149	7.043	2.8	Dorénaz
+46.149	7.175	3.5	Saxon
+46.149	8.297	4.1	Crevoladossola
+46.149	8.856	3.2	Magadino
+46.149	9.75	3.3	Fusine
+46.15	5.972	3.7	Chancy
+46.15	6.158	2.8	Bossey
+46.15	9.815	3.4	Caiolo
+46.151	5.823	2.7	Confort
+46.151	8.926	2.9	Contone
+46.152	8.321	2.9	Pontetto-Roldo
+46.152	8.947	3.3	Cadenazzo
+46.152	9.489	3.3	Mantello
+46.152	9.507	2.7	Piussogno
+46.153	5.606	4.1	Nantua
+46.153	9.332	3.6	Domaso
+46.153	9.906	3.2	Faedo Valtellino
+46.154	9.729	3.5	Colorina
+46.155	6.306	2.9	Nangy
+46.155	6.665	3.1	Les Gets
+46.155	8.773	3.7	Ascona
+46.155	9.547	3.4	Mello
+46.155	9.86	3.4	Torchione-Moia
+46.157	6.031	2.9	Laconnex
+46.159	6.266	3.1	Arthaz-Pont-Notre-Dame
+46.159	6.342	3.4	Fillinges
+46.159	9.335	3.4	Vercana
+46.159	9.66	3.4	Forcola
+46.16	6.207	3.3	Monnetier-Mornex
+46.16	9.935	3.5	Piateda Centro	Piateda
+46.16	9.956	2.9	Boffetto
+46.162	7.245	3.0	Iserables
+46.163	6.147	3.3	Troinex
+46.164	5.568	3.0	Port
+46.165	9.005	3.4	Camorino
+46.166	9.747	4.0	Berbenno di Valtellina
+46.167	5.905	2.8	Farges
+46.167	6.184	4.0	Veyrier
+46.167	9.43	4.0	Dubino
+46.167	9.647	4.0	Ardenno
+46.167	9.986	3.7	Chiuro
+46.168	6.117	4.0	Plan-les-Ouates
+46.169	8.759	3.8	Losone
+46.169	9.871	4.8	Sondrio
+46.17	6.005	3.2	Avully
+46.17	7.188	3.2	Saillon
+46.17	9.025	2.7	Pianezzo
+46.17	9.367	3.3	Gera Lario
+46.17	9.927	3.1	Poggiridenti Piano
+46.171	8.8	4.7	Locarno
+46.172	6.324	3.4	Bonne
+46.172	9.008	3.9	Giubiasco
+46.173	5.551	2.8	Brion
+46.173	6.084	3.5	Confignon
+46.173	6.478	2.9	Onnion
+46.173	7.224	3.3	Riddes
+46.173	7.444	2.9	Saint-Martin
+46.173	8.802	3.4	Muralto
+46.173	9.384	3.3	Sorico
+46.173	9.8	3.4	Castione
+46.173	9.8	3.7	Castione Andevenno
+46.174	6.02	3.0	Cartigny
+46.174	6.259	3.8	Vétraz-Monthoux
+46.175	6.869	3.1	Champéry
+46.175	8.917	3.1	Cugnasco
+46.175	9.68	3.1	Villapinta
+46.175	9.926	3.3	Poggiridenti Alto	Poggiridenti
+46.175	9.978	3.7	Ponte in Valtellina
+46.176	6.075	4.0	Bernex
+46.176	9.943	3.8	Tresivio
+46.177	7.803	3.4	Sankt Niklaus
+46.178	8.7	2.9	Intragna
+46.178	8.815	3.8	Minusio
+46.178	9.903	3.8	Montagna in Valtellina
+46.179	5.738	2.7	Saint-Germain-de-Joux
+46.179	6.227	3.2	Étrembières
+46.179	9.864	2.7	Mossini
+46.18	7.405	3.1	Hérémence
+46.181	6.139	4.3	Carouge
+46.181	6.707	3.5	Morzine
+46.181	7.022	3.0	Evionnaz
+46.181	7.601	2.8	Ayer
+46.181	9.872	2.9	Ponchiera
+46.183	5.583	3.6	Montréal-la-Cluse
+46.183	8.867	3.6	Gordola
+46.183	9.675	3.4	Buglio in Monte
+46.184	6.102	4.2	Onex
+46.184	8.992	3.4	Sementina
+46.185	5.976	3.1	Challex
+46.185	6.207	4.1	Gaillard
+46.185	7.0	2.7	Mex
+46.185	8.732	3.0	Verscio
+46.186	8.999	3.4	Monte Carasso
+46.187	7.208	3.3	Leytron
+46.188	6.199	4.1	Thônex
+46.188	6.299	3.7	Cranves-Sales
+46.189	5.55	2.9	Béard-Géovreissiat
+46.189	6.393	2.8	Saint-André-de-Boëge
+46.19	7.312	3.7	Basse-Nendaz
+46.191	5.925	3.2	Péron
+46.191	6.043	3.0	Aire-la-Ville
+46.192	6.315	3.1	Lucinges
+46.193	6.421	3.0	Bogève
+46.193	9.017	5.1	Bellinzona
+46.194	5.814	2.8	Champfromier
+46.194	6.238	4.5	Annemasse
+46.195	6.194	3.9	Chêne-Bourg
+46.195	7.837	3.1	Grächen
+46.196	5.995	3.1	Dardagny
+46.198	6.186	4.0	Chêne-Bougeries
+46.199	9.455	3.5	Verceia
+46.201	6.688	2.9	Montriond
+46.202	6.146	5.8	Geneva
+46.203	6.25	3.8	Ville-la-Grand
+46.203	7.223	3.4	Chamoson
+46.205	8.745	2.7	Avegno
+46.206	5.226	5.2	Bourg-en-Bresse
+46.207	6.404	3.2	Boëge
+46.207	8.253	3.8	Varzo
+46.21	5.61	3.1	Martignat
+46.21	6.231	3.3	Puplinge
+46.21	7.26	3.4	Ardon
+46.212	7.398	3.2	Vex
+46.213	5.95	3.1	Saint-Jean-de-Gonville
+46.214	5.552	3.3	Izernore
+46.214	9.638	3.3	Cataeggio
+46.215	6.036	3.5	Satigny
+46.215	6.282	2.8	Juvigny
+46.215	9.638	3.5	Val Masino
+46.216	9.031	2.8	Gorduno
+46.217	6.085	4.5	Vernier
+46.217	6.18	3.8	Cologny
+46.217	8.322	3.4	Crodo
+46.218	7.003	4.1	Saint-Maurice
+46.219	9.45	3.6	Novate Mezzola
+46.22	6.255	2.8	Presinge
+46.221	6.424	2.8	Burdignin
+46.222	5.608	3.0	Groissiat
+46.222	6.108	3.8	Les Avanchets
+46.222	6.203	3.5	Vandœuvres
+46.222	7.279	3.6	Vétroz
+46.224	7.303	4.4	Conthey
+46.225	6.228	3.1	Choulex
+46.226	8.743	2.9	Gordevio
+46.227	7.356	5.0	Sitten
+46.229	6.916	3.6	Troistorrents
+46.229	7.883	2.8	Staldenried
+46.23	6.319	3.4	Saint-Cergues
+46.23	9.064	3.1	Lumino
+46.232	6.121	4.0	Le Grand-Saconnex
+46.233	7.873	3.1	Stalden
+46.234	6.08	4.3	Meyrin
+46.234	6.653	3.1	Saint-Jean-d'Aulps
+46.234	9.022	2.8	Gnosca
+46.235	6.455	2.8	Habère-Lullin
+46.236	6.267	3.1	Jussy
+46.237	9.107	2.9	San Vittore
+46.238	5.981	3.6	Thoiry
+46.238	7.852	2.7	Törbel
+46.239	6.852	3.0	Morgins
+46.242	5.628	3.6	Bellignat
+46.242	9.394	4.0	Samolaco
+46.244	6.021	3.9	Saint-Genis-Pouilly
+46.244	9.395	3.4	Era
+46.247	6.234	3.3	Meinier
+46.247	8.706	2.9	Maggia
+46.248	9.148	3.0	Grono
+46.25	6.473	2.9	Habère-Poche
+46.25	7.01	3.8	Bex
+46.251	6.002	3.1	Sergy
+46.251	6.332	3.0	Machilly
+46.251	7.346	3.7	Savièse
+46.252	7.417	3.3	Saint-Léonard
+46.253	7.459	3.3	Grône
+46.254	9.421	2.8	Somaggia
+46.255	6.954	4.7	Monthey
+46.257	5.618	2.9	Géovreisset
+46.257	6.155	3.6	Bellevue
+46.258	9.023	3.4	Claro
+46.258	9.385	3.0	San Pietro
+46.259	5.657	4.4	Oyonnax
+46.259	6.111	3.9	Ferney-Voltaire
+46.259	6.534	3.1	Bellevaux
+46.259	7.384	3.4	Grimisuat
+46.259	7.902	3.2	Visperterminen
+46.259	8.838	3.1	Lavertezzo
+46.263	6.225	3.2	Corsier
+46.264	9.862	3.6	Caspoggio
+46.265	6.371	3.6	Bons-en-Chablais
+46.265	6.84	3.1	Châtel
+46.267	9.849	3.8	Chiesa in Valmalenco
+46.268	6.263	3.5	Veigy
+46.268	7.511	3.4	Chalais
+46.269	9.869	3.6	Lanzada
+46.27	5.529	2.7	Thoirette
+46.272	6.397	2.9	Brenthonne
+46.273	6.1	3.5	Ornex
+46.274	6.413	2.8	Fessy
+46.274	6.948	3.8	Collombey
+46.274	7.06	3.0	Gryon
+46.277	6.222	3.4	Anières
+46.277	9.397	3.1	San Cassiano
+46.278	7.385	2.9	Arbaz
+46.279	6.721	3.2	Abondance
+46.279	9.003	2.8	Cresciano
+46.28	7.54	3.2	Chippis
+46.281	6.039	3.1	Chevry
+46.281	7.815	2.8	Bürchen
+46.282	7.41	3.5	Ayent
+46.283	7.45	3.5	Lens
+46.284	6.162	4.1	Versoix
+46.285	6.417	2.7	Lully
+46.285	6.523	2.8	Lullin
+46.286	6.44	2.9	Cervens
+46.288	7.475	3.4	Chermignon-d'en Haut
+46.292	5.679	3.6	Arbent
+46.292	6.31	3.1	Loisin
+46.292	7.536	4.7	Sierre
+46.292	9.367	3.7	Gordona
+46.294	7.78	2.7	Eischoll
+46.294	7.881	4.4	Visp
+46.295	6.993	3.8	Ollon
+46.296	6.073	3.2	Ségny
+46.297	7.663	2.9	Agarn
+46.298	6.328	3.1	Ballaison
+46.298	7.056	3.4	Villars-sur-Ollon
+46.299	5.738	2.9	Viry
+46.3	7.702	3.0	Turtmann
+46.3	7.902	2.8	Lalden
+46.3	8.98	3.2	Lodrino
+46.301	6.243	3.0	Hermance
+46.302	6.539	2.8	Vailly
+46.304	6.459	2.8	Draillant
+46.304	9.378	3.7	Mese
+46.305	6.304	3.6	Douvaine
+46.306	6.439	3.2	Perrignier
+46.307	9.395	3.9	Prata Camportaccio
+46.308	9.383	3.7	San Vittore
+46.308	9.396	3.6	Prata Centro
+46.309	6.04	3.1	Échenevex
+46.309	7.866	3.1	Baltschieder
+46.31	7.501	3.5	Randogne
+46.311	6.901	3.2	Vionnaz
+46.311	7.547	3.0	Miège
+46.312	7.571	3.1	Salgesch
+46.312	7.784	2.8	Niedergesteln
+46.312	7.8	3.8	Raron
+46.312	8.986	3.0	Osogna
+46.313	6.489	2.9	Orcier
+46.313	7.479	4.0	Crans-Montana
+46.313	7.488	3.4	Montana
+46.313	9.197	2.8	Lostallo
+46.315	6.118	3.0	Sauverny
+46.315	7.941	2.8	Mund
+46.315	8.603	3.8	Cevio
+46.316	7.742	3.1	Gampel
+46.317	6.191	3.3	Coppet
+46.317	7.634	4.0	Leuk
+46.317	7.983	4.2	Brig
+46.318	6.331	3.1	Massongy
+46.318	6.965	4.5	Aigle
+46.319	7.607	3.1	Varen
+46.32	5.66	3.4	Dortan
+46.32	6.075	3.4	Cessy
+46.321	9.398	4.4	Chiavenna
+46.325	6.271	3.1	Chens-sur-Léman
+46.325	6.673	2.8	Vacheresse
+46.325	7.989	3.9	Naters
+46.326	8.967	2.7	Iragna
+46.327	8.021	2.9	Termen
+46.329	9.421	3.5	Prosto
+46.329	9.438	2.8	Borgonuovo
+46.33	9.421	3.8	Piuro
+46.331	6.114	2.8	Grilly
+46.331	6.959	2.9	Yvorne
+46.331	9.481	3.5	Villa di Chiavenna
+46.331	9.484	3.4	Villa
+46.333	6.058	4.5	Gex
+46.333	6.192	3.4	Founex
+46.333	6.384	3.7	Sciez
+46.335	6.463	3.5	Allinges
+46.337	6.889	3.5	Vouvry
+46.338	8.011	2.9	Bitsch
+46.34	6.526	3.1	Lyaud
+46.34	6.636	2.7	Chevenoz
+46.341	6.414	3.2	Margencel
+46.342	7.012	3.5	Leysin
+46.343	9.591	2.8	Stampa
+46.345	6.83	3.1	Tanay
+46.349	6.619	2.9	Vinzier
+46.35	6.291	3.2	Messery
+46.351	6.195	2.8	Céligny
+46.351	6.517	3.0	Armoy
+46.353	6.352	2.9	Excenevex
+46.354	6.166	2.8	Bogis-Bossey
+46.355	5.765	2.8	Molinges
+46.355	6.427	3.3	Anthy-sur-Léman
+46.356	6.548	3.1	Féternes
+46.357	5.784	2.7	Chassal
+46.357	6.135	3.8	Divonne-les-Bains
+46.358	5.737	2.9	Vaux-lès-Saint-Claude
+46.36	5.862	2.8	Villard-Saint-Sauveur
+46.36	8.97	3.8	Biasca
+46.361	6.933	2.9	Roche
+46.362	6.678	3.0	Bernex
+46.367	6.33	2.8	Yvoire
+46.369	6.571	3.0	Larringes
+46.37	6.48	5.0	Thonon-les-Bains
+46.371	5.913	2.8	Septmoncel
+46.372	6.553	2.9	Champanges
+46.375	6.164	2.9	Crassier
+46.377	5.762	2.8	Pratz
+46.378	8.91	3.0	Bodio
+46.379	6.176	2.9	Borex
+46.379	6.526	3.2	Marin
+46.379	7.627	3.2	Leukerbad
+46.38	6.625	3.3	Saint-Paul-en-Chablais
+46.382	6.207	2.9	Eysins
+46.383	6.24	4.7	Nyon
+46.383	6.86	2.9	Le Bouveret
+46.385	5.782	3.3	Lavans-lès-Saint-Claude
+46.387	5.865	4.6	Saint-Claude
+46.388	6.544	3.7	Publier
+46.39	6.714	2.9	Thollon-les-Mémises
+46.392	6.796	2.8	Saint-Gingolph
+46.392	6.806	2.9	Saint-Gingolph
+46.393	5.566	3.1	Arinthod
+46.394	9.233	3.1	Mesocco
+46.395	6.25	3.5	Prangins
+46.395	6.613	3.4	Neuvecelle
+46.398	6.631	3.1	Maxilly-sur-Léman
+46.399	6.927	3.6	Villeneuve
+46.4	5.792	3.3	Saint-Lupicin
+46.4	8.135	3.0	Fiesch
+46.401	6.588	3.9	Évian-les-Bains
+46.401	8.874	3.0	Giornico
+46.402	6.653	3.3	Lugrin
+46.403	7.782	2.7	Wiler
+46.403	9.352	3.3	Campodolcino
+46.406	8.982	3.1	Malvaglia
+46.409	6.178	3.0	Gingins
+46.415	6.208	3.0	Trélex
+46.421	6.27	4.0	Gland
+46.421	6.93	2.9	Veytaux
+46.429	9.764	2.9	Sils-Segl Maria
+46.432	6.939	3.3	Caux
+46.433	6.911	4.4	Montreux
+46.434	5.726	3.4	Moirans-en-Montagne
+46.435	6.218	3.2	Genolier
+46.438	5.855	4.1	Valfin-lès-Saint-Claude
+46.442	6.248	3.1	Begnins
+46.446	6.157	3.3	Saint-Cergue
+46.453	6.291	2.8	Bursins
+46.453	6.859	4.0	La Tour-de-Peilz
+46.455	8.943	3.8	Acquarossa
+46.458	6.297	3.0	Gilly
+46.458	6.335	3.6	Rolle
+46.458	7.443	3.4	Lenk
+46.458	9.795	3.5	Silvaplana
+46.46	6.208	3.3	Arzier
+46.462	5.931	3.1	Longchaumois
+46.463	6.019	2.8	Prémanon
+46.463	6.843	4.8	Vevey
+46.467	6.353	3.1	Perroy
+46.468	6.896	3.7	Blonay
+46.468	7.084	2.7	Rossinière
+46.472	7.287	4.0	Gstaad
+46.475	7.132	3.5	Château-d'Oex
+46.477	6.827	3.4	Chardonne
+46.477	8.801	3.7	Faido
+46.478	6.236	3.0	Le Vaud
+46.479	6.841	3.2	Jongny
+46.48	6.46	3.6	Saint-Prex
+46.482	6.778	3.3	Chexbres
+46.484	6.063	3.5	Les Rousses
+46.488	7.207	3.0	Rougemont
+46.489	6.729	3.8	Cully
+46.489	7.26	3.8	Saanen
+46.491	7.56	3.5	Adelboden
+46.495	6.392	3.4	Aubonne
+46.495	7.673	3.1	Kandersteg
+46.495	9.901	3.3	Pontresina
+46.499	9.843	3.7	St. Moritz
+46.501	6.782	3.4	Puidoux
+46.502	6.686	3.9	Lutry
+46.505	6.465	2.9	Lully VD
+46.505	6.668	3.1	Paudex
+46.506	6.85	3.4	Attalens
+46.508	6.388	3.3	Saint-Livres
+46.508	7.396	3.1	Sankt Stephan
+46.509	6.307	3.7	Gimel
+46.51	6.662	4.2	Pully
+46.511	6.499	4.7	Morges
+46.512	9.858	3.1	Celerina
+46.516	6.633	5.6	Lausanne
+46.517	7.057	2.8	Albeuve
+46.519	6.418	3.0	Yens
+46.519	6.527	3.7	Préverenges
+46.519	6.676	3.5	Belmont-sur-Lausanne
+46.521	5.61	3.2	Orgelet
+46.525	6.026	3.8	Morez
+46.526	6.472	2.8	Vufflens-le-Château
+46.527	6.901	3.7	Châtel-Saint-Denis
+46.529	6.563	4.5	Ecublens
+46.529	8.612	3.2	Airolo
+46.53	6.571	3.7	Chavannes
+46.533	6.138	3.2	Bois-d'Amont
+46.534	9.873	3.4	Samedan
+46.537	6.015	3.3	Morbier
+46.537	6.605	4.0	Prilly
+46.538	6.334	3.7	Bière
+46.538	6.732	3.5	Savigny
+46.539	7.086	2.8	Grandvillard
+46.54	6.588	4.8	Renens
+46.542	6.84	3.1	Palézieux
+46.546	6.576	3.8	Crissier
+46.549	6.668	3.9	Epalinges
+46.55	6.872	2.8	Maracon
+46.551	6.556	3.9	Bussigny
+46.552	6.429	3.6	Apples
+46.555	7.373	3.4	Zweisimmen
+46.557	6.473	2.7	Colombier
+46.558	6.631	3.7	Le Mont-sur-Lausanne
+46.562	7.659	3.0	Kandergrund
+46.564	6.605	3.5	Romanel-sur-Lausanne
+46.567	7.084	2.7	Enney
+46.571	6.826	3.1	Oron-la-Ville
+46.573	6.929	3.0	Semsales
+46.575	5.748	3.2	Clairvaux-les-Lacs
+46.581	6.429	3.4	Pampigny
+46.583	5.95	3.3	Saint-Laurent-en-Grandvaux
+46.583	7.082	3.2	Gruyères
+46.585	6.51	2.8	Gollion
+46.586	6.606	3.6	Cheseaux
+46.587	5.691	2.8	Pont-de-Poitte
+46.587	7.649	3.8	Frutigen
+46.593	7.909	3.4	Lauterbrunnen
+46.597	9.598	3.0	Savognin
+46.6	6.377	2.9	Montricher
+46.601	6.681	3.2	Froideville
+46.602	5.9	2.7	La Chaux-du-Dombief
+46.602	9.96	3.1	Zuoz
+46.603	9.426	2.9	Andeer
+46.605	7.099	3.8	Broc
+46.607	6.231	3.6	Le Chenit
+46.611	6.525	3.4	Penthalaz
+46.611	7.065	3.6	La Tour-de-Trême
+46.611	7.276	2.8	Jaun
+46.612	9.985	2.8	Scanfs
+46.613	6.622	2.9	Assens
+46.614	6.506	3.4	Cossonay
+46.615	7.017	3.3	Vuadens
+46.616	6.661	3.0	Bottens
+46.616	9.18	3.0	Vals Platz
+46.618	7.057	4.4	Bulle
+46.619	6.822	3.0	Rue
+46.62	7.165	3.2	Charmey
+46.621	6.549	2.8	Daillens
+46.622	6.988	3.0	Vaulruz
+46.624	8.036	3.6	Grindelwald
+46.628	7.391	3.2	Boltigen
+46.629	9.748	2.7	Bergün
+46.635	6.973	3.1	Sâles
+46.636	8.594	3.1	Andermatt
+46.637	5.506	2.8	Gevingey
+46.641	6.633	4.3	Echallens
+46.642	7.062	3.3	Riaz
+46.646	5.542	3.0	Macornay
+46.649	7.565	3.3	Diemtigen
+46.651	5.527	2.8	Courbouzon
+46.655	5.599	2.9	Conliège
+46.655	7.775	2.9	Leissigen
+46.656	7.059	3.2	Marsens
+46.658	6.07	3.0	Foncine-le-Haut
+46.658	7.697	3.3	Aeschi b. Spiez
+46.659	5.567	2.8	Montaigu
+46.659	6.511	3.7	La Sarraz
+46.659	6.604	2.8	Goumoens-la-Ville
+46.659	6.878	3.0	Siviriez
+46.659	7.491	2.9	Därstetten
+46.66	7.554	3.2	Erlenbach im Simmental
+46.661	7.728	3.0	Krattigen
+46.662	5.512	2.9	Messia-sur-Sorne
+46.664	7.862	3.4	Wilderswil
+46.665	7.873	3.0	Gsteig
+46.667	5.585	3.2	Perrigny
+46.668	6.798	3.6	Moudon
+46.669	7.052	2.9	Sorens
+46.67	7.11	2.7	Hauteville
+46.673	9.686	2.7	Filisur
+46.675	5.523	3.6	Montmorot
+46.675	5.556	4.8	Lons-le-Saunier
+46.676	7.64	3.3	Wimmis
+46.678	7.869	3.6	Matten
+46.68	6.926	3.0	Mézières
+46.684	6.567	3.3	Bavois
+46.684	7.866	4.2	Interlaken
+46.685	7.691	4.1	Spiez
+46.685	7.847	3.7	Unterseen
+46.686	5.66	2.7	Crançot
+46.687	7.894	3.3	Bönigen
+46.691	6.708	3.0	Bercher
+46.694	7.621	3.0	Reutigen
+46.696	7.137	3.1	La Roche
+46.697	6.919	3.7	Romont
+46.697	9.439	3.4	Thusis
+46.699	7.794	3.1	Beatenberg
+46.7	9.454	2.9	Sils im Domleschg
+46.701	7.894	3.4	Ringgenberg
+46.702	6.569	3.5	Chavornay
+46.703	8.851	3.3	Disentis
+46.704	6.755	2.8	Thierrens
+46.707	6.189	3.0	Mouthe
+46.709	6.839	3.3	Lucens
+46.713	6.379	3.5	Vallorbe
+46.717	7.713	3.6	Sigriswil
+46.718	9.459	3.4	Scharans
+46.719	9.433	3.2	Cazis
+46.721	6.956	3.0	Villaz-Saint-Pierre
+46.722	9.559	3.4	Lenzerheide
+46.724	5.919	2.9	Cize
+46.725	6.531	3.7	Orbe
+46.726	7.863	2.8	Habkern
+46.727	8.187	3.7	Meiringen
+46.728	7.138	3.1	Treyvaux
+46.728	7.582	2.9	Amsoldingen
+46.73	6.414	2.9	Ballaigues
+46.733	5.557	2.7	Plainoiseau
+46.733	5.984	2.7	Sirod
+46.735	7.251	3.0	Plasselb
+46.735	7.662	3.6	Hilterfingen
+46.736	5.886	2.8	Ney
+46.737	7.02	2.8	Autigny
+46.738	8.628	2.8	Gurtnellen
+46.741	7.281	3.0	Oberschrot
+46.742	7.287	3.3	Plaffeien
+46.742	7.521	3.1	Blumenstein
+46.743	8.987	3.1	Trun
+46.745	5.914	4.0	Champagnole
+46.747	7.122	2.8	Arconciel
+46.75	9.1	2.9	Obersaxen
+46.751	7.178	3.1	Praroman
+46.751	7.622	5.1	Thun
+46.751	7.684	2.8	Heiligenschwendi
+46.751	8.101	2.8	Brienzwiler
+46.753	5.813	2.9	Crotenay
+46.753	7.574	3.3	Thierachern
+46.754	5.611	2.9	Voiteur
+46.754	7.146	3.0	Ependes
+46.755	8.038	3.5	Brienz
+46.758	7.083	2.9	Ecuvillens
+46.76	5.56	2.7	Saint-Germain-lès-Arlay
+46.76	5.94	2.7	Équevillon
+46.761	5.53	2.9	Arlay
+46.762	6.888	2.8	Granges
+46.762	7.208	3.2	Giffers
+46.763	6.388	3.1	Jougne
+46.764	5.597	2.9	Domblans
+46.768	7.24	3.0	Rechthalten
+46.768	7.329	3.2	Guggisberg
+46.77	6.354	2.9	Métabief
+46.77	7.508	3.4	Wattenwil
+46.77	9.06	3.1	Breíl
+46.774	6.279	3.0	Labergement-Sainte-Marie
+46.774	7.573	3.8	Uetendorf
+46.774	9.205	3.4	Ilanz
+46.776	7.165	4.4	Marly
+46.778	6.372	2.7	Les Hôpitaux-Neufs
+46.778	7.632	4.2	Steffisburg
+46.778	9.148	2.7	Rueun
+46.778	9.676	3.4	Arosa
+46.779	6.641	5.0	Yverdon-les-Bains
+46.78	7.392	3.2	Rüschegg
+46.781	9.544	3.1	Churwalden
+46.785	7.5	3.0	Burgistein
+46.786	8.16	3.3	Lungern
+46.788	7.067	3.1	Avry-sur-Matran
+46.788	7.539	3.3	Seftigen
+46.788	7.771	2.7	Eriz
+46.789	8.673	3.4	Silenen
+46.79	6.523	3.0	Baulmes
+46.791	6.126	2.8	Mignovillard
+46.791	7.117	4.0	Villars-sur-Glâne
+46.793	6.612	3.2	Montagny
+46.794	7.578	3.2	Uttigen
+46.794	7.655	2.9	Fahrni
+46.795	7.604	3.7	Heimberg
+46.796	7.259	3.3	Alterswil
+46.798	6.304	2.7	Malbuisson
+46.799	9.398	3.1	Rhäzüns
+46.8	6.742	3.4	Yvonand
+46.801	7.028	2.7	Noréaz
+46.801	9.231	2.7	Falera
+46.802	7.151	5.1	Fribourg
+46.804	9.837	4.0	Davos
+46.805	9.258	3.1	Laax
+46.808	6.245	2.7	Vaux-et-Chantegrue
+46.809	6.646	3.4	Grandson
+46.81	7.105	3.2	Corminboeuf
+46.81	7.48	3.3	Riggisberg
+46.811	9.398	3.4	Bonaduz
+46.812	7.126	3.5	Givisiez
+46.812	9.532	2.9	Malix
+46.813	7.509	3.1	Mühlethurnen
+46.814	6.787	3.0	Cheyres
+46.814	7.675	3.2	Buchholterberg
+46.815	6.889	3.2	Cugy
+46.815	7.041	2.7	Ponthaux
+46.815	7.219	4.0	Tafers
+46.819	8.651	3.6	Erstfeld
+46.82	7.584	2.9	Kiesen
+46.821	7.548	2.9	Kirchdorf
+46.821	8.401	3.6	Engelberg
+46.822	6.503	3.6	Sainte-Croix
+46.822	6.938	4.5	Payerne
+46.822	7.107	3.4	Belfaux
+46.822	7.261	3.3	Sankt Antoni
+46.822	7.439	3.3	Rüeggisberg
+46.826	6.342	2.8	Montperreux
+46.828	5.564	2.9	Sellières
+46.828	7.299	3.0	Heitenried
+46.828	7.86	3.0	Schangnau
+46.829	7.016	2.8	Léchelles
+46.83	9.406	3.1	Tamins
+46.831	6.554	2.8	Bullet
+46.831	7.478	3.5	Hermiswil
+46.832	6.66	2.8	Champagne
+46.833	8.181	3.6	Giswil
+46.834	6.845	2.9	Lully
+46.834	7.071	3.2	Grolley
+46.835	6.4	3.0	Les Fourgs
+46.835	9.451	4.3	Domat
+46.837	5.705	3.6	Poligny
+46.837	9.285	3.4	Flims
+46.84	7.545	3.0	Gerzensee
+46.841	7.617	3.5	Oberdiessbach
+46.846	9.476	3.3	Felsberg
+46.847	7.678	3.1	Linden
+46.849	6.33	2.8	Oye-et-Pallet
+46.849	6.628	2.8	Villars-Burquin
+46.849	6.846	3.7	Estavayer-le-Lac
+46.849	7.191	3.9	Düdingen
+46.85	6.72	2.9	Concise
+46.85	7.577	4.1	Wichtrach
+46.85	9.533	5.0	Chur
+46.852	6.991	2.8	Dompierre
+46.853	5.934	2.8	Andelot-en-Montagne
+46.856	6.159	3.2	Frasne
+46.857	7.159	2.8	Barberêche
+46.858	7.25	3.6	Schmitten
+46.86	7.492	3.4	Toffen
+46.863	8.63	3.2	Attinghausen
+46.863	8.769	2.9	Unterschächen
+46.865	8.655	3.7	Schattdorf
+46.866	7.31	3.3	Ueberstorf
+46.867	6.49	2.7	La Côte-aux-Fées
+46.867	7.013	3.4	Domdidier
+46.867	8.233	3.7	Sachseln
+46.868	6.218	2.9	La Rivière-Drugeon
+46.872	6.928	2.9	Grandcour
+46.873	7.561	4.0	Münsingen
+46.873	8.73	3.0	Spiringen
+46.874	7.403	2.9	Oberbalm
+46.876	7.152	2.9	Cordast
+46.876	7.796	3.4	Eggiwil
+46.876	8.665	3.6	Bürglen
+46.879	7.62	3.7	Konolfingen
+46.879	9.526	3.0	Haldenstein
+46.88	7.041	3.4	Avenches
+46.88	8.644	4.5	Altdorf
+46.881	7.477	2.9	Zimmerwald
+46.882	6.319	2.8	Granges-Narboz
+46.882	8.616	3.2	Seedorf
+46.883	6.383	3.1	La Cluse-et-Mijoux
+46.884	8.016	3.3	Flühli
+46.888	6.551	2.8	Buttes
+46.889	9.838	3.6	Klosters Serneus
+46.89	7.322	3.7	Flamatt
+46.891	7.498	4.0	Belp
+46.892	7.228	3.5	Bösingen
+46.893	7.698	3.2	Bowil
+46.894	6.773	3.4	Saint-Aubin-Sauges
+46.895	6.937	2.8	Gletterens
+46.896	8.245	4.5	Sarnen
+46.899	5.8	2.8	Mesnay
+46.899	7.545	3.4	Rubigen
+46.901	6.78	3.3	Gorgier
+46.901	8.275	3.7	Kerns
+46.901	9.561	3.5	Trimmis
+46.902	6.583	3.6	Fleurier
+46.902	7.24	3.4	Laupen
+46.902	7.662	3.2	Zäziwil
+46.903	5.775	3.6	Arbois
+46.903	6.355	4.8	Pontarlier
+46.903	8.394	3.3	Wolfenschiessen
+46.904	6.48	2.9	Les Verrières
+46.904	7.163	2.7	Jeuss
+46.905	8.624	3.8	Flüelen
+46.906	7.112	3.0	Courgevaux
+46.908	7.078	2.8	Faoug
+46.909	7.196	2.8	Liebistorf
+46.91	7.471	3.6	Kehrsatz
+46.91	9.809	2.9	Saas im Prättigau
+46.911	6.562	2.8	Saint-Sulpice
+46.911	6.611	2.9	Môtiers
+46.911	8.561	2.7	Isenthal
+46.912	6.273	2.9	Chaffois
+46.913	7.934	3.5	Escholzmatt
+46.914	9.779	2.9	Küblis
+46.916	6.311	2.9	Houtaud
+46.916	9.741	2.8	Fideris
+46.919	7.724	3.5	Signau
+46.919	9.172	2.9	Elm
+46.92	9.761	3.1	Luzein
+46.921	8.998	3.0	Linthal
+46.922	7.845	3.2	Trubschachen
+46.923	6.307	2.7	Dommartin
+46.923	7.022	2.8	Bellerive
+46.924	7.415	4.6	Köniz
+46.924	8.388	3.2	Dallenwil
+46.925	6.633	3.4	Couvet
+46.926	7.625	3.2	Biglen
+46.928	6.351	3.4	Doubs
+46.928	7.117	3.8	Murten/Morat
+46.928	9.534	3.4	Untervaz
+46.929	9.713	3.1	Jenaz
+46.93	6.815	3.6	Bevaix
+46.93	7.563	4.0	Worb
+46.931	7.487	4.1	Muri
+46.935	7.665	3.0	Arni
+46.936	9.565	3.5	Zizers
+46.939	6.322	2.7	Vuillecin
+46.939	7.787	4.4	Langnau
+46.94	6.676	3.1	Travers
+46.942	7.88	3.2	Trub
+46.942	8.272	3.7	Alpnach
+46.943	6.844	3.6	Cortaillod
+46.945	9.572	3.8	Igis
+46.946	7.561	3.7	Vechigen
+46.947	5.878	3.5	Salins-les-Bains
+46.948	7.447	5.6	Bern
+46.949	6.378	2.9	Arçon
+46.949	7.158	2.8	Galmiz
+46.949	7.211	3.1	Ferenbalm
+46.949	7.62	3.3	Walkringen
+46.95	6.838	3.7	Boudry
+46.95	9.567	4.4	Landquart
+46.952	6.258	2.7	Sombacour
+46.952	8.017	4.1	Schüpfheim
+46.953	5.502	2.9	Le Deschaux
+46.953	6.121	3.3	Levier
+46.954	7.338	3.1	Frauenkappelen
+46.955	7.261	3.4	Mühleberg
+46.956	6.725	2.7	Noiraigue
+46.956	7.019	3.0	Cudrefin
+46.957	8.515	3.6	Emmetten
+46.958	7.525	3.5	Stettlen
+46.958	7.68	2.8	Landiswil
+46.958	8.366	4.4	Stans
+46.962	7.113	3.3	Bas-Vully
+46.964	6.275	2.7	Bians-les-Usiers
+46.966	7.742	3.4	Lauperswil
+46.966	9.037	3.0	Luchsingen
+46.967	8.476	4.0	Beckenried
+46.97	6.423	2.7	Lièvremont
+46.97	9.545	2.7	Mastrils
+46.97	9.687	3.4	Schiers
+46.971	7.357	4.0	Wohlen
+46.973	5.796	3.2	Mouchard
+46.973	6.277	2.8	Goux-les-Usiers
+46.973	8.587	2.8	Seelisberg
+46.974	7.483	4.1	Ittigen
+46.974	8.423	3.7	Buochs
+46.975	6.879	3.2	Auvernier
+46.975	7.497	3.8	Bolligen
+46.976	7.196	3.6	Kerzers
+46.977	8.336	3.7	Stansstad
+46.977	8.765	3.5	Muotathal
+46.978	8.053	3.2	Hasle
+46.979	5.603	3.1	Mont-sous-Vaudrey
+46.98	9.646	3.1	Grüsch
+46.981	6.606	2.9	La Brévine
+46.981	9.575	3.3	Malans
+46.982	9.153	2.8	Engi
+46.983	8.618	3.0	Morschach
+46.984	7.722	3.4	Rüderswil
+46.984	8.309	3.7	Hergiswil
+46.984	8.41	4.1	Ennetbürgen
+46.987	6.889	3.8	Peseux
+46.988	8.725	2.9	Illgau
+46.992	6.931	5.0	Neuchâtel
+46.994	8.525	3.8	Gersau
+46.995	6.545	2.8	Les Gras
+46.995	7.146	3.1	Müntschemier
+46.995	9.07	3.4	Schwanden
+46.996	8.064	3.5	Entlebuch
+46.997	6.731	3.1	Les Ponts-de-Martel
+46.999	7.458	4.0	Zollikofen
+46.999	8.615	3.9	Ingenbohl
+47.0	6.471	2.7	La Longeville
+47.0	7.417	3.4	Kirchlindach
+47.001	9.557	2.9	Jenins
+47.005	9.531	3.4	Maienfeld
+47.006	7.106	3.5	Ins
+47.006	9.503	3.7	Bad Ragaz
+47.008	7.692	3.6	Lützelflüh
+47.01	6.999	3.6	Marin-Epagnier
+47.01	7.566	3.4	Krauchthal
+47.01	8.484	3.2	Vitznau
+47.011	8.645	3.5	Ibach
+47.011	9.999	2.8	Gortipohl
+47.012	7.058	2.9	Gampelen
+47.015	6.851	3.2	Les Geneveys-sur-Coffrane
+47.015	6.988	3.5	Saint-Blaise
+47.017	7.736	3.0	Trachselwald
+47.017	8.173	3.2	Schwarzenberg
+47.017	8.31	4.6	Horw
+47.018	8.055	2.8	Doppleschwand
+47.019	7.527	3.0	Bäriswil
+47.02	7.235	3.2	Kallnach
+47.021	7.272	3.1	Radelfingen
+47.021	8.654	4.7	Schwyz
+47.021	9.973	3.7	Sankt Gallenkirch
+47.022	7.45	4.0	Münchenbuchsee
+47.023	7.148	2.8	Brüttelen
+47.026	5.557	2.7	La Loye
+47.026	9.514	2.8	Fläsch
+47.027	6.889	2.9	Boudevilliers
+47.027	7.501	3.7	Urtenen
+47.027	7.745	3.7	Sumiswald
+47.028	7.052	2.8	Gals
+47.031	5.77	3.2	Arc-et-Senans
+47.031	8.285	4.4	Kriens
+47.032	7.189	2.8	Siselen
+47.032	8.432	3.6	Weggis
+47.033	8.583	3.0	Lauerz
+47.034	7.312	3.5	Seedorf
+47.034	9.079	3.4	Ennenda
+47.036	8.182	3.8	Malters
+47.037	7.377	3.5	Schüpfen
+47.037	7.627	3.5	Oberburg
+47.038	6.072	2.8	Amancey
+47.038	6.611	3.3	Montlebon
+47.038	8.779	2.9	Oberiberg
+47.04	7.019	3.2	Cornaux
+47.041	9.068	4.6	Glarus
+47.042	7.097	3.0	Erlach
+47.043	7.541	3.3	Hindelbank
+47.044	7.276	3.6	Aarberg
+47.046	6.809	3.0	La Sagne
+47.047	6.483	3.1	Gilley
+47.047	8.375	3.8	Meggen
+47.048	7.508	3.6	Jegenstorf
+47.048	8.546	3.7	Goldau
+47.049	7.035	3.3	Cressier
+47.049	9.441	4.3	Sargans
+47.05	8.263	4.2	Littau
+47.05	8.306	5.4	Luzern
+47.05	8.612	3.5	Steinen
+47.051	6.38	2.7	Arc-sous-Cicon
+47.054	8.43	3.0	Greppen
+47.055	6.887	3.2	Fontainemelon
+47.055	8.586	3.0	Steinerberg
+47.056	6.749	4.5	Le Locle
+47.056	8.102	3.3	Werthenstein
+47.057	7.071	3.6	Le Landeron
+47.058	6.607	3.8	Morteau
+47.058	7.917	3.1	Luthern
+47.059	6.9	3.8	Cernier
+47.059	7.628	4.2	Burgdorf
+47.06	7.269	3.0	Kappelen
+47.06	8.074	3.6	Wolhusen
+47.061	9.496	3.1	Mäls
+47.062	5.814	2.8	Liesle
+47.063	6.667	3.6	Villers-le-Lac
+47.063	8.523	4.5	Arth
+47.063	8.805	3.4	Unteriberg
+47.063	9.057	3.5	Netstal
+47.064	7.582	3.1	Lyssach
+47.065	6.215	2.8	Vuillafans
+47.065	7.357	3.4	Grossaffoltern
+47.065	8.361	3.7	Adligenswil
+47.066	6.933	3.2	Chézard-Saint-Martin
+47.066	7.097	3.5	La Neuveville
+47.066	7.199	3.4	Täuffelen
+47.066	8.405	3.1	Merlischachen
+47.067	6.55	2.9	Les Combes
+47.067	9.504	4.2	Balzers
+47.068	6.705	3.1	Les Brenets
+47.068	7.667	3.2	Heimiswil
+47.07	8.716	2.7	Alpthal
+47.072	6.959	3.2	Dombresson
+47.074	7.307	4.0	Lyss
+47.074	9.903	3.8	Tschagguns
+47.078	6.63	3.4	Les Fins
+47.078	7.851	3.2	Eriswil
+47.078	8.273	4.5	Emmen
+47.079	7.829	3.1	Wyssachen
+47.079	8.34	4.1	Ebikon
+47.08	9.919	4.1	Schruns
+47.082	8.636	3.2	Sattel
+47.083	7.066	3.0	Lignières
+47.084	7.135	2.7	Ligerz
+47.084	7.399	2.8	Wengi
+47.084	8.04	3.4	Menznau
+47.084	8.126	3.8	Ruswil
+47.085	7.214	2.9	Mörigen
+47.085	7.583	3.7	Kirchberg
+47.086	7.527	3.2	Fraubrunnen
+47.086	8.442	4.6	Küssnacht
+47.089	9.072	3.5	Mollis
+47.09	7.792	3.0	Dürrenroth
+47.09	8.403	3.4	Udligenswil
+47.091	9.343	3.7	Flums
+47.092	5.49	4.9	Dole
+47.092	7.445	3.0	Messen
+47.092	9.908	3.9	Bartholomäberg
+47.094	7.157	2.9	Twann
+47.094	7.595	3.2	Ersigen
+47.094	9.983	3.4	Silbertal
+47.096	8.347	3.7	Buchrain
+47.096	9.865	4.0	Vandans
+47.097	5.525	2.8	Brevans
+47.098	9.064	3.6	Näfels
+47.1	6.826	5.1	La Chaux-de-Fonds
+47.1	8.204	3.8	Neuenkirch
+47.101	9.737	3.4	Brand
+47.102	5.883	3.0	Quingey
+47.102	8.517	3.5	Walchwil
+47.103	7.295	3.3	Worben
+47.104	8.676	3.3	Rothenthurm
+47.106	7.667	3.3	Wynigen
+47.107	6.143	3.6	Ornans
+47.107	9.242	3.4	Quarten
+47.108	9.528	4.2	Triesen
+47.109	7.246	3.1	Bellmund
+47.112	7.394	3.0	Schnottwil
+47.112	7.778	2.8	Walterswil
+47.114	8.094	3.5	Buttisholz
+47.114	9.059	3.3	Oberurnen
+47.115	5.855	2.8	Byans-sur-Doubs
+47.115	7.08	2.8	Nods
+47.115	7.862	3.7	Huttwil
+47.115	8.39	3.6	Root
+47.117	7.135	2.8	Lamboing
+47.117	7.896	2.9	Ufhusen
+47.117	9.867	3.4	Sankt Anton im Montafon
+47.118	9.542	3.9	Triesenberg
+47.119	9.132	2.7	Filzbach
+47.122	7.994	4.4	Willisau
+47.122	8.902	3.0	Vorderthal
+47.122	9.486	3.6	Sevelen
+47.124	7.279	3.6	Brügg
+47.124	9.312	3.7	Walenstadt
+47.124	9.991	3.5	Dalaas
+47.125	5.562	2.8	Rochefort-sur-Nenon
+47.125	7.24	3.8	Nidau
+47.125	7.636	2.7	Alchenstorf
+47.125	8.349	3.3	Inwil
+47.125	8.443	3.1	Meierskappel
+47.126	9.054	3.6	Niederurnen
+47.127	5.502	2.9	Authume
+47.128	8.747	4.7	Einsiedeln
+47.13	6.525	3.2	Orchamps-Vennes
+47.131	7.605	3.3	Koppigen
+47.132	7.538	3.4	Bätterkinden
+47.132	7.554	3.6	Utzenstorf
+47.133	8.05	3.5	Grosswangen
+47.134	9.096	3.1	Weesen
+47.135	7.813	3.1	Rohrbach
+47.135	8.138	3.5	Nottwil
+47.136	8.191	3.6	Sempach
+47.136	8.585	3.9	Unterägeri
+47.137	6.434	2.9	Avoudrey
+47.137	7.246	5.2	Biel/Bienne
+47.137	7.772	2.9	Ursenbach
+47.137	7.925	3.3	Zell
+47.139	7.214	2.8	Magglingen
+47.139	7.308	3.4	Orpund
+47.14	6.471	2.8	Flangebouche
+47.14	7.372	3.0	Büren an der Aare
+47.141	5.959	2.7	Chenecey-Buillon
+47.141	7.97	3.0	Gettnau
+47.142	9.522	4.2	Vaduz
+47.143	8.431	4.0	Rotkreuz
+47.146	7.79	2.7	Kleindietwil
+47.146	9.777	3.3	Bürserberg
+47.147	7.871	2.9	Gondiswil
+47.147	8.394	3.0	Dietwil
+47.148	5.659	3.0	Orchamps
+47.149	5.761	3.1	Fraisans
+47.149	9.142	3.7	Amden
+47.149	9.901	3.0	Ausserbraz
+47.15	6.35	3.7	Valdahon
+47.15	7.239	3.4	Evilard
+47.15	7.736	2.8	Ochlenberg
+47.15	8.003	2.7	Alberswil
+47.15	8.018	3.3	Ettiswil
+47.15	9.026	3.3	Bilten
+47.15	9.8	4.0	Bürs
+47.15	9.917	3.5	Innerbraz
+47.151	6.273	3.0	Étalans
+47.151	8.167	3.2	Eich
+47.151	8.226	3.3	Hildisrieden
+47.153	6.997	3.7	Saint-Imier
+47.154	8.322	3.4	Ballwil
+47.155	5.742	3.1	Dampierre
+47.155	9.823	4.6	Bludenz
+47.156	7.666	3.1	Seeberg
+47.156	8.116	3.5	Oberkirch
+47.157	6.571	2.8	Guyans-Vennes
+47.158	6.113	2.8	Tarcenay
+47.158	7.019	3.0	Villeret
+47.159	5.903	3.0	Boussières
+47.16	7.348	3.1	Meinisberg
+47.16	9.045	3.5	Schänis
+47.161	6.729	3.3	Le Russey
+47.161	7.214	3.1	Orvin
+47.165	7.431	3.2	Arch
+47.165	7.799	3.3	Madiswil
+47.165	9.509	4.3	Schaan
+47.167	5.888	2.9	Torpes
+47.167	5.948	2.7	Busy
+47.167	8.068	3.1	Mauensee
+47.167	8.394	3.1	Oberrüti
+47.167	9.478	4.0	Buchs
+47.167	9.8	4.2	Nüziders
+47.168	8.292	4.4	Hochdorf
+47.169	7.989	3.5	Schötz
+47.169	8.245	3.3	Römerswil
+47.171	7.572	3.7	Gerlafingen
+47.171	8.111	4.5	Sursee
+47.171	8.977	3.5	Reichenburg
+47.172	8.517	5.0	Zug
+47.173	8.928	3.9	Schübelbach
+47.174	7.598	3.0	Kriegstetten
+47.174	8.898	3.9	Siebnen
+47.175	5.915	3.3	Montferrand-le-Château
+47.175	7.338	3.5	Pieterlen
+47.175	7.458	3.1	Leuzigen
+47.175	8.425	4.0	Hünenberg
+47.175	8.713	3.5	Schindellegi
+47.177	6.905	3.0	Les Bois
+47.177	8.209	3.0	Neudorf
+47.178	7.072	3.1	Courtelary
+47.178	7.695	2.9	Oberönz
+47.178	8.132	3.9	Schenkon
+47.178	8.592	3.6	Menzingen
+47.179	5.768	2.7	Évans
+47.18	7.562	3.9	Biberist
+47.181	8.318	3.3	Hohenrain
+47.182	7.368	3.9	Lengnau
+47.182	7.851	3.2	Melchnau
+47.182	8.464	4.2	Cham
+47.182	9.444	3.8	Grabs
+47.183	5.817	3.7	Saint-Vit
+47.183	6.401	3.1	Vercel-Villedieu-le-Camp
+47.184	5.97	2.8	Larnod
+47.184	9.705	4.2	Nenzing
+47.185	5.99	2.8	Pugey
+47.185	8.021	3.2	Wauwil
+47.187	8.747	3.6	Feusisberg
+47.188	7.706	3.7	Herzogenbuchsee
+47.19	8.838	4.2	Altendorf
+47.191	7.791	3.4	Lotzwil
+47.192	7.396	4.2	Grenchen
+47.192	7.978	3.4	Nebikon
+47.192	8.682	3.5	Samstagern
+47.192	8.853	4.4	Lachen
+47.192	9.681	2.7	Beschling
+47.193	8.394	3.6	Sins
+47.194	7.249	3.1	Péry
+47.195	7.145	3.2	Corgémont
+47.195	8.486	3.9	Steinhausen
+47.195	8.719	3.8	Wollerau
+47.196	8.53	4.3	Baar
+47.197	5.524	2.7	Moissey
+47.197	9.309	2.8	Unterwasser
+47.198	5.901	3.2	Grandfontaine
+47.198	9.543	3.1	Nendeln
+47.199	6.025	2.9	Fontain
+47.199	6.159	3.2	Mamirolle
+47.199	6.74	2.8	Les Fontenelles
+47.199	7.588	3.8	Derendingen
+47.199	7.619	3.5	Subingen
+47.199	7.97	3.1	Altishofen
+47.199	9.007	3.4	Benken
+47.2	5.967	3.3	Avanne-Aveney
+47.2	6.7	2.9	Bonnétage
+47.2	8.073	3.2	Knutwil
+47.2	8.107	3.3	Geuensee
+47.2	9.7	3.9	Schlins
+47.2	9.733	3.9	Bludesch
+47.2	9.767	3.9	Thüringen
+47.2	9.783	4.1	Ludesch
+47.201	7.424	3.7	Bettlach
+47.201	8.778	3.9	Pfäffikon
+47.202	7.566	4.0	Zuchwil
+47.203	8.949	3.4	Tuggen
+47.204	8.732	3.2	Bäch
+47.204	9.442	3.5	Gams
+47.205	5.87	3.2	Dannemarie-sur-Crête
+47.205	7.455	3.5	Selzach
+47.205	8.758	4.2	Freienbach
+47.206	5.845	2.8	Pouilley-Français
+47.206	8.193	3.5	Beromünster
+47.206	8.697	4.0	Richterswil
+47.206	9.354	3.1	Wildhaus
+47.206	9.643	3.0	Mittelberg
+47.207	6.005	3.2	Beure
+47.208	7.537	4.7	Solothurn
+47.21	9.489	3.1	Haag (Rheintal)
+47.211	7.008	3.1	Les Breuleux
+47.211	8.018	2.8	Uffikon
+47.211	8.179	3.3	Gunzwil
+47.211	8.366	3.2	Auw
+47.211	9.522	4.1	Eschen
+47.211	9.837	3.4	Raggal
+47.212	8.094	3.3	Büron
+47.212	9.507	3.2	Bendern
+47.214	6.82	3.4	Charquemont
+47.214	7.585	3.5	Luterbach
+47.214	7.985	3.5	Dagmersellen
+47.214	8.265	2.9	Gelfingen
+47.214	9.026	3.6	Kaltbrunn
+47.214	9.785	2.9	Thüringerberg
+47.215	7.619	3.3	Deitingen
+47.215	7.796	4.2	Langenthal
+47.216	6.54	3.2	Pierrefontaine-les-Varans
+47.216	6.797	2.7	Les Écorces
+47.217	6.25	2.8	Naisey-les-Granges
+47.217	9.63	3.8	Frastanz
+47.217	9.667	3.9	Satteins
+47.217	9.733	3.4	Schnifis
+47.218	7.945	2.9	Richenthal
+47.218	9.544	4.1	Mauren
+47.219	6.765	2.8	Frambouhans
+47.22	7.515	3.5	Langendorf
+47.22	9.509	3.7	Gamprin
+47.221	7.198	3.5	Tavannes
+47.223	6.117	3.5	Saône
+47.223	7.103	3.6	Tramelan
+47.224	5.894	3.1	Chemaudin
+47.224	8.264	3.3	Hitzkirch
+47.224	8.462	3.0	Knonau
+47.224	8.983	3.7	Uznach
+47.225	6.958	3.2	Le Noirmont
+47.225	8.948	4.0	Schmerikon
+47.226	6.075	3.1	Morre
+47.226	8.822	4.5	Rapperswil
+47.227	8.669	4.1	Wädenswil
+47.228	7.897	3.3	Pfaffnau
+47.229	8.389	3.0	Mühlau
+47.23	8.839	4.2	Jona
+47.231	5.929	3.3	Franois
+47.231	9.024	3.4	Gommiswald
+47.231	9.547	3.5	Schellenberg
+47.232	7.568	3.2	Riedholz
+47.232	7.653	3.3	Wangen an der Aare
+47.234	7.222	3.4	Reconvilier
+47.234	9.635	4.0	Göfis
+47.235	8.739	2.8	Kehlhof
+47.236	6.082	3.2	Montfaucon
+47.236	8.048	2.8	Winikon
+47.236	8.077	3.6	Triengen
+47.236	9.597	5.1	Feldkirch
+47.237	7.283	3.2	Bévilard
+47.237	8.757	3.3	Uerikon
+47.238	7.273	3.3	Malleray
+47.238	7.769	3.6	Aarwangen
+47.238	9.525	3.9	Ruggell
+47.239	8.736	3.1	Dorf
+47.24	7.337	3.1	Court
+47.24	7.736	2.8	Bannwil
+47.24	8.19	3.7	Menziken
+47.24	8.922	4.0	Eschenbach
+47.241	7.821	3.6	Roggwil
+47.242	8.644	3.7	Au
+47.243	7.206	2.8	Saicourt
+47.243	8.723	3.8	Stäfa
+47.244	6.881	3.3	Damprichard
+47.244	8.497	2.8	Rifferswil
+47.244	8.964	3.3	Sankt Gallenkappel
+47.245	6.183	3.0	Nancray
+47.245	8.533	3.5	Hausen am Albis / Hausen (Dorf)
+47.246	6.238	2.9	Bouclans
+47.247	7.614	3.1	Attiswil
+47.247	7.971	3.6	Reiden
+47.248	8.178	2.8	Pfeffikon
+47.248	9.171	3.2	Krummenau
+47.249	6.018	5.6	Besançon
+47.25	5.933	3.2	Serre-les-Sapins
+47.25	6.117	2.8	Gennes
+47.252	6.803	3.6	Maîche
+47.252	7.646	3.3	Wiedlisbach
+47.253	8.772	4.0	Hombrechtikon
+47.253	9.671	3.3	Übersaxen
+47.256	6.996	3.3	Saignelégier
+47.256	7.816	3.2	Wynau
+47.256	8.241	3.0	Aesch
+47.256	8.799	3.4	Wolfhausen
+47.256	8.856	4.0	Rüti
+47.257	8.181	3.9	Reinach
+47.257	8.699	4.4	Männedorf
+47.258	5.936	3.3	Pouilley-les-Vignes
+47.258	6.075	3.0	Chalezeule
+47.259	8.376	3.4	Merenschwand
+47.26	7.947	3.6	Brittnau
+47.26	8.598	4.9	Horgen
+47.261	5.965	3.2	Pirey
+47.261	7.664	3.2	Oberbipp
+47.261	8.205	3.0	Beinwil
+47.261	9.503	3.7	Sennwald
+47.262	9.125	3.7	Ebnat-Kappel
+47.263	7.968	3.1	Wikon
+47.264	8.421	3.6	Obfelden
+47.264	8.679	3.5	Uetikon
+47.265	6.658	2.8	Belleherbe
+47.265	8.929	2.8	Laupen
+47.265	8.962	3.0	Goldingen
+47.266	8.656	3.5	Obermeilen
+47.266	8.867	2.7	Pilgerhof
+47.267	5.983	3.4	École-Valentin
+47.267	8.818	3.3	Bubikon
+47.267	9.7	2.8	Tal
+47.268	8.311	3.1	Buttwil
+47.269	7.797	3.3	Wolfwil
+47.269	8.85	3.5	Tann
+47.27	8.72	3.7	Oetwil
+47.271	7.831	3.2	Fulenbach
+47.271	7.839	3.5	Murgenthal
+47.271	9.643	4.6	Rankweil
+47.272	7.696	3.6	Niederbipp
+47.272	8.144	3.3	Gontenschwil
+47.272	8.646	4.7	Meilen
+47.273	5.83	2.7	Recologne
+47.274	8.339	4.3	Muri
+47.274	8.578	3.6	Oberrieden
+47.275	5.923	3.1	Pelousey
+47.276	7.342	2.7	Perrefitte
+47.276	7.901	3.2	Vordemwald
+47.276	8.914	3.5	Wald
+47.276	9.672	3.1	Batschuns
+47.277	8.451	4.6	Affoltern am Albis
+47.277	8.875	2.8	Breitenmatt
+47.278	7.37	4.4	Moutier
+47.279	7.137	2.8	Lajoux
+47.279	7.929	3.6	Strengelbach
+47.279	8.622	3.6	Feldmeilen
+47.279	8.842	3.0	Dürnten
+47.279	8.862	2.7	Oberdürnten
+47.28	5.567	3.0	Pesmes
+47.281	7.527	3.1	Welschenrohr
+47.282	8.404	3.3	Ottenbach
+47.283	6.117	3.3	Roche-lez-Beaupré
+47.283	7.44	2.7	Crémines
+47.283	8.534	3.1	Mühlehalde
+47.283	8.71	3.1	Esslingen
+47.283	9.659	3.2	Muntlix
+47.284	5.898	2.8	Chaucenne
+47.284	8.042	3.0	Staffelbach
+47.284	8.548	3.3	Gattikon
+47.285	6.081	3.5	Thise
+47.285	6.129	3.2	Novillars
+47.285	8.006	2.9	Bottenwil
+47.286	5.974	3.4	Miserey-Salines
+47.287	8.364	3.1	Aristau
+47.287	9.652	3.9	Sulz
+47.288	7.716	3.7	Oensingen
+47.288	7.946	4.6	Zofingen
+47.288	8.431	2.8	Zwillikon
+47.288	8.857	3.1	Hadlikon
+47.289	8.541	3.8	Langnau am Albis
+47.291	5.773	3.1	Marnay
+47.291	8.197	3.0	Birrwil
+47.291	8.615	3.7	Herrliberg
+47.292	8.088	2.9	Schlossrued
+47.292	8.564	4.1	Thalwil
+47.293	5.005	4.2	Chenôve
+47.293	9.655	3.9	Röthis
+47.294	6.202	2.9	Deluz
+47.294	8.844	4.5	Hinwil
+47.295	6.583	3.0	Sancey-le-Grand
+47.295	8.229	3.4	Meisterschwanden
+47.295	9.539	3.3	Rüthi
+47.296	7.593	2.8	Herbetswil
+47.296	7.772	3.0	Niederbuchsiten
+47.297	5.956	2.9	Auxon-Dessus
+47.297	8.393	3.2	Jonen
+47.298	8.448	3.5	Hedingen
+47.299	5.134	4.0	Chevigny-Saint-Sauveur
+47.299	8.865	2.8	Wernetshausen
+47.299	9.579	3.9	Meiningen
+47.3	5.95	3.1	Auxon-Dessous
+47.3	8.69	3.9	Egg
+47.3	9.087	3.9	Wattwil
+47.3	9.65	3.9	Weiler
+47.301	9.175	3.0	Hemberg
+47.303	8.597	3.7	Erlenbach
+47.304	7.611	2.7	Aedermannsdorf
+47.304	7.628	3.1	Matzendorf
+47.304	8.023	3.1	Uerkheim
+47.305	6.008	3.3	Châtillon-le-Duc
+47.305	6.151	2.8	Amagney
+47.305	7.892	3.9	Rothrist
+47.305	8.758	3.6	Gossau
+47.306	8.051	3.5	Schöftland
+47.307	8.551	3.7	Rüschlikon
+47.309	9.647	4.0	Klaus
+47.31	8.114	4.0	Unterkulm
+47.31	8.173	2.9	Leutwil
+47.31	8.525	4.2	Adliswil
+47.31	8.72	3.4	Mönchaltorf
+47.311	8.249	3.4	Sarmenstorf
+47.312	5.869	2.8	Émagny
+47.312	8.392	3.8	Oberlunkhofen
+47.312	8.783	3.2	Grüt
+47.313	5.014	5.7	Dijon
+47.313	7.655	3.2	Laupersdorf
+47.313	7.768	3.3	Oberbuchsiten
+47.314	7.831	3.2	Gunzgen
+47.314	7.925	4.0	Oftringen
+47.315	8.468	3.4	Bonstetten
+47.315	9.674	3.4	Fraxern
+47.316	6.229	3.0	Roulans
+47.316	7.693	3.8	Balsthal
+47.317	5.117	4.0	Quetigny
+47.317	8.19	3.2	Boniswil
+47.317	9.28	3.4	Urnäsch
+47.318	8.584	4.1	Küsnacht
+47.318	9.176	3.1	Sankt Peterzell
+47.319	6.816	3.0	Saint-Hippolyte
+47.32	7.784	3.5	Egerkingen
+47.32	8.758	2.7	Bertschikon
+47.321	6.132	3.0	Marchaux
+47.321	7.9	3.8	Aarburg
+47.321	8.159	3.1	Dürrenäsch
+47.321	8.381	3.6	Unterlunkhofen
+47.321	9.568	3.9	Oberriet
+47.322	5.864	2.8	Pin
+47.322	6.019	3.2	Devecey
+47.322	7.983	3.5	Safenwil
+47.322	8.658	2.8	Scheuren
+47.322	9.981	3.6	Au
+47.322	9.998	2.9	Rehmen
+47.324	5.97	3.0	Geneuille
+47.324	8.473	3.1	Schachen
+47.324	8.545	3.8	Kilchberg
+47.324	9.088	3.8	Lichtensteig
+47.325	8.207	3.5	Seengen
+47.326	8.798	4.4	Wetzikon
+47.327	9.347	3.1	Gonten
+47.328	8.792	2.8	Widum
+47.329	8.118	3.2	Teufenthal
+47.329	8.82	3.0	Oberkempten
+47.33	8.654	3.2	Aesch
+47.331	9.41	4.3	Appenzell
+47.332	8.623	3.6	Zumikon
+47.332	8.713	2.7	Riedikon
+47.333	6.05	2.8	Bonnay
+47.333	7.753	2.8	Holderbank
+47.333	8.022	3.6	Kölliken
+47.333	8.298	3.3	Waltenschwil
+47.333	9.6	4.2	Koblach
+47.333	9.633	4.6	Götzis
+47.335	7.206	3.1	Glovelier
+47.335	7.282	3.2	Courfaivre
+47.335	7.841	3.6	Hägendorf
+47.336	6.08	2.8	Vieilley
+47.336	8.055	3.5	Muhen
+47.336	9.13	3.0	Brunnadern
+47.337	5.009	4.1	Talant
+47.337	8.441	2.9	Aesch
+47.337	8.856	3.1	Bäretswil
+47.338	5.638	2.7	Valay
+47.338	7.244	3.5	Bassecourt
+47.339	7.372	3.4	Courrendlin
+47.34	8.574	3.8	Zollikon
+47.34	8.84	2.9	Adetswil
+47.34	8.849	2.8	Weid (bei Adetswil)
+47.341	7.318	3.4	Courtételle
+47.344	7.5	2.7	Mervelier
+47.344	7.87	3.7	Wangen
+47.344	9.531	3.1	Eichberg
+47.345	8.601	3.6	Zollikerberg
+47.347	8.586	3.0	Rebwies
+47.347	8.721	5.0	Uster
+47.348	8.161	3.6	Seon
+47.349	6.806	2.8	Montécheroux
+47.349	7.768	3.0	Langenbruck
+47.349	8.186	3.1	Egliswil
+47.35	5.94	2.8	Étuz
+47.35	7.413	3.2	Vicques
+47.35	7.903	4.8	Olten
+47.35	8.248	3.7	Villmergen
+47.35	8.64	3.4	Ebmatingen
+47.35	9.617	4.1	Mäder
+47.35	9.881	3.1	Mellau
+47.351	8.275	4.1	Wohlen
+47.351	8.342	4.3	Bremgarten
+47.352	8.372	3.7	Berikon
+47.353	6.204	2.9	Lusans
+47.353	6.361	3.8	Baume-les-Dames
+47.353	9.249	3.2	Schwellbrunn
+47.354	9.652	4.4	Altach
+47.355	8.443	3.7	Birmensdorf
+47.356	8.046	3.9	Oberentfelden
+47.356	8.627	3.2	Binz
+47.356	9.283	3.2	Waldstatt
+47.357	9.111	3.1	Oberhelfenschwil
+47.359	8.102	4.3	Gränichen
+47.359	8.824	2.7	Oberhittnau
+47.36	9.072	3.5	Bütschwil
+47.361	7.374	3.5	Courroux
+47.361	8.637	3.3	Benglen
+47.361	9.454	3.4	Gais
+47.361	9.687	4.7	Hohenems
+47.362	9.135	3.3	Mogelsberg
+47.363	9.043	3.5	Mosnang
+47.364	8.742	2.9	Wermatswil
+47.365	7.154	2.8	Saint-Ursanne
+47.365	7.345	4.6	Delémont
+47.365	7.952	3.3	Obergösgen
+47.365	8.624	3.2	Pfaffhausen
+47.365	8.792	4.6	Pfäffikon
+47.365	9.318	3.0	Hundwil
+47.366	7.887	3.8	Trimbach
+47.367	8.55	6.1	Zürich
+47.367	8.681	3.7	Greifensee
+47.367	8.879	3.0	Bauma
+47.369	8.002	3.7	Schönenwerd
+47.369	8.457	3.5	Uitikon
+47.369	9.368	3.3	Haslen
+47.369	9.928	3.5	Bizau
+47.37	8.689	3.2	Nänikon
+47.371	8.381	3.6	Rudolfstetten
+47.371	9.895	3.3	Reuthe
+47.372	7.988	3.6	Niedergösgen
+47.372	8.08	4.5	Suhr
+47.372	8.639	3.3	Fällanden
+47.372	8.868	2.7	Altlandenberg
+47.373	9.425	3.2	Bühler
+47.374	7.541	3.0	Erschwil
+47.374	9.2	3.6	Degersheim
+47.377	8.143	3.4	Schafisheim
+47.378	9.547	4.0	Altstätten
+47.381	6.001	2.7	Boult
+47.381	8.6	3.1	Gockhausen
+47.381	9.092	3.1	Ganterschwil
+47.382	7.472	3.0	Bärschwil
+47.382	8.167	3.4	Staufen
+47.382	8.657	3.6	Schwerzenbach
+47.383	7.75	3.5	Waldenburg
+47.384	7.947	3.6	Lostorf
+47.384	8.24	3.5	Dottikon
+47.385	6.848	3.0	Blamont
+47.385	8.426	4.0	Urdorf
+47.385	9.901	3.8	Bezau
+47.386	8.218	3.0	Hendschiken
+47.386	9.279	4.7	Herisau
+47.386	9.656	3.7	Diepoldsau
+47.387	6.768	3.7	Pont-de-Roide
+47.388	8.751	3.6	Fehraltorf
+47.389	8.175	4.5	Lenzburg
+47.389	8.253	3.3	Hägglingen
+47.389	8.33	3.2	Künten
+47.39	8.691	3.9	Volketswil / Volketswil (Dorf)
+47.391	7.6	2.8	Zullwil
+47.391	8.853	2.7	Saland
+47.391	9.386	3.8	Teufen
+47.392	6.499	3.0	Clerval
+47.392	6.814	2.8	Autechaux-Roide
+47.393	7.0	2.8	Chevenez
+47.393	8.044	4.8	Aarau
+47.394	7.541	3.3	Büsserach
+47.394	7.62	3.3	Nunningen
+47.394	7.752	3.4	Oberdorf
+47.394	8.082	4.3	Buchs
+47.395	7.856	3.1	Läufelfingen
+47.395	9.083	3.2	Lütisburg
+47.397	8.448	4.1	Schlieren
+47.397	8.619	4.3	Dübendorf
+47.397	8.775	3.4	Russikon
+47.398	7.652	2.9	Bretzwil
+47.398	7.687	3.2	Reigoldswil
+47.398	8.008	3.4	Erlinsbach
+47.398	9.585	3.6	Rebstein
+47.401	8.129	3.6	Rupperswil
+47.401	8.176	3.6	Niederlenz
+47.401	8.214	3.4	Othmarsingen
+47.402	7.515	3.1	Wahlen
+47.402	8.4	4.3	Dietikon
+47.403	7.081	3.1	Fontenais
+47.404	7.428	3.1	Liesberg
+47.405	7.125	3.3	Courgenay
+47.406	5.812	3.0	Gy
+47.406	9.607	3.6	Balgach
+47.407	7.546	3.5	Breitenbach
+47.408	6.85	2.8	Roches-lès-Blamont
+47.408	7.041	2.9	Courtedoux
+47.408	7.163	3.0	Cornol
+47.408	8.414	2.8	Fahrweid (südl. Teil)
+47.408	8.465	3.8	Oberengstringen
+47.408	9.465	3.2	Trogen
+47.41	7.845	2.8	Buckten
+47.41	7.953	3.5	Rohr
+47.411	8.721	3.5	Illnau
+47.411	9.443	3.6	Speicher
+47.412	8.645	3.3	Wangen
+47.412	9.04	3.9	Kirchberg
+47.412	9.893	3.9	Andelsbuch
+47.413	9.183	4.0	Flawil
+47.414	6.78	3.0	Bourguignon
+47.414	7.718	2.7	Arboldswil
+47.414	7.811	3.2	Diegten
+47.414	8.415	2.9	Fahrweid (nördl. Teil)
+47.414	8.448	3.4	Unterengstringen
+47.414	8.969	3.4	Fischingen
+47.414	9.742	5.2	Dornbirn
+47.414	9.852	3.3	Schwarzenberg
+47.415	8.05	3.7	Küttigen
+47.415	8.597	4.1	Wallisellen
+47.416	9.255	4.2	Gossau
+47.417	7.076	4.3	Porrentruy
+47.417	7.906	2.7	Zeglingen
+47.418	7.543	3.2	Brislach
+47.418	8.32	3.6	Oberrohrdorf
+47.418	8.619	3.8	Dietlikon / Dietlikon (Dorf)
+47.419	5.531	2.7	Mantoche
+47.419	8.273	3.6	Mellingen
+47.419	8.845	3.1	Wila
+47.42	8.436	3.2	Weiningen
+47.421	7.6	3.0	Himmelried
+47.422	7.499	4.2	Laufen
+47.422	8.411	3.6	Geroldswil
+47.422	8.633	3.6	Brüttisellen
+47.423	5.843	2.8	Bucey-lès-Gy
+47.423	7.77	3.4	Hölstein
+47.423	8.368	4.1	Spreitenbach
+47.424	7.48	3.2	Röschenz
+47.424	8.304	3.4	Niederrohrdorf
+47.424	8.577	2.9	Rietgrabenhang
+47.424	9.087	3.5	Jonschwil
+47.424	9.321	2.9	Abtwil
+47.424	9.375	5.4	Sankt Gallen
+47.425	6.066	3.2	Rioz
+47.425	7.13	3.2	Alle
+47.425	7.416	3.1	Kleinlützel
+47.425	9.551	3.3	Oberegg
+47.426	9.483	3.3	Rehetobel
+47.426	9.659	4.9	Lustenau
+47.427	8.579	3.0	Grossacker/Opfikon
+47.428	8.395	2.7	Oetwil / Oetwil an der Limmat
+47.431	8.673	3.2	Tagelswangen
+47.431	8.768	3.3	Weisslingen
+47.431	9.127	3.7	Oberuzwil
+47.431	9.634	3.8	Au
+47.432	6.917	3.0	Abbévillers
+47.432	8.351	3.3	Killwangen
+47.432	8.576	4.3	Opfikon
+47.432	9.898	3.9	Egg
+47.433	7.883	2.9	Rünenberg
+47.434	8.209	3.6	Birr
+47.434	8.469	3.9	Regensdorf
+47.434	9.915	3.1	Großdorf
+47.435	8.1	2.9	Thalheim
+47.436	8.846	3.5	Turbenthal
+47.437	9.134	4.1	Uzwil
+47.438	7.53	3.3	Zwingen
+47.438	8.147	3.1	Veltheim
+47.439	5.573	3.1	Gray-la-Ville
+47.439	6.785	3.3	Mathay
+47.439	8.822	2.7	Rämismühle
+47.439	9.274	3.2	Andwil
+47.44	8.271	3.4	Rütihof
+47.441	8.478	2.9	Sand
+47.442	7.589	3.2	Grellingen
+47.442	8.363	3.7	Würenlos
+47.442	9.469	3.3	Eggersriet
+47.443	6.882	3.6	Hérimoncourt
+47.443	8.629	3.8	Bassersdorf
+47.443	8.674	2.9	Lindau
+47.443	8.7	2.7	Grafstal
+47.443	9.533	3.6	Heiden
+47.446	5.592	3.9	Gray
+47.446	7.738	3.7	Bubendorf
+47.447	8.141	3.2	Schinznach Dorf
+47.447	8.406	3.2	Dänikon
+47.447	8.466	3.0	Adlikon
+47.448	8.477	2.8	Laubisser
+47.448	8.649	3.4	Nürensdorf
+47.449	6.808	3.7	Mandeure
+47.449	7.808	3.9	Zunzgen
+47.449	7.885	2.9	Tecknau
+47.449	9.049	3.4	Rickenbach bei Wil
+47.449	9.605	3.3	Walzenhausen
+47.449	9.762	4.1	Schwarzach
+47.45	6.65	2.9	Saint-Maurice-Colombier
+47.45	7.519	2.8	Blauen
+47.45	8.168	3.1	Schinznach Bad
+47.45	8.327	3.9	Neuenhof
+47.45	8.53	3.7	Rümlang
+47.45	9.767	3.4	Bildstein
+47.45	9.832	3.5	Alberschwende
+47.45	9.922	3.7	Lingenau
+47.452	6.69	3.2	Colombier-Fontaine
+47.452	7.1	2.8	Coeuve
+47.452	8.585	4.2	Kloten
+47.453	6.652	2.8	Longevelle-sur-Doubs
+47.453	7.151	2.8	Vendlincourt
+47.453	8.053	3.4	Densbüren
+47.453	8.461	3.3	Sonnhalde
+47.453	9.637	3.7	Sankt Margrethen
+47.454	7.645	3.1	Hochwald
+47.454	8.635	3.0	Birchwil
+47.455	8.285	3.5	Dättwil
+47.457	5.585	3.5	Arc-lès-Gray
+47.457	7.048	2.8	Courtemaîche
+47.457	8.694	2.8	Winterberg
+47.458	5.527	2.7	Nantilly
+47.458	8.783	3.3	Kollbrunn
+47.458	9.96	3.2	Hittisau
+47.459	9.64	4.4	Höchst
+47.46	6.855	3.8	Seloncourt
+47.46	7.59	3.3	Pfeffingen
+47.461	7.998	3.5	Wölflinswil
+47.461	8.391	3.3	Otelfingen
+47.461	9.386	3.9	Wittenbach
+47.462	7.72	3.1	Seltisberg
+47.462	8.248	3.4	Birmenstorf
+47.462	8.998	3.8	Sirnach
+47.462	9.046	4.4	Wil
+47.464	6.832	4.1	Valentigney
+47.464	7.809	4.3	Sissach
+47.464	8.21	3.5	Hausen
+47.464	8.964	3.5	Eschlikon
+47.465	6.72	2.9	Étouvans
+47.465	7.852	3.8	Gelterkinden
+47.465	9.206	3.2	Niederbüren
+47.466	8.327	4.3	Wettingen
+47.466	9.59	3.5	Rheineck
+47.467	7.785	3.2	Itingen
+47.467	9.566	3.8	Thal
+47.467	9.6	3.8	Gaißau
+47.467	9.75	4.5	Wolfurt
+47.468	6.902	2.9	Vandoncourt
+47.469	7.872	3.3	Ormalingen
+47.469	8.406	3.0	Boppelsen
+47.469	9.287	3.5	Waldkirch
+47.469	9.897	3.1	Langenegg
+47.471	6.688	2.9	Lougres
+47.471	7.597	4.0	Aesch
+47.471	7.76	3.7	Lausen
+47.471	8.16	3.2	Villnachern
+47.471	9.423	3.5	Mörschwil
+47.472	5.631	2.8	Rigny
+47.473	8.306	4.8	Baden
+47.473	8.676	3.2	Brütten
+47.474	9.467	4.0	Goldach
+47.475	6.731	2.7	Dampierre-sur-le-Doubs
+47.475	6.774	3.5	Voujeaucourt
+47.475	7.366	2.7	Raedersdorf
+47.475	9.112	3.6	Zuzwil
+47.475	9.185	3.4	Niederhelfenschwil
+47.476	7.66	2.9	Gempen
+47.476	8.085	3.0	Zeihen
+47.476	8.519	3.6	Oberglatt
+47.476	8.77	4.2	Seen (Kreis 3)
+47.476	9.729	4.5	Lauterach
+47.477	7.152	2.8	Bonfol
+47.477	8.997	4.2	Münchwilen
+47.478	6.897	3.1	Dasle
+47.478	8.506	3.0	Hofstetten
+47.478	9.035	3.7	Bronschhofen
+47.478	9.49	4.0	Rorschach
+47.479	8.218	3.8	Windisch
+47.479	9.663	4.1	Fußach
+47.48	7.616	3.8	Dornach
+47.48	8.486	3.5	Niederhasli
+47.481	7.458	3.1	Rodersdorf
+47.481	7.976	3.5	Wittnau
+47.481	8.209	4.5	Brugg
+47.481	8.239	3.6	Gebenstorf
+47.481	8.459	4.2	Dielsdorf
+47.482	6.356	3.1	Rougemont
+47.482	7.547	3.7	Ettingen
+47.483	5.933	2.8	Fretigney-et-Velloreille
+47.483	6.853	4.2	Audincourt
+47.483	9.683	4.6	Hard
+47.483	9.767	3.8	Kennelbach
+47.483	9.936	3.5	Krumbach
+47.485	5.579	2.9	Chargey-lès-Gray
+47.485	6.733	3.6	Bavans
+47.485	7.734	4.6	Liestal
+47.486	7.24	2.7	Durlinsdorf
+47.486	9.821	2.8	Buch
+47.487	8.297	3.9	Obersiggenthal
+47.488	8.451	2.9	Schibler
+47.488	8.618	2.8	Oberembrach
+47.489	6.771	3.3	Bart
+47.489	6.922	3.7	Beaucourt
+47.489	8.103	2.8	Effingen
+47.491	7.392	2.9	Oltingue
+47.491	8.5	3.6	Niederglatt
+47.492	6.666	3.1	Montenois
+47.492	8.254	3.5	Turgi
+47.492	8.554	2.9	Winkel
+47.492	8.901	3.9	Aadorf
+47.493	9.88	3.5	Doren
+47.494	7.314	3.0	Ferrette
+47.494	7.62	4.5	Arlesheim
+47.494	9.462	3.4	Horn
+47.495	6.832	3.5	Exincourt
+47.495	6.854	3.0	Taillecourt
+47.495	7.013	3.1	Boncourt
+47.495	8.72	4.2	Stadt Winterthur (Kreis 1)
+47.495	9.345	3.1	Häggenschwil
+47.496	7.485	3.0	Leymen
+47.496	8.085	2.8	Bözen
+47.496	9.109	3.0	Wuppenau
+47.497	7.592	4.3	Reinach
+47.497	8.452	3.2	Steinmaur
+47.497	8.865	3.5	Elgg
+47.497	8.953	3.6	Wängi
+47.498	6.941	2.9	Badevel
+47.498	7.931	3.0	Wegenstetten
+47.499	6.795	3.0	Arbouans
+47.499	7.557	4.0	Therwil
+47.499	8.005	3.5	Gipf-Oberfrick
+47.499	8.815	2.8	Schottikon
+47.5	5.683	2.9	Beaujeu-Saint-Vallier-Pierrejux-et-Quitteur
+47.5	6.768	3.2	Sainte-Suzanne
+47.5	8.063	2.9	Hornussen
+47.5	9.396	3.4	Roggwil
+47.501	6.73	2.7	Présentevillers
+47.501	6.785	3.0	Courcelles-lès-Montbéliard
+47.501	7.166	3.0	Pfetterhouse
+47.501	8.471	2.9	Riedt
+47.501	9.958	3.5	Riefensberg
+47.502	8.256	3.8	Untersiggenthal
+47.502	8.347	3.7	Ehrendingen
+47.502	8.407	3.0	Oberweningen
+47.502	8.787	2.8	Rümikon
+47.502	8.799	3.1	Elsau-Räterschen
+47.503	6.752	2.8	Dung
+47.503	7.301	2.7	Vieux-Ferrette
+47.503	8.546	3.5	Bachenbülach
+47.503	9.747	5.0	Bregenz
+47.504	7.254	2.7	Mœrnach
+47.504	8.497	2.7	Ober-Höri
+47.505	6.871	3.5	Étupes
+47.506	6.913	3.2	Dampierre-les-Bois
+47.506	7.864	3.0	Buus
+47.506	8.594	3.9	Embrach
+47.506	8.724	5.5	Winterthur
+47.507	7.716	3.8	Frenkendorf
+47.507	7.731	3.6	Füllinsdorf
+47.508	6.697	2.9	Sainte-Marie
+47.508	6.827	3.7	Sochaux
+47.508	7.0	3.8	Delle
+47.508	8.512	3.0	Höri
+47.508	8.515	2.8	Bückler-Dörnler
+47.509	7.112	2.9	Réchésy
+47.51	6.798	5.0	Montbéliard
+47.51	8.683	4.1	Wülflingen (Kreis 6)
+47.511	6.233	2.9	Dampierre-sur-Linotte
+47.511	8.471	3.2	Neerach
+47.512	8.025	3.7	Frick
+47.513	7.765	3.2	Arisdorf
+47.514	7.558	4.0	Oberwil
+47.514	8.642	3.4	Pfungen
+47.517	8.997	3.0	Lommis
+47.517	9.141	2.9	Schönholzerswilen
+47.517	9.433	4.7	Arbon
+47.517	9.817	3.1	Langen
+47.518	7.355	2.8	Werentzhouse
+47.518	7.61	4.1	Münchenstein
+47.52	8.889	2.9	Hagenbuch
+47.52	8.934	3.4	Matzingen
+47.521	7.694	4.2	Pratteln
+47.521	9.325	3.0	Muolen
+47.522	6.837	3.4	Vieux-Charmont
+47.522	8.54	4.8	Bülach
+47.522	9.914	3.7	Sulzberg
+47.523	6.662	3.1	Arcey
+47.523	7.572	3.8	Bottmingen
+47.523	7.645	4.2	Muttenz
+47.523	8.516	3.2	Hochfelden
+47.524	6.905	3.4	Fesches-le-Châtel
+47.524	7.514	2.7	Neuwiller
+47.525	7.478	3.0	Hagenthal-le-Bas
+47.525	7.845	3.0	Maisprach
+47.525	7.9	2.9	Zuzgen
+47.526	8.953	3.0	Stettfurt
+47.526	9.033	3.3	Affeltrangen
+47.527	6.826	3.7	Grand-Charmont
+47.527	8.215	3.1	Villigen
+47.527	8.714	2.8	Ober-Ohringen
+47.529	7.003	3.1	Joncherey
+47.529	7.339	3.0	Durmenach
+47.529	7.811	3.5	Magden
+47.529	8.464	2.9	Stadel
+47.531	8.576	3.3	Rorbas
+47.533	6.921	3.1	Méziré
+47.533	8.585	3.2	Freienstein
+47.533	9.75	4.3	Lochau
+47.534	6.677	2.8	Désandans
+47.534	7.988	3.3	Eiken
+47.534	8.257	3.6	Würenlingen
+47.535	6.805	3.9	Bethoncourt
+47.535	6.897	2.8	Allenjoie
+47.535	7.218	2.8	Bisel
+47.536	6.373	2.8	Esprels
+47.536	7.715	3.0	Augst
+47.536	8.096	3.1	Sulz
+47.536	8.732	3.6	Seuzach Dorf
+47.537	8.29	3.3	Endingen
+47.538	6.842	3.2	Nommay
+47.538	7.173	3.0	Seppois-le-Bas
+47.539	6.052	2.8	Mailley-et-Chazelot
+47.539	6.971	3.5	Grandvillars
+47.539	7.506	3.1	Schönenbuch
+47.539	8.853	3.5	Gachnang
+47.54	7.287	2.8	Riespach
+47.54	7.569	4.2	Binningen
+47.54	7.726	3.6	Kaiseraugst
+47.54	8.789	3.1	Sulz
+47.54	9.186	3.5	Sulgen
+47.541	7.331	2.8	Roppentzwiller
+47.542	8.043	3.3	Kaisten
+47.543	9.38	3.6	Egnach
+47.544	7.953	3.4	Stein
+47.545	6.868	2.8	Dambenois
+47.545	8.38	2.8	Siglistorf
+47.546	5.861	2.7	Fresne-Saint-Mamès
+47.546	7.921	3.2	Mumpf
+47.546	8.705	3.3	Hettlingen
+47.546	8.964	3.1	Thundorf
+47.546	9.684	4.9	Lindau
+47.547	7.402	2.9	Muespach-le-Haut
+47.547	9.296	4.1	Amriswil
+47.548	9.234	3.5	Erlen
+47.549	6.934	3.0	Morvillars
+47.549	9.149	3.5	Bürglen
+47.55	7.315	3.1	Waldighofen
+47.55	7.446	2.8	Folgensbourg
+47.55	7.683	4.6	Grenzach-Wyhlen
+47.55	9.75	4.3	Hörbranz
+47.551	6.433	3.2	Villersexel
+47.551	7.479	2.8	Wentzwiller
+47.551	7.536	4.3	Allschwil
+47.552	7.337	2.8	Steinsoultz
+47.552	8.797	2.8	Rickenbach
+47.553	7.623	4.0	Birsfelden
+47.553	7.992	3.2	Sisseln
+47.554	7.794	4.5	Rheinfelden
+47.554	7.946	4.2	Bad Säckingen
+47.554	9.372	3.1	Salmsach
+47.555	8.022	4.3	Murg
+47.555	8.767	2.7	Dinhard
+47.557	5.68	3.1	Dampierre-sur-Salon
+47.558	7.573	5.7	Basel
+47.558	8.289	3.0	Tegerfelden
+47.558	8.899	4.9	Frauenfeld
+47.559	6.849	3.4	Châtenois-les-Forges
+47.559	7.507	3.0	Buschwiller
+47.559	7.843	4.0	Möhlin
+47.559	8.433	3.0	Weiach
+47.559	8.502	3.4	Glattfelden
+47.56	7.306	2.8	Oberdorf
+47.56	7.787	4.5	Rheinfelden
+47.56	8.062	4.1	Laufenburg
+47.562	6.631	2.8	Saulnot
+47.562	9.817	3.3	Möggers
+47.563	6.917	3.3	Bourogne
+47.563	7.524	3.5	Hégenheim
+47.563	8.682	3.2	Henggart
+47.563	9.944	3.7	Oberreute
+47.564	7.3	2.7	Grentzingen
+47.565	7.151	2.7	Friesen
+47.565	8.06	3.9	Laufenburg
+47.566	9.379	4.5	Romanshorn
+47.567	5.8	2.7	Vellexon-Queutrey-et-Vaudey
+47.567	7.463	2.9	Attenschwiller
+47.567	9.1	4.5	Weinfelden
+47.567	9.667	4.0	Bodolz
+47.57	5.955	2.8	Noidans-le-Ferroux
+47.57	7.664	3.1	Bettingen
+47.57	8.432	3.6	Hohentengen
+47.572	7.241	2.8	Heimersdorf
+47.572	8.318	2.9	Rekingen
+47.572	8.521	3.1	Seglingen
+47.572	9.632	3.6	Wasserburg
+47.573	6.761	4.0	Héricourt
+47.573	8.563	2.9	Buchberg
+47.573	8.648	2.7	Dorf
+47.574	9.61	3.7	Nonnenhorn
+47.576	8.606	3.0	Flaach
+47.577	8.521	3.0	Eglisau
+47.578	7.519	3.4	Hésingue
+47.578	8.981	2.9	Hüttlingen
+47.579	7.647	4.3	Riehen
+47.579	9.166	3.5	Berg
+47.581	9.726	3.9	Weißensberg
+47.581	9.848	3.6	Scheidegg
+47.582	6.79	2.8	Brevilliers
+47.583	9.914	3.8	Weiler-Simmerberg
+47.584	8.249	3.5	Klingnau
+47.584	9.341	3.2	Uttwil
+47.584	9.78	3.6	Hohenweiler
+47.585	6.679	2.9	Champey
+47.585	8.145	3.4	Schwaderloch
+47.587	6.866	2.9	Sevenans
+47.587	7.446	2.8	Ranspach-le-Bas
+47.588	7.253	3.3	Hirsingue
+47.588	8.176	3.1	Leibstadt
+47.588	8.294	4.1	Bad Zurzach
+47.589	6.838	2.8	Dorans
+47.589	7.691	3.9	Inzlingen
+47.589	9.762	3.9	Sigmarszell
+47.59	6.725	2.9	Couthenans
+47.59	8.471	2.7	Wasterkingen
+47.591	8.13	4.4	Albbruck
+47.592	7.466	2.9	Michelbach-le-Bas
+47.592	7.559	4.3	Saint-Louis
+47.593	7.621	4.5	Weil am Rhein
+47.593	7.878	3.9	Schwörstadt
+47.593	9.069	3.4	Märstetten-Dorf
+47.593	9.317	3.0	Kesswil
+47.594	8.678	3.6	Andelfingen
+47.594	9.247	3.0	Langrickenbach
+47.596	6.899	2.8	Meroux
+47.596	8.491	2.8	Hüntwangen
+47.597	6.74	2.9	Luze
+47.597	8.954	3.3	Pfyn
+47.598	7.222	3.1	Hirtzbach
+47.598	9.031	3.3	Wigoltingen
+47.598	9.597	4.4	Kressbronn am Bodensee
+47.599	6.22	2.7	Villers-le-Sec
+47.599	7.373	2.7	Jettingen
+47.599	9.542	4.4	Langenargen
+47.6	6.517	2.8	Athesans-Étroitefontaine
+47.601	6.135	3.5	Échenoz-la-Méline
+47.601	8.684	3.0	Kleinandelfingen
+47.602	7.644	3.2	Tüllingen
+47.602	9.004	3.4	Müllheim
+47.603	6.866	3.1	Andelnans
+47.603	7.497	3.6	Blotzheim
+47.603	8.911	3.0	Herdern
+47.603	9.287	3.1	Güttingen
+47.603	9.885	4.1	Lindenberg
+47.604	7.682	3.4	Salzert
+47.604	8.508	2.9	Wil
+47.604	8.543	3.5	Rafz
+47.605	7.578	3.8	Huningue
+47.607	7.415	2.9	Helfrantzkirch
+47.607	7.57	3.5	Village-Neuf
+47.607	8.873	3.1	Hüttwilen
+47.608	6.915	2.9	Vézelois
+47.609	6.162	3.3	Navenne
+47.61	6.999	3.0	Montreux-Château
+47.61	8.167	3.9	Dogern
+47.61	8.238	3.2	Koblenz
+47.611	9.262	3.3	Altnau
+47.612	6.186	3.0	Quincey
+47.612	6.734	2.8	Chagey
+47.612	8.728	3.0	Ossingen
+47.613	5.532	3.3	Champlitte-la-Ville
+47.613	6.126	3.3	Noidans-lès-Vesoul
+47.615	5.515	3.3	Champlitte
+47.615	7.665	5.2	Lörrach
+47.616	7.21	3.2	Carspach
+47.617	9.783	3.7	Hergensweiler
+47.618	6.862	3.5	Danjoutin
+47.618	7.022	2.9	Montreux-Vieux
+47.618	7.105	2.7	Manspach
+47.619	7.439	2.7	Kappelen
+47.619	7.979	4.1	Rickenbach
+47.621	6.188	3.1	Frotey-lès-Vesoul
+47.622	6.835	3.7	Bavilliers
+47.622	7.275	2.9	Wittersdorf
+47.623	8.217	4.9	Waldshut-Tiengen
+47.623	8.485	3.5	Dettighofen
+47.623	9.974	3.3	Röthenbach
+47.624	7.161	2.9	Ballersdorf
+47.624	7.24	4.2	Altkirch
+47.625	9.542	4.1	Eriskirch
+47.626	6.143	4.8	Vesoul
+47.627	8.314	4.4	Lauchringen
+47.629	6.921	3.1	Chèvremont
+47.629	8.653	3.2	Marthalen
+47.63	6.104	3.4	Vaivre-et-Montoille
+47.63	6.551	2.7	Moffans-et-Vacheresse
+47.63	7.119	3.3	Dannemarie
+47.63	7.904	4.1	Wehr
+47.63	9.903	3.6	Heimenkirch
+47.632	7.094	2.8	Retzwiller
+47.632	8.8	2.9	Oberstammheim
+47.632	9.233	3.4	Münsterlingen
+47.633	6.817	3.5	Essert
+47.633	7.6	3.8	Eimeldingen
+47.633	7.617	3.9	Binzen
+47.633	7.695	3.8	Brombach
+47.633	8.567	3.8	Lottstetten
+47.633	9.833	3.9	Opfenbach
+47.634	7.48	3.5	Bartenheim
+47.634	8.609	2.7	Neu-Rheinau
+47.634	9.095	3.0	Wäldi
+47.635	8.689	2.8	Trüllikon
+47.635	9.008	3.1	Homburg
+47.636	7.005	2.8	Foussemagne
+47.636	9.209	3.3	Bottighofen
+47.637	6.892	3.0	Pérouse
+47.637	7.536	3.3	Rosenau
+47.638	6.072	2.7	Montigny-lès-Vesoul
+47.639	8.791	2.8	Unterstammheim
+47.641	6.784	3.1	Châlonvillars
+47.641	7.642	3.7	Rümmingen
+47.642	6.854	5.2	Belfort
+47.642	7.234	3.0	Aspach
+47.643	7.267	2.9	Walheim
+47.643	8.075	4.2	Görwihl
+47.644	6.72	2.9	Chenebier
+47.644	7.695	3.5	Hauingen
+47.644	7.739	4.5	Steinen
+47.645	6.445	2.7	Vy-lès-Lure
+47.645	6.932	3.0	Bessoncourt
+47.646	7.782	4.1	Maulburg
+47.646	8.915	2.8	Mammern
+47.648	8.875	3.2	Eschenz
+47.649	7.158	2.8	Hagenbach
+47.65	7.383	2.7	Kœtzingue
+47.65	7.442	3.0	Uffheim
+47.65	7.567	4.4	Efringen-Kirchen
+47.65	7.6	3.4	Fischingen
+47.65	7.633	3.3	Schallbach
+47.65	8.567	4.2	Jestetten
+47.65	9.983	3.6	Gestratz
+47.651	7.821	4.3	Schopfheim
+47.651	9.175	4.8	Kreuzlingen
+47.652	6.126	3.1	Pusey
+47.652	7.375	2.9	Rantzwiller
+47.653	6.832	3.3	Cravanche
+47.653	7.897	3.5	Hasel
+47.653	8.654	2.8	Benken
+47.655	6.553	2.7	Frotey-lès-Lure
+47.655	7.287	2.9	Luemschwiller
+47.655	7.651	3.5	Wittlingen
+47.657	7.271	2.8	Tagolsheim
+47.657	9.14	3.5	Tägerwilen
+47.657	9.476	5.3	Friedrichshafen
+47.657	9.703	3.9	Neukirch
+47.658	7.426	2.7	Waltenheim
+47.658	7.454	3.4	Sierentz
+47.659	7.239	2.8	Heidwiller
+47.659	8.86	3.5	Stein am Rhein
+47.66	6.918	2.8	Denney
+47.66	7.348	2.7	Steinbrunn-le-Haut
+47.66	8.368	4.3	Wutöschingen
+47.66	8.848	3.2	Wagenhausen
+47.66	9.176	5.4	Konstanz
+47.661	7.0	2.7	Fontaine
+47.662	8.887	4.1	Öhningen
+47.663	6.878	3.6	Offemont
+47.663	9.931	3.2	Eglofs
+47.664	5.975	3.2	Scey-sur-Saône-et-Saint-Albin
+47.665	8.618	3.2	Dachsen
+47.667	6.75	3.0	Frahier-et-Chatebier
+47.667	8.0	3.9	Herrischried
+47.667	8.233	4.0	Weilheim
+47.667	8.468	3.3	Wilchingen
+47.667	8.983	4.0	Steckborn
+47.667	9.367	4.3	Immenstaad am Bodensee
+47.669	8.43	2.7	Trasadingen
+47.669	9.591	4.3	Tettnang
+47.67	6.475	3.0	Magny-Vernois
+47.67	6.541	3.1	Roye
+47.67	6.813	3.4	Salbert
+47.67	6.842	3.7	Valdoie
+47.67	6.919	2.9	Roppe
+47.67	7.227	2.9	Spechbach-le-Bas
+47.671	7.169	2.9	Balschwiller
+47.671	8.635	3.1	Uhwiesen
+47.671	9.086	3.4	Ermatingen
+47.672	9.799	3.2	Niederwangen
+47.674	7.266	3.3	Illfurth
+47.675	7.367	2.8	Steinbrunn-le-Bas
+47.677	9.318	3.1	Hagnau
+47.681	7.84	3.4	Hausen
+47.681	9.208	3.3	Staad
+47.682	7.216	2.8	Spechbach-le-Haut
+47.683	6.497	4.5	Lure
+47.683	7.267	2.8	Frœningen
+47.683	7.407	3.0	Schlierbach
+47.683	8.983	4.0	Gaienhofen
+47.684	8.63	3.1	Flurlingen
+47.684	8.661	2.9	Langwiesen
+47.685	7.39	3.3	Landser
+47.685	9.156	3.4	Fürstenberg
+47.686	8.615	4.0	Neuhausen
+47.687	6.573	2.7	La Côte
+47.688	6.05	3.5	Port-sur-Saône
+47.688	7.798	2.8	Wieslet
+47.689	7.503	3.6	Kembs
+47.689	9.064	4.2	Reichenau
+47.689	9.958	3.7	Eisenharz
+47.69	6.873	3.0	Éloie
+47.69	8.5	3.9	Neunkirch
+47.69	9.299	3.5	Stetten
+47.69	9.832	4.4	Wangen
+47.691	6.837	2.9	Sermamagny
+47.691	7.189	2.8	Bernwiller
+47.691	8.644	3.3	Feuerthalen
+47.692	9.146	3.8	Wollmatingen
+47.693	7.403	3.1	Dietwiller
+47.693	9.193	2.9	Egg
+47.694	9.271	3.7	Meersburg
+47.695	7.315	3.1	Flaxlanden
+47.696	7.297	3.4	Zillisheim
+47.696	8.458	3.3	Hallau
+47.696	8.688	3.2	Büsingen
+47.697	8.635	5.1	Schaffhausen
+47.697	8.756	3.5	Gailingen
+47.698	6.959	2.8	Saint-Germain-le-Châtelet
+47.698	7.932	2.8	Gersbach (Schopfheim)
+47.698	8.574	3.5	Beringen
+47.7	6.283	2.8	Saulx
+47.7	8.4	3.7	Eggingen
+47.7	9.567	4.6	Meckenbeuren
+47.7	9.75	4.0	Amtzell
+47.701	6.636	3.5	Ronchamp
+47.701	6.933	2.8	Anjoutey
+47.701	7.359	3.0	Bruebach
+47.701	8.552	3.1	Löhningen
+47.703	8.499	2.9	Gächlingen
+47.704	7.277	3.3	Hochstatt
+47.705	6.682	3.5	Champagney
+47.705	6.821	2.8	Lachapelle-sous-Chaux
+47.706	7.224	2.8	Galfingue
+47.706	7.852	3.8	Zell im Wiesental
+47.706	8.722	2.9	Dörflingen
+47.708	8.809	3.1	Ramsen
+47.71	5.891	2.7	Combeaufontaine
+47.71	9.688	4.0	Bodnegg
+47.713	7.398	3.1	Eschentzwiller
+47.713	9.268	3.7	Daisendorf
+47.714	7.509	2.8	Niffer
+47.714	7.662	3.9	Kandern
+47.714	9.173	3.6	Litzelstetten
+47.715	6.835	3.0	Chaux
+47.715	9.071	4.3	Allensbach
+47.717	8.317	4.2	Ühlingen-Birkendorf
+47.718	7.088	2.8	Soppe-le-Bas
+47.718	7.161	3.1	Burnhaupt-le-Bas
+47.719	7.302	3.3	Didenheim
+47.719	9.39	4.6	Markdorf
+47.72	6.73	3.2	Plancher-Bas
+47.721	7.32	3.8	Brunstatt
+47.721	7.388	3.0	Zimmersheim
+47.723	6.886	2.7	Grosmagny
+47.723	9.965	3.0	Christazhofen
+47.724	8.935	4.0	Moos
+47.724	9.47	4.1	Oberteuringen
+47.725	6.531	3.1	Saint-Germain
+47.727	7.227	3.1	Heimsbrunn
+47.73	7.418	3.7	Habsheim
+47.731	7.519	2.8	Petit-Landau
+47.731	7.558	4.1	Bad Bellingen
+47.732	7.061	2.8	Soppe-le-Haut
+47.732	7.144	3.2	Burnhaupt-le-Haut
+47.733	6.85	3.0	Rougegoutte
+47.733	8.167	3.9	Höchenschwand
+47.733	9.25	4.4	Uhldingen-Mühlhofen
+47.733	9.35	4.1	Bermatingen
+47.734	8.585	2.7	Hemmental
+47.734	9.116	3.3	Dettingen
+47.735	6.967	3.1	Rougemont-le-Château
+47.735	8.777	4.5	Gottmadingen
+47.735	8.84	4.6	Rielasingen-Worblingen
+47.736	7.27	3.4	Morschwiller-le-Bas
+47.739	9.156	3.3	Dingelsdorf
+47.74	8.002	3.8	Todtmoos
+47.74	8.663	3.0	Stetten
+47.742	6.409	2.9	Citers
+47.742	8.971	4.5	Radolfzell
+47.743	6.827	3.5	Giromagny
+47.744	6.844	2.9	Vescemont
+47.744	9.656	4.0	Grünkraut
+47.746	8.448	3.7	Stühlingen
+47.747	8.707	4.1	Thayngen
+47.748	7.367	4.1	Riedisheim
+47.748	7.768	2.8	Wies
+47.748	8.482	3.7	Schleitheim
+47.748	9.134	3.1	Wallhausen
+47.748	9.722	4.0	Waldburg
+47.75	6.584	3.0	Saint-Barthélemy
+47.75	7.402	4.1	Rixheim
+47.75	8.167	3.6	Häusern
+47.752	6.58	3.3	Mélisey
+47.752	7.233	3.2	Reiningue
+47.752	7.329	5.5	Mulhouse
+47.753	7.093	3.1	Guewenheim
+47.753	7.166	2.9	Schweighouse-Thann
+47.755	6.131	2.7	Breurey-lès-Faverney
+47.755	8.668	2.8	Lohn
+47.756	7.018	3.0	Lauw
+47.756	7.053	3.2	Sentheim
+47.757	7.576	4.2	Schliengen
+47.759	7.507	3.0	Hombourg
+47.759	8.84	4.7	Singen
+47.76	7.28	3.8	Lutterbach
+47.76	8.611	2.8	Merishausen
+47.761	6.743	3.0	Plancher-les-Mines
+47.761	6.814	3.1	Lepuix
+47.761	7.151	3.1	Aspach-le-Bas
+47.763	6.633	2.8	Fresse
+47.763	8.127	3.6	Sankt Blasien
+47.763	9.29	4.5	Salem
+47.767	6.104	3.0	Faverney
+47.767	8.535	2.7	Beggingen
+47.767	8.783	4.4	Hilzingen
+47.767	9.767	4.2	Vogt
+47.769	7.303	3.9	Pfastatt
+47.77	9.171	4.3	Überlingen
+47.77	9.674	4.1	Schlier
+47.774	7.352	4.2	Illzach
+47.774	7.641	3.3	Müllheim-Feldberg
+47.775	7.059	2.8	Bourbach-le-Bas
+47.777	6.997	3.5	Masevaux
+47.777	7.131	3.1	Aspach-le-Haut
+47.779	6.346	2.7	Baudoncourt
+47.78	7.281	3.5	Richwiller
+47.782	5.599	3.2	Fayl-Billot
+47.782	7.089	3.0	Roderen
+47.782	9.611	5.2	Ravensburg
+47.783	7.6	3.9	Auggen
+47.786	6.633	2.7	Ternuay-Melay-et-Saint-Hilaire
+47.786	7.894	3.4	Schönau im Schwarzwald
+47.787	7.373	3.8	Sausheim
+47.788	7.508	3.3	Ottmarsheim
+47.789	9.884	4.4	Kißlegg
+47.791	7.326	4.1	Kingersheim
+47.794	7.101	2.9	Leimbach
+47.797	9.097	3.8	Sipplingen
+47.798	6.958	2.9	Kirchberg
+47.799	6.329	2.9	Breuches
+47.8	7.9	3.3	Aitern
+47.8	7.917	3.3	Utzenfeld
+47.8	8.038	3.3	Bernau
+47.8	8.933	4.1	Steißlingen
+47.801	6.059	2.9	Amance
+47.801	7.381	3.4	Baldersheim
+47.802	7.672	4.1	Badenweiler
+47.804	7.121	3.5	Vieux-Thann
+47.805	6.386	3.4	Saint-Sauveur
+47.805	9.497	4.2	Horgenzell
+47.807	6.906	2.7	Sewen
+47.808	7.103	4.4	Thann
+47.808	7.63	4.3	Müllheim
+47.809	7.242	4.0	Wittelsheim
+47.81	7.177	4.0	Cernay
+47.81	9.172	4.1	Owingen
+47.81	9.639	4.4	Weingarten
+47.811	7.328	4.2	Wittenheim
+47.811	8.812	4.1	Mühlhausen-Ehingen
+47.814	6.683	3.0	Servance
+47.814	7.56	4.1	Neuenburg am Rhein
+47.814	9.273	3.9	Frickingen
+47.817	6.217	2.8	Conflans-sur-Lanterne
+47.817	6.365	4.0	Luxeuil-les-Bains
+47.817	8.183	3.9	Schluchsee
+47.817	8.867	3.9	Volkertshausen
+47.818	9.055	4.1	Bodman-Ludwigshafen
+47.819	8.341	3.8	Bonndorf
+47.82	7.382	3.1	Battenheim
+47.82	7.541	3.0	Chalampé
+47.82	9.795	4.0	Wolfegg
+47.821	6.415	3.3	Froideconche
+47.821	7.153	3.1	Steinbach
+47.821	7.178	3.2	Uffholtz
+47.821	8.661	3.7	Tengen
+47.821	9.313	4.0	Heiligenberg
+47.824	7.357	3.4	Ruelisheim
+47.825	5.902	3.3	Jussey
+47.825	7.514	3.2	Bantzenheim
+47.825	8.762	3.2	Welschingen
+47.826	7.252	3.6	Staffelfelden
+47.828	6.952	2.7	Rimbach-près-Masevaux
+47.829	7.944	3.7	Todtnau
+47.829	9.652	4.4	Baienfurt
+47.83	7.079	3.3	Bitschwiller-lès-Thann
+47.833	5.55	3.0	Haute-Amance
+47.833	6.1	2.9	Saint-Remy
+47.836	7.178	3.2	Wattwiller
+47.838	7.301	3.4	Pulversheim
+47.838	8.774	2.8	Neuhausen
+47.841	6.564	2.8	Faucogney-et-la-Mer
+47.841	7.708	3.4	Sulzburg
+47.841	7.882	3.3	Wieden
+47.841	8.533	4.0	Blumberg
+47.842	8.854	3.4	Aach
+47.843	8.959	4.0	Orsingen-Nenzingen
+47.845	6.474	2.9	Raddon-et-Chapendu
+47.845	8.764	3.1	Anselfingen
+47.847	7.638	4.1	Buggingen
+47.85	7.219	3.0	Berrwiller
+47.85	9.2	4.0	Herdwangen-Schönach
+47.85	9.667	4.2	Baindt
+47.85	9.75	4.0	Bergatreute
+47.851	7.521	3.0	Rumersheim-le-Haut
+47.851	9.009	4.2	Stockach
+47.855	7.784	3.7	Münstertal/Schwarzwald
+47.855	8.773	3.8	Engen
+47.856	6.335	3.2	Fontaine-lès-Luxeuil
+47.858	7.262	3.6	Bollwiller
+47.858	8.898	4.0	Eigeltingen
+47.859	6.825	3.2	Saint-Maurice-sur-Moselle
+47.86	7.049	3.3	Moosch
+47.862	7.216	2.8	Hartmannswiller
+47.862	9.372	3.8	Illmensee
+47.865	7.035	2.8	Malmerspach
+47.865	7.274	3.0	Feldkirch
+47.866	7.351	3.8	Ensisheim
+47.866	9.426	4.2	Wilhelmsdorf
+47.868	8.202	4.2	Lenzkirch
+47.869	7.452	3.2	Munchhouse
+47.871	9.569	4.2	Fronreute
+47.874	7.206	2.9	Wuenheim
+47.875	7.029	3.4	Saint-Amarin
+47.875	7.657	3.8	Heitersheim
+47.876	6.786	3.3	Fresse-sur-Moselle
+47.878	7.308	3.2	Ungersheim
+47.879	6.763	3.6	Le Thillot
+47.882	6.07	3.0	Polaincourt-et-Clairefontaine
+47.883	6.275	3.6	Saint-Loup-sur-Semouse
+47.883	9.483	3.3	Fleischwangen
+47.884	6.853	3.3	Bussang
+47.884	6.99	3.0	Husseren-Wesserling
+47.884	8.344	3.9	Löffingen
+47.885	6.405	3.6	Fougerolles
+47.885	7.196	2.8	Jungholtz
+47.885	7.536	3.2	Blodelsheim
+47.886	7.01	3.0	Ranspach
+47.888	7.229	3.8	Soultz-Haut-Rhin
+47.889	7.282	3.0	Raedersheim
+47.893	6.33	3.2	Corbenay
+47.894	6.742	3.3	Ramonchamp
+47.895	9.612	4.1	Wolpertswende
+47.896	7.353	3.2	Réguisheim
+47.897	6.986	3.2	Fellering
+47.9	9.517	3.5	Ebenweiler
+47.903	8.107	3.9	Hinterzarten
+47.904	7.252	3.5	Issenheim
+47.905	6.782	3.1	Le Ménil
+47.907	6.709	2.9	Ferdrupt
+47.908	9.897	4.2	Bad Wurzach
+47.909	9.429	3.3	Riedhausen
+47.91	6.975	3.1	Oderen
+47.911	7.295	3.1	Merxheim
+47.911	7.446	3.0	Hirtzfelden
+47.914	7.356	3.1	Meyenheim
+47.916	7.535	3.3	Fessenheim
+47.916	8.674	2.9	Hausen
+47.917	7.2	4.6	Guebwiller
+47.917	7.247	3.0	Bergholtz
+47.917	9.017	3.9	Mühlingen
+47.918	8.256	3.9	Friedenweiler
+47.919	5.992	2.8	Corre
+47.92	6.338	3.2	Aillevillers-et-Lyaumont
+47.92	9.755	4.3	Bad Waldsee
+47.921	7.79	3.9	Bollschweil
+47.921	8.191	4.1	Titisee-Neustadt
+47.922	6.098	2.9	Vauvillers
+47.923	6.663	3.6	Rupt-sur-Moselle
+47.923	9.105	3.6	Rot
+47.925	8.488	3.9	Hüfingen
+47.925	8.65	3.8	Geisingen
+47.926	9.258	4.1	Pfullendorf
+47.928	7.187	3.5	Buhl
+47.928	7.539	2.9	Balgau
+47.929	8.226	2.7	Reichenbach
+47.93	7.295	2.8	Gundolsheim
+47.93	8.448	3.8	Bräunlingen
+47.931	6.965	3.0	Kruth
+47.933	7.633	4.2	Hartheim
+47.933	7.75	3.9	Pfaffenweiler
+47.933	7.817	3.6	Sölden
+47.933	7.867	3.5	Horben
+47.933	7.95	4.0	Oberried
+47.933	8.083	3.8	Breitnau
+47.933	8.733	4.3	Immendingen
+47.933	8.883	4.2	Emmingen-Liptingen
+47.933	9.167	3.9	Wald
+47.933	9.417	3.3	Königseggwald
+47.933	9.5	3.2	Eichstegen
+47.933	9.533	4.2	Altshausen
+47.935	7.233	3.0	Orschwihr
+47.94	6.871	3.0	Ventron
+47.941	7.146	3.0	Lautenbachzell
+47.941	7.158	3.2	Lautenbach
+47.941	7.461	2.9	Rustenhart
+47.943	7.376	2.7	Oberentzen
+47.944	9.108	3.9	Sauldorf
+47.949	6.77	3.5	Saulxures-sur-Moselotte
+47.95	7.817	3.7	Wittnau
+47.95	7.833	3.6	Au
+47.95	9.383	4.3	Ostrach
+47.95	9.45	3.3	Hoßkirch
+47.951	9.637	4.0	Aulendorf
+47.953	5.748	3.4	Bourbonne-les-Bains
+47.953	7.125	2.8	Linthal
+47.955	8.497	4.3	Donaueschingen
+47.957	7.26	2.9	Westhalten
+47.958	7.3	3.7	Rouffach
+47.958	7.777	3.9	Ebringen
+47.959	7.758	4.3	Schallstadt
+47.96	6.83	3.6	Cornimont
+47.961	8.009	4.0	Buchenbach
+47.961	8.268	3.4	Eisenbach
+47.962	6.324	2.7	Le Clerjus
+47.962	7.238	3.3	Soultzmatt
+47.963	6.458	3.3	Plombières-les-Bains
+47.967	7.395	3.1	Oberhergheim
+47.967	7.833	4.2	Merzhausen
+47.967	7.95	4.5	Kirchzarten
+47.967	9.583	3.8	Ebersbach-Musbach
+47.968	6.036	2.9	Passavant-la-Rochère
+47.97	6.731	2.8	Thiéfosse
+47.97	7.54	2.9	Heiteren
+47.974	6.2	2.9	Fontenoy-le-Château
+47.976	9.516	3.3	Boms
+47.978	6.637	3.1	Vecoux
+47.978	7.489	3.0	Dessenheim
+47.983	7.967	4.2	Stegen
+47.985	8.818	5.0	Tuttlingen
+47.986	6.757	2.9	Basse-sur-le-Rupt
+47.986	7.218	2.9	Osenbach
+47.986	7.289	3.1	Pfaffenheim
+47.986	7.398	3.0	Niederhergheim
+47.99	7.558	2.9	Obersaasheim
+47.995	9.115	3.9	Meßkirch
+47.996	7.852	5.9	Freiburg
+47.998	7.074	2.8	Sondernach
+47.999	6.64	3.3	Dommartin-lès-Remiremont
+48.0	5.5	3.3	Val-de-Meuse
+48.0	6.865	3.7	La Bresse
+48.0	8.783	4.1	Wurmlingen
+48.0	9.817	4.1	Eberhardzell
+48.017	9.501	4.3	Bad Saulgau
+48.021	8.531	4.1	Bad Dürrheim
+48.033	7.583	4.2	Breisach am Rhein
+48.042	7.866	4.6	Gundelfingen
+48.05	9.33	4.0	Mengen
+48.062	8.494	5.4	Villingen-Schwenningen
+48.067	7.883	4.6	Denzlingen
+48.073	6.878	4.0	Gérardmer
+48.075	8.735	4.1	Spaichingen
+48.077	8.644	4.2	Trossingen
+48.081	7.356	5.3	Colmar
+48.088	9.23	4.7	Sigmaringen
+48.093	9.791	5.0	Biberach an der Riß
+48.096	7.964	4.3	Waldkirch
+48.111	5.141	5.0	Chaumont
+48.121	7.854	4.9	Emmendingen
+48.127	8.335	4.6	St. Georgen im Schwarzwald
+48.13	7.812	4.6	Teningen
+48.155	9.476	4.0	Riedlingen
+48.168	8.627	4.9	Rottweil
+48.183	6.453	5.1	Épinal
+48.183	8.966	4.0	Meßstetten
+48.216	9.026	4.7	Albstadt
+48.224	8.386	4.3	Schramberg
+48.228	9.879	4.3	Laupheim
+48.257	7.812	4.1	Ettenheim
+48.262	7.449	4.8	Sélestat
+48.275	8.855	5.0	Balingen
+48.283	9.727	4.4	Ehingen
+48.284	6.949	4.9	Saint-Dié-des-Vosges
+48.291	8.572	4.2	Oberndorf
+48.291	9.113	4.1	Burladingen
+48.328	9.888	4.1	Erbach
+48.34	7.869	4.7	Lahr
+48.351	8.963	4.3	Hechingen
+48.362	8.633	4.1	Sulz am Neckar
+48.366	8.804	4.0	Haigerloch
+48.398	9.992	5.6	Ulm
+48.405	8.014	4.1	Gengenbach
+48.406	9.054	4.3	Mössingen
+48.41	9.951	4.3	Eselsberg
+48.411	9.497	4.2	Münsingen
+48.412	9.784	4.1	Blaubeuren
+48.418	9.536	4.1	Altes Lager
+48.418	9.908	4.2	Klingenstein
+48.444	8.691	4.4	Horb am Neckar
+48.463	7.481	4.1	Obernai
+48.465	9.228	4.3	Pfullingen
+48.467	8.414	4.9	Freudenstadt
+48.474	7.945	5.3	Offenburg
+48.476	8.935	4.6	Rottenburg
+48.487	9.259	4.5	Eningen unter Achalm
+48.489	9.686	4.0	Laichingen
+48.491	9.204	5.6	Reutlingen
+48.491	9.4	4.1	Bad Urach
+48.503	8.377	4.7	Baiersbronn
+48.523	9.052	5.5	Tübingen
+48.529	7.715	4.4	Illkirch-Graffenstaden
+48.532	8.079	4.3	Oberkirch
+48.537	9.283	4.3	Metzingen
+48.544	7.711	4.1	Ostwald
+48.55	8.724	4.4	Nagold
+48.558	7.683	4.2	Lingolsheim
+48.573	7.815	4.6	Kehl
+48.584	7.746	5.9	Strasbourg
+48.586	8.604	4.1	Altensteig
+48.593	6.494	4.8	Lunéville
+48.595	8.866	4.5	Herrenberg
+48.607	7.749	4.5	Schiltigheim
+48.616	7.753	4.2	Bischheim
+48.622	7.755	4.0	Hœnheim
+48.623	8.745	4.0	Wildberg
+48.623	9.064	4.5	Weil im Schönbuch
+48.624	9.827	4.5	Geislingen an der Steige
+48.626	9.342	4.6	Nürtingen
+48.631	8.076	4.4	Achern
+48.64	9.011	4.1	Holzgerlingen
+48.642	8.901	4.6	Gärtringen
+48.647	9.454	4.6	Kirchheim unter Teck
+48.657	9.22	5.1	Filderstadt
+48.659	9.06	4.5	Schönaich
+48.661	6.171	4.5	Vandœuvre-lès-Nancy
+48.666	7.937	4.0	Rheinau
+48.667	6.203	4.0	Jarville-la-Malgrange
+48.671	9.376	4.2	Wendlingen am Neckar
+48.673	6.153	4.2	Villers-lès-Nancy
+48.679	9.755	4.0	Süßen
+48.681	5.891	4.7	Toul
+48.682	9.012	5.2	Böblingen
+48.683	9.283	4.6	Neuhausen auf den Fildern
+48.684	6.149	4.2	Laxou
+48.684	6.185	5.5	Nancy
+48.685	9.811	4.0	Donzdorf
+48.693	9.415	4.1	Wernau
+48.694	9.168	4.6	Leinfelden-Echterdingen
+48.695	9.707	4.3	Eislingen
+48.696	9.317	4.5	Denkendorf
+48.697	8.135	4.5	Bühl
+48.7	9.017	5.3	Sindelfingen
+48.704	6.207	4.0	Saint-Max
+48.704	9.652	5.3	Göppingen
+48.705	9.586	4.1	Uhingen
+48.711	9.419	4.2	Plochingen
+48.714	8.74	4.9	Calw
+48.716	9.524	4.2	Ebersbach an der Fils
+48.727	9.25	5.0	Ostfildern
+48.736	7.057	4.7	Sarrebourg
+48.74	9.305	5.5	Esslingen
+48.742	7.362	4.6	Saverne
+48.75	8.872	4.8	Weil der Stadt
+48.761	8.24	4.8	Baden-Baden
+48.767	8.167	4.5	Sinzheim
+48.768	7.854	4.1	Bischwiller
+48.77	8.343	4.2	Gernsbach
+48.77	8.939	4.2	Renningen
+48.773	5.161	4.8	Bar-le-Duc
+48.782	9.177	6.3	Stuttgart
+48.793	9.934	4.0	Heubach
+48.798	9.691	4.1	Lorch
+48.799	9.798	5.3	Schwäbisch Gmünd
+48.8	8.333	4.5	Gaggenau
+48.8	9.017	4.7	Leonberg
+48.8	9.063	4.3	Gerlingen
+48.805	9.527	4.6	Schorndorf
+48.808	8.945	4.5	Rutesheim
+48.809	9.277	4.6	Fellbach
+48.813	9.364	4.4	Weinstadt-Endersbach
+48.816	7.791	5.1	Haguenau
+48.827	9.067	4.4	Ditzingen
+48.832	9.121	4.3	Korntal
+48.832	9.316	5.2	Waiblingen
+48.843	9.363	4.5	Korb
+48.859	8.21	5.2	Rastatt
+48.862	9.186	4.5	Kornwestheim
+48.867	8.633	4.5	Birkenfeld
+48.872	9.273	4.4	Remseck am Neckar
+48.876	9.074	4.5	Schwieberdingen
+48.876	9.398	4.5	Winnenden
+48.877	9.634	4.1	Welzheim
+48.883	8.333	4.7	Malsch
+48.884	8.699	5.6	Pforzheim
+48.885	9.529	4.6	Rudersberg
+48.887	9.127	4.5	Möglingen
+48.888	9.393	4.5	Leutenbach
+48.897	9.192	5.4	Ludwigsburg
+48.905	9.081	4.2	Markgröningen
+48.905	9.135	4.1	Asperg
+48.907	6.056	4.2	Pont-à-Mousson
+48.917	8.783	4.6	Niefern-Öschelbronn
+48.92	9.116	4.6	Tamm
+48.932	9.202	4.2	Freiberg am Neckar
+48.933	8.267	4.6	Durmersheim
+48.936	8.96	4.5	Vaihingen an der Enz
+48.94	9.26	4.2	Marbach am Neckar
+48.941	8.408	4.6	Ettlingen
+48.944	9.118	4.6	Bietigheim-Bissingen
+48.947	9.437	4.6	Backnang
+48.948	8.837	4.4	Mühlacker
+48.96	9.065	4.8	Sachsenheim
+48.968	8.307	4.3	Rheinstetten
+48.968	9.277	4.1	Steinheim an der Murr
+48.982	9.57	4.2	Murrhardt
+48.998	9.143	4.1	Besigheim
+49.0	9.77	4.1	Gaildorf
+49.009	8.404	6.0	Karlsruhe
+49.037	8.707	4.5	Bretten
+49.049	8.26	4.2	Wörth am Rhein
+49.064	6.154	4.0	Marly
+49.066	8.803	4.5	Oberderdingen
+49.073	9.146	4.0	Lauffen am Neckar
+49.078	9.066	4.2	Brackenheim
+49.09	8.399	4.7	Eggenstein-Leopoldshafen
+49.096	6.153	4.4	Montigny-lès-Metz
+49.105	6.704	4.3	Saint-Avold
+49.11	7.067	4.9	Sarreguemines
+49.111	9.739	5.1	Schwäbisch Hall
+49.119	6.173	5.6	Metz
+49.124	8.598	4.7	Bruchsal
+49.132	8.412	4.6	Linkenheim-Hochstetten
+49.136	8.912	4.3	Eppingen
+49.14	9.221	5.6	Heilbronn
+49.145	9.055	4.0	Schwaigern
+49.146	8.733	4.7	Kraichtal
+49.146	9.117	4.5	Leingarten
+49.15	6.783	4.2	Freyming-Merlebach
+49.151	6.151	4.1	Woippy
+49.151	9.288	4.1	Weinsberg
+49.158	7.037	4.6	Kleinblittersdorf
+49.16	5.383	4.8	Verdun
+49.163	8.632	4.6	Ubstadt-Weiher
+49.167	8.492	4.6	Graben-Neudorf
+49.169	6.939	4.0	Behren-lès-Forbach
+49.179	9.438	4.6	Bretzfeld
+49.188	6.893	4.8	Forbach
+49.189	9.225	4.4	Neckarsulm
+49.198	8.117	5.1	Landau in der Pfalz
+49.199	9.507	4.4	Öhringen
+49.201	7.605	5.1	Pirmasens
+49.202	6.932	4.1	Stiring-Wendel
+49.205	6.697	4.2	Creutzwald
+49.214	8.367	4.8	Germersheim
+49.219	8.712	4.1	Östringen
+49.231	9.217	4.8	Bad Friedrichshall
+49.232	8.461	4.1	Philippsburg
+49.233	7.01	5.8	Saarbrücken
+49.237	7.256	4.3	Blieskastel
+49.238	9.102	4.3	Bad Rappenau
+49.242	6.698	4.1	Überherrn
+49.247	7.37	5.0	Zweibrücken
+49.249	6.094	4.0	Rombas
+49.25	8.513	4.3	Waghäusel
+49.252	6.859	4.6	Völklingen
+49.253	8.879	4.6	Sinsheim
+49.257	6.134	4.0	Amnéville
+49.266	8.618	4.1	Sankt Leon-Rot
+49.267	6.783	4.8	Wadgassen
+49.277	7.117	4.6	Sankt Ingbert
+49.282	9.684	4.7	Künzelsau
+49.283	7.233	4.5	Kirkel
+49.285	6.887	4.3	Püttlingen
+49.295	8.698	4.4	Wiesloch
+49.299	6.109	4.1	Fameck
+49.299	7.057	4.2	Sulzbach
+49.3	6.817	4.8	Schwalbach
+49.3	6.933	4.7	Riegelsberg
+49.306	8.642	4.2	Walldorf
+49.314	6.752	5.1	Saarlouis
+49.317	7.05	4.7	Quierschied
+49.317	7.133	4.7	Spiesen-Elversberg
+49.321	8.431	5.2	Speyer
+49.323	8.552	4.3	Hockenheim
+49.324	6.121	4.0	Florange
+49.324	8.696	4.5	Nußloch
+49.326	7.339	5.1	Homburg
+49.328	7.096	4.1	Friedrichsthal
+49.329	6.063	4.2	Hayange
+49.336	6.93	4.8	Heusweiler
+49.343	8.659	4.7	Sandhausen
+49.344	7.18	5.2	Neunkirchen
+49.346	7.255	4.3	Bexbach
+49.347	8.687	4.4	Leimen
+49.35	7.05	4.5	Merchweiler
+49.35	8.139	5.2	Neustadt an der Weinstraße
+49.354	6.805	4.1	Saarwellingen
+49.354	9.151	4.9	Mosbach
+49.356	6.193	4.2	Yutz
+49.356	6.728	4.3	Dillingen
+49.36	6.16	5.1	Thionville
+49.363	8.258	4.8	Haßloch
+49.365	8.583	4.5	Oftersheim
+49.367	7.133	4.7	Schiffweiler
+49.368	8.531	4.6	Ketsch
+49.374	7.048	4.3	Illingen
+49.381	8.304	4.5	Böhl-Iggelheim
+49.382	8.582	4.4	Schwetzingen
+49.384	8.377	4.3	Schifferstadt
+49.389	8.796	4.2	Neckargemünd
+49.397	8.534	4.7	Brühl
+49.4	6.7	4.7	Beckingen
+49.4	6.967	4.8	Eppelborn
+49.401	7.164	4.2	Ottweiler
+49.402	8.636	4.2	Eppelheim
+49.408	8.691	5.7	Heidelberg
+49.411	6.91	4.3	Lebach
+49.424	8.392	4.5	Limburgerhof
+49.433	6.85	4.7	Schmelz
+49.441	8.356	4.6	Mutterstadt
+49.443	6.639	5.0	Merzig
+49.443	7.772	5.5	Kaiserslautern
+49.45	8.675	4.6	Dossenheim
+49.452	7.058	4.6	Marpingen
+49.457	8.606	4.6	Edingen-Neckarhausen
+49.462	8.172	4.8	Bad Dürkheim
+49.466	7.168	4.9	Sankt Wendel
+49.467	8.99	4.2	Eberbach
+49.473	8.609	4.1	Ladenburg
+49.474	8.664	4.2	Schriesheim
+49.481	6.088	4.8	Dudelange
+49.481	8.446	5.7	Ludwigshafen am Rhein
+49.484	7.037	4.6	Tholey
+49.489	8.467	6.0	Mannheim
+49.492	9.774	4.4	Bad Mergentheim
+49.496	5.981	5.1	Esch-sur-Alzette
+49.506	8.604	4.6	Heddesheim
+49.509	8.179	4.5	Herxheim am Berg
+49.51	6.745	4.2	Losheim
+49.522	5.762	4.2	Longwy
+49.524	9.323	4.3	Buchen in Odenwald
+49.534	8.354	5.2	Frankenthal
+49.54	8.578	4.5	Viernheim
+49.541	6.888	4.2	Wadern
+49.549	8.667	4.6	Weinheim
+49.559	8.072	4.0	Eisenberg
+49.562	8.707	4.5	Birkenau
+49.563	8.163	4.2	Grünstadt
+49.565	9.708	4.2	Lauda-Königshofen
+49.567	5.805	4.2	Aubange
+49.568	5.533	4.6	Virton
+49.568	8.974	4.0	Oberzent
+49.57	8.832	4.6	Wald-Michelbach
+49.584	9.366	4.1	Walldürn
+49.587	7.143	4.5	Nohfelden
+49.587	8.358	4.5	Bobenheim-Roxheim
+49.591	8.648	4.1	Hemsbach
+49.598	8.473	4.5	Lampertheim
+49.599	8.735	4.5	Mörlenbach
+49.61	6.133	5.4	Luxembourg
+49.625	9.663	4.6	Tauberbischofsheim
+49.633	8.359	5.4	Worms
+49.641	8.632	4.9	Heppenheim an der Bergstrasse
+49.643	8.459	4.2	Bürstadt
+49.65	8.567	4.1	Lorsch
+49.651	8.785	4.5	Fürth
+49.661	8.994	4.6	Erbach
+49.676	9.004	4.2	Michelstadt
+49.683	5.817	4.4	Arlon
+49.684	8.618	4.6	Bensheim
+49.7	6.577	4.3	Konz
+49.714	7.308	4.5	Idar-Oberstein
+49.747	8.115	4.8	Alzey
+49.753	8.489	4.0	Gernsheim
+49.756	6.639	5.5	Trier
+49.759	9.509	4.4	Wertheim
+49.765	8.652	4.7	Seeheim-Jugenheim
+49.794	9.951	5.6	Würzburg
+49.8	8.999	4.0	Höchst im Odenwald
+49.806	8.603	4.4	Pfungstadt
+49.808	7.127	4.5	Morbach
+49.829	8.836	4.3	Reinheim
+49.831	8.749	4.2	Ober-Ramstadt
+49.833	9.882	4.5	Veitshöchheim
+49.834	8.496	4.4	Riedstadt
+49.841	7.867	5.1	Bad Kreuznach
+49.845	9.604	4.0	Marktheidenfeld
+49.86	8.762	4.6	Roßdorf
+49.861	8.572	4.4	Griesheim
+49.869	8.932	4.3	Groß-Umstadt
+49.872	8.65	5.7	Darmstadt
+49.874	8.829	4.1	Groß-Zimmern
+49.897	8.846	4.2	Dieburg
+49.903	8.523	4.6	Büttelborn
+49.904	8.589	4.4	Weiterstadt
+49.92	9.076	4.2	Großostheim
+49.921	8.483	4.9	Groß-Gerau
+49.923	8.868	4.6	Münster
+49.926	8.407	4.6	Trebur
+49.951	8.463	4.5	Nauheim
+49.96	9.772	4.7	Karlstadt
+49.963	8.45	4.0	Königstädten
+49.965	8.951	4.2	Babenhausen
+49.967	7.899	4.4	Bingen am Rhein
+49.968	6.527	4.6	Bitburg
+49.971	8.059	4.9	Ingelheim am Rhein
+49.971	8.345	4.7	Ginsheim-Gustavsburg
+49.977	9.152	5.3	Aschaffenburg
+49.982	8.28	5.8	Mainz
+49.985	7.968	4.1	Geisenheim
+49.986	6.893	4.8	Wittlich
+49.989	9.572	4.2	Lohr am Main
+49.99	8.423	5.3	Rüsselsheim am Main
+49.99	8.669	4.6	Langen
+49.994	8.367	4.6	Bischofsheim
+49.995	8.584	4.5	Mörfelden-Walldorf

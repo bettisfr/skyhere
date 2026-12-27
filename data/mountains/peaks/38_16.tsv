@@ -1,0 +1,460 @@
+38.0037	16.0325	681	Rocca Giambatore
+38.0102	16.0000	984	Serro Carditano
+38.0188	16.0245	614	Poggio Ledera
+38.0483	16.0022	1048	Serro Carra'
+38.0495	16.0237	1058	Monte Scapparone
+38.0568	16.0454	627	Serro Schiavone
+38.0720	16.0288	697	Puntone di Puntore
+38.0826	16.0130	1128	Monte Iofri
+38.0834	16.0367	918	Portella d'Orgaro
+38.0853	16.0552	672	Monte Rudini
+38.0863	16.0415	832	Puntone dei Campi
+38.0939	16.1190	277	Bianco Vecchio
+38.1017	16.0565	789	Serra di Gullo
+38.1128	16.0354	959	Punta Casteglia
+38.1230	16.0142	1204	Monte Fernia
+38.1515	16.0937	351	Serro Papa
+38.1553	16.0286	943	Monte Pietra Castello
+38.1555	16.0326	870	Monte Pietra di Febo
+38.1664	16.0250	835	Pietra Lunga
+38.1786	16.0335	829	Pietra Cappa
+38.1830	16.0420		Pietra Tonda
+38.1832	16.0404		Rocce di San Pietro
+38.1851	16.0144	1054	Serro Alto
+38.1876	16.0421	603	Monte dell'Argiata
+38.1967	16.1142	640	Itrache
+38.2176	16.0056	1390	Monte Misafumera
+38.2421	16.1960	307	Monte San Ignazio
+38.2560	16.1494	711	Monte Tre Pizzi
+38.2865	16.1988		M.te S. Junio
+38.3041	16.1978	738	Monte Mutolo
+38.3517	16.1057	822	Monte Cuculo
+38.3898	16.1876	888	Monte Limina
+38.4168	16.1986	1006	Monte Cresta
+38.4200	16.2132	1068	Monte Ferro
+38.4291	16.3141		Monte Gremi
+38.4357	16.2331	1143	Monte Seduto
+38.4551	16.4771	432	Monte Napi
+38.4608	16.4249	1047	Monte Mammicomito
+38.4651	16.4202	957	Monte Campanaro
+38.4663	16.4412	832	Monte Stella
+38.4794	16.4619	701	Monte Consolino
+38.4822	16.3654	1218	Monte Pietra Sambrase
+38.4846	16.4900	423	Pellicciano
+38.4872	16.3841	1168	Monte Corvo
+38.4884	16.4821	409	Monte Palamandrea
+38.4892	16.4720	406	Timpa Cacari
+38.4906	16.2469	1294	Monte Crocco
+38.5006	16.4465	757	Gotieri
+38.5040	16.4603	402	Timpone di Coda del Ladro
+38.5060	16.4499	656	Monte del Ladro
+38.5090	16.3592	1280	Pietra del Boaro
+38.5165	16.4038	1129	Monte Cucolìa
+38.5168	16.4723	580	Monte Cocuczzi
+38.5243	16.3927	1124	Monte San Pietro
+38.5249	16.3453	1423	Monte Pecoraro
+38.5620	16.4399	1196	Monte Cervaro
+38.5696	16.4268	1260	Monte San Nicola
+38.5871	16.4431	1224	Monte Pietra Cavallera
+38.5931	16.5412	217	Monte Petina
+38.5949	16.3897	1125	Monte Tramazza
+38.5962	16.3067	963	Colle Morrone
+38.5994	16.3093	925	Monte Morrone
+38.6045	16.2825	926	Colle Umbra
+38.6119	16.4398	1228	Monte Trematerra
+38.6200	16.2943	887	Paladina
+38.6265	16.3094	923	Monte Mazzuccolo
+38.6284	16.3300	818	Monte Pietre Bianche
+38.6329	16.3096	903	Monte dell'Impiccato
+38.6481	16.3327	959	Monte Cucco
+38.6515	16.3108	805	Tre Croci
+38.6561	16.3423	903	Monte Santa Agnese
+38.6793	16.3278	918	Monte Pizzini
+38.7094	16.3225	951	Monte Coppari
+38.7106	16.3570	921	Monte Perrone
+38.7266	16.3692	956	Monte Acido
+38.7487	16.3680	1023	Serralta di San Vito
+38.7633	16.3921	880	Monte Pompulello
+38.7726	16.3939	842	Monte Andrea
+38.7844	16.3715	883	Serra del Gelo
+38.7954	16.3606	916	Timpone del Monaco
+38.8014	16.3621	911	Serra Pelata
+38.8035	16.3972	848	Monte Covello
+38.8114	16.3675	881	Monte Contessa
+38.8535	16.6208	180	Monte Pistoia
+38.8561	16.6379	138	Colle Barone
+38.8604	16.5970	208	Colle Santa Maria
+38.8624	16.6161	184	Monte Tiriolello
+38.8635	16.6518	146	Colle Bellino
+38.8640	16.5999	188	Punta dei Briganti
+38.8733	16.6260	157	Timpone Stella
+38.8745	16.6416	178	Colle Marpe
+38.8758	16.6148	189	Timpone San Francesco
+38.8769	16.6244	173	Timpone Comunere
+38.8783	16.6122	207	Monte Savuco
+38.8864	16.6127	229	Monte Ragazzano
+38.8950	16.6081	230	Colle Antenna
+38.9004	16.6097	283	Monte Scavo
+38.9317	16.5943	506	Monte Mosofolo
+38.9330	16.6032	576	Timpone I Comuni
+38.9510	16.5161	834	Monte Tiriolo
+38.9633	16.5212	802	Monte Farinella
+38.9711	16.2622	327	Monte Muzzari
+38.9898	16.2346	986	Monte Mitoio
+38.9902	16.5032	992	Monte Trearie
+39.0025	16.2249	1162	Monte Nocelletto
+39.0052	16.2231	1217	Monte del Greco
+39.0068	16.5149	749	Colle Castello
+39.0086	16.2833	1088	Monte S. Maria
+39.0087	16.2185	1290	Monte Mancuso II
+39.0102	16.3884	1198	Monte Condrò
+39.0135	16.2187	1299	Monte Castelluzzo
+39.0152	16.3568	1201	Monte Castelluzzo
+39.0181	16.5109	831	Colle Pomo
+39.0193	16.2249	1327	Monte Mancuso
+39.0292	16.2872	1297	Monte Capo di Bove
+39.0335	16.2934	1329	Monte Faggio
+39.0391	16.3003	1340	Monticello del Pubblico
+39.0403	16.3097	1417	Monte Reventino
+39.0407	16.4682	1033	Monticello		Mount Monticello
+39.0413	16.3074	1410	Monte reventino (anticima)
+39.0553	16.6631	1441	Monte Spineto
+39.0563	16.5030	1246	Colle Serralta
+39.0591	16.6880	1427	Monte Pietra del Corvo
+39.0592	16.5302	1299	Colle Castagna
+39.0858	16.6727	1648	Tempone Vecchio
+39.0867	16.8060	444	Serra del Trono
+39.0907	16.0948	341	Timpa Canina
+39.0907	16.7223		Colle D'Arena
+39.0914	16.8020	469	Colle Mosca
+39.0929	16.8393	208	Pizzutello
+39.0963	16.1774	773	Monte Sant'Angelo
+39.0993	16.5291	1264	Monte Valloscuro
+39.1038	16.7033		Timpa del Cucco
+39.1056	16.6558	1702	Monte Spinalba
+39.1084	16.6662	1723	Monte Femminamorta
+39.1101	16.7256		Timpone Granaro
+39.1108	16.5629	1450	Colle Guerci
+39.1116	16.7436	852	Colle d'Arcaro
+39.1122	16.6687	1657	Colle del Cucumino
+39.1194	16.1966	1103	Monte Faeto
+39.1213	16.6094	1678	Colle del Telegrafo
+39.1221	16.5488	1411	Colle Nervo
+39.1252	16.7157	1395	Monte Santa Barbara
+39.1257	16.9032	565	Monte Fuscaldo
+39.1283	16.6325		Cugno di Pisarello
+39.1283	16.7898	556	Colle della Chiesa
+39.1291	16.6178	1651	Cugno di Porrazzo
+39.1301	16.6106	1625	Cugno delle Sette Fontane
+39.1310	16.6925		Petto di Mandra
+39.1342	16.6386		Anticima Gariglione
+39.1344	16.5248	1524	Monte Pietra Posta
+39.1357	16.5743	1666	Tempone Morello
+39.1367	16.6421	1765	Monte Gariglione
+39.1380	16.4883	1495	Colle Bastarda
+39.1404	16.6791	1707	Colle Serravento
+39.1409	16.4219	1267	Monte Brutto
+39.1410	16.6711	1668	Colle Buonanotte
+39.1504	16.7083		Colle Di Liberto
+39.1583	16.2129	1256	Monte Santa Lucerna
+39.1601	16.5989		Colle del Comunello
+39.1627	16.2290	1171	Monte Difesa
+39.1657	16.6136	1745	Monte Scorciavuoi
+39.1661	16.1137	626	Cozzo del Lupo
+39.1688	16.6325	1661	Tempone della Guardiola
+39.1703	16.1286	811	le Conche
+39.1741	16.6787	1389	Tempone Zacarogno
+39.1777	16.1584	1000	Monte Verzi
+39.1781	16.1287	921	Cozzo Burrara
+39.1790	16.2176	1294	Monte Scudiero
+39.1823	16.2380	1137	Serratta
+39.1825	16.1272	974	Cozzo Pescato
+39.1827	16.2091		Monte San Giovanni
+39.1867	16.6334	1598	Tempone della Monaca
+39.1880	16.8982		Timpa del Salto
+39.1907	16.1255	1038	Pietra del Corvo
+39.1920	16.2379	1233	Monte Serratore
+39.1924	16.1671	1130	Cozzo Mancuso
+39.1931	16.1967	1076	Monte Scicone
+39.2016	16.1310	1129	Cozzo Serralto
+39.2041	16.6499	1421	Tempone Agnarella
+39.2078	16.4745	1598	Monte Melillo
+39.2101	16.1117	1030	Cozzo Tosto
+39.2112	16.6874	1506	Monte Zingomarro
+39.2134	16.5140	1684	Monte Cardoneto
+39.2165	16.6182		Tempone del Petrone
+39.2186	16.1330	1541	Monte Cocuzzo
+39.2190	16.6649		Colle de Iura
+39.2222	16.6483		Colle della Giumenta
+39.2247	16.5991	1881	Montenero
+39.2269	16.5238	1669	Monte Palombelli
+39.2271	16.6149		Cozzo di Lenzano
+39.2284	16.5633	1749	Colli Perilli
+39.2308	16.1322	1278	Cozzo Aurulo
+39.2347	16.6719		Monte Ferolia
+39.2390	16.9088	523	Timpa di Cassiano
+39.2392	16.1501	1182	Monte Cozzolino
+39.2394	16.9133	522	Timpa della Tripoda
+39.2399	16.4209	1476	Serra Pietra Nera
+39.2409	16.4472	1385	Pietra Capalbo
+39.2410	16.4164	1497	Monte Pizzuto
+39.2487	16.1581	1116	Cozzo Sodaro
+39.2498	16.4131	1526	Serra Lardone
+39.2502	16.4297	1613	Serra di Fego
+39.2508	16.0981	858	Monte Barbaro
+39.2572	16.1013	945	Monte Guono
+39.2590	16.8801	376	Monte Russomanno
+39.2590	16.9135		Cinga
+39.2591	16.4279	1636	Monte Cristo
+39.2605	16.1461	1239	Monte Pietraferruggia
+39.2619	16.2656		Cozzo Presta
+39.2647	16.1354	1216	Monte Pietralonga
+39.2663	16.8973	270	Cozzo dell'Oliveto
+39.2675	16.4496	1680	Serra di Coppo
+39.2692	16.4258	1706	Serra Macinello
+39.2730	16.4430	1778	Chiave di Coppo
+39.2753	16.4094	1682	Timpone Tenna
+39.2769	16.5755	1669	Monte Carlomagno
+39.2782	16.4456	1876	Monte Coppo
+39.2788	16.4166	1742	Timpone Bruno
+39.2803	16.1191	1118	Monte Timpa Minchione
+39.2810	16.4595	1870	Codecola di Coppo
+39.2833	16.4519	1928	Monte Botte Donato
+39.2858	16.4381	1856	Monte Sorbello
+39.2869	16.2574	383	Colle Pancrazio
+39.2881	16.4294	1801	Colle della Vacca
+39.2916	16.9107	603	Serra
+39.2964	16.1292	1162	Cozzo Sprovvieri
+39.3011	16.4166	1688	Timpone Cannata
+39.3014	16.3993	1684	Timpone Gallucci
+39.3125	16.1052	1100	Monte Martinella
+39.3146	16.4003	1813	Serra Stella
+39.3159	16.4233	1768	Monte Curcio
+39.3185	16.5742		Monte Cozzolillo
+39.3241	16.5783	1729	Monte Volpintesta
+39.3267	16.1143		Cozzo Scuteri
+39.3299	16.3962	1633	Monte Scuro
+39.3306	16.8733	624	Timpa di Laura
+39.3330	16.1050	1183	Serra delle Fonde
+39.3342	16.8961	709	Cozzo Perticaro
+39.3381	16.1040	1227	Serra Crociata
+39.3461	16.5061	1351	Monte Popini
+39.3463	16.1048	1231	Monte Luta
+39.3530	16.0750	901	Cozzo Seviero
+39.3576	16.0624	612	Cozzo Luparello
+39.3582	16.8089	784	Serra Luisa
+39.3589	16.0687		Cozzo Sancineto
+39.3592	16.0803	975	Cozzo del Gatto
+39.3631	16.5916	1682	Serra Ripollata
+39.3650	16.7974	925	Cozzo del Morto
+39.3702	16.0754	937	Timpone del Gioco
+39.3717	16.6151	1689	Monte Pettinascura
+39.3809	16.5852	1629	Cozzo del Principe
+39.3822	16.0494	513	Cozzo Turullo
+39.3890	16.0670	904	Cozzo Tortora
+39.3914	16.0628	849	Cozzo Maddalena
+39.3986	16.0866	1389	Cozzo Cervello
+39.4113	16.5631	1519	Cozzo del Brigante
+39.4116	16.5958	1491	Colle del Lupo
+39.4248	16.5845	1651	Monte Altare
+39.4353	16.0222	356	Cozzo Lepre
+39.4354	16.0570	976	Cozzo Lepre
+39.4467	16.0683	1404	Serra Pantanolata
+39.4524	16.0502	993	Cozzo Mastro Petruzzo
+39.4540	16.0015	205	Cozzo Scippalino
+39.4588	16.0210	513	Cozzo Gambigallo
+39.4687	16.0237	698	Cozzo Cutigno
+39.4754	16.5737	1481	Monte Paleparto
+39.4763	16.0430	983	Cozzo Spennato
+39.4979	16.7292	530	scimmia
+39.5120	16.5879		Cascata della Cerasia
+39.5121	16.5955	600	Pietre Pizzute
+39.5215	16.0605		Contrada Cannavata
+39.5246	16.0477	866	Serra Palumbo
+39.5475	16.0062	837	Serra Acapo
+39.5554	16.0252	1172	Monte Caloria
+39.5653	16.3574	635	Monte Santo
+39.5673	16.0081	1118	Cozzo del Campanaro
+39.5707	16.0065	1077	Cozzo del Nicchio
+39.6727	16.0125	966	Monte Due Dita
+39.6775	16.0034	1084	Cozzo della Civarra
+39.6873	16.0184		Cozzo Scomunicato
+39.7112	16.0399	1059	Monte Cava Dell'Orso
+39.7130	16.0039	1490	Cozzo del Trono
+39.7392	16.0050	1910	La Calvia
+39.7423	16.0111	1987	Cozzo del Pellegrino
+39.7455	16.0366	1699	Cozzo del Mangano
+39.7604	16.0002	1561	Cozzo dell'Orso
+39.7655	16.0195	1419	Cozzo della Schiopettata
+39.7665	16.0071	1409	Cozzo dell'Uomo Morto
+39.7908	16.0578	1701	Timpone della Magara
+39.7921	16.0158	1245	Timpone i Fornelli
+39.7984	16.0926	1827	Monte Caramolo
+39.8002	16.1073		La Picarella
+39.8074	16.0653	1763	Timpone Scifarello
+39.8091	16.3160	533	Monte Spirito Santo
+39.8151	16.0100	1632	Monte Palanuda
+39.8152	16.2857	890	Timpone delle Fave
+39.8183	16.3032	333	Timpone della Guardia
+39.8239	16.3523	665	Timpa di San Giovanni
+39.8260	16.1795	794	Monte Sant' Angelo
+39.8270	16.3101	601	La Sentinella
+39.8303	16.0593	1436	Timpone del Vaccaro
+39.8322	16.0732	1420	Serra Ambruna
+39.8333	16.3216		Pietra del Demanio
+39.8350	16.1216	1299	Monte Scaletra
+39.8353	16.2825	890	Timpa Crivo
+39.8363	16.0470	1412	Il Tabaccante
+39.8369	16.1897	584	Il Rotondello
+39.8370	16.0962	1138	Colli San Pietro
+39.8374	16.0660	1408	Monte Caroso
+39.8375	16.3846	923	Serra del gufo
+39.8389	16.0662	1404	Monte Caroso anticima
+39.8421	16.2835	1115	Timpone del Castello
+39.8428	16.3434	1025	Pietra Ferrigna
+39.8434	16.2655	846	Timpone del Corvo
+39.8435	16.0494	1369	Cozzo L'Ancella
+39.8440	16.1887	646	Cozzo della Paglia
+39.8443	16.2057		Colle Cornice
+39.8459	16.0565	1406	Cozzo di Barbalonga
+39.8480	16.2948		Monte Zingomano
+39.8484	16.2103		Colle Cerasullo
+39.8484	16.0953	1406	Serra del Fago
+39.8503	16.3722	1330	Monte Panno Bianco
+39.8515	16.3637	1439	Monte Sellaro
+39.8515	16.3156		Timpa di Cassano (GS 65)
+39.8515	16.1739	1051	Monte Monzone
+39.8520	16.3509	1135	Timpa dell'Acqua Rossa
+39.8526	16.2151		Colle Vaccaro
+39.8537	16.2055		Colle Marrone
+39.8543	16.2954	1318	Monte Moschereto
+39.8583	16.3427		Timpone della Scaletta
+39.8627	16.2179	900	cozzo palumbo
+39.8667	16.2424		Timpone Cappuccio
+39.8691	16.2885	1415	Colle Ratto
+39.8702	16.1404	799	Colle della Maddalena
+39.8704	16.2718	1741	Timpa del Principe
+39.8707	16.2308	1541	Timpone Pallone
+39.8730	16.1980	1070	Timpone Dolcetti (o Carbonella)
+39.8731	16.1070	1210	Monte Cappellazzo
+39.8735	16.2621	1782	Costa La Verna
+39.8750	16.2811	1427	Timpa di Ratto
+39.8760	16.2457		1955
+39.8774	16.2484	1981	Monte Manfriana
+39.8776	16.1500	1014	Monte Timpone di Sant'Angelo
+39.8778	16.2457		1880
+39.8795	16.2177	1491	Timpone Campanaro
+39.8812	16.3050	1377	Timpa di Cassano
+39.8813	16.2407		1987
+39.8822	16.2991	1423	Timpa Porace
+39.8835	16.2951	1313	Timpa della Muletta
+39.8844	16.2872	1180	Colle Taliano
+39.8879	16.3478		Serra di Paola
+39.8892	16.4952	774	Monte Mostarico
+39.8907	16.2263	2069	Timpa del Pino di Michele
+39.8931	16.2929		Colle Cocciale
+39.8934	16.1791	1820	Pollinello
+39.8944	16.2158	2267	Serra Dolcedorme
+39.8965	16.2088	2163	Timpa di Vallepiana
+39.8973	16.0724	1562	Cozzi dell'Anticristo
+39.8977	16.1021	1529	Cozzo del Corvo
+39.8996	16.1197	1779	Timpone di Viggianello
+39.9004	16.1859	2044	Serra del Pollinello
+39.9019	16.4816	744	Timpone Visciglie
+39.9032	16.0911	1790	cozzo ferriero
+39.9036	16.0221	1443	Monte Cerviero
+39.9044	16.2530	1331	Colle Fronte Rosso
+39.9058	16.0302	1420	Monte San Josemaria
+39.9070	16.1317	1823	Timpone della Capanna
+39.9070	16.1045	1919	Coppola di Paola
+39.9071	16.5396		Timpone di Filippello
+39.9076	16.1885	2248	Monte Pollino
+39.9086	16.4721	739	Timpone Sant'Elia
+39.9089	16.0884	1551	Timpa dell'Orso
+39.9089	16.5104	591	Timpone Fronte della Guardia
+39.9098	16.2895	1652	Timpa di San Lorenzo
+39.9103	16.4995		Timpone di Crìstali
+39.9111	16.0688	1465	Montagna di Grasta
+39.9116	16.5561	243	Timpone della Madonna
+39.9116	16.5337	425	Timpone Lacco
+39.9129	16.5274	452	Timpone della Patria
+39.9159	16.2191	2130	Serra delle Ciavole
+39.9164	16.4842		Timpone di Santacroce
+39.9165	16.2757		Timpa Sant Anna
+39.9168	16.0917	1380	Serra Ceradonna
+39.9194	16.3604	1713	Monte Sparviere
+39.9198	16.1585	2181	Serra del Prete
+39.9214	16.0780	1180	I Timponi
+39.9218	16.0969		Cozzo Frascino
+39.9232	16.0907	1292	Serra del Prete
+39.9253	16.1337	1890	Monte Grattaculo
+39.9274	16.1188		Cozzo Dimoniello
+39.9288	16.1949	1885	Timpone Cannocchiello
+39.9301	16.4528	739	Timpone Cavour
+39.9303	16.1088		Cozzo Dell'Eremita
+39.9304	16.2116	2000	Serretta della Porticella
+39.9308	16.4636	771	Timpone Tarantino
+39.9318	16.3188	1365	Tempone Salomone
+39.9337	16.1020	1579	Serra di Mauro
+39.9349	16.2392	1652	Toppo Ruggeri
+39.9349	16.5424	462	Serra Palazzo
+39.9350	16.1248	1420	Timpone Stirpe
+39.9352	16.2789	1656	La Falconara
+39.9356	16.2114	2054	Serra di Crispo
+39.9359	16.1637	1651	Timpone di Mezzo
+39.9361	16.3261		Timpone della Rotondella
+39.9371	16.2170	1862	Timpa del Castello
+39.9372	16.3166		Timpa Salomone
+39.9375	16.4527	859	Timpone Nardone
+39.9411	16.2601	1671	Toppo Vuturo
+39.9414	16.4269	640	Timpone di Strazzacappa
+39.9428	16.5263	518	Timpone Matòsa
+39.9430	16.1463	1443	Cozzo di Visistone
+39.9437	16.1576	1545	Timpone di Murzo
+39.9439	16.5124	591	Timpone Gavazzo
+39.9452	16.4322		Timpone della Cappella
+39.9454	16.5178	574	Serra della Tavola
+39.9454	16.1317	1170	Timpa del Pertugio
+39.9461	16.5032	677	Timpone Mìcari
+39.9465	16.2016	1751	Timpa del Ladro
+39.9467	16.1475	1338	Cozzo Menichetti
+39.9475	16.4201	799	Timpone di Carrozza
+39.9491	16.4558	924	Timpone Piede della Scala
+39.9493	16.1374	1260	Timpone Sciolle
+39.9495	16.1581		Timpa Nera
+39.9496	16.3478	1587	Timpone della Neviera
+39.9502	16.4466		Timpone del Sàmmice
+39.9510	16.5048	803	Timpone Vetrici
+39.9524	16.4173	904	Timpone Tolla
+39.9525	16.4363		Timpone del Pico
+39.9535	16.4408	842	Timpone di Santa Ranùra
+39.9544	16.1477		Cozzo Nicola Marco
+39.9548	16.3198		Timpone la Bruscata
+39.9550	16.4350	986	Timpone del Cerro
+39.9553	16.1423	1301	Timpa del Demonio
+39.9558	16.4430		Timpone dello Scannato
+39.9560	16.4837	911	Timpone Turrisi
+39.9566	16.4583	1100	Serra Manganile
+39.9575	16.4491	1084	Timpone Sequa
+39.9585	16.1397	1269	Colle dell'Abete
+39.9589	16.2797	1349	Timpone Manche del Palo
+39.9592	16.0924	796	Timpa del Corvo
+39.9599	16.3631	1270	Timpone Montillo
+39.9606	16.3021	1011	Timpa Mazzia
+39.9613	16.4333	1080	Garoccella
+39.9626	16.4422	1124	Timpone della Foresta
+39.9629	16.4376	1110	Monte Rotondo
+39.9632	16.2408	1215	Pietra Capalba
+39.9697	16.3016	878	Timpa Matteo
+39.9701	16.2033	1396	Monte Pelato
+39.9714	16.1135	1228	Monte Serra
+39.9736	16.1517		Cozzo Principessa
+39.9765	16.3777	1118	Timpone della Serra
+39.9766	16.2725	1311	Timpone di Balsamano
+39.9836	16.3720	1154	Timpone Spagnolo
+39.9837	16.2979	1217	Monte Calvario
+39.9849	16.2540	1441	Timpa delle Murge
+39.9891	16.2804	1325	Timpa Angiolicchio
+39.9930	16.2944	1294	Timpa il Calvario
+39.9955	16.3675	1240	Timpone della Monaca
+39.9961	16.2660	1362	Timpa di Pietrasasso
