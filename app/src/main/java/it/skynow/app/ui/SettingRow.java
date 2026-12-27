@@ -9,9 +9,11 @@ import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 import it.skynow.app.R;
+import java.util.function.Consumer;
 
 /**
  * One row of a settings list: a title, an optional current value and an optional "›".
@@ -71,6 +73,15 @@ public final class SettingRow extends LinearLayout {
     public SettingRow showArrow(boolean shown) {
         arrow.setVisibility(shown ? VISIBLE : GONE);
         return this;
+    }
+
+    /** Ends the row with a switch; a tap anywhere on the row flips it. */
+    public SettingRow setSwitch(boolean on, Consumer<Boolean> changed) {
+        Switch toggle = (Switch) LayoutInflater.from(getContext()).inflate(R.layout.setting_row_switch, this, false);
+        addView(toggle);
+        toggle.setChecked(on);
+        toggle.setOnCheckedChangeListener((view, checked) -> changed.accept(checked));
+        return onClick(toggle::toggle);
     }
 
     /** Opens {@code url} in the browser when the row is tapped. */

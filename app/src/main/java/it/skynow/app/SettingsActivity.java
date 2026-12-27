@@ -34,6 +34,7 @@ import it.skynow.app.astronomy.HorizonsDistance;
 import it.skynow.app.astronomy.OrbitalApsides;
 import it.skynow.app.astronomy.PlanetFacts;
 import it.skynow.app.maps.SatelliteImagery;
+import it.skynow.app.notifications.AlertSwitch;
 import it.skynow.app.notifications.AstronomyEventAlerts;
 import it.skynow.app.notifications.CalendarEventAlerts;
 import it.skynow.app.notifications.IssAlerts;
@@ -126,9 +127,9 @@ public final class SettingsActivity extends Activity {
         String[] options = {getString(R.string.iss_alert_off), getString(R.string.iss_alert_at_start),
                 getString(R.string.iss_alert_lead, 5), getString(R.string.iss_alert_lead, 10),
                 getString(R.string.iss_alert_lead, 15)};
-        subpage(screen, R.id.setting_iss, options[IssAlerts.option(this)], panel -> {
+        subpage(screen, R.id.setting_iss, options[IssAlerts.chosen(this)], panel -> {
             addExactAlarmSetting(panel);
-            addChoices(panel, options, () -> IssAlerts.option(this), index -> {
+            addChoices(panel, options, () -> IssAlerts.chosen(this), index -> {
                 IssAlerts.setOption(this, index);
                 if (index != 0) allowAstronomyNotifications();
             });
@@ -139,9 +140,9 @@ public final class SettingsActivity extends Activity {
                 R.id.setting_conjunction, R.id.setting_opposition, R.id.setting_shower,
                 R.id.setting_occultation};
         for (AstronomyEventAlerts.Kind kind : AstronomyEventAlerts.Kind.values()) {
-            subpage(screen, eventRows[kind.ordinal()], eventOptions[AstronomyEventAlerts.option(this, kind)], panel -> {
+            subpage(screen, eventRows[kind.ordinal()], eventOptions[AstronomyEventAlerts.chosen(this, kind)], panel -> {
                 addExactAlarmSetting(panel);
-                addChoices(panel, eventOptions, () -> AstronomyEventAlerts.option(this, kind), index -> {
+                addChoices(panel, eventOptions, () -> AstronomyEventAlerts.chosen(this, kind), index -> {
                     AstronomyEventAlerts.setOption(this, kind, index);
                     if (index != 0) allowAstronomyNotifications();
                 });
@@ -150,29 +151,50 @@ public final class SettingsActivity extends Activity {
         subpage(screen, R.id.setting_calendar_alerts, null, panel -> addCalendarSettings(panel, eventOptions));
         choice(screen, R.id.setting_aurora,
                 new String[]{getString(R.string.aurora_alert_off), getString(R.string.aurora_alert_on)},
-                () -> AuroraAlerts.enabled(this) ? 1 : 0, index -> {
+                () -> AuroraAlerts.chosen(this) ? 1 : 0, index -> {
                     AuroraAlerts.setEnabled(this, index != 0);
                     if (index != 0) allowAstronomyNotifications();
                 });
         choice(screen, R.id.setting_weather_alerts,
                 new String[]{getString(R.string.weather_alert_off), getString(R.string.weather_alert_yellow),
                         getString(R.string.weather_alert_orange), getString(R.string.weather_alert_red)},
-                () -> WeatherAlerts.option(this), index -> {
+                () -> WeatherAlerts.chosen(this), index -> {
                     WeatherAlerts.setOption(this, index);
                     if (index != 0) allowAstronomyNotifications();
                 });
         choice(screen, R.id.setting_quake_alerts,
                 new String[]{getString(R.string.earthquake_alert_off), getString(R.string.earthquake_alert_on)},
-                () -> EarthquakeAlerts.enabled(this) ? 1 : 0, index -> {
+                () -> EarthquakeAlerts.chosen(this) ? 1 : 0, index -> {
                     EarthquakeAlerts.setEnabled(this, index != 0);
                     if (index != 0) allowAstronomyNotifications();
                 });
+        View[] alertRows = new View[eventRows.length + 5];
+        for (int i = 0; i < eventRows.length; i++) alertRows[i] = screen.findViewById(eventRows[i]);
+        alertRows[eventRows.length] = screen.findViewById(R.id.setting_iss);
+        alertRows[eventRows.length + 1] = screen.findViewById(R.id.setting_weather_alerts);
+        alertRows[eventRows.length + 2] = screen.findViewById(R.id.setting_calendar_alerts);
+        alertRows[eventRows.length + 3] = screen.findViewById(R.id.setting_aurora);
+        alertRows[eventRows.length + 4] = screen.findViewById(R.id.setting_quake_alerts);
+        ((SettingRow) screen.findViewById(R.id.setting_all_alerts)).setSwitch(AlertSwitch.isOn(this), on -> {
+            AlertSwitch.set(this, on);
+            enable(alertRows, on);
+            if (on) allowAstronomyNotifications();
+        });
+        enable(alertRows, AlertSwitch.isOn(this));
         backgroundSummary = subpage(screen, R.id.setting_background, "", this::addBackgroundSettings);
         updateBackgroundStatus();
         subpage(screen, R.id.setting_about, null, this::showAbout);
         subpage(screen, R.id.setting_credits, null, this::addCredits);
         setContentView(screen);
         overview.post(() -> overview.scrollTo(0, overviewOffset));
+    }
+
+    /** Rows that are off keep showing their choice, dimmed, and cannot be opened. */
+    private static void enable(View[] rows, boolean enabled) {
+        for (View row : rows) {
+            row.setEnabled(enabled);
+            row.setAlpha(enabled ? 1 : .4f);
+        }
     }
 
     private void back() {
@@ -193,9 +215,9 @@ public final class SettingsActivity extends Activity {
         for (CalendarEventAlerts.Kind kind : CalendarEventAlerts.Kind.values()) {
             String[] options = eventOptions;
             SettingRow row = new SettingRow(this).setTitle(kind.title).showArrow(true)
-                    .setValue(options[CalendarEventAlerts.option(this, kind)]);
+                    .setValue(options[CalendarEventAlerts.chosen(this, kind)]);
             row.onClick(() -> new android.app.AlertDialog.Builder(this).setTitle(kind.title)
-                    .setSingleChoiceItems(options, CalendarEventAlerts.option(this, kind), (dialog, index) -> {
+                    .setSingleChoiceItems(options, CalendarEventAlerts.chosen(this, kind), (dialog, index) -> {
                         CalendarEventAlerts.setOption(this, kind, index);
                         row.setValue(options[index]);
                         dialog.dismiss();

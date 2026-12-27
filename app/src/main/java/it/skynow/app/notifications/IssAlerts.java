@@ -48,8 +48,27 @@ public final class IssAlerts extends BroadcastReceiver {
         return context.getSharedPreferences("iss_alerts", Context.MODE_PRIVATE);
     }
 
-    public static int option(Context context) {
+    /** The choice in use: off while {@link AlertSwitch} is off. */
+    static int option(Context context) {
+        return AlertSwitch.isOn(context) ? chosen(context) : 0;
+    }
+
+    /** The choice made in the settings. */
+    public static int chosen(Context context) {
         return settings(context).getInt("option", 1);
+    }
+
+    /** Drops or rebuilds the alarms of the ISS, the events and the calendar after {@link AlertSwitch} changed. */
+    static void switched(Context context) {
+        synchronized (IssAlerts.class) {
+            if (!AlertSwitch.isOn(context)) {
+                cancelPasses(context);
+                AstronomyEventAlerts.cancelAll(context);
+                CalendarEventAlerts.cancelAll(context);
+            }
+            stopJobIfDisabled(context);
+        }
+        refreshSoon(context);
     }
 
     public static void setOption(Context context, int option) {
@@ -89,7 +108,7 @@ public final class IssAlerts extends BroadcastReceiver {
 
     /** Remembers the forecast place and reschedules the ISS, eclipse and transit alerts for it. */
     public static void update(Context context, double lat, double lon, double elevation, String zone, String place) {
-        if (!anyEnabled(context) || !Double.isFinite(lat) || !Double.isFinite(lon)) return;
+        if (!Double.isFinite(lat) || !Double.isFinite(lon)) return;
         Context app = context.getApplicationContext();
         SharedPreferences prefs = settings(app);
         if (!Double.toString(lat).equals(prefs.getString("lat", ""))
@@ -102,6 +121,8 @@ public final class IssAlerts extends BroadcastReceiver {
         prefs.edit().putString("lat", Double.toString(lat)).putString("lon", Double.toString(lon))
                 .putString("elevation", Double.toString(Double.isFinite(elevation) ? elevation : 0))
                 .putString("zone", zone).putString("place", place).apply();
+        // The place is kept even with every alert off, so that turning them on does not use an old one.
+        if (!anyEnabled(app)) return;
         ensurePeriodicSchedule(app);
         WORKER.execute(() -> {
             try {

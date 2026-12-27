@@ -34,14 +34,25 @@ public final class AuroraAlerts {
         return context.getSharedPreferences(CHANNEL, Context.MODE_PRIVATE);
     }
 
+    /** Whether the alerts are in use: never while {@link AlertSwitch} is off. */
     public static boolean enabled(Context context) {
+        return AlertSwitch.isOn(context) && chosen(context);
+    }
+
+    /** The choice made in the settings. */
+    public static boolean chosen(Context context) {
         return settings(context).getBoolean("enabled", false);
     }
 
     public static void setEnabled(Context context, boolean enabled) {
-        settings(context).edit().putBoolean("enabled", enabled).remove("covered").apply();
+        settings(context).edit().putBoolean("enabled", enabled).apply();
+        switched(context);
+    }
+
+    static void switched(Context context) {
+        settings(context).edit().remove("covered").apply();
         updateSchedule(context);
-        if (enabled) checkSoon(context);
+        if (enabled(context) && !settings(context).getString("latitude", "").isEmpty()) checkSoon(context);
     }
 
     /** Remembers the forecast place, the one the alerts are for. */

@@ -180,7 +180,7 @@ public final class EarthquakeFeed {
                         : Instant.ofEpochMilli(properties.getLong("time"));
                 double depth = emsc ? properties.getDouble("depth") : coordinates.getDouble(2);
                 events.add(new Event(id, time, eventLat, eventLon, depth,
-                        type.toUpperCase(Locale.ROOT), magnitude, zone, catalog));
+                        type, magnitude, zone, catalog));
             }
             if (features.length() < PAGE_SIZE) return events;
         }
@@ -206,13 +206,20 @@ public final class EarthquakeFeed {
             this.latitude = latitude;
             this.longitude = longitude;
             this.depth = depth;
-            this.magnitudeType = magnitudeType;
+            this.magnitudeType = magnitudeName(magnitudeType);
             this.magnitude = magnitude;
             this.zone = zone;
             this.catalog = catalog;
         }
 
         public String url() { return catalog.website + catalog.eventPath + id; }
+
+        /** The usual spelling, which the catalogs do not keep to: ML, mb, Mw, Mww, Md. */
+        static String magnitudeName(String type) {
+            String lower = type.trim().toLowerCase(Locale.ROOT);
+            if (lower.isEmpty()) return "M";
+            return lower.equals("ml") ? "ML" : lower.startsWith("mb") ? lower : "M" + lower.substring(1);
+        }
 
         public boolean matchesMagnitude(double minimum) { return minimum == 0 || magnitude >= minimum; }
 

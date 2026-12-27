@@ -65,7 +65,13 @@ public final class CalendarEventAlerts {
         return (kind.solstice() ? "calendar_solstice_shown_" : "calendar_shown_") + kind.name();
     }
 
-    public static int option(Context context, Kind kind) {
+    /** The choice in use: off while {@link AlertSwitch} is off. */
+    static int option(Context context, Kind kind) {
+        return AlertSwitch.isOn(context) ? chosen(context, kind) : 0;
+    }
+
+    /** The choice made in the settings. */
+    public static int chosen(Context context, Kind kind) {
         return IssAlerts.settings(context).getInt(optionKey(kind), 1);
     }
 

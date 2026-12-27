@@ -39,7 +39,13 @@ public final class EarthquakeAlerts {
         return context.getSharedPreferences(CHANNEL, Context.MODE_PRIVATE);
     }
 
+    /** Whether the alerts are in use: never while {@link AlertSwitch} is off. */
     public static boolean enabled(Context context) {
+        return AlertSwitch.isOn(context) && chosen(context);
+    }
+
+    /** The choice made in the settings. */
+    public static boolean chosen(Context context) {
         return settings(context).getBoolean("enabled", true);
     }
 

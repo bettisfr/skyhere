@@ -146,6 +146,12 @@
             <LinearLayout style="@style/SettingsSection">
 
                 <it.skynow.app.ui.SettingRow
+                    android:id="@+id/setting_all_alerts"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowTitle="@string/all_alerts" />
+
+                <it.skynow.app.ui.SettingRow
                     android:id="@+id/setting_weather_alerts"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

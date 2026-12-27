@@ -60,7 +60,13 @@ public final class AstronomyEventAlerts {
 
     private AstronomyEventAlerts() {}
 
-    public static int option(Context context, Kind kind) {
+    /** The choice in use: off while {@link AlertSwitch} is off. */
+    static int option(Context context, Kind kind) {
+        return AlertSwitch.isOn(context) ? chosen(context, kind) : 0;
+    }
+
+    /** The choice made in the settings. */
+    public static int chosen(Context context, Kind kind) {
         return IssAlerts.settings(context).getInt("option_" + kind.name(), 1);
     }
 

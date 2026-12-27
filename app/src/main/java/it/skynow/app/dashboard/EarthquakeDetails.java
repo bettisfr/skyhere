@@ -82,12 +82,19 @@ final class EarthquakeDetails {
                         : event.magnitude < 7 ? R.string.quake_page_strong : R.string.quake_page_major),
                         activity.getString(R.string.quake_page_effects_hint)));
         boxes.addGap(panel);
-        // ML is Richter's own scale; the others were made to agree with it.
-        String type = event.magnitudeType.toUpperCase(java.util.Locale.ROOT);
-        pages.addText(panel, activity.getString(R.string.quake_page_scale_title),
-                (type.equals("ML") ? activity.getString(R.string.quake_page_scale_local)
-                        : activity.getString(type.startsWith("MW") ? R.string.quake_page_scale_moment : R.string.quake_page_scale_other,
-                                event.magnitudeType)) + "\n\n" + activity.getString(R.string.quake_page_scale));
+        // Only ML is Richter's own scale; the others were made to agree with it.
+        String type = event.magnitudeType, title, text;
+        if (type.equals("ML")) {
+            title = activity.getString(R.string.quake_page_scale_title_local);
+            text = activity.getString(R.string.quake_page_scale_local);
+        } else if (type.startsWith("Mw")) {
+            title = activity.getString(R.string.quake_page_scale_title_moment);
+            text = activity.getString(R.string.quake_page_scale_moment, type);
+        } else {
+            title = activity.getString(R.string.quake_page_scale_title_other, type);
+            text = activity.getString(R.string.quake_page_scale_other, type);
+        }
+        pages.addText(panel, title, text + "\n\n" + activity.getString(R.string.quake_page_scale));
     }
 
     private String after(double seconds, Formats formats) {

@@ -564,11 +564,13 @@
     <string name="quake_page_straight_hint">da te al punto di origine</string>
     <string name="quake_page_strength_title">Quanto è stato forte</string>
     <string name="quake_page_strength">La magnitudo è una scala logaritmica: ogni grado in più vuol dire circa 32 volte l’energia, cioè 10<sup><small>1,5</small></sup>. Due gradi in più sono già 1000 volte, 10<sup><small>3</small></sup>. In rosso questo terremoto, ai lati uno con un grado in meno e uno con un grado in più.</string>
-    <string name="quake_page_scale_title">La scala Richter</string>
-    <string name="quake_page_scale_local">ML è la magnitudo locale, cioè la scala Richter, ideata da Charles Richter nel 1935.</string>
-    <string name="quake_page_scale_moment">%1$s è la magnitudo momento, che per i terremoti più forti ha preso il posto della scala Richter: si ricava da quanto è grande la faglia che si è mossa e di quanto è scivolata. I valori sono pensati per continuare quelli della Richter.</string>
-    <string name="quake_page_scale_other">%1$s è una magnitudo nata dalla scala Richter: usa altre onde o la durata della scossa, ma i valori sono pensati per somigliarle.</string>
-    <string name="quake_page_scale">Nella Richter si misura quanto è ampia l’oscillazione più grande sul sismogramma e la si corregge per la distanza della stazione, così il valore è lo stesso ovunque. Ogni grado in più è un’oscillazione 10 volte più ampia. Lo zero non è il minimo: le scosse più deboli hanno magnitudo negativa. Non misura i danni: per quelli c’è la scala Mercalli.</string>
+    <string name="quake_page_scale_title_local">La scala Richter</string>
+    <string name="quake_page_scale_title_moment">La magnitudo momento</string>
+    <string name="quake_page_scale_title_other">La magnitudo %1$s</string>
+    <string name="quake_page_scale_local">ML è la magnitudo locale, cioè la scala Richter, ideata da Charles Richter nel 1935. Si misura quanto è ampia l’oscillazione più grande sul sismogramma e la si corregge per la distanza della stazione, così il valore è lo stesso ovunque. Ogni grado in più è un’oscillazione 10 volte più ampia.</string>
+    <string name="quake_page_scale_moment">%1$s è una magnitudo momento. Per i terremoti più forti ha preso il posto della scala Richter, che sopra il grado 7 circa non li distingue più bene. Non si legge sull’oscillazione più ampia: si ricava da quanto è grande la faglia che si è mossa, da quanto è scivolata e da quanto sono rigide le rocce. I valori sono pensati per continuare quelli della Richter.</string>
+    <string name="quake_page_scale_other">%1$s non è la scala Richter (ML), ma è nata da quella: usa altre onde o la durata della scossa, e i valori sono pensati per somigliarle.</string>
+    <string name="quake_page_scale">Lo zero non è il minimo: le scosse più deboli hanno magnitudo negativa. La magnitudo non misura i danni: per quelli c’è la scala Mercalli.</string>
     <string name="quake_page_energy_note">L’area è l’energia</string>
     <string name="quake_page_energy">Energia</string>
     <string name="quake_page_energy_hint">di tritolo, all’incirca</string>
@@ -823,6 +825,7 @@
     <string name="solar_declination">Declinazione solare</string>
     <string name="solar_declination_range">min %1$s° · max %2$s°</string>
     <string name="settings_notifications">Notifiche</string>
+    <string name="all_alerts">Tutte le notifiche</string>
     <string name="iss_alerts">Avvisi ISS</string>
     <string name="iss_alert_off">Disattivati</string>
     <string name="iss_alert_at_start">A inizio passaggio</string>

@@ -565,11 +565,13 @@
     <string name="quake_page_straight_hint">from you to where it began</string>
     <string name="quake_page_strength_title">How strong it was</string>
     <string name="quake_page_strength">Magnitude is a logarithmic scale: each step up means about 32 times the energy, that is 10<sup><small>1.5</small></sup>. Two steps are already 1000 times, 10<sup><small>3</small></sup>. This earthquake is in red, next to ones a step below and a step above.</string>
-    <string name="quake_page_scale_title">The Richter scale</string>
-    <string name="quake_page_scale_local">ML is the local magnitude, that is the Richter scale, devised by Charles Richter in 1935.</string>
-    <string name="quake_page_scale_moment">%1$s is the moment magnitude, which has replaced the Richter scale for the strongest earthquakes: it comes from the size of the fault that moved and how far it slipped. Its values are meant to carry on from Richter’s.</string>
-    <string name="quake_page_scale_other">%1$s is a magnitude that grew out of the Richter scale: it uses other waves or how long the shaking lasts, but its values are meant to be similar.</string>
-    <string name="quake_page_scale">On the Richter scale, the widest swing on the seismogram is measured and corrected for the distance of the station, so the value is the same everywhere. Each step up is a swing 10 times as wide. Zero is not the minimum: the weakest shocks have a negative magnitude. It does not measure damage: that is what the Mercalli scale is for.</string>
+    <string name="quake_page_scale_title_local">The Richter scale</string>
+    <string name="quake_page_scale_title_moment">The moment magnitude</string>
+    <string name="quake_page_scale_title_other">The %1$s magnitude</string>
+    <string name="quake_page_scale_local">ML is the local magnitude, that is the Richter scale, devised by Charles Richter in 1935. The widest swing on the seismogram is measured and corrected for the distance of the station, so the value is the same everywhere. Each step up is a swing 10 times as wide.</string>
+    <string name="quake_page_scale_moment">%1$s is a moment magnitude. For the strongest earthquakes it has replaced the Richter scale, which no longer tells them apart well above about 7. It is not read from the widest swing: it comes from the size of the fault that moved, how far it slipped and how stiff the rocks are. Its values are meant to carry on from Richter’s.</string>
+    <string name="quake_page_scale_other">%1$s is not the Richter scale (ML), but it grew out of it: it uses other waves or how long the shaking lasts, and its values are meant to be similar.</string>
+    <string name="quake_page_scale">Zero is not the minimum: the weakest shocks have a negative magnitude. Magnitude does not measure damage: that is what the Mercalli scale is for.</string>
     <string name="quake_page_energy_note">The area is the energy</string>
     <string name="quake_page_energy">Energy</string>
     <string name="quake_page_energy_hint">of TNT, roughly</string>
@@ -827,6 +829,7 @@
     <string name="solar_declination">Solar declination</string>
     <string name="solar_declination_range">min %1$s° · max %2$s°</string>
     <string name="settings_notifications">Notifications</string>
+    <string name="all_alerts">All notifications</string>
     <string name="iss_alerts">ISS alerts</string>
     <string name="iss_alert_off">Off</string>
     <string name="iss_alert_at_start">At the start of the pass</string>

@@ -46,18 +46,27 @@ public final class WeatherAlerts {
         return context.getSharedPreferences(CHANNEL, Context.MODE_PRIVATE);
     }
 
+    /** The choice in use: off while {@link AlertSwitch} is off. */
     public static int option(Context context) {
+        return AlertSwitch.isOn(context) ? chosen(context) : 0;
+    }
+
+    /** The choice made in the settings. */
+    public static int chosen(Context context) {
         return settings(context).getInt("threshold", 1);
     }
 
     public static synchronized void setOption(Context context, int threshold) {
-        SharedPreferences prefs = settings(context);
-        SharedPreferences.Editor edit = prefs.edit().putInt("threshold", threshold);
-        if (threshold == 0) edit.remove("scope");
-        edit.apply();
+        settings(context).edit().putInt("threshold", threshold).apply();
+        switched(context);
+    }
+
+    static synchronized void switched(Context context) {
+        boolean off = option(context) == 0;
+        if (off) settings(context).edit().remove("scope").apply();
         revision++;
         updateSchedule(context);
-        if (threshold > 0) checkSoon(context);
+        if (!off) checkSoon(context);
     }
 
     private record Place(String region, double latitude, double longitude) {}
