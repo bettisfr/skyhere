@@ -15,7 +15,6 @@ import org.json.JSONObject;
 
 /** Loads native map feeds on a worker thread and emits updates to their WebView scripts. */
 final class MapLayerLoader {
-    private static final String METADATA = "https://radar-api.protezionecivile.it/findLastProductByType?type=SRI";
     private static final String LIGHTNING_ROOT = "https://s3-prod-dpc-radar-webp-cache.s3.eu-south-1.amazonaws.com/LGT/lgt_5min_";
     static final int RADAR_FRAME_COUNT = 13;
     private static final long LIGHTNING_STEP_MS = Duration.ofMinutes(5).toMillis();
@@ -127,15 +126,11 @@ final class MapLayerLoader {
 
     private void loadLatest() {
         try {
-            JSONObject product = new JSONObject(HttpText.read(METADATA, 8000,
-                    "Origin", "https://radar.protezionecivile.it", "User-Agent", userAgent))
-                    .getJSONArray("lastProducts").getJSONObject(0);
-            long time = product.getLong("time");
-            long step = Duration.parse(product.getString("period")).toMillis();
-            evaluate.accept("setRadarTime(" + time + "," + step + ")");
-            loadLightning(time, step);
+            DpcRadar radar = DpcRadar.latest(userAgent);
+            evaluate.accept("setRadarTime(" + radar.time + "," + radar.step + ")");
+            loadLightning(radar.time, radar.step);
         } catch (Exception error) {
-            android.util.Log.w("SkyHere", "Radar-DPC metadata unavailable", error);
+            android.util.Log.w("SkyHere", "Radar-DPC images unavailable", error);
             evaluate.accept("setRadarError(false," + JSONObject.quote(context.getString(R.string.radar_unavailable)) + ")");
         }
     }

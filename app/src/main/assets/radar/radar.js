@@ -22,7 +22,7 @@ const color = Array.from({length: 256}, (_, red) => {
     return intensity.reduce((current, level) => mmPerHour >= level.min ? level.rgb : current, null);
 });
 
-let strings, map, radar, displayedRadar, displayedIndex, displayedTime, latest, interval, timeFormat, frameCount;
+let strings, map, radar, displayedRadar, displayedIndex, displayedTime, latest, interval, timeFormat, dayFormat, frameCount;
 let rainViewerFrames;
 let lightningLayer, lightningIcon;
 let playTimer, seekTimer, finishTransition, playing = false;
@@ -85,6 +85,7 @@ function initialize(config) {
     timeFormat = new Intl.DateTimeFormat(config.language, {
         hour: '2-digit', minute: '2-digit', hourCycle: config.clock24 ? 'h23' : 'h12', timeZone: config.timeZone,
     });
+    dayFormat = new Intl.DateTimeFormat(config.language, {day: 'numeric', month: 'short', timeZone: config.timeZone});
     map = createWeatherMap(mapElement, [config.lat, config.lon], config.international ? 7 : 9);
     const lightningPane = map.createPane('lightningPane');
     lightningPane.style.zIndex = 430;
@@ -196,12 +197,18 @@ function setRadarError(useRainViewer, message) {
     if (useRainViewer === international && !frameCount) status(message);
 }
 
+/** The time of a frame, with its date unless it is of today. */
+function frameLabel(at) {
+    const day = dayFormat.format(at), time = timeFormat.format(at);
+    return day === dayFormat.format(new Date()) ? time : day + ', ' + time;
+}
+
 function showFrame(index) {
     if (finishTransition) finishTransition();
     timeline.value = index;
     const internationalFrame = international ? rainViewerFrames[index] : null;
     const at = new Date(frameTimeAt(index));
-    const frameTime = timeFormat.format(at);
+    const frameTime = frameLabel(at);
     timeline.setAttribute('aria-valuetext', frameTime);
     if (radar && radar !== displayedRadar) radar.remove();
     const options = {
