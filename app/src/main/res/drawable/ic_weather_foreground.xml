@@ -1,8 +1,13 @@
+<!-- A crescent moon and a star over the horizon. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#ffe3a0"
-        android:pathData="M56,31C44,29 35,37.5 35,49C35,60 43.6,68 54.5,68C63.8,68 70.9,62.6 74.3,54.5C67.7,58.7 59.6,58.1 54.2,52.7C48.3,46.8 49.2,37.5 56,31Z" />
-    <path android:strokeColor="#87d9f2" android:strokeWidth="3.5" android:strokeLineCap="round"
-        android:pathData="M31,77Q54,70 77,77" />
+    <group android:pivotX="54" android:pivotY="76" android:scaleX="0.88" android:scaleY="0.88">
+        <path android:fillColor="#ffe3a0"
+            android:pathData="M58,24C44,22.5 34,32 34,44.5C34,57 43.5,65.5 55.5,65.5C65.5,65.5 73,60 76.5,51.5C69.5,55.5 61.5,54.5 56,49C50,43 51,32 58,24Z" />
+        <path android:fillColor="#ffe3a0"
+            android:pathData="M71,27.5L73,33.5L79,35.5L73,37.5L71,43.5L69,37.5L63,35.5L69,33.5Z" />
+    </group>
+    <path android:fillColor="#5fb4dc"
+        android:pathData="M0,80Q54,60 108,80V108H0Z" />
 </vector>
