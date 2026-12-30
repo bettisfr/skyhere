@@ -48,7 +48,7 @@ public final class Planets {
 
         Reading(Body body, SkyPosition sky, double magnitude, double elongation, double sunElevation) {
             azimuth = sky.azimuth;
-            elevation = 90 - sky.zenith;
+            elevation = sky.apparentElevation();
             this.magnitude = magnitude;
             // Clear-sky rule of thumb. Bright planets can be seen earlier in twilight; Uranus is at the limit
             // of the naked eye and Neptune, about magnitude 7.8, always needs binoculars and a dark sky.

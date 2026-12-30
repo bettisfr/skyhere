@@ -268,7 +268,7 @@ public final class AstronomyTab {
         double magnitude;
         if (planet != null) {
             Planets.Reading reading = Planets.at(planet, now, latitude, longitude);
-            magnitude = reading.elevation > 0 && sun.zenith > 90 ? reading.magnitude : Double.NaN;
+            magnitude = reading.elevation > 0 && !sun.up() ? reading.magnitude : Double.NaN;
         } else {
             magnitude = moon ? LunarPhases.apparentMagnitude(sun, body) : -26.74 + 5 * Math.log10(sun.distanceAu);
         }
@@ -286,6 +286,10 @@ public final class AstronomyTab {
             LocalDateTime set = SunMoonSection.nextLunarEvent(daily, "moonset", 0, local);
             track = SkyTrajectory.lunarPass(now, zone, latitude, longitude, rise,
                     set == null ? null : set.atZone(zone).toInstant());
+        } else if (planet == null) {
+            // The same times as the card; none where the Sun stays up or down all day.
+            Instant[] times = sunTimes(data.optJSONObject("daily"), now.atZone(zone).toLocalDate(), zone);
+            track = SkyTrajectory.sunToday(now, zone, latitude, longitude, times[0], times[1]);
         } else {
             track = SkyTrajectory.today(now, zone, latitude, longitude, planet);
         }
@@ -312,7 +316,7 @@ public final class AstronomyTab {
                 Instant instant = Instant.ofEpochSecond(second);
                 SkyPosition position = SkyPosition.at(instant, lat, lon, moon);
                 return (moon ? sunMoon.moonVisible(instant, position) : sunMoon.sunVisible(instant, position))
-                        ? new SkyTrajectory.Point(second, position.azimuth, Math.max(0, 90 - position.zenith))
+                        ? new SkyTrajectory.Point(second, position.azimuth, Math.max(0, position.apparentElevation()))
                         : null;
             });
             if (observingWindows != null) {
@@ -334,6 +338,21 @@ public final class AstronomyTab {
             }
         });
         refreshAstronomyVisibility();
+    }
+
+    /** The forecast's sunrise and sunset of a day; both null when it has none or the Sun does not cross the horizon. */
+    private static Instant[] sunTimes(JSONObject daily, LocalDate date, ZoneId zone) {
+        for (int i = 0; i < length(daily); i++) {
+            if (!date.toString().equals(at(daily, "time", i))) continue;
+            String rise = at(daily, "sunrise", i), set = at(daily, "sunset", i);
+            if (rise.length() < 16 || set.length() < 16) break;
+            Instant sunrise = LocalDateTime.parse(rise).atZone(zone).toInstant();
+            Instant sunset = LocalDateTime.parse(set).atZone(zone).toInstant();
+            long seconds = sunset.getEpochSecond() - sunrise.getEpochSecond();
+            if (seconds > 0 && seconds < 86_400) return new Instant[]{sunrise, sunset};
+            break;
+        }
+        return new Instant[2];
     }
 
     /**

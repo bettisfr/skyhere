@@ -73,7 +73,7 @@ public class TonightTest {
     @Test public void followsTheMoonAndPlanetsOfANight() {
         Tonight tonight = at("2026-12-25T21:30:00Z");
         long second = Instant.parse("2026-12-25T21:30:00Z").getEpochSecond();
-        for (NightObject object : NightObject.of(tonight, tonight.moon)) {
+        for (NightObject object : NightObject.of(tonight, tonight.day, tonight.moon)) {
             object.moveTo(second);
             if (object.body.equals("Venus")) assertTrue(object.current() == null && object.next().start() > second);
             if (object.body.equals("Jupiter")) assertTrue(object.current() != null && object.climbsTo().elevation > 50);
@@ -86,7 +86,7 @@ public class TonightTest {
         long noon = Instant.parse("2026-12-25T10:00:00Z").getEpochSecond();
         assertEquals(tonight.night.start(), tonight.day.end());
         assertEquals(9.1 * 3600, tonight.day.end() - tonight.day.start(), 900);
-        for (NightObject object : NightObject.of(tonight, tonight.moonFromDay)) {
+        for (NightObject object : NightObject.of(tonight, tonight.day, tonight.moonFromDay)) {
             object.moveTo(noon);
             // A nearly full Moon is still below the horizon in the morning.
             assertEquals(object.body, object.isSun(), object.current() != null);

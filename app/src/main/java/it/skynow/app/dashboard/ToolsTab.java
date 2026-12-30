@@ -152,12 +152,10 @@ public final class ToolsTab {
                 latitude(-point[0]), longitude(nadirLongitude)));
         SkyPosition sun = SkyPosition.at(now, latitude, longitude, false);
         SkyPosition moon = SkyPosition.at(now, latitude, longitude, true);
-        boolean sunUp = SkyPosition.apparentElevation(90 - sun.zenith) > -0.83;
-        boolean moonUp = SkyPosition.apparentElevation(90 - moon.zenith) > 0;
-        compass.setBodies(sun.azimuth, sunUp, moon.azimuth, moonUp);
+        compass.setBodies(sun.azimuth, sun.up(), moon.azimuth, moon.up());
         bodies.setText(activity.getString(R.string.compass_bodies,
-                bearing(sun.azimuth, SkyPosition.apparentElevation(90 - sun.zenith)),
-                bearing(moon.azimuth, SkyPosition.apparentElevation(90 - moon.zenith))));
+                bearing(sun.azimuth, sun.apparentElevation()),
+                bearing(moon.azimuth, moon.apparentElevation())));
     }
 
     private void showClocks(Instant now) {

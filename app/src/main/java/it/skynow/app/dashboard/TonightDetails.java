@@ -67,15 +67,15 @@ final class TonightDetails {
         this.open = open;
     }
 
-    /** @param moon when the Moon is up, with the times of the Moon's own card */
-    void open(Tonight tonight, List<Tonight.Span> moon, List<IssPasses.Pass> passes, double latitude, double longitude,
-              ZoneId zone, String place) {
+    /** @param sun, moon when they are up, with the times of their own cards; no Sun in the polar night */
+    void open(Tonight tonight, Tonight.Span sun, List<Tonight.Span> moon, List<IssPasses.Pass> passes, double latitude,
+              double longitude, ZoneId zone, String place) {
         this.tonight = tonight;
         this.passes = passes;
         this.latitude = latitude;
         this.longitude = longitude;
         this.zone = zone;
-        objects = NightObject.of(tonight, moon);
+        objects = NightObject.of(tonight, sun, moon);
         String dark = tonight.dark == null ? activity.getString(R.string.tonight_never_dark)
                 : activity.getString(R.string.tonight_dark, clock(tonight.dark.start()), clock(tonight.dark.end()));
         pages.showSkyTrack(activity.getString(R.string.tonight_page_title), place + " · " + dark, Double.NaN, 0, panel -> {

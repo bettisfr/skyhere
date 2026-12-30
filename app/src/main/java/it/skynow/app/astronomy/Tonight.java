@@ -107,11 +107,10 @@ public final class Tonight {
 
     /** When the Moon, or the Sun, is above the horizon. */
     static List<Span> up(long from, long to, boolean moon, double latitude, double longitude) {
-        double horizon = moon ? 90 : 90 - Twilights.LIMITS[0];
         List<Span> spans = new ArrayList<>();
         long open = -1;
         for (long at = from; ; at = Math.min(at + STEP, to)) {
-            boolean up = SkyPosition.at(Instant.ofEpochSecond(at), latitude, longitude, moon).zenith < horizon;
+            boolean up = SkyPosition.at(Instant.ofEpochSecond(at), latitude, longitude, moon).up();
             if (up && open < 0) open = at;
             if (open >= 0 && (!up || at == to)) {
                 if (at > open) spans.add(new Span(open, at));

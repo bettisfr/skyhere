@@ -169,7 +169,7 @@ final class SunMoonSection {
         reading.setVisibility(above ? View.VISIBLE : View.GONE);
         if (above) {
             // Shown while the body is up, as seen through the atmosphere: never below the horizon.
-            double elevation = Math.max(0, SkyPosition.apparentElevation(90 - position.zenith));
+            double elevation = Math.max(0, position.apparentElevation());
             reading.setText(widgets.skyCoordinatesText(position.azimuth, elevation));
         }
         LinearLayout heading = moon ? moonTrackHeading : sunTrackHeading;
@@ -198,17 +198,17 @@ final class SunMoonSection {
                 break;
             }
         }
-        return position.zenith <= 90.833;
+        return position.up();
     }
 
     boolean moonVisible(Instant now, SkyPosition position) {
-        if (forecast == null) return position.zenith < 90;
+        if (forecast == null) return position.up();
         JSONObject daily = forecast.daily();
         ZoneId zone = forecast.zone();
         String today = now.atZone(zone).toLocalDate().toString();
         int days = length(daily);
         if (days == 0 || today.compareTo(at(daily, "time", 0)) < 0
-                || today.compareTo(at(daily, "time", days - 1)) > 0) return position.zenith < 90;
+                || today.compareTo(at(daily, "time", days - 1)) > 0) return position.up();
         Instant previous = null;
         Instant next = null;
         boolean previousWasRise = false;
@@ -232,7 +232,7 @@ final class SunMoonSection {
         }
         if (previous != null) return previousWasRise;
         if (next != null) return !nextIsRise;
-        return position.zenith < 90;
+        return position.up();
     }
 
     private void sun(JSONObject daily, int index) {

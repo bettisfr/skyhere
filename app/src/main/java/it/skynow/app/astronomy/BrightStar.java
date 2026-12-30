@@ -64,7 +64,8 @@ public enum BrightStar {
         double[] seen = rotate(sky(second, latitude, longitude), Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec));
         // The horizontal axes point north, west and up.
         double azimuth = Math.toDegrees(Math.atan2(-seen[1], seen[0]));
-        return new SkyTrajectory.Point(second, (azimuth + 360) % 360, Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, seen[2])))));
+        return new SkyTrajectory.Point(second, (azimuth + 360) % 360,
+                SkyPosition.apparentElevation(Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, seen[2]))))));
     }
 
     static double[] rotate(RotationMatrix matrix, double x, double y, double z) {

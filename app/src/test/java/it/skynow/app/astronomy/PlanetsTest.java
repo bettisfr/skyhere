@@ -30,7 +30,8 @@ public class PlanetsTest {
                 Equatorial place = Astronomy.equator(body, time, PLACE, EquatorEpoch.OfDate, Aberration.Corrected);
                 Topocentric expected = Astronomy.horizon(time, PLACE, place.getRa(), place.getDec(), Refraction.None);
                 Planets.Reading actual = Planets.at(planet, now, PLACE.getLatitude(), PLACE.getLongitude());
-                worstAngle = Math.max(worstAngle, angle(expected.getAzimuth(), expected.getAltitude(), actual.azimuth, actual.elevation));
+                worstAngle = Math.max(worstAngle, angle(expected.getAzimuth(),
+                        SkyPosition.apparentElevation(expected.getAltitude()), actual.azimuth, actual.elevation));
                 worstMagnitude = Math.max(worstMagnitude,
                         Math.abs(actual.magnitude - Astronomy.illumination(body, time).getMag()));
             }

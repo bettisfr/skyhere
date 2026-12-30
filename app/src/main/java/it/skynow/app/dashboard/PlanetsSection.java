@@ -123,7 +123,7 @@ final class PlanetsSection {
         if (planetRows.isEmpty()) return;
         LocalDate today = now.atZone(zone).toLocalDate();
         Instant tomorrow = today.plusDays(1).atStartOfDay(zone).toInstant();
-        boolean sunBelowHorizon = SkyPosition.at(now, latitude, longitude, false).zenith > 90;
+        boolean sunBelowHorizon = !SkyPosition.at(now, latitude, longitude, false).up();
         boolean anyObservable = false;
         for (PlanetRow row : planetRows) {
             Planets.Reading reading = Planets.at(row.body, now, latitude, longitude);

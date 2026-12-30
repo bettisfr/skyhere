@@ -260,7 +260,7 @@ final class AuroraSection {
     private void updateAurora(Instant now) {
         if (auroraStatus == null) return;
         updateCurrentKp(now);
-        boolean night = SkyPosition.at(now, latitude, longitude, false).zenith > 90;
+        boolean night = !SkyPosition.at(now, latitude, longitude, false).up();
         auroraStatus.setVisibility(night ? View.VISIBLE : View.GONE);
         auroraNow.setVisibility(View.GONE);
         if (auroraForecast == null || !auroraForecast.isCurrentAt(now)) {

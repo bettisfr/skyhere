@@ -9,7 +9,6 @@ import java.util.Map;
 /** Earliest and latest civil-clock sunrises and sunsets in a local calendar year. */
 public final class SolarExtremes {
     private static final long STEP_SECONDS = 600;
-    private static final double SUNRISE_ZENITH = 90.833;
     private static final Map<Key, Events> CACHE = new LinkedHashMap<>();
 
     private SolarExtremes() {}
@@ -60,7 +59,7 @@ public final class SolarExtremes {
     }
 
     private static double altitude(long second, double latitude, double longitude) {
-        return SUNRISE_ZENITH - SkyPosition.at(Instant.ofEpochSecond(second), latitude, longitude, false).zenith;
+        return 90 - SkyPosition.RISE_SET - SkyPosition.at(Instant.ofEpochSecond(second), latitude, longitude, false).zenith;
     }
 
     private static Instant crossing(long low, long high, boolean rising, double latitude, double longitude) {

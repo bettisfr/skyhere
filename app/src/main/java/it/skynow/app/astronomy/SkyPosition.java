@@ -18,6 +18,24 @@ public final class SkyPosition {
         this.distanceAu = distanceAu;
     }
 
+    /**
+     * The one rule for rise and set in the app: the Sun and the Moon are up while their upper edge is seen above
+     * the horizon, which is when their center is above this many degrees (34' of refraction and 16' of radius).
+     * Planets and stars are points: they are up while their {@link #apparentElevation() apparent elevation} is
+     * not negative.
+     */
+    static final double RISE_SET = -.833;
+
+    /** Whether the Sun or the Moon is up, by {@link #RISE_SET}. */
+    public boolean up() {
+        return 90 - zenith >= RISE_SET;
+    }
+
+    /** Degrees above the horizon as seen through the atmosphere: the one elevation the app shows. */
+    public double apparentElevation() {
+        return apparentElevation(90 - zenith);
+    }
+
     // Low-precision orbital elements and lunar perturbations from Paul Schlyter.
     // https://www.stjarnhimlen.se/comp/ppcomp.html
     public static SkyPosition at(Instant now, double latitude, double longitude, boolean moon) {
@@ -90,8 +108,7 @@ public final class SkyPosition {
     public static long daylightSeconds(LocalDate date, ZoneId zone, double latitude) {
         double declination = solarDeclinationRadians(date.atTime(12, 0).atZone(zone).toInstant());
         double lat = Math.toRadians(latitude);
-        // Standard sunrise/sunset zenith includes refraction and the solar radius.
-        double cosine = (Math.cos(Math.toRadians(90.833)) - Math.sin(lat) * Math.sin(declination))
+        double cosine = (Math.cos(Math.toRadians(90 - RISE_SET)) - Math.sin(lat) * Math.sin(declination))
                 / (Math.cos(lat) * Math.cos(declination));
         return Math.round(86_400 * Math.acos(Math.max(-1, Math.min(1, cosine))) / Math.PI);
     }
@@ -203,7 +220,7 @@ public final class SkyPosition {
             minimumZenith = Math.min(minimumZenith,
                     at(Instant.ofEpochSecond((low + high) / 2), latitude, longitude, false).zenith);
         }
-        return 90 - minimumZenith;
+        return apparentElevation(90 - minimumZenith);
     }
 
     private static double normalize(double degrees) {

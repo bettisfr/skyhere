@@ -9,7 +9,7 @@ import java.util.Comparator;
 import java.util.List;
 
 public final class TransitCatalog {
-    private static final double SOLAR_HORIZON = -.833;
+    private static final double SOLAR_HORIZON = SkyPosition.RISE_SET;
     // Transit Predictions by Fred Espenak, NASA/GSFC.
     // Date, contacts I and IV, greatest transit, solar RA, Dec and GST at 0h UT.
     // The last four values come from Swiss Ephemeris geocentric apparent coordinates:

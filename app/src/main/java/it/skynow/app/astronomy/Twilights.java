@@ -7,7 +7,7 @@ import java.time.ZoneId;
 /** When the Sun crosses the horizon and the end of each twilight on one day. */
 public final class Twilights {
     /** Degrees of the Sun's center at sunrise and sunset, and at the end of civil, nautical and astronomical twilight. */
-    public static final double[] LIMITS = {-.833, -6, -12, -18};
+    public static final double[] LIMITS = {SkyPosition.RISE_SET, -6, -12, -18};
     private static final int HALF_DAY = 43_200;
 
     /** By {@link #LIMITS}; null where the Sun stays above or below all morning or evening. */

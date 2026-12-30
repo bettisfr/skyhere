@@ -19,7 +19,7 @@ import java.util.function.DoubleUnaryOperator;
 final class SolarEclipses {
     static final int LAST_YEAR = 2100;
     private static final double EARTH_ECCENTRICITY_SQUARED = .00669437999014;
-    private static final double HORIZON = Math.sin(Math.toRadians(-.833));
+    private static final double HORIZON = Math.sin(Math.toRadians(SkyPosition.RISE_SET));
     private static final double CONTACT_SEARCH_PADDING = 3600;
     private static NavigableMap<LocalDate, Elements> catalog;
 

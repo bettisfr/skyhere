@@ -475,7 +475,8 @@ public final class SkyEvents {
                 });
                 if (night == null) continue;
                 Time best = time(night.best.time);
-                boolean moonUp = horizon(position(Body.Moon, best), best).getAltitude() > 0;
+                boolean moonUp = SkyPosition.at(Instant.ofEpochSecond(night.best.time), observer.getLatitude(),
+                        observer.getLongitude(), true).up();
                 double moonlight = moonUp ? MoonPhaseView.illumination(Astronomy.moonPhase(best) / 360) : 0;
                 double expected = expectedRate(shower.hourlyRate, night.best.altitude, moonlight);
                 add(Kind.SHOWER, shower.name(), exact, night, shower.hourlyRate,

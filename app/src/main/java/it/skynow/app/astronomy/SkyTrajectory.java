@@ -44,9 +44,22 @@ public final class SkyTrajectory {
         this.continuous = continuous;
     }
 
+    /** The planet's path today while the Sun is down, or the Sun's path when {@code planet} is null. */
     public static SkyTrajectory today(Instant now, ZoneId zone, double latitude, double longitude,
                                       Planets.Body planet) {
-        LongFunction<Point> sample = time -> positionAt(time, latitude, longitude, false, planet);
+        return today(now, zone, latitude, longitude, planet, null, null);
+    }
+
+    /** The Sun's path today between the given sunrise and sunset; when they are null, between the computed ones. */
+    public static SkyTrajectory sunToday(Instant now, ZoneId zone, double latitude, double longitude,
+                                         Instant sunrise, Instant sunset) {
+        return today(now, zone, latitude, longitude, null, sunrise, sunset);
+    }
+
+    private static SkyTrajectory today(Instant now, ZoneId zone, double latitude, double longitude,
+                                       Planets.Body planet, Instant sunrise, Instant sunset) {
+        LongFunction<Point> sample = planet == null ? time -> sunAt(time, latitude, longitude, sunrise, sunset)
+                : time -> positionAt(time, latitude, longitude, false, planet);
         LocalDate date = now.atZone(zone).toLocalDate();
         long start = date.atStartOfDay(zone).toEpochSecond();
         long end = date.plusDays(1).atStartOfDay(zone).toEpochSecond() - 1;
@@ -62,7 +75,7 @@ public final class SkyTrajectory {
         }
 
         Predicate<Point> visible = point -> point.elevation >= 0 && (!nightOnly
-                || SkyPosition.at(Instant.ofEpochSecond(point.time), latitude, longitude, false).zenith > 90);
+                || !SkyPosition.at(Instant.ofEpochSecond(point.time), latitude, longitude, false).up());
         List<Point> points = new ArrayList<>();
         Point previous = rise == null ? sample.apply(start) : rise;
         boolean previousVisible = visible.test(previous);
@@ -146,10 +159,19 @@ public final class SkyTrajectory {
         return new SkyTrajectory(points, rise, peak, set, current.elevation >= 0 ? current : atHorizon(current), true);
     }
 
+    /** The Sun, which is up from the given sunrise to the given sunset, even if they differ a little from the app's own. */
+    private static Point sunAt(long second, double latitude, double longitude, Instant sunrise, Instant sunset) {
+        Point sun = positionAt(second, latitude, longitude, false, null);
+        if (sunrise == null || sunset == null) return sun;
+        if (second >= sunrise.getEpochSecond() && second <= sunset.getEpochSecond()) return sun.elevation >= 0 ? sun : atHorizon(sun);
+        return sun.elevation < 0 ? sun : new Point(second, sun.azimuth, -.01);
+    }
+
     private static Point atHorizon(Point point) {
         return new Point(point.time, point.azimuth, 0);
     }
 
+    /** The apparent position. The Sun and the Moon stay on the horizon while only their upper part is above it. */
     public static Point positionAt(long second, double latitude, double longitude,
                                    boolean moon, Planets.Body planet) {
         Instant time = Instant.ofEpochSecond(second);
@@ -158,7 +180,8 @@ public final class SkyTrajectory {
             return new Point(second, reading.azimuth, reading.elevation);
         }
         SkyPosition position = SkyPosition.at(time, latitude, longitude, moon);
-        return new Point(second, position.azimuth, 90 - position.zenith);
+        return new Point(second, position.azimuth,
+                position.up() ? Math.max(0, position.apparentElevation()) : position.apparentElevation());
     }
 
     private static Point rendered(Point point, boolean visible) {

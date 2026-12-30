@@ -28,12 +28,15 @@ public final class NightObject {
         path.add(position(to));
     }
 
-    /** @param moon when the Moon is up during the day and the night */
-    public static List<NightObject> of(Tonight tonight, List<Tonight.Span> moon) {
+    /**
+     * @param sun from sunrise to sunset of the day before the night, or null when the Sun does not come up
+     * @param moon when the Moon is up during the day and the night
+     */
+    public static List<NightObject> of(Tonight tonight, Tonight.Span sun, List<Tonight.Span> moon) {
         List<NightObject> objects = new ArrayList<>();
         long start = tonight.night.start(), end = tonight.night.end();
-        if (tonight.day != null) {
-            objects.add(new NightObject("Sun", null, List.of(tonight.day), tonight.day.start(), tonight.day.end(), tonight));
+        if (sun != null) {
+            objects.add(new NightObject("Sun", null, List.of(sun), sun.start(), sun.end(), tonight));
         }
         if (!moon.isEmpty()) {
             objects.add(new NightObject("Moon", null, moon, tonight.day == null ? start : tonight.day.start(), end, tonight));

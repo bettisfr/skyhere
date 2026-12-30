@@ -26,7 +26,7 @@ public final class SkyPath extends View {
     private static final int SAMPLES = 96;
     private static final int[] HOURS = {0, 6, 12, 18, 24};
     private static final float CIVIL_TWILIGHT = -6f;
-    private static final float SUNRISE_ELEVATION = -0.833f;
+    private static final float SUNRISE_ELEVATION = (float) SkyPosition.RISE_SET;
     private final Paint paint = it.skynow.app.ui.SkyFonts.paint(getContext());
     private final Paint extremumGuide = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();

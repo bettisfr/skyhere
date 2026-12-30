@@ -24,13 +24,47 @@ public class SkyTrajectoryTest {
         assertNotNull(sun.set);
         assertTrue(sun.continuous);
         assertTrue(sun.rise.time < sun.peak.time && sun.peak.time < sun.set.time);
-        // Geometric horizon crossings (no refraction): published times are 05:36 and 20:48 CEST.
-        assertClose(LocalTime.of(5, 36), sun.rise.time, 15);
-        assertClose(LocalTime.of(20, 48), sun.set.time, 15);
+        // Published times, with refraction and the Sun's upper edge.
+        assertClose(LocalTime.of(5, 35), sun.rise.time, 2);
+        assertClose(LocalTime.of(20, 48), sun.set.time, 2);
         assertEquals(71.5, sun.peak.elevation, .5);
         assertEquals(0, sun.rise.elevation, .05);
         assertEquals(0, sun.set.elevation, .05);
         assertNonDecreasing(sun.points);
+    }
+
+    @Test public void sunPathStartsAndEndsAtSunriseAndSunset() {
+        Instant now = Instant.parse("2026-12-30T11:00:00Z");
+        // Forecast times for Bastia Umbra: 07:41 and 16:43.
+        Instant sunrise = Instant.parse("2026-12-30T06:41:00Z"), sunset = Instant.parse("2026-12-30T15:43:00Z");
+        SkyTrajectory given = SkyTrajectory.sunToday(now, ROME, 43.07, 12.55, sunrise, sunset);
+        assertEquals(sunrise.getEpochSecond(), given.rise.time);
+        assertEquals(sunset.getEpochSecond(), given.set.time);
+        assertEquals(0, given.rise.elevation, 0);
+        assertEquals(0, given.set.elevation, 0);
+        assertTrue(given.continuous);
+        SkyTrajectory computed = SkyTrajectory.sunToday(now, ROME, 43.07, 12.55, null, null);
+        assertEquals(sunrise.getEpochSecond(), computed.rise.time, 90);
+        assertEquals(sunset.getEpochSecond(), computed.set.time, 90);
+        assertEquals(0, computed.rise.elevation, 0);
+        assertEquals(given.peak.time, computed.peak.time, 5);
+    }
+
+    @Test public void everyPageUsesTheSameRiseAndSet() {
+        Instant now = Instant.parse("2026-12-30T11:00:00Z");
+        SkyTrajectory sun = SkyTrajectory.sunToday(now, ROME, 43.07, 12.55, null, null);
+        Twilights twilights = new Twilights(LocalDate.of(2026, 12, 30), ROME, 43.07, 12.55);
+        assertEquals(twilights.morning[0].getEpochSecond(), sun.rise.time, 2);
+        assertEquals(twilights.evening[0].getEpochSecond(), sun.set.time, 2);
+        // Moonrise at 23:40 and moonset at 10:46 UTC in the forecast.
+        SkyTrajectory moon = SkyTrajectory.lunarPass(Instant.parse("2026-12-31T05:00:00Z"), ROME, 43.07, 12.55, null, null);
+        assertEquals(Instant.parse("2026-12-30T23:40:00Z").getEpochSecond(), moon.rise.time, 120);
+        assertEquals(Instant.parse("2026-12-31T10:46:00Z").getEpochSecond(), moon.set.time, 120);
+        // A planet's rise on its path against the one in its details.
+        Instant evening = Instant.parse("2026-12-30T22:00:00Z");
+        SkyTrajectory jupiter = SkyTrajectory.today(evening, ROME, 43.07, 12.55, Planets.Body.JUPITER);
+        PlanetFacts.Now facts = PlanetFacts.at(Planets.Body.JUPITER, Instant.parse("2026-12-30T12:00:00Z"), 43.07, 12.55);
+        assertEquals(facts.rise.getEpochSecond(), jupiter.rise.time, 60);
     }
 
     @Test public void lunarPassAcrossMidnightIsContinuous() {

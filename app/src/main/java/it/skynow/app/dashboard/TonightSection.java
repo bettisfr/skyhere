@@ -91,7 +91,10 @@ final class TonightSection {
     private void openDetails() {
         if (tonight == null) return;
         ZoneId zone = ZoneId.of(data.optString("timezone", "UTC"));
-        details.open(tonight, moonTimes(zone), passes, latitude, longitude, zone, place);
+        JSONObject daily = data.optJSONObject("daily");
+        Tonight.Span day = tonight.day == null ? null : new Tonight.Span(forecast(daily, "sunrise", tonight.day.start(), zone),
+                forecast(daily, "sunset", tonight.day.end(), zone));
+        details.open(tonight, day, moonTimes(zone), passes, latitude, longitude, zone, place);
     }
 
     /** When the Moon is up, with the forecast's own moonrise and moonset where it has them, as on the Moon's card. */
