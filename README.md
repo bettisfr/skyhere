@@ -15,9 +15,9 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/forecast.png" width="250" alt="Current weather, warnings and forecast for Rome">
-  <img src="docs/screenshots/sky.png" width="250" alt="The path of the Sun and the Moon across the sky">
-  <img src="docs/screenshots/events.png" width="250" alt="The next astronomical events, with how well they will be seen">
+  <img src="docs/screenshots/forecast.png" width="31%" alt="Current weather, warnings and forecast for Rome">
+  <img src="docs/screenshots/sky.png" width="31%" alt="The path of the Sun and the Moon across the sky">
+  <img src="docs/screenshots/events.png" width="31%" alt="The next astronomical events, with how well they will be seen">
 </p>
 
 SkyHere is a small app I make in my spare time and share as it is. If it is useful to you too, help yourself.
