@@ -32,29 +32,21 @@ function status(message) {
     statusElement.hidden = !message;
 }
 
-const RadarTiles = L.TileLayer.extend({
+/** Tiles repainted pixel by pixel by `recolor`, on a canvas of the size given by `canvasSize`. */
+const RecoloredTiles = L.TileLayer.extend({
     createTile(coords, done) {
         const tile = document.createElement('canvas');
-        const size = this.getTileSize();
-        tile.width = size.x;
-        tile.height = size.y;
         const raw = new Image();
         raw.crossOrigin = 'anonymous';
         raw.onload = () => {
             try {
+                const size = this.canvasSize(raw);
+                tile.width = size.x;
+                tile.height = size.y;
                 const context = tile.getContext('2d', {willReadFrequently: true});
                 context.drawImage(raw, 0, 0, tile.width, tile.height);
                 const image = context.getImageData(0, 0, tile.width, tile.height);
-                const rgba = image.data;
-                for (let i = 0; i < rgba.length; i += 4) {
-                    const category = color[rgba[i]];
-                    if (!category || rgba[i + 3] === 0) {
-                        rgba[i + 3] = 0;
-                        continue;
-                    }
-                    [rgba[i], rgba[i + 1], rgba[i + 2]] = category;
-                    rgba[i + 3] = 165;
-                }
+                this.recolor(image.data);
                 context.putImageData(image, 0, 0);
                 done(null, tile);
             } catch (error) {
@@ -64,6 +56,38 @@ const RadarTiles = L.TileLayer.extend({
         raw.onerror = () => done(new Error('Radar tile unavailable'), tile);
         raw.src = this.getTileUrl(coords);
         return tile;
+    },
+});
+
+const RadarTiles = RecoloredTiles.extend({
+    canvasSize() {
+        return this.getTileSize();
+    },
+    recolor(rgba) {
+        for (let i = 0; i < rgba.length; i += 4) {
+            const category = color[rgba[i]];
+            if (!category || rgba[i + 3] === 0) {
+                rgba[i + 3] = 0;
+                continue;
+            }
+            [rgba[i], rgba[i + 1], rgba[i + 2]] = category;
+            rgba[i + 3] = 165;
+        }
+    },
+});
+
+/** RainViewer's tiles with snow in violet: its own light blues are easily taken for rain. */
+const RainViewerTiles = RecoloredTiles.extend({
+    // The original size: enlarging first would mix the colours that tell snow from rain.
+    canvasSize(raw) {
+        return {x: raw.naturalWidth, y: raw.naturalHeight};
+    },
+    recolor(rgba) {
+        for (let i = 0; i < rgba.length; i += 4) {
+            // In Universal Blue all snow colours, and no rain ones, have full blue and less than full red.
+            if (rgba[i + 3] === 0 || rgba[i + 2] !== 255 || rgba[i] === 255) continue;
+            [rgba[i], rgba[i + 1], rgba[i + 2]] = snowColor[rgba[i]];
+        }
     },
 });
 
@@ -113,6 +137,20 @@ const reflectivity = [
     ['0', '#827b6949'], ['15', '#88ddee'], ['25', '#0077aa'], ['35', '#ffee00'],
     ['45', '#ff4400'], ['55', '#ffaaff'], ['65', '#ffffff'],
 ];
+// Snow, where RainViewer estimates it: the red of its original colour, which falls as dBZ rise, and ours.
+const snowReflectivity = [
+    {dbz: '0', red: 199, rgb: [232, 214, 247]}, {dbz: '15', red: 159, rgb: [205, 160, 236]},
+    {dbz: '25', red: 95, rgb: [165, 100, 215]}, {dbz: '35', red: 63, rgb: [122, 48, 180]},
+    {dbz: '45', red: 31, rgb: [78, 16, 125]},
+];
+const snowColor = Array.from({length: 256}, (_, red) => {
+    const next = snowReflectivity.findIndex(level => red >= level.red);
+    if (next === 0) return snowReflectivity[0].rgb;
+    if (next < 0) return snowReflectivity[snowReflectivity.length - 1].rgb;
+    const from = snowReflectivity[next - 1], to = snowReflectivity[next];
+    const share = (from.red - red) / (from.red - to.red);
+    return from.rgb.map((value, channel) => Math.round(value + (to.rgb[channel] - value) * share));
+});
 const providerErrors = new Map();
 let international, comparisonTime;
 
@@ -137,10 +175,17 @@ function selectProvider(useRainViewer) {
     renderLightning();
     map.attributionControl.addAttribution(international ? rainViewerAttribution : dpcAttribution);
 
-    const legend = document.getElementById('legend');
-    legend.textContent = international ? 'dBZ' : 'mm/h';
-    const entries = international ? reflectivity
-        : intensity.map(level => [level.label, 'rgb(' + level.rgb.join(',') + ')']);
+    showLegend('legend', international ? strings.rain : 'mm/h', international ? reflectivity
+        : intensity.map(level => [level.label, 'rgb(' + level.rgb.join(',') + ')']));
+    showLegend('snow-legend', strings.snow,
+        snowReflectivity.map(level => [level.dbz, 'rgb(' + level.rgb.join(',') + ')']));
+    document.getElementById('snow-legend').hidden = !international;
+    showProviderTimeline();
+}
+
+function showLegend(id, title, entries) {
+    const legend = document.getElementById(id);
+    legend.textContent = title;
     for (const [value, color] of entries) {
         const entry = document.createElement('span');
         const swatch = document.createElement('span');
@@ -151,7 +196,6 @@ function selectProvider(useRainViewer) {
         entry.append(swatch, document.createTextNode(value));
         legend.append(entry);
     }
-    showProviderTimeline();
 }
 
 function frameTimeAt(index) {
@@ -219,7 +263,7 @@ function showFrame(index) {
     const internationalOptions = {...options, tileSize: 512, zoomOffset: -1, minNativeZoom: 1, maxNativeZoom: 8};
     const utc = at.toISOString();
     const folder = `${utc.slice(0, 10).replace(/-/g, '/')}/${utc.slice(11, 16).replace(':', '')}`;
-    const layer = internationalFrame ? L.tileLayer(internationalFrame.tiles, internationalOptions)
+    const layer = internationalFrame ? new RainViewerTiles(internationalFrame.tiles, internationalOptions)
         : new RadarTiles(`${radarRoot}/${folder}/{z}/{x}/{y}/sri.webp`, options);
     radar = layer;
     if (!playing || !displayedRadar) status(strings.loading);

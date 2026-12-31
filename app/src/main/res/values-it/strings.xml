@@ -27,6 +27,8 @@
     <string name="radar_title">Radar · %1$s</string>
     <string name="radar_back">Torna alle previsioni</string>
     <string name="radar_observed">Precipitazioni osservate</string>
+    <string name="radar_rain">Pioggia (dBZ)</string>
+    <string name="radar_snow">Neve, stimata (dBZ)</string>
     <string name="radar_latest">Ultimo dato</string>
     <string name="radar_loading">Caricamento radar…</string>
     <string name="radar_unavailable">Radar temporaneamente non disponibile</string>

@@ -28,6 +28,8 @@
     <string name="radar_title">Radar · %1$s</string>
     <string name="radar_back">Back to the forecast</string>
     <string name="radar_observed">Observed precipitation</string>
+    <string name="radar_rain">Rain (dBZ)</string>
+    <string name="radar_snow">Snow, estimated (dBZ)</string>
     <string name="radar_latest">Latest</string>
     <string name="radar_loading">Loading radar…</string>
     <string name="radar_unavailable">Radar is temporarily unavailable</string>

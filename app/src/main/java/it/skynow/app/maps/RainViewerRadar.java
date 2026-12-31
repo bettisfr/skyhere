@@ -52,8 +52,9 @@ final class RainViewerRadar {
         if (ordered.isEmpty()) throw new IOException("RainViewer returned no radar frames");
         JSONArray frames = new JSONArray();
         for (var entry : ordered.entrySet()) {
+            // Colour scheme 2, smoothed, with snow in its own colours.
             frames.put(new JSONObject().put("time", entry.getKey() * 1000)
-                    .put("tiles", TILES + entry.getValue() + "/512/{z}/{x}/{y}/2/1_0.png"));
+                    .put("tiles", TILES + entry.getValue() + "/512/{z}/{x}/{y}/2/1_1.png"));
         }
         return frames;
     }

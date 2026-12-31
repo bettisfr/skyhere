@@ -312,6 +312,8 @@ public final class RadarActivity extends Activity {
             result.put("international", layer == Layer.RAINVIEWER);
             result.put("frameCount", MapLayerLoader.RADAR_FRAME_COUNT);
             result.put("providerLabel", getString(R.string.radar_provider));
+            result.put("rain", getString(R.string.radar_rain));
+            result.put("snow", getString(R.string.radar_snow));
             result.put("lightning", getString(R.string.radar_lightning));
             result.put("lightningMaxAge", MapLayerLoader.LIGHTNING_MAX_AGE_MS);
         } catch (JSONException error) {
