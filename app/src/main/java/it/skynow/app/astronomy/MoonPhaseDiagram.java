@@ -142,8 +142,16 @@ public final class MoonPhaseDiagram extends View {
         // Room for the target and for the Moon, whichever side it passes.
         double below = Math.max(target, -latitude + moonRadius);
         double above = Math.max(target, latitude + moonRadius);
-        float scale = (float) Math.min(130 / (above + below), full ? 38 : 90);
-        float y = 12 + (130 - (float) (above + below) * scale) / 2 + (float) above * scale;
+        float largest = full ? 38 : 90, top = 12, room = 130;
+        float scale = (float) Math.min(room / (above + below), largest);
+        boolean apart = (Math.abs(latitude) - target - moonRadius) * scale > 12;
+        if (!apart) {
+            // The names go above and below the two instead of beside them.
+            top = 28;
+            room = 110;
+            scale = (float) Math.min(room / (above + below), largest);
+        }
+        float y = top + (room - (float) (above + below) * scale) / 2 + (float) above * scale;
         float moonY = y - (float) latitude * scale;
         int accent = getContext().getColor(R.color.sky_accent);
         int outline = getContext().getColor(R.color.sky_path_outline);
@@ -184,11 +192,10 @@ public final class MoonPhaseDiagram extends View {
         }
         moonEdge(canvas, x, moonY, radius);
 
-        // The gap, beside the two when they are apart.
+        // The gap, beside the two, unless the Moon passes too near the middle to measure it.
         float targetRadius = (float) target * scale;
-        boolean apart = Math.abs(moonY - y) > targetRadius + radius + 12;
-        if (apart) {
-            float at = x + targetRadius + 14;
+        if (Math.abs(moonY - y) >= 12) {
+            float at = x + Math.max(targetRadius, radius) + 14;
             line(canvas, at, y, at, moonY, 1.4f, accent);
             line(canvas, at - 4, y, at + 4, y, 1.4f, accent);
             line(canvas, at - 4, moonY, at + 4, moonY, 1.4f, accent);
@@ -204,10 +211,10 @@ public final class MoonPhaseDiagram extends View {
                     R.color.sky_muted, false);
         } else {
             // One above both and one below, on the side each leans to.
-            float top = Math.min(y - targetRadius, moonY - radius) - 8;
-            float bottom = Math.max(y + targetRadius, moonY + radius) + 18;
-            label(canvas, moon, x, moonAbove ? top : bottom, Paint.Align.CENTER, 12, R.color.sky_text, true);
-            label(canvas, other, x, moonAbove ? bottom : top, Paint.Align.CENTER, 12, R.color.sky_muted, false);
+            float over = Math.min(y - targetRadius, moonY - radius) - 8;
+            float under = Math.max(y + targetRadius, moonY + radius) + 18;
+            label(canvas, moon, x, moonAbove ? over : under, Paint.Align.CENTER, 12, R.color.sky_text, true);
+            label(canvas, other, x, moonAbove ? under : over, Paint.Align.CENTER, 12, R.color.sky_muted, false);
         }
     }
 
