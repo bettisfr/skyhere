@@ -466,7 +466,7 @@ public final class SettingsActivity extends Activity {
         addCredit(links, R.string.earthquake_usgs_credit, EarthquakeFeed.Catalog.USGS.website);
         addCredit(links, R.string.seismogram_credit, SeismogramActivity.SOURCE);
         addCredit(links, R.string.faults_credit, "https://ithaca.isprambiente.it/");
-        addCredit(links, R.string.time_zones_credit, "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/timezones/");
+        addCredit(links, R.string.time_zones_credit, "https://github.com/evansiroky/timezone-boundary-builder");
         addCredit(links, R.string.reverse_geocoding_credit, "https://nominatim.org/");
         addCredit(links, R.string.iss_credit, "https://www.amsat.org/keplerian-elements/");
         addCredit(links, R.string.iss_facts_credit, "https://www.nasa.gov/international-space-station/space-station-facts-and-figures/");

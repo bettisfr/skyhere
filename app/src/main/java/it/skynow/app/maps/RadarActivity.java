@@ -217,6 +217,7 @@ public final class RadarActivity extends Activity {
                 result.put("openSea", getString(R.string.day_night_open_sea));
                 result.put("localTime", getString(R.string.day_night_local_time));
                 result.put("place", options.getStringExtra("place"));
+                result.put("zoneStrip", getString(R.string.time_zone_strip));
                 result.put("zoneName", getString(R.string.time_zone_popup_zone));
                 result.put("zoneLocalTime", getString(R.string.time_zone_popup_time));
                 result.put("zoneDifference", getString(R.string.time_zone_popup_difference));

@@ -1014,6 +1014,7 @@
     <string name="day_night_polar_night">The Sun does not rise today</string>
     <string name="day_night_locating">Finding the place…</string>
     <string name="day_night_open_sea">Open sea</string>
+    <string name="time_zone_strip">Time zones to highlight on the map</string>
     <string name="time_zone_popup_zone">Time zone %1$s</string>
     <string name="time_zone_popup_time">Local time %1$s</string>
     <string name="time_zone_popup_difference">%1$s from %2$s</string>
@@ -1022,7 +1023,7 @@
     <string name="clock_selected_place">Selected place</string>
     <string name="time_zones_map_title">Time zones</string>
     <string name="time_zones_map">Map of the time zones in use</string>
-    <string name="time_zones_credit">Time zone map · Natural Earth, public domain</string>
+    <string name="time_zones_credit">Time zone map · timezone-boundary-builder, © OpenStreetMap contributors, ODbL</string>
     <string name="reverse_geocoding_credit">Map place names · Nominatim, OpenStreetMap</string>
     <string name="distance_title">Distance</string>
     <string name="distance_summary">Measure distances on the map, between two points or along a path of several.</string>

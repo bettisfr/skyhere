@@ -17,18 +17,10 @@ const zoneCopies = new Map();
 let zoneLabels;
 let hourFormat;
 const clockMarkers = [];
+// The offset, in hours, chosen in the strip above the time zone map and lit up on it; null for none.
+let chosenOffset = null;
 // Markers kept in the copy of the world in view, with their position there: see keepInView.
 const worldMarkers = new Map();
-
-// Where the date changes, from the north to the south pole: the border in time-zones.js between the zones ahead of
-// UTC and those behind it, as latitude and longitude east of Greenwich.
-const dateLine = [
-    [90, 180], [75, 180], [72.76, 183.9], [70.51, 187.48], [67.98, 191], [65.49, 190.99], [62.93, 185.99],
-    [59.5, 180], [56.33, 174.93], [53, 170], [47.99, 180], [-2.51, 180], [-2.51, 201.51], [-0.23, 201.51],
-    [1.51, 199.36], [4.92, 199.36], [4.94, 204.46], [-9.99, 210], [-11.62, 210], [-11.64, 205.43],
-    [-5.84, 203.92], [-5.84, 190.6], [-9.43, 189.01], [-11.06, 188.71], [-13.97, 189], [-14.43, 188.76],
-    [-15, 187.5], [-45.02, 187.48], [-50.99, 180], [-90, 180],
-];
 
 const zoneColors = ['#7fa6d6', '#e0b25c', '#8cc084', '#d68f8f'];
 
@@ -38,18 +30,39 @@ function zoneColor(offset) {
     return zoneColors[((Math.round(offset) % 4) + 4) % 4];
 }
 
-// The offset a polygon's zone has now, summer time included when the zone has a name; else its standard one.
+// The offset a polygon's zone has now in hours, summer time included, or its standard one if the phone lacks the zone.
+// Kept for the minute: hundreds of polygons share a few zones.
+const offsetsNow = new Map();
+let offsetsMinute;
 function currentOffset(feature, now) {
-    const zone = feature.properties.tz;
-    if (zone) {
+    const minute = Math.floor(now / 60000);
+    if (minute !== offsetsMinute) offsetsNow.clear();
+    offsetsMinute = minute;
+    const {tz, zone} = feature.properties;
+    if (!offsetsNow.has(tz)) {
+        let offset = zone;
         try {
-            const parts = new Intl.DateTimeFormat('en', {timeZone: zone, timeZoneName: 'longOffset'}).formatToParts(now);
-            const match = (parts.find(part => part.type === 'timeZoneName')?.value || '').match(/GMT([+-])(\d{2}):(\d{2})/);
-            if (match) return (match[1] === '-' ? -1 : 1) * (Number(match[2]) + Number(match[3]) / 60);
-            return 0;
+            offset = offsetMinutes(tz, now) / 60;
         } catch (error) { }
+        offsetsNow.set(tz, offset);
     }
-    return feature.properties.zone;
+    return offsetsNow.get(tz);
+}
+
+// The stretches of a latitude inside a polygon, from west to east, as pairs of longitudes.
+function spansAt(feature, latitude) {
+    const crossings = [];
+    for (const ring of feature.geometry.coordinates) {
+        for (let i = 1; i < ring.length; i++) {
+            const [west, south] = ring[i - 1];
+            const [east, north] = ring[i];
+            if ((south > latitude) !== (north > latitude)) {
+                crossings.push(west + (east - west) * (latitude - south) / (north - south));
+            }
+        }
+    }
+    crossings.sort((a, b) => a - b);
+    return crossings.flatMap((west, i) => i % 2 ? [] : [[west, crossings[i + 1]]]);
 }
 
 function offsetLabel(hours) {
@@ -59,16 +72,92 @@ function offsetLabel(hours) {
     return `${hours < 0 ? '−' : '+'}${whole}${minutes ? ':' + String(minutes).padStart(2, '0') : ''} h`;
 }
 
-// Coloured by the offset in use now, like the labels: Natural Earth's own offsets can be out of date, such as
-// Moscow's +4 from before 2014.
+// Coloured by the offset in use now, like the labels.
 function zoneStyle(feature) {
-    return {
-        color: '#273b6a', weight: .8, opacity: .5,
-        fillColor: zoneColor(currentOffset(feature, Date.now())), fillOpacity: .3,
-    };
+    const offset = currentOffset(feature, Date.now());
+    const style = {color: '#273b6a', weight: .8, opacity: .5, fillColor: zoneColor(offset), fillOpacity: .3};
+    if (chosenOffset === null) return style;
+    return offset === chosenOffset ? {...style, weight: 2, opacity: 1, fillOpacity: .75}
+        : {...style, opacity: .25, fillOpacity: .07};
 }
 
-// Natural Earth's time zones, as countries and the sea keep them, coloured so that neighbours differ.
+function zoneName(offset) {
+    return offset === 0 ? 'UTC' : 'UTC' + offsetLabel(offset).replace(' h', '');
+}
+
+// The strip of the offsets in use now, from the furthest behind UTC to the furthest ahead, with the time there.
+function updateZoneStrip() {
+    const strip = document.getElementById('zone-strip');
+    const now = Date.now();
+    const offsets = [...new Set(self.timeZones.features.map(feature => currentOffset(feature, now)))].sort((a, b) => a - b);
+    // Made again only when a zone changes its offset, so a scroll under way is not disturbed.
+    if (strip.dataset.offsets !== offsets.join()) {
+        strip.dataset.offsets = offsets.join();
+        if (!offsets.includes(chosenOffset)) chosenOffset = null;
+        strip.replaceChildren(...offsets.map(offset => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.dataset.offset = offset;
+            button.style.setProperty('--zone', zoneColor(offset));
+            button.append(document.createElement('span'), document.createElement('b'));
+            button.firstChild.textContent = zoneName(offset);
+            button.addEventListener('click', () => chooseZone(offset === chosenOffset ? null : offset));
+            return button;
+        }));
+    }
+    const here = offsetMinutes(strings.timeZone, now) / 60;
+    for (const button of strip.children) {
+        const offset = Number(button.dataset.offset);
+        button.lastChild.innerHTML = hourFormat.format(new Date(now + offset * 3600000)) + dayMark(now, offset);
+        button.setAttribute('aria-pressed', offset === chosenOffset);
+        button.classList.toggle('here', offset === here);
+    }
+}
+
+function centerInStrip(offset, behavior) {
+    const strip = document.getElementById('zone-strip');
+    const button = [...strip.children].find(item => Number(item.dataset.offset) === offset);
+    if (button) strip.scrollTo({left: button.offsetLeft - (strip.clientWidth - button.offsetWidth) / 2, behavior});
+}
+
+// Light up the zones with an offset, moving the map to the largest of them; null goes back to all zones alike.
+function chooseZone(offset) {
+    chosenOffset = offset;
+    update();
+    if (offset !== null) {
+        centerInStrip(offset, 'smooth');
+        map.closePopup();
+        const {latitude, longitude} = zoneCenter(offset);
+        map.panTo(nearestCopy([latitude, longitude]));
+    }
+}
+
+function restyleZones(zones) {
+    zones.setStyle(zoneStyle);
+    // The border of the chosen zone over those of its neighbours.
+    if (chosenOffset === null) return;
+    zones.eachLayer(layer => {
+        if (currentOffset(layer.feature, Date.now()) === chosenOffset) layer.bringToFront();
+    });
+}
+
+// Where to look for an offset: the middle of its widest stretch at the latitude in view or, if it has none there, at
+// the nearest latitude where it has one.
+function zoneCenter(offset) {
+    const current = map.getCenter().lat;
+    const features = self.timeZones.features.filter(feature => currentOffset(feature, Date.now()) === offset);
+    for (let away = 0; away <= 170; away += .25) {
+        for (const latitude of [current + away, current - away]) {
+            const spans = features.flatMap(feature => spansAt(feature, latitude));
+            if (!spans.length) continue;
+            const [west, east] = spans.reduce((widest, span) => span[1] - span[0] > widest[1] - widest[0] ? span : widest);
+            return {latitude, longitude: (west + east) / 2};
+        }
+    }
+    return {latitude: current, longitude: offset * 15};
+}
+
+// The time zones, as countries and the sea keep them, coloured so that neighbours differ.
 function drawZones() {
     zoneLayer = L.layerGroup();
     zoneLabels = L.layerGroup();
@@ -79,12 +168,12 @@ function drawZones() {
     const renderer = L.svg({padding: .5, pane: 'dateLine'});
     // A pale line under the dashes, so they stand out over every zone's color.
     for (const style of [{color: '#fff', weight: 6, opacity: .8}, {color: '#c0392b', weight: 3.5, opacity: 1, dashArray: '12 8'}]) {
-        const line = L.polyline(dateLine, {...style, renderer, pane: 'dateLine', lineCap: 'butt', interactive: false}).addTo(map);
+        const line = L.polyline(self.dateLine, {...style, renderer, pane: 'dateLine', lineCap: 'butt', interactive: false}).addTo(map);
         const follow = () => {
             const turn = Math.round((map.getCenter().lng - 180) / 360);
             if (line.turn === turn) return;
             line.turn = turn;
-            line.setLatLngs(dateLine.map(([latitude, longitude]) => [latitude, longitude + 360 * turn]));
+            line.setLatLngs(self.dateLine.map(([latitude, longitude]) => [latitude, longitude + 360 * turn]));
         };
         map.on('move', follow);
         follow();
@@ -104,15 +193,15 @@ function coverViewWithZones() {
         if (!zoneCopies.has(turn)) {
             zoneCopies.set(turn, L.geoJSON(self.timeZones, {
                 interactive: false,
-                attribution: '<a href="https://www.naturalearthdata.com/">Natural Earth</a>',
+                attribution: '<a href="https://github.com/evansiroky/timezone-boundary-builder">timezone-boundary-builder</a>',
                 style: zoneStyle,
                 coordsToLatLng: ([longitude, latitude]) => L.latLng(latitude, longitude + 360 * turn),
             }));
         }
         const zones = zoneCopies.get(turn);
         if (zoneLayer.hasLayer(zones)) continue;
-        zones.setStyle(zoneStyle);
         zoneLayer.addLayer(zones);
+        restyleZones(zones);
     }
 }
 
@@ -131,21 +220,34 @@ function placeZoneLabels() {
     const now = Date.now();
     const view = map.getBounds();
     const pieces = new Map();
-    zoneLayer.eachLayer(zones => zones.eachLayer(layer => {
-        const bounds = layer.getBounds();
-        if (!bounds.isValid() || !view.intersects(bounds)) return;
-        const visible = L.latLngBounds(
-            [Math.max(bounds.getSouth(), view.getSouth()), Math.max(bounds.getWest(), view.getWest())],
-            [Math.min(bounds.getNorth(), view.getNorth()), Math.min(bounds.getEast(), view.getEast())]);
-        const corner = map.latLngToContainerPoint(visible.getNorthWest());
-        const opposite = map.latLngToContainerPoint(visible.getSouthEast());
-        const width = opposite.x - corner.x;
-        const height = opposite.y - corner.y;
-        if (width < 40 || height < 30) return;
-        const offset = currentOffset(layer.feature, now);
-        if (!pieces.has(offset)) pieces.set(offset, []);
-        pieces.get(offset).push({area: width * height, corner, opposite});
-    }));
+    for (const [turn, zones] of zoneCopies) {
+        if (!zoneLayer.hasLayer(zones)) continue;
+        zones.eachLayer(layer => {
+            const bounds = layer.getBounds();
+            if (!bounds.isValid() || !view.intersects(bounds)) return;
+            const visible = L.latLngBounds(
+                [Math.max(bounds.getSouth(), view.getSouth()), Math.max(bounds.getWest(), view.getWest())],
+                [Math.min(bounds.getNorth(), view.getNorth()), Math.min(bounds.getEast(), view.getEast())]);
+            const corner = map.latLngToContainerPoint(visible.getNorthWest());
+            const opposite = map.latLngToContainerPoint(visible.getSouthEast());
+            const offset = currentOffset(layer.feature, now);
+            if (!pieces.has(offset)) pieces.set(offset, []);
+            pieces.get(offset).push({
+                feature: layer.feature, turn, corner, opposite, area: (opposite.x - corner.x) * (opposite.y - corner.y),
+            });
+        });
+    }
+    // The middle of the widest stretch of a piece at a height of the view, if a label fits there.
+    const inside = ({feature, turn}, y) => {
+        const latitude = map.containerPointToLatLng([0, y]).lat;
+        let best = null;
+        for (const [west, east] of spansAt(feature, latitude)) {
+            const left = Math.max(0, map.latLngToContainerPoint([latitude, west + 360 * turn]).x);
+            const right = Math.min(map.getSize().x, map.latLngToContainerPoint([latitude, east + 360 * turn]).x);
+            if (right - left >= 40 && (!best || right - left > best.width)) best = {width: right - left, x: (left + right) / 2};
+        }
+        return best && L.point(best.x, y);
+    };
     const placed = [];
     const occupied = clockMarkers.map(marker => map.latLngToContainerPoint(marker.getLatLng()));
     const free = point => !placed.some(other => Math.abs(other.x - point.x) < 74 && Math.abs(other.y - point.y) < 60)
@@ -154,18 +256,24 @@ function placeZoneLabels() {
     // Biggest zones first. Each label tries the middle of its zone's largest pieces, then higher and lower in
     // them, so that narrow neighbouring zones, like the ocean strips, each get a label at a different height.
     const ordered = [...pieces].map(([offset, list]) => [offset, list.sort((a, b) => b.area - a.area)])
-        .sort((a, b) => b[1][0].area - a[1][0].area);
+        .sort((a, b) => (b[0] === chosenOffset) - (a[0] === chosenOffset) || b[1][0].area - a[1][0].area);
     for (const [offset, list] of ordered) {
         let spot = null;
-        for (const piece of list.slice(0, 4)) {
+        for (const piece of list.slice(0, 6)) {
+            if (piece.opposite.x - piece.corner.x < 40 || piece.opposite.y - piece.corner.y < 30) continue;
             for (const fraction of [.5, .35, .65, .2, .8, .1, .9]) {
-                const point = L.point((piece.corner.x + piece.opposite.x) / 2,
-                    piece.corner.y + (piece.opposite.y - piece.corner.y) * fraction);
-                if (point.y < 24 || point.y > map.getSize().y - 24 || !free(point)) continue;
+                const y = piece.corner.y + (piece.opposite.y - piece.corner.y) * fraction;
+                const point = y < 24 || y > map.getSize().y - 24 ? null : inside(piece, y);
+                if (!point || !free(point)) continue;
                 spot = point;
                 break;
             }
             if (spot) break;
+        }
+        // The chosen zone has its label even when it is small, above it so as not to hide it.
+        if (!spot && offset === chosenOffset) {
+            const {corner, opposite} = list[0];
+            spot = L.point((corner.x + opposite.x) / 2, Math.max(30, corner.y - 32));
         }
         if (!spot) continue;
         placed.push(spot);
@@ -173,10 +281,9 @@ function placeZoneLabels() {
         const hour = hourFormat.format(new Date(now + offset * 3600000)) + dayMark(now, offset);
         // The zone, the time there and how far it is from the selected place ("=" when it is the same).
         const away = Math.round(offset * 60) - here;
-        const zoneName = offset === 0 ? 'UTC' : 'UTC' + offsetLabel(offset).replace(' h', '');
         L.marker(center, {
-            interactive: false, keyboard: false,
-            icon: L.divIcon({className: 'zone-label', html: `<span style="--zone:${zoneColor(offset)}"><i>${zoneName}</i>`
+            interactive: false, keyboard: false, opacity: chosenOffset === null || offset === chosenOffset ? 1 : .45,
+            icon: L.divIcon({className: 'zone-label', html: `<span style="--zone:${zoneColor(offset)}"><i>${zoneName(offset)}</i>`
                     + `${hour}<em>${away === 0 ? '=' : hoursText(away)}</em></span>`,
                 iconSize: [72, 56], iconAnchor: [36, 28]}),
         }).addTo(zoneLabels);
@@ -476,7 +583,8 @@ function coordinate(value, positive, negative) {
 function update() {
     const now = Date.now();
     if (zonesMode) {
-        zoneLayer.eachLayer(zones => zones.setStyle(zoneStyle));
+        updateZoneStrip();
+        zoneLayer.eachLayer(restyleZones);
         placeZoneLabels();
         // UTC on the left; the selected place's zone and time on the right.
         const bar = document.getElementById('subsolar');
@@ -575,7 +683,18 @@ function initialize(config) {
         hour: '2-digit', minute: '2-digit', hourCycle: config.clock24 ? 'h23' : 'h12', timeZone: config.timeZone,
         timeZoneName: 'short',
     });
+    hourFormat = new Intl.DateTimeFormat(config.language, {
+        hour: '2-digit', minute: '2-digit', hourCycle: config.clock24 ? 'h23' : 'h12', timeZone: 'UTC',
+    });
     zonesMode = config.mode === 'zones';
+    if (zonesMode) {
+        // Before the map, which takes the height left by the strip.
+        const strip = document.getElementById('zone-strip');
+        strip.hidden = false;
+        strip.setAttribute('aria-label', config.zoneStrip);
+        updateZoneStrip();
+        centerInStrip(offsetMinutes(config.timeZone, Date.now()) / 60, 'instant');
+    }
     const zoom = document.getElementById('map').clientWidth > 700 ? 2 : 1;
     // The world repeats without end, instead of worldCopyJump: that moves the view to another copy in the middle of
     // a drag, where nothing is drawn yet. The map also loads, and draws beyond its edges, while the finger moves it.
@@ -643,9 +762,6 @@ function initialize(config) {
     }
     map.on('move', () => worldMarkers.forEach((position, marker) => keepInView(marker, position)));
     map.on('click', ({latlng}) => showPoint(latlng));
-    hourFormat = new Intl.DateTimeFormat(config.language, {
-        hour: '2-digit', minute: '2-digit', hourCycle: config.clock24 ? 'h23' : 'h12', timeZone: 'UTC',
-    });
     if (zonesMode) {
         drawZones();
         map.on('move', coverViewWithZones);
@@ -653,6 +769,10 @@ function initialize(config) {
         showZones();
         document.querySelector('.legend').style.display = 'none';
     }
-    update();
-    setInterval(update, 60000);
+    // On the minute, so that every clock on the page changes together.
+    const tick = () => {
+        update();
+        setTimeout(tick, 60000 - Date.now() % 60000);
+    };
+    tick();
 }

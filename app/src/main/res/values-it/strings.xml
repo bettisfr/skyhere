@@ -1008,6 +1008,7 @@
     <string name="day_night_polar_night">Oggi il Sole non sorge</string>
     <string name="day_night_locating">Cerco il luogo…</string>
     <string name="day_night_open_sea">Mare aperto</string>
+    <string name="time_zone_strip">Fusi orari da evidenziare sulla mappa</string>
     <string name="time_zone_popup_zone">Fuso %1$s</string>
     <string name="time_zone_popup_time">Ora locale %1$s</string>
     <string name="time_zone_popup_difference">%1$s rispetto a %2$s</string>
@@ -1016,7 +1017,7 @@
     <string name="clock_selected_place">Luogo selezionato</string>
     <string name="time_zones_map_title">Fusi orari</string>
     <string name="time_zones_map">Mappa dei fusi orari in vigore</string>
-    <string name="time_zones_credit">Mappa dei fusi orari · Natural Earth, pubblico dominio</string>
+    <string name="time_zones_credit">Mappa dei fusi orari · timezone-boundary-builder, © contributori di OpenStreetMap, ODbL</string>
     <string name="reverse_geocoding_credit">Nomi dei luoghi sulle mappe · Nominatim, OpenStreetMap</string>
     <string name="distance_title">Distanza</string>
     <string name="distance_summary">Misura le distanze sulla mappa, tra due punti o lungo un percorso di più punti.</string>
