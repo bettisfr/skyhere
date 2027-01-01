@@ -85,6 +85,47 @@ function zoneName(offset) {
     return offset === 0 ? 'UTC' : 'UTC' + offsetLabel(offset).replace(' h', '');
 }
 
+// The strip goes round: after the furthest ahead of UTC comes the furthest behind. It holds the offsets several times
+// and, once still, moves to the same place of the middle copy.
+const stripCopies = 5;
+let stripTimer;
+
+function stripTurn() {
+    const buttons = document.getElementById('zone-strip').children;
+    return buttons[buttons.length / stripCopies].offsetLeft - buttons[0].offsetLeft;
+}
+
+function recenterStrip() {
+    const strip = document.getElementById('zone-strip');
+    const turn = stripTurn();
+    const middle = strip.scrollLeft + strip.clientWidth / 2;
+    const away = Math.floor(middle / turn) - Math.floor(stripCopies / 2);
+    if (!away) return;
+    // A swipe still gliding would undo the move: without overflow it stops.
+    strip.style.overflowX = 'hidden';
+    strip.scrollTo({left: strip.scrollLeft - away * turn, behavior: 'instant'});
+    requestAnimationFrame(() => { strip.style.overflowX = ''; });
+}
+
+function keepStripGoing() {
+    const strip = document.getElementById('zone-strip');
+    let touched = false;
+    const settle = () => {
+        clearTimeout(stripTimer);
+        stripTimer = setTimeout(() => { if (!touched) recenterStrip(); }, 150);
+    };
+    strip.addEventListener('touchstart', () => { touched = true; }, {passive: true});
+    for (const end of ['touchend', 'touchcancel']) {
+        strip.addEventListener(end, event => { touched = event.touches.length > 0; settle(); }, {passive: true});
+    }
+    strip.addEventListener('scroll', () => {
+        // Swiped again and again without a pause: do not wait for the end of the copies.
+        const end = strip.scrollWidth - strip.clientWidth;
+        if (strip.scrollLeft < strip.clientWidth || strip.scrollLeft > end - strip.clientWidth) recenterStrip();
+        settle();
+    }, {passive: true});
+}
+
 // The strip of the offsets in use now, from the furthest behind UTC to the furthest ahead, with the time there.
 function updateZoneStrip() {
     const strip = document.getElementById('zone-strip');
@@ -94,16 +135,21 @@ function updateZoneStrip() {
     if (strip.dataset.offsets !== offsets.join()) {
         strip.dataset.offsets = offsets.join();
         if (!offsets.includes(chosenOffset)) chosenOffset = null;
-        strip.replaceChildren(...offsets.map(offset => {
+        const copies = Array.from({length: stripCopies}, (_, copy) => offsets.map(offset => {
             const button = document.createElement('button');
             button.type = 'button';
             button.dataset.offset = offset;
+            if (copy !== Math.floor(stripCopies / 2)) {
+                button.setAttribute('aria-hidden', true);
+                button.tabIndex = -1;
+            }
             button.style.setProperty('--zone', zoneColor(offset));
             button.append(document.createElement('span'), document.createElement('b'));
             button.firstChild.textContent = zoneName(offset);
             button.addEventListener('click', () => chooseZone(offset === chosenOffset ? null : offset));
             return button;
         }));
+        strip.replaceChildren(...copies.flat());
     }
     const here = offsetMinutes(strings.timeZone, now) / 60;
     for (const button of strip.children) {
@@ -114,10 +160,17 @@ function updateZoneStrip() {
     }
 }
 
+// Brings the nearest copy of an offset to the middle of the strip.
 function centerInStrip(offset, behavior) {
     const strip = document.getElementById('zone-strip');
-    const button = [...strip.children].find(item => Number(item.dataset.offset) === offset);
-    if (button) strip.scrollTo({left: button.offsetLeft - (strip.clientWidth - button.offsetWidth) / 2, behavior});
+    // Now, or it would cut the scroll to the offset short.
+    clearTimeout(stripTimer);
+    recenterStrip();
+    const targets = [...strip.children].filter(item => Number(item.dataset.offset) === offset)
+        .map(button => button.offsetLeft - (strip.clientWidth - button.offsetWidth) / 2);
+    if (!targets.length) return;
+    const nearest = targets.reduce((best, left) => Math.abs(left - strip.scrollLeft) < Math.abs(best - strip.scrollLeft) ? left : best);
+    strip.scrollTo({left: nearest, behavior});
 }
 
 // Light up the zones with an offset, moving the map to the largest of them; null goes back to all zones alike.
@@ -694,6 +747,8 @@ function initialize(config) {
         strip.setAttribute('aria-label', config.zoneStrip);
         updateZoneStrip();
         centerInStrip(offsetMinutes(config.timeZone, Date.now()) / 60, 'instant');
+        recenterStrip();
+        keepStripGoing();
     }
     const zoom = document.getElementById('map').clientWidth > 700 ? 2 : 1;
     // The world repeats without end, instead of worldCopyJump: that moves the view to another copy in the middle of
